@@ -1,178 +1,146 @@
-use derive_more::{Deref, From};
-use itertools::Itertools;
+use std::hint::unreachable_unchecked;
+
+use derive_more::{Constructor, Deref};
+use either::Either;
 use pyo3::{prelude::*, types::PySlice};
 use tap::prelude::*;
 
 use crate::{
-    IntoList,
     bounds::{Bounds, Loc},
     chunks::{Chunk, ChunksMethods},
-    ops::{self, ForwardSlice},
+    inner::InnerList,
+    item::ItemRef,
+    ops,
+    sort::IntoChunked,
     traits::ListsMethods,
     types::VecPy,
 };
 
-#[derive(Clone, Copy, Deref)]
+#[derive(Clone, Copy)]
+pub(super) enum Slice {
+    Forward(Forward),
+    ForwardStep(SliceIdxsWithStep),
+    Backward(SliceIdxs),
+    BackwardStep(SliceIdxsWithStep),
+    /// Negative step with nothing to iterate (mirrors Python's `range`, which is empty when `start <= stop` for a negative step).
+    NoOp,
+}
+impl Slice {
+    pub fn try_new(slice: &Bound<'_, PySlice>, ref_len: usize) -> PyResult<Self> {
+        let i = slice.indices(ref_len.cast_signed())?;
+        let step = i.step.into();
+        let indices = i.conv::<Bounds<usize>>();
+        let idxs = SliceIdxs::new(indices, ref_len);
+        debug_assert!(indices.stop <= ref_len);
+        match step {
+            // SAFETY: Constructors guarantee that `step` is not zero (slice.indices raises `ValueError` on `step == 0`).
+            ops::Nb::Zero => unsafe { unreachable_unchecked() },
+            _ if indices.start >= indices.stop => Self::NoOp,
+            ops::Nb::One => Self::Forward(idxs.into_fwd()),
+            ops::Nb::GTOne(s) => Self::ForwardStep(idxs.with_step(s)),
+            ops::Nb::MinusOne => Self::Backward(idxs),
+            ops::Nb::LTMinusOne(s) => Self::BackwardStep(idxs.with_step(s.unsigned_abs())),
+        }
+        .pipe(Ok)
+    }
+    pub fn extract_from(self, py: Python<'_>, list: &mut impl ListsMethods) -> VecPy {
+        match self {
+            Self::NoOp => Vec::new(),
+            Self::Forward(fwd) => fwd.extract(py, list),
+            Self::ForwardStep(idxs) => idxs.into_iter().step_by(idxs.step).get_all(list, py),
+            Self::Backward(idxs) => idxs.into_fwd().extract(py, list).tap_mut(|r| r.reverse()),
+            Self::BackwardStep(idxs) => idxs.into_iter().rev().step_by(idxs.step).get_all(list, py),
+        }
+    }
+    pub fn delete_from<T: ListsMethods>(self, py: Python<'_>, list: &mut T) {
+        use Forward as F;
+        match self {
+            Self::NoOp => {}
+            Self::Forward(F::Full) => list.clear(),
+            Self::Forward(F::SmallToAdjust(idxs)) => idxs.fwd_del_small::<_, true>(py, list),
+            Self::Forward(F::Small(idxs)) => idxs.fwd_del_small::<_, false>(py, list),
+            Self::Backward(idxs) | Self::Forward(F::ToEnd(idxs) | F::Partial(idxs)) => {
+                idxs.into_iter().rev().del_all(list, py);
+            }
+            Self::ForwardStep(idxs) => idxs.into_iter().step_by(idxs.step).rev().del_all(list, py),
+            Self::BackwardStep(idxs) => idxs.into_iter().rev().step_by(idxs.step).del_all(list, py),
+        }
+    }
+}
+
+impl IntoIterator for Bounds<usize> {
+    type Item = usize;
+    type IntoIter = std::ops::Range<usize>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.start..self.stop
+    }
+}
+#[derive(Constructor, Clone, Copy, Deref)]
 pub(super) struct SliceIdxs {
     #[deref]
     indices: Bounds<usize>,
-    step: ops::Nb,
     /// Length of the referenced sequence.
     ref_len: usize,
 }
 impl SliceIdxs {
-    pub fn new(slice: &Bound<'_, PySlice>, ref_len: usize) -> PyResult<Self> {
-        let i = slice.indices(ref_len.cast_signed())?;
-        let step = i.step.into();
-        Self {
-            indices: i.into(),
-            step,
-            ref_len,
-        }
-        .pipe(Ok)
+    fn with_step(self, step: usize) -> SliceIdxsWithStep {
+        SliceIdxsWithStep::new(self, step)
     }
-    fn kind(&self) -> ops::Slice {
-        ops::Slice::new(self.indices, self.step, self.ref_len)
-    }
-    pub fn extract_from(&self, py: Python<'_>, list: &mut impl ListsMethods) -> PyResult<VecPy> {
-        match self.kind() {
-            ops::Slice::NoOp => Ok(Vec::new()),
-            ops::Slice::Forward(fwd) => self.extract_fwd(py, fwd, list),
-            ops::Slice::ForwardStep(s) => self
-                .into_iter()
-                .step_by(s)
-                .conv::<ItemsVisitor<_>>()
-                .get_all(list, py),
-            ops::Slice::Backward => {
-                let fwd = ops::ForwardSlice::new(self.indices, self.ref_len);
-                self.extract_fwd(py, fwd, list)?
-                    .tap_mut(|r| r.reverse())
-                    .pipe(Ok)
-            }
-            ops::Slice::BackwardStep(s) => self
-                .into_iter()
-                .rev()
-                .step_by(s)
-                .conv::<ItemsVisitor<_>>()
-                .get_all(list, py),
+    const fn into_fwd(self) -> Forward {
+        let to_end = self.indices.stop == self.ref_len;
+        let is_small = self.ref_len <= 8 * (self.indices.stop - self.indices.start);
+        match (to_end, is_small) {
+            (true, _) if self.indices.start == 0 => Forward::Full,
+            (true, true) => Forward::Small(self),
+            (true, false) => Forward::ToEnd(self),
+            (false, true) => Forward::SmallToAdjust(self),
+            (false, false) => Forward::Partial(self),
         }
     }
-
-    pub fn delete_from<T: ListsMethods>(&self, py: Python<'_>, list: &mut T) -> PyResult<()> {
-        match self.kind() {
-            ops::Slice::NoOp => Ok(()),
-            ops::Slice::Forward(fwd) => match fwd {
-                ForwardSlice::Full => {
-                    list.clear();
-                    Ok(())
-                }
-                ForwardSlice::SmallToAdjust => self.delete_fwd_small::<_, true>(py, list),
-                ForwardSlice::Small => self.delete_fwd_small::<_, false>(py, list),
-                ForwardSlice::ToEnd | ForwardSlice::Partial => self
-                    .into_iter()
-                    .rev()
-                    .conv::<ItemsVisitor<_>>()
-                    .del_all(list, py),
-            },
-            ops::Slice::Backward => self
-                .into_iter()
-                .rev()
-                .conv::<ItemsVisitor<_>>()
-                .del_all(list, py),
-            ops::Slice::ForwardStep(s) => self
-                .into_iter()
-                .step_by(s)
-                .rev()
-                .conv::<ItemsVisitor<_>>()
-                .del_all(list, py),
-            ops::Slice::BackwardStep(s) => self
-                .into_iter()
-                .rev()
-                .step_by(s)
-                .conv::<ItemsVisitor<_>>()
-                .del_all(list, py),
-        }
-    }
-    fn extract_fwd(
-        &self,
-        py: Python<'_>,
-        fwd: ForwardSlice,
-        list: &mut impl ListsMethods,
-    ) -> PyResult<VecPy> {
-        fn fwd_extract<const TO_END: bool>(
-            slf: &SliceIdxs,
-            py: Python<'_>,
-            list: &mut impl ListsMethods,
-        ) -> PyResult<VecPy> {
-            let min = list.set_pos_usize(slf.start)?;
-            let mut max = Loc::with_idx(min.idx + (slf.stop - slf.start));
-            let start_list = &list.chunks.values()[min.pos];
-            match (start_list.len() >= max.idx, TO_END) {
-                // Small slice optimization: start index and stop index are within the start list.
-                (true, _) => start_list[min.idx..max.idx]
-                    .iter()
-                    .map(|x| x.clone_ref(py))
-                    .collect(),
-                (false, true) => {
-                    max.pos = list.chunks.len() - 1;
-                    max.idx = list.chunks.values().len_of_chunk(&max);
-                    get_slice(py, list.chunks.values(), min, max)
-                }
-                (false, false) => {
-                    max = list.set_pos_usize(slf.stop)?;
-                    get_slice(py, list.chunks.values(), min, max)
-                }
-            }
-            .pipe(Ok)
-        }
-        match fwd {
-            ForwardSlice::Full => list
-                .chunks
-                .values()
-                .iter_owned(py)
-                .collect::<Vec<_>>()
-                .pipe(Ok),
-            ForwardSlice::Partial | ForwardSlice::SmallToAdjust => {
-                fwd_extract::<false>(self, py, list)
-            }
-            ForwardSlice::ToEnd | ForwardSlice::Small => fwd_extract::<true>(self, py, list),
-        }
-    }
-
-    fn delete_fwd_small<T, const NEED_ADJUST: bool>(
+    fn fwd_del_small<T: ListsMethods, const NEED_ADJUST: bool>(
         &self,
         py: Python<'_>,
         list: &mut T,
-    ) -> PyResult<()>
-    where
-        T: ListsMethods,
-    {
-        let mut values = reset_slice((0, self.start), self.ref_len).extract_from(py, list)?;
-        if NEED_ADJUST {
-            let mut new_slice =
-                reset_slice((self.stop, self.ref_len), self.ref_len).extract_from(py, list)?;
-            values.append(new_slice.as_mut());
+    ) {
+        list.chunks
+            .keys()
+            .iter_chunks()
+            .enumerate()
+            .flat_map(|(pos, chunk)| (0..chunk.len()).map(move |idx| Loc::new(pos, idx)))
+            .pipe(|locs| {
+                if NEED_ADJUST {
+                    Either::Left(locs.clone().take(self.start).chain(locs.skip(self.stop)))
+                } else {
+                    Either::Right(locs.take(self.start))
+                }
+            })
+            .map(|loc| list.chunks.loc_item(loc).owned(py))
+            .collect::<Vec<_>>()
+            .tap(|_| list.clear())
+            .into_iter()
+            .into_chunked()
+            .extend_into::<T::Chunks>(py, list);
+    }
+    fn fwd_extract<const TO_END: bool>(
+        &self,
+        py: Python<'_>,
+        list: &mut impl ListsMethods,
+    ) -> VecPy {
+        let min = list.set_pos_usize(self.start);
+        let mut max = Loc::with_idx(min.idx + (self.stop - self.start));
+        let start_list = &list.chunks.values()[min.pos];
+        match (start_list.len() >= max.idx, TO_END) {
+            // Small slice optimization: start index and stop index are within the start list.
+            (true, _) => start_list[min.idx..max.idx]
+                .iter()
+                .map(|x| x.clone_ref(py))
+                .collect(),
+            (false, true) => get_slice(py, list.chunks.values(), min, list.last_chunk_loc()),
+            (false, false) => {
+                max = list.set_pos_usize(self.stop);
+                get_slice(py, list.chunks.values(), min, max)
+            }
         }
-        list.clear();
-        values.conv::<IntoList>().extend_into(py, list)
-    }
-}
-#[derive(From)]
-struct ItemsVisitor<T>(T);
-impl<T> ItemsVisitor<T>
-where
-    T: DoubleEndedIterator<Item = usize>,
-{
-    fn del_all<L: ListsMethods>(mut self, list: &mut L, py: Python<'_>) -> PyResult<()> {
-        self.0
-            .try_for_each(|idx| list.set_pos_usize(idx).map(|loc| list.delete(py, loc)))
-    }
-    fn get_all<L: ListsMethods>(self, list: &mut L, py: Python<'_>) -> PyResult<VecPy> {
-        self.0
-            .map(usize::cast_signed)
-            .map(|i| list.get_item(py, i))
-            .map_ok(Bound::unbind)
-            .collect()
     }
 }
 fn get_slice(py: Python<'_>, lists: &[Chunk], min: Loc, max: Loc) -> VecPy {
@@ -183,10 +151,45 @@ fn get_slice(py: Python<'_>, lists: &[Chunk], min: Loc, max: Loc) -> VecPy {
         .map(|x| x.clone_ref(py))
         .collect()
 }
-fn reset_slice<T: Into<Bounds<usize>>>(indices: T, ref_len: usize) -> SliceIdxs {
-    SliceIdxs {
-        indices: indices.into(),
-        step: ops::Nb::One,
-        ref_len,
+
+#[derive(Clone, Copy)]
+pub(super) enum Forward {
+    /// Whole slice optimization: start to stop slices the whole sorted list.
+    Full,
+    Partial(SliceIdxs),
+    ToEnd(SliceIdxs),
+    Small(SliceIdxs),
+    SmallToAdjust(SliceIdxs),
+}
+impl Forward {
+    fn extract(self, py: Python<'_>, list: &mut impl ListsMethods) -> VecPy {
+        match self {
+            Self::Full => list.chunks.values().iter_owned(py).collect::<Vec<_>>(),
+            Self::Partial(idxs) | Self::SmallToAdjust(idxs) => idxs.fwd_extract::<false>(py, list),
+            Self::ToEnd(idxs) | Self::Small(idxs) => idxs.fwd_extract::<true>(py, list),
+        }
     }
 }
+#[derive(Constructor, Clone, Copy, Deref)]
+pub(super) struct SliceIdxsWithStep {
+    #[deref]
+    inner: SliceIdxs,
+    step: usize,
+}
+
+trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
+    fn del_all<L: ListsMethods>(self, list: &mut L, py: Python<'_>) {
+        self.for_each(|idx| {
+            let loc = list.set_pos_usize(idx);
+            list.delete(py, loc);
+        });
+    }
+    fn get_all<C: ChunksMethods>(self, list: &mut InnerList<C>, py: Python<'_>) -> VecPy {
+        self.map(|idx| {
+            let loc = list.set_pos_usize(idx);
+            list.chunks.values().get_at(loc).clone_ref(py)
+        })
+        .collect()
+    }
+}
+impl<T> ItemsVisitor for T where T: DoubleEndedIterator<Item = usize> {}

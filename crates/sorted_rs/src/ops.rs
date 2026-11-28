@@ -6,19 +6,9 @@
 //! As the codebase evolves, the actual internal implementation are drifting away from the original `sortedcontainers` implementation,\
 //! not only in purely architectural abstractions, just like this module (factorizing boolean control flow into named enums), but also in actual runtime computations.\
 //! As such, distrubuting logic by **module**, like [`delete`][] and [`list_update`][] is preferred over this way.W
+use tap::prelude::*;
 
-use std::hint::unreachable_unchecked;
-
-use derive_more::From;
-use pyo3::prelude::*;
-use tap::{Conv, Pipe};
-
-use crate::{
-    bisect::bisect,
-    bounds::{Bounds, Loc},
-    chunks::ChunksMethods,
-    inner::InnerList,
-};
+use crate::{bounds::Loc, chunks::ChunksMethods, inner::InnerList};
 
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Nb {
@@ -36,81 +26,6 @@ impl From<isize> for Nb {
             -1 => Self::MinusOne,
             _ if value > 1 => Self::GTOne(value.cast_unsigned()),
             _ => Self::LTMinusOne(value),
-        }
-    }
-}
-#[derive(Debug, Clone, Copy, From)]
-pub(super) enum Slice {
-    #[from]
-    Forward(ForwardSlice),
-    ForwardStep(usize),
-    Backward,
-    BackwardStep(usize),
-    /// Negative step with nothing to iterate (mirrors Python's `range`, which is empty when `start <= stop` for a negative step).
-    NoOp,
-}
-impl Slice {
-    pub const fn new(indices: Bounds<usize>, step: Nb, length: usize) -> Self {
-        debug_assert!(indices.stop <= length);
-        match step {
-            // SAFETY: Constructors guarantee that `step` is not zero (slice.indices raises `ValueError` on `step == 0`).
-            Nb::Zero => unsafe { unreachable_unchecked() },
-            _ if indices.start >= indices.stop => Self::NoOp,
-            Nb::One => Self::Forward(ForwardSlice::new(indices, length)),
-            Nb::GTOne(s) => Self::ForwardStep(s),
-            Nb::MinusOne => Self::Backward,
-            Nb::LTMinusOne(s) => Self::BackwardStep(s.unsigned_abs()),
-        }
-    }
-}
-#[derive(Debug, Clone, Copy)]
-pub(super) enum ForwardSlice {
-    /// Whole slice optimization: start to stop slices the whole sorted list.
-    Full,
-    Partial,
-    ToEnd,
-    Small,
-    SmallToAdjust,
-}
-impl ForwardSlice {
-    pub const fn new(indices: Bounds<usize>, length: usize) -> Self {
-        match (
-            indices.stop == length,
-            length <= 8 * (indices.stop - indices.start),
-        ) {
-            (true, _) if indices.start == 0 => Self::Full,
-            (true, true) => Self::Small,
-            (true, false) => Self::ToEnd,
-            (false, true) => Self::SmallToAdjust,
-            (false, false) => Self::Partial,
-        }
-    }
-}
-/// Used in `add`, `discard`, `__contains__`, `count`, and `remove`
-pub enum Bisect {
-    Empty,
-    /// hold the last position of the maxes list.
-    MaxesLen(usize),
-    AtLoc(Loc),
-}
-impl Bisect {
-    #[inline(always)]
-    pub fn new<const LEFT: bool, C>(list: &InnerList<C>, value: &Bound<'_, PyAny>) -> PyResult<Self>
-    where
-        C: ChunksMethods,
-    {
-        if list.is_empty() {
-            Ok(Self::Empty)
-        } else {
-            let pos = bisect::<LEFT>(&list.maxes, value)?;
-            if pos == list.maxes.len() {
-                Ok(Self::MaxesLen(pos - 1))
-            } else {
-                list.chunks.keys()[pos]
-                    .pipe_deref(|v| bisect::<LEFT>(v, value))
-                    .map(|idx| Loc::new(pos, idx))
-                    .map(Self::AtLoc)
-            }
         }
     }
 }
@@ -165,22 +80,23 @@ impl Locate {
             (_, Nb::LTMinusOne(i)) => Self::InOtherListNeg(i),
         }
     }
-}
-
-#[derive(Clone, Copy, Debug)]
-pub enum Placement {
-    Before,
-    Within(usize),
-    After,
-}
-impl Placement {
-    pub const fn new(bounds: Bounds<usize>, index: usize) -> Self {
-        if index < bounds.start {
-            Self::Before
-        } else if index < bounds.stop {
-            Self::Within(index)
-        } else {
-            Self::After
+    pub(super) fn into_loc<C: ChunksMethods>(self, list: &mut InnerList<C>) -> Option<Loc> {
+        match self {
+            Self::Empty => None,
+            Self::Last => {
+                let pos = list.chunks.len() - 1;
+                let idx = list.chunks.keys()[pos].len() - 1_usize;
+                Some(Loc::new(pos, idx))
+            }
+            Self::First => Some(Loc::with_idx(0)),
+            Self::InFirstList(i) => Some(Loc::with_idx(i)),
+            Self::InLastList(i) => {
+                let pos = list.chunks.len() - 1;
+                let idx = (list.chunks.values()[pos].len().cast_signed() + i).cast_unsigned();
+                Some(Loc::new(pos, idx))
+            }
+            Self::InOtherList(i) => list.try_set_pos_usize(i),
+            Self::InOtherListNeg(i) => list.set_pos(i),
         }
     }
 }

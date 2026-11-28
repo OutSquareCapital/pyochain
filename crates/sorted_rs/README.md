@@ -10,9 +10,9 @@ Non-exhaustive list of ideas to improve the performance of the current implement
 
 ### Lookups: `add`, `contains`, `remove`, `discard`, `index`, `count`, `irange`
 
-- Every comparison of `bisect` calls `__lt__` through Python, about 20 times per operation (one bisect over `maxes`, one over the sublist). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
+- Every comparison of `bisect` calls `__lt__` through Python, about 20 times per operation (one bisect over `maxes`, one over the chunk). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
   - Idea: store the type of the keys in `InnerList`. It is set by the first insertion, and dropped for good as soon as one item doesn't match. `bisect` then matches on it, like `SortBy::sort`.
-  - It has to be kept up to date by `append`, the three `ExtendKind` and `insert_at`.
+  - It has to be kept up to date by `append_item`, the three `ExtendKind` and `insert_in_chunk`.
 - `List::count` restarts its right bisect from the start of `maxes`, instead of from the left result.
 
 ### `SortedKeyList`: key function called again on known keys
@@ -21,7 +21,7 @@ Non-exhaustive list of ideas to improve the performance of the current implement
 
 - `extend` (`Big`) and `concat`: `n + m` calls instead of `m`.
 - `extend` from another `SortedKeyList`: its keys are not reused.
-- `reset` and the deletion of a small slice, which rebuild the list from the values.
+- `reset`, which rebuilds the list from the values.
 
 No benchmark uses a real key function yet.
 
@@ -33,12 +33,13 @@ Reading:
 
 Deleting:
 
-- `delete_fwd_small` clones everything around the slice, clears the list and sorts it again.
-- `del sl[a:b]` deletes item by item, and each merge of sublists resets `lengths`, which is rebuilt for the next one. A contiguous range could be cut at both ends, with the sublists in between dropped at once.
+- `fwd_del_small` (`Small` and `SmallToAdjust`) clones the kept items, clears the list and rebuilds the chunks with `Chunked`, without any Python call. Moving the items out of the chunks instead of cloning them would avoid an incref and a decref per kept item.
+- `del sl[a:b]` on the other contiguous kinds (`ToEnd`, `Partial`, `Backward`) deletes item by item, and each merge of chunks resets `lengths`, which is rebuilt for the next one.
+- Every contiguous kind could share one algorithm: cut the two boundary chunks, drop the chunks in between at once, keep the others untouched, then merge a boundary chunk below `min_size` with a neighbor. It would also make `Small`/`SmallToAdjust` and their `8 *` threshold useless, since extraction already treats them like `ToEnd`/`Partial`.
 
 With a step, reading and deleting:
 
-- Each item looks up its sublist again from the root of the `lengths` tree. A cursor moving by `step` would avoid it.
+- Each item looks up its chunk again from the root of the `lengths` tree. A cursor moving by `step` would avoid it.
 
 ### Rebuilding the list
 
@@ -122,7 +123,7 @@ The set is mutated before the list is rebuilt: see [Known gaps](#known-gaps).
 
 Note: Wrote by Claude clanker, not rechecked toroughly.
 
-The sorted containers rely on the invariants below. Most are **not** encoded in the types: they are maintained by hand across `traits.rs`, `list.rs`, `keylist.rs` and `inner.rs`.
+The sorted containers rely on the invariants below. Most are **not** encoded in the types: they are maintained by hand across `inner.rs`, `bisect.rs`, `delete.rs`, `chunks.rs` and `sort/collectors.rs`.
 
 Notation:
 
@@ -136,35 +137,35 @@ Notation:
 #### 1. Lockstep
 
 - Invariant: `maxes.len() == keys.len() == values.len()`.
-- Used by: `Bisect::new`, `expand`, `push_val`, `index_to_loc`, `islice_bounds`.
+- Used by: `Bisect::new`, `expand`, `Locate::into_loc`, `last_chunk_loc`, `islice_bounds`.
 - Checked in `debug.rs`: yes.
 
 #### 2. Non-empty chunks
 
-- Encoded by `SubList` ([`sublist.rs`](src/sublist.rs)).
+- Encoded by `Chunk` ([`chunks.rs`](src/chunks.rs)).
 
 #### 3. Max mirror
 
 - Invariant: `maxes[i] == keys[i].last()` for every `i`.
-- Maintained by hand in: `expand`, `delete`, `push_val`, `delete_on_len_sup_to_min`, `Chunk::push_into`, `Batch::extend_into` and the `Small` arm of `ExtendKind::extend_into`.
+- Maintained by hand in: `expand`, `refresh_max`, `InnerList::push_chunk`, `Bisect::append`, `delete::Strategy::dispatch`, `Batch::extend_into` and `Stream::extend_into`.
 - Checked in `debug.rs`: yes.
 
 #### 4. Key/value lockstep (KeyList only)
 
 - Invariant: `keys[i].len() == values[i].len()` for every `i`.
-- Used by: `expand`, `KeyList::split_values`.
+- Maintained by `ChunksWithKeys`, whose methods always apply the same operation to `keys` and `values`.
 - Checked in `debug.rs`: yes.
 
 #### 5. Length total
 
 - Invariant: `len == Σ values[i].len()`.
-- Updated by hand in: `append`, `delete`, and the three arms of `ExtendKind::extend_into` (`Big` sets it, `Medium` and `Small` add to it).
+- Updated by hand in: `append_item`, `delete`, and `sort/collectors.rs` (`Chunked` sets it, `Batch` and `Stream` add to it).
 - Checked in `debug.rs`: yes.
 
 #### 6. Chunk size bounds
 
 - Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`SubListState::new`). `Big` builds chunks of exactly `load` items, except the last.
+- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`delete::Strategy::new`). `Chunked` (used by `Big`, `Repeated` and `fwd_del_small`) builds chunks of exactly `load` items, except the last.
 - `load` is validated by `Load` ([`load.rs`](src/load.rs)).
 - Checked in `debug.rs`: yes.
 
@@ -181,7 +182,7 @@ Notation:
 #### 8. `Loc` validity
 
 - Invariant: `pos < maxes.len()` and `idx <= keys[pos].len()`.
-- `idx == len` is only valid as an end sentinel (`last_sublist` and `islice_bounds` in `iter/builder.rs`) or as an insertion position (`Loc::next_sorted` in `sort/chunk.rs`), never as an element access.
+- `idx == len` is only valid as an end sentinel (`last_chunk_loc` in `inner.rs`, `islice_bounds` in `iter/builder.rs`) or as an insertion position (`InnerList::next_sorted`), never as an element access.
 - `pos == maxes.len()` (with `idx == 0`) is only valid as the end sentinel of `Groups` in `repeat.rs` (`Loc::next` past the last item, `group_end` of the last group), never as an element access.
 
 #### 9. Bisect results
@@ -192,14 +193,16 @@ Notation:
 
 #### 10. Bounds normalization
 
-- Invariant: `Bounds { start, stop }` satisfies `start < stop <= len` before reaching `Placement::new`, `ForwardSlice::new`, `set_pos_usize`, or `Search::index_by_*`.
-- Established by `try_normalize` for `index` and `islice`. For slices, by `From<PySliceIndices> for Bounds` together with the `start >= stop => NoOp` guard of `Slice::new`. `reset_slice` builds a `Bounds` directly and relies on the same guard.
+- Invariant: `Bounds { start, stop }` satisfies `start < stop <= len` before reaching `Placement::new`, `SliceIdxs::into_fwd`, `set_pos_usize`, or `Search::index_by_*`.
+- Established by `try_normalize` for `index` and `islice`. For slices, by `From<PySliceIndices> for Bounds` together with the `start >= stop => NoOp` guard of `Slice::try_new`.
+- `set_pos_usize` doesn't check its index (`debug_assert!` only). The callers that can receive an index from Python go through `try_set_pos_usize`: `Locate::into_loc` and `set_pos`.
+- `del_all` additionally relies on deleting the indices in decreasing order, so the remaining ones stay below the shrinking length.
 - `Bounds` has `pub` fields, so nothing prevents misuse.
 
 #### 11. Non-empty list for index operations
 
 - Invariant: `index` operations call `try_normalize` first.
-- Relied on by: `Search::on_index` (`Bisect::Empty` is `unreachable!()` there).
+- Relied on by: `Bisect::on_index`, called by `index_inner` (`Bisect::Empty` is `unreachable!()` there).
 - `ListsMethods::count` in `list.rs` has the same `unreachable!()` on the right bound, but doesn't go through `try_normalize`: it relies on the `Bisect::AtLoc` of the left bound, which implies a non-empty list.
 
 #### 12. Monotonic order
@@ -209,29 +212,30 @@ Notation:
 
 #### 13. Non-zero step
 
-- Invariant: `ops::Slice::new` is never called with `Nb::Zero`. It is UB otherwise (`unreachable_unchecked`).
+- Invariant: `Slice::try_new` never matches `Nb::Zero`. It is UB otherwise (`unreachable_unchecked`).
 - Relies on `slice.indices` rejecting a zero step.
 
 ### Sorted batches
 
 #### 14. Sorted input
 
-- Invariant: the items of a `SortedVec` are in non-decreasing order of their key, and `Loc::next_sorted` is only called on a non-empty list.
+- Invariant: the items of a `SortedVec` are in non-decreasing order of their key, and `InnerList::next_sorted` is only called on a non-empty list.
 - Established by: `SortedVec::from_iter` and `SortedVec::from_vec` (sort), and `IntoList::extend_into`, which only picks `Medium` and `Small` when the list isn't empty.
-- Relied on by: `Loc::next_sorted` (compares from the previous location, never goes back), `Batch::locate`, the `Small` arm of `ExtendKind::extend_into`.
+- Relied on by: `InnerList::next_sorted` (compares from the previous location, never goes back), `LocIdxs::locate`, `Stream::extend_into`.
+- `fwd_del_small` feeds `Chunked` directly with items taken from the list itself, which are already in order: no `SortedVec` needed.
 
 #### 15. Batch application
 
-- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last sublist to the first, so a split never shifts a location that wasn't applied yet.
-- `SubList::insert_many` (`unsafe`: `ptr::copy`, `ptr::write`, `set_len`) requires one location per item, with sorted indices, each `<= len`. Not covered by Rust unit tests: only exercised through `Batch` by the Python tests.
+- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet.
+- `Chunk::insert_many` (`unsafe`: `ptr::copy`, `ptr::write`, `set_len`) requires one location per item, with sorted indices, each `<= len`. Not covered by Rust unit tests: only exercised through `Batch` by the Python tests.
 
 ### Known gaps
 
 - `core.rs` uses `try_read().unwrap()` / `try_write().unwrap()`, which panics on lock contention, and on any re-entrant call made while the lock is held.
 - `IntoList::PyIter` is consumed lazily, inside `ListsMethods::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held.
 - Some updates aren't atomic:
-  - the `Small` arm of `ExtendKind::extend_into` compares and inserts item by item, so an exception leaves a partial update;
-  - `reset`, `delete_fwd_small`, `Dict::update` and `PySetDataRef::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
+  - `ExtendKind::Small::extend_into` (`Stream`) compares and inserts item by item, so an exception leaves a partial update;
+  - `reset`, `Dict::update` and `PySetDataRef::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Medium` locates every item before mutating anything, and `Big` sorts before `clear`: both are atomic.
 - `iter/core.rs` marks `InnerRef` as `Send` and `Sync`, and releases the read lock before iterating. Mutating the list while an iterator is alive is a data race in Rust terms; only the GIL currently prevents it.
 - The iterator cursor (`iter/cursor.rs`) packs `pos` in the 32 high bits of a `u64`. `idx` is bounded by `Load` (invariant 6), `pos` is not: the number of chunks depends on the total length. It overflows past `2^32` chunks, i.e. about 4 billion elements with `load = 1`, or about 2 trillion with the default load. Two fixes are possible, none applied yet:
@@ -242,103 +246,98 @@ Notation:
 
 Note: Wrote by Claude clanker, not rechecked toroughly. Planned to be used as a TODO list.
 
-Runtime checks whose outcome is already fixed by the type or by the call site. Each group below is a candidate for encoding, so the check can disappear. The sites are listed by file and function, with the line number at the time of writing.
+Runtime checks whose outcome is already fixed by the type or by the call site. Each group below is a candidate for encoding, so the check can disappear. The sites are listed by file and function.
 
 ### Witness `NonEmpty` list
 
 A list with at least one chunk (`maxes` and `values` non-empty). Encoding it removes the `unreachable!()` calls and the `len() - 1` on `maxes` and `values`.
 
-| Location                                             | Code                                   | Note                            |
-| ---------------------------------------------------- | -------------------------------------- | ------------------------------- |
-| `list.rs`, l.[74](src/list.rs#L74)                   | `ops::Bisect::Empty => unreachable!()` | [^6]                            |
-| `search.rs`, l.[55](src/search.rs#L55)               | `ops::Bisect::Empty => unreachable!()` | [^7]                            |
-| `traits.rs`, l.[144](src/traits.rs#L144)             | `self.maxes.len() - 1`                 | [^8]                            |
-| `keylist.rs`, l.[57](src/keylist.rs#L57)             | `self.maxes.len() - 1`                 | [^9]                            |
-| `sort/chunk.rs`, l.[133](src/sort/chunk.rs#L133)     | `list.maxes.len() - 1`                 | [^25]                           |
-| `inner.rs`, l.[137](src/inner.rs#L137)               | `self.values.len() - 1`                | in `index_to_loc`, `Last`       |
-| `inner.rs`, l.[144](src/inner.rs#L144)               | `self.values.len() - 1`                | in `index_to_loc`, `InLastList` |
-| `inner.rs`, l.[169](src/inner.rs#L169)               | `self.values.len() - 1`                | in `set_pos`                    |
-| `inner.rs`, l.[185](src/inner.rs#L185)               | `self.values[0].len()`                 | in `set_pos_usize`              |
-| `ops.rs`, l.[189](src/ops.rs#L189)                   | `list.values[0].len()`                 | [^10]                           |
-| `ops.rs`, l.[191](src/ops.rs#L191)                   | `list.values[0].len()`                 | [^11]                           |
-| `slice.rs`, l.[118](src/slice.rs#L118)               | `list.values.len() - 1`                | in `fwd_extract`                |
-| `iter/builder.rs`, l.[91](src/iter/builder.rs#L91)   | `list.values.len() - 1`                | in `islice_bounds`              |
-| `iter/builder.rs`, l.[118](src/iter/builder.rs#L118) | `list.maxes.len() - 1`                 | [^12]                           |
+| File              | Code                              | Note                                |
+| ----------------- | --------------------------------- | ----------------------------------- |
+| `list.rs`         | `Bisect::Empty => unreachable!()` | [^6]                                |
+| `bisect.rs`       | `Self::Empty => unreachable!()`   | [^7]                                |
+| `bisect.rs`       | `Self::MaxesLen(pos - 1)`         | [^8]                                |
+| `inner.rs`        | `self.maxes.len() - 1`            | [^12]                               |
+| `inner.rs`        | `self.maxes.len() - 1`            | [^25]                               |
+| `ops.rs`          | `list.chunks.len() - 1`           | in `Locate::into_loc`, `Last`       |
+| `ops.rs`          | `list.chunks.len() - 1`           | in `Locate::into_loc`, `InLastList` |
+| `inner.rs`        | `self.chunks.values().len() - 1`  | in `set_pos`                        |
+| `inner.rs`        | `self.chunks.values()[0].len()`   | in `set_pos_usize`                  |
+| `ops.rs`          | `list.chunks.values()[0].len()`   | [^10]                               |
+| `ops.rs`          | `list.chunks.values()[0].len()`   | [^11]                               |
+| `iter/builder.rs` | `self.chunks.values().len() - 1`  | in `islice_bounds`                  |
 
 [^6]: in `count`; reached only after `Bisect::AtLoc` on the left bound
 
-[^7]: in `Search::on_index`; reached only after `try_normalize`
+[^7]: in `Bisect::on_index`; reached only after `try_normalize`
 
-[^8]: in `push_val`; reached only from the `MaxesLen` branch
-
-[^9]: in `append`; reached only from the `MaxesLen` branch
+[^8]: in `Bisect::new`; guarded by the `is_empty` check above it
 
 [^10]: in `Locate::new`; guarded by `length >= 2`
 
 [^11]: in `Locate::new`; guarded by `length >= 2`
 
-[^12]: in `last_sublist`; guarded by `is_empty` in `irange_bounds`
+[^12]: in `last_chunk_loc`; called by `irange_bounds` (guarded by `is_empty`), `Bisect::get_bound` and `fwd_extract` (non-empty slice)
 
-[^25]: in `Loc::next_sorted`; only reached from `Medium` and `Small`, which require a non-empty list
+[^25]: in `InnerList::next_sorted`; only reached from `Medium` and `Small`, which require a non-empty list
 
 ### Witness `Bounds` (`start < stop <= len`)
 
 Built once by `try_normalize` (or, for slices, by `From<PySliceIndices> for Bounds`), then passed to the consumers. Encoding it removes the subtractions and ordering assumptions in them.
 
-| Location                                                            | Code                                                   | Note                          |
-| ------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
-| `ops.rs`, l.[75](src/ops.rs#L75)                                    | `indices.stop - indices.start`                         | in `ForwardSlice::new`        |
-| `ops.rs`, l.[50](src/ops.rs#L50)                                    | `debug_assert!(indices.stop <= length)`                | in `Slice::new`               |
-| `ops.rs`, l.[209](src/ops.rs#L209) to l.[211](src/ops.rs#L211)      | `index < bounds.start`                                 | [^13]                         |
-| `slice.rs`, l.[48](src/slice.rs#L48)                                | `ops::ForwardSlice::new(self.indices, self.ref_len)`   | in `extract_from`, `Backward` |
-| `slice.rs`, l.[108](src/slice.rs#L108)                              | `list.set_pos_usize(slf.start)?`                       | in `fwd_extract`              |
-| `slice.rs`, l.[123](src/slice.rs#L123)                              | `list.set_pos_usize(slf.stop)?`                        | in `fwd_extract`              |
-| `slice.rs`, l.[109](src/slice.rs#L109)                              | `Loc::with_idx(min.idx + (slf.stop - slf.start))`      | in `fwd_extract`              |
-| `slice.rs`, l.[164](src/slice.rs#L164)                              | `list.set_pos_usize(idx)`                              | in `del_all`                  |
-| `slice.rs`, l.[146](src/slice.rs#L146)                              | `reset_slice((0, self.start), self.ref_len)`           | [^14]                         |
-| `slice.rs`, l.[149](src/slice.rs#L149)                              | `reset_slice((self.stop, self.ref_len), self.ref_len)` | [^15]                         |
-| `bounds.rs`, l.[19](src/bounds.rs#L19) to l.[23](src/bounds.rs#L23) | `if i.step > 0 { .. } else { .. }`                     | [^27]                         |
-| `bounds.rs`, l.[54](src/bounds.rs#L54)                              | `Bounds::new(start, stop.cast_unsigned())`             | [^16]                         |
+| File              | Code                                                | Note                          |
+| ----------------- | --------------------------------------------------- | ----------------------------- |
+| `slice.rs`        | `self.indices.stop - self.indices.start`            | in `SliceIdxs::into_fwd`      |
+| `slice.rs`        | `debug_assert!(indices.stop <= ref_len)`            | in `Slice::try_new`           |
+| `search.rs`       | `index < bounds.start`                              | [^13]                         |
+| `slice.rs`        | `idxs.into_fwd()`                                   | in `extract_from`, `Backward` |
+| `slice.rs`        | `list.set_pos_usize(self.start)`                    | in `fwd_extract`              |
+| `slice.rs`        | `list.set_pos_usize(self.stop)`                     | in `fwd_extract`              |
+| `slice.rs`        | `Loc::with_idx(min.idx + (self.stop - self.start))` | in `fwd_extract`              |
+| `slice.rs`        | `list.set_pos_usize(idx)`                           | [^14]                         |
+| `slice.rs`        | `list.set_pos_usize(idx)`                           | in `get_all`                  |
+| `iter/builder.rs` | `self.set_pos_usize(bounds.start)`                  | in `islice_bounds`            |
+| `iter/builder.rs` | `self.set_pos_usize(bounds.stop)`                   | in `islice_bounds`            |
+| `bounds.rs`       | `if i.step > 0 { .. } else { .. }`                  | [^27]                         |
+| `bounds.rs`       | `Bounds::new(start, stop.cast_unsigned())`          | [^16]                         |
 
 [^13]: in `Placement::new`; ordering comparisons
 
-[^14]: in `delete_fwd_small`; empty cases handled by `NoOp`
-
-[^15]: in `delete_fwd_small`; empty cases handled by `NoOp`
+[^14]: in `del_all`; also relies on the decreasing order of the deleted indices
 
 [^16]: in `try_normalize`; this is where the witness is created for `index` and `islice`
 
-[^27]: in `From<PySliceIndices> for Bounds`; this is where the witness is created for slices, with the `start >= stop => NoOp` guard of `Slice::new` covering the empty case
+[^27]: in `From<PySliceIndices> for Bounds`; this is where the witness is created for slices, with the `start >= stop => NoOp` guard of `Slice::try_new` covering the empty case
 
 ### Witness `NonZeroIsize` (step)
 
-| Location                             | Code                                             | Note  |
-| ------------------------------------ | ------------------------------------------------ | ----- |
-| `ops.rs`, l.[53](src/ops.rs#L53)     | `Nb::Zero => unsafe { unreachable_unchecked() }` | [^21] |
-| `slice.rs`, l.[27](src/slice.rs#L27) | `let step = i.step.into();`                      | [^22] |
+| File       | Code                                                  | Note  |
+| ---------- | ----------------------------------------------------- | ----- |
+| `slice.rs` | `ops::Nb::Zero => unsafe { unreachable_unchecked() }` | [^21] |
+| `slice.rs` | `let step = i.step.into();`                           | [^22] |
 
-[^21]: in `Slice::new`; removing the variant removes the `unsafe`
+[^21]: in `Slice::try_new`; removing the variant removes the `unsafe`
 
-[^22]: in `SliceIdxs::new`; the place where the witness is created
+[^22]: in `Slice::try_new`; the place where the witness is created
 
 ### Witness `Split` (`MustSplit` guard)
 
-| Location                                   | Code                                   | Note  |
-| ------------------------------------------ | -------------------------------------- | ----- |
-| `traits.rs`, l.[65](src/traits.rs#L65)     | `self.keys_mut()[pos].split_off(load)` | [^23] |
-| `keylist.rs`, l.[126](src/keylist.rs#L126) | `self.values[pos].split_off(load)`     | [^24] |
+| File        | Code                                 | Note  |
+| ----------- | ------------------------------------ | ----- |
+| `chunks.rs` | `self.0[pos].split_off(load)`        | [^23] |
+| `chunks.rs` | `self.values.0[pos].split_off(load)` | [^24] |
 
-[^23]: in `expand`; guarded by `keys()[pos].len() > max_size()`
+[^23]: in `Chunks::split`, called by `expand`; guarded by `Expand::MustSplit` (`keys()[pos].len() > max_size()`)
 
-[^24]: in `split_values`; same guard, shared with `keys`
+[^24]: in `ChunksWithKeys::split`; same guard, shared with `keys`
 
 ### Delete path witness
 
-| Location                             | Code          | Note  |
-| ------------------------------------ | ------------- | ----- |
-| `inner.rs`, l.[78](src/inner.rs#L78) | `loc.pos - 1` | [^26] |
+| File        | Code          | Note  |
+| ----------- | ------------- | ----- |
+| `delete.rs` | `loc.pos - 1` | [^26] |
 
-[^26]: in `Values::remove_merge`; guarded by `Merge::IntoPrev`, which `SubListState::new` only picks when `pos > 0`
+[^26]: in `Merge::remove`; guarded by `Merge::IntoPrev`, which `delete::Strategy::new` only picks when `pos > 0`
 
 ## Other classified sites
 
@@ -348,36 +347,35 @@ Sites that are not statically encodable as above. They are kept here so the inve
 
 Depends on the structure (lockstep, Loc validity, sorted order), not on a type that could hold it.
 
-- `traits.rs`: `expand` (`keys_mut()[pos]`, inserts at `pos + 1`), `delete_many` (`maxes.remove(prev + 1)`).
-- `list.rs`: `append` (`keys_mut()[loc.pos].insert`), `count` (`len() - into_index`, `right.idx - left.idx`, sorted order), `delete` (`len -= 1`, `values[prev]`), `find` (`values.loc`).
-- `keylist.rs`: `append` (`values[pos]`, `loc_insert`), `delete` (`len -= 1`, `keys[prev]`, `keys.remove`), `split_values` (`values.insert`).
-- `inner.rs`: `Values::loc`, `loc_insert`, `loc_remove`, `loc_len`, `remove_merge` (`remove(pos)`, `remove(1)`, `self[pos - 1]`, `self[0]`), `remove_at`.
-- `ops.rs`: `Bisect::new` (`keys()[pos]`), `Expand::new` and `SubListState::new` (`keys()[pos]`), `ForwardSlice::new` (`8 * ...`).
+- `inner.rs`: `expand` (`keys()[pos]`, inserts at `pos + 1`), `delete` (`len -= 1`), `refresh_max` (`keys()[pos]`), `last_chunk_loc` (`keys()[pos].len()`), `InnerList::next_sorted` (`maxes[loc.pos + 1..last]`, `keys()[pos][low..]`).
+- `delete.rs`: `Strategy::new` (`keys()[pos]`), `Strategy::dispatch` (`maxes.remove(prev + 1)`, `keys()[prev]`), `Merge::remove` (`remove(loc.pos)`, `remove(1)`, `values[loc.pos - 1]`, `values[0]`).
+- `list.rs`: `count` (`len() - into_index`, `right.idx - left.idx`, sorted order), `find` (`chunks.get_at`).
+- `chunks.rs`: `Chunks::get_at`, `insert_in_chunk`, `remove_in_chunk`, `len_of_chunk`, `last_in_chunk`, `drain_from` (`idxs[0]`, `len() - idxs.len()`); `Chunk::insert_many` (see invariant 15), `remove` and `split_off` (see invariant 2).
+- `bisect.rs`: `Bisect::new` (`keys()[pos]`), `resolve` (`vec[mid]`).
+- `ops.rs`: `Expand::new` (`keys()[pos]`), `Locate::into_loc` (`keys()[pos].len() - 1`, `len + i`).
 - `bounds.rs`: `try_normalize` (`len().cast_signed()`).
 - `search.rs`: `found_in_keys`, `found_in_values`, `increment`.
 - `list_update.rs`: `Strategy::from_vec` (`4 * length`).
-- `sort/sorted.rs`: `ExtendKind::extend_into` (`Big`: `list.len = length`; `Small`: `keys()[loc.pos]`, `maxes[loc.pos]`, `len += 1`).
-- `sort/chunk.rs`: `Batch::extend_into` (`len += idxs.len()`, `chunk_by` runs are never empty, `keys()[last]`, `maxes[last]`), `Chunk::drain_into` (`run[0]`, `len() - run.len()`), `Loc::next_sorted` (`maxes[self.pos + 1..last]`, `keys()[pos][low..]`).
-- `sublist.rs`: `SubList::insert_many` (see invariant 15), `remove` and `split_off` (see invariant 2).
-- `bisect.rs`: `resolve` (`vec[mid]`).
+- `sort/collectors.rs`: `Chunked::chunk_lens` (`list.len = length`), `Batch::extend_into` (`len += idxs.len()`, `chunk_by` groups are never empty, `keys()[last]`), `Stream::extend_into` (`keys()[loc.pos]`, `maxes[loc.pos]`, `len += 1`).
 - `lengths.rs`: `delete_at`, `add_at`, `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
-- `slice.rs`: `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds), `get_all` (`cast_signed`).
-- `iter/builder.rs`: `last_sublist` (`keys()[pos].len()`).
+- `slice.rs`: `SliceIdxs::into_fwd` (`8 * ...`), `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds), `fwd_del_small` (`take(start)`, `skip(stop)`).
 - `iter/impls.rs`: `inner_next` (`+ 1`), `inner_next_back` (`at - 1`).
 - `iter/cursor.rs`: `load`, `new_pos`, `From<Loc> for u64` (packing).
 
 ### R: runtime (user data, external calls, cache state)
 
-- `traits.rs`: `expand` (`lengths` clear and `expand_at`), `reset` (`Load::try_from`, validated before `clear`).
-- `inner.rs`: `set_pos` (`last_len + index`, `index += len`), `set_pos_usize` (`index >= len`, `lengths.build`, `pos_at`).
-- `ops.rs`: `Bisect::new` (`is_empty`, `pos == len`), `SubListState::new` (`keys().len() > 1`, and the `Merge` from `pos` and the remaining length), `Locate::new` (`-last < i`).
+- `inner.rs`: `expand` (`lengths` clear and `expand_at`), `set_pos` (`last_len + index`, `index += len`), `try_set_pos_usize` (`index < len`), `set_pos_usize` (`lengths.build`, `pos_at`).
+- `traits.rs`: `reset` (`Load::try_from`, validated before `clear`).
+- `bisect.rs`: `Bisect::new` (`is_empty`, `pos == len`), `Bisect::on_index` (`MaxesLen`).
+- `delete.rs`: `Strategy::new` (`keys().len() > 1`, and the `Merge` from `pos` and the remaining length).
+- `ops.rs`: `Locate::new` (`-last < i`).
 - `bounds.rs`: `try_normalize` (user inputs), `Loc::into_index` (cache).
-- `search.rs`: `on_index` (`MaxesLen`), `index_by_val`, `index_by_key` (bisect and `Placement` results).
-- `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_vec_with_capacity` consumes the Python iterator), `Strategy::sorted` (`sorted_by_pykey(...)?`).
+- `search.rs`: `index_by_val`, `index_by_key` (bisect and `Placement` results).
+- `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sorted_by_pykey(...)?`).
 - `sort/keys.rs`: `KeyFn::call` (the key function can raise).
 - `sort/sorted.rs`: `SortedVec::from_iter` (`item?` on every item), `SortedVec::from_vec`.
 - `sort/strategy.rs`: `TryCmp::catch` (keeps the first comparison error, the result of the sort is then discarded).
-- `sort/chunk.rs`: `LocIdxs::locate` and `Loc::next_sorted` (`rich_compare_bool` and `bisect` call `__lt__`, which can raise).
+- `sort/collectors.rs`: `LocIdxs::locate` and `InnerList::next_sorted` (`rich_compare_bool` and `bisect` call `__lt__`, which can raise).
 - `set.rs`: `PySetDataRef::op_mut` (the Python set is mutated before the list is cleared and rebuilt).
 - `bisect.rs`: `resolve` (`func(...)?`, `__lt__`).
 - `lengths.rs`: `pos_at` (`index - len`, `inner.get(child)` ends the descent).
@@ -396,4 +394,4 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
   - `key_cast`, `long`, `float`, `latin` (`cast_unchecked` and unchecked reads, only valid once `KeysCheck` proved the types of every key);
   - `unsafe_object` (calls `tp_richcompare` directly);
 - `sort/strategy.rs`: `KeysCheck::check_key` (`cast_unchecked`), `Object::from` (`(*ty).tp_richcompare`).
-- `sublist.rs`: `SubList::insert_many` (`ptr::copy`, `ptr::write`, `set_len`), `SubList::last` (`unwrap_unchecked`, relies on invariant 2).
+- `chunks.rs`: `Chunk::insert_many` (`ptr::copy`, `ptr::write`, `set_len`), `Chunk::last` (`unwrap_unchecked`, relies on invariant 2).

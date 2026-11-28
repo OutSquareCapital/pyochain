@@ -3,10 +3,10 @@ use tap::{Conv, Pipe};
 
 use crate::{
     List,
+    bisect::Bisect,
     bounds::{Bounds, Loc, RawIrangeSpecs},
     chunks::Chunks,
     iter::IrangeBounds,
-    ops,
     search::Search,
     sort::Identity,
     traits::ListsMethods,
@@ -36,11 +36,11 @@ impl ListsMethods for List {
     }
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         match self.try_bisect_left(value)? {
-            ops::Bisect::Empty | ops::Bisect::MaxesLen(_) => Ok(0),
-            ops::Bisect::AtLoc(left) => match self.try_bisect_right(value)? {
-                ops::Bisect::Empty => unreachable!(),
-                ops::Bisect::MaxesLen(_) => Ok(self.len() - left.into_index(self)),
-                ops::Bisect::AtLoc(right) => {
+            Bisect::Empty | Bisect::MaxesLen(_) => Ok(0),
+            Bisect::AtLoc(left) => match self.try_bisect_right(value)? {
+                Bisect::Empty => unreachable!(),
+                Bisect::MaxesLen(_) => Ok(self.len() - left.into_index(self)),
+                Bisect::AtLoc(right) => {
                     if left.pos == right.pos {
                         Ok(right.idx - left.idx)
                     } else {
@@ -52,14 +52,21 @@ impl ListsMethods for List {
             },
         }
     }
-    fn index_inner(&mut self, value: &Bound<'_, PyAny>, indices: Bounds<usize>) -> PyResult<usize> {
-        Search::on_index(self, value, value)?.index_by_val(indices)
+    fn index_inner(
+        &mut self,
+        value: &Bound<'_, PyAny>,
+        indices: Bounds<usize>,
+    ) -> PyResult<Option<usize>> {
+        self.try_bisect_left(value)?
+            .on_index()
+            .and_then(|x| Search::new(self, x, value, value).index_by_val(indices))
+            .transpose()
     }
     #[inline]
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
         match self.try_bisect_left(value)? {
-            ops::Bisect::Empty | ops::Bisect::MaxesLen(_) => Ok(None),
-            ops::Bisect::AtLoc(loc) => match self.chunks.get_at(loc).bind(value.py()).eq(value) {
+            Bisect::Empty | Bisect::MaxesLen(_) => Ok(None),
+            Bisect::AtLoc(loc) => match self.chunks.get_at(loc).bind(value.py()).eq(value) {
                 Ok(true) => Ok(Some(loc)),
                 Ok(false) => Ok(None),
                 Err(err) => Err(err),

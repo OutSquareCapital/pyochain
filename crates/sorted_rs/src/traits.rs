@@ -1,6 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use crate::{
+    bisect,
     bounds::{Bounds, Loc, RawIrangeSpecs},
     chunks::ChunksMethods,
     errors,
@@ -8,7 +9,6 @@ use crate::{
     inner::InnerList,
     iter::{IrangeBounds, builder::RawRangeIdxs},
     list_update::IntoList,
-    ops,
     repeat::Repeated,
     reprs::PyRepr,
     sort::KeyFn,
@@ -18,7 +18,7 @@ use itertools::Itertools;
 use pyo3::prelude::*;
 use tap::prelude::*;
 
-pub type BisectRes = PyResult<ops::Bisect>;
+pub type BisectRes = PyResult<bisect::Bisect>;
 pub type ItemOf<L> = <<L as ListsMethods>::Chunks as ChunksMethods>::Item;
 pub trait ListsMethods:
     Deref<Target = InnerList<Self::Chunks>> + DerefMut + PyRepr + Sized + Send + Sync
@@ -35,7 +35,11 @@ pub trait ListsMethods:
     /// If the collection is sorted **by key**, *value* is first transformed by the *key* function before the bisect operation.
     fn bisect<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize>;
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>>;
-    fn index_inner(&mut self, value: &Bound<'_, PyAny>, indices: Bounds<usize>) -> PyResult<usize>;
+    fn index_inner(
+        &mut self,
+        value: &Bound<'_, PyAny>,
+        indices: Bounds<usize>,
+    ) -> PyResult<Option<usize>>;
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize>;
     #[inline]
@@ -74,8 +78,9 @@ pub trait ListsMethods:
     fn index(&mut self, value: &Bound<'_, PyAny>, (start, stop): RawRangeIdxs) -> PyResult<usize> {
         Bounds::new(start, stop)
             .try_normalize(self)
+            .and_then(|indices| self.index_inner(value, indices).transpose())
             .ok_or_else(|| errors::not_in_list(value))
-            .and_then(|indices| self.index_inner(value, indices))
+            .flatten()
     }
     fn remove(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         self.find(value)?

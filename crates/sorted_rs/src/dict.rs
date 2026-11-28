@@ -11,6 +11,7 @@ use tap::prelude::*;
 use crate::{
     List,
     chunks::ChunksMethods,
+    errors,
     list_update::IntoList,
     prelude::*,
     types::{Dict, Pair},
@@ -89,7 +90,10 @@ impl<T: ListsMethods> Dict<T> {
         py: Python<'py>,
         index: isize,
     ) -> PyResult<Pair<Bound<'py, PyAny>>> {
-        let key = self.list.get_item(py, index)?;
+        let key = self
+            .list
+            .get_item(py, index)
+            .ok_or_else(errors::out_of_range)?;
         self.get_item(&key).map(|value| (key, value))
     }
     pub fn setdefault<'py>(

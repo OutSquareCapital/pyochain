@@ -4,7 +4,6 @@ use crate::{
     chunks::ChunksMethods,
     inner::InnerList,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
-    ops,
     traits::ListsMethods,
     types::Pair,
 };
@@ -72,7 +71,7 @@ impl<C: ChunksMethods> InnerList<C> {
                 Some(BoundKind::Exclusive(m)) => self.get_bound::<false, false>(&m)?,
             };
             let max = match specs.stop {
-                None => Ok(self.last_sublist()),
+                None => Ok(self.last_chunk_loc()),
                 Some(BoundKind::Inclusive(m)) => self.get_bound::<false, true>(&m)?,
                 Some(BoundKind::Exclusive(m)) => self.get_bound::<true, true>(&m)?,
             };
@@ -88,36 +87,25 @@ impl<C: ChunksMethods> InnerList<C> {
         }
     }
     fn islice_bounds(&mut self, specs: Bounds<Option<isize>>) -> IterBounds {
-        let bounds = specs.try_normalize(self)?;
-        let min = self.set_pos_usize(bounds.start);
-        let max = if bounds.stop == self.len() {
-            let pos = self.chunks.values().len() - 1;
-            let idx = self.chunks.values()[pos].len();
-            Ok(Loc::new(pos, idx))
-        } else {
-            self.set_pos_usize(bounds.stop)
-        };
-        match (min, max) {
-            (Err(e), _) | (_, Err(e)) => Some(Err(e)),
-            (Ok(min), Ok(max)) => Some(Ok((min, max))),
-        }
+        specs.try_normalize(self).map(|bounds| {
+            let min = self.set_pos_usize(bounds.start);
+            let max = if bounds.stop == self.len() {
+                let pos = self.chunks.values().len() - 1;
+                let idx = self.chunks.values()[pos].len();
+                Loc::new(pos, idx)
+            } else {
+                self.set_pos_usize(bounds.stop)
+            };
+            Ok((min, max))
+        })
     }
     fn get_bound<const LEFT: bool, const MAX: bool>(
         &self,
         value: &Bound<'_, PyAny>,
     ) -> Option<PyResult<Loc>> {
-        match self.try_bisect::<LEFT>(value) {
-            Err(e) => Some(Err(e)),
-            Ok(ops::Bisect::MaxesLen(_)) if MAX => Some(Ok(self.last_sublist())),
-            Ok(ops::Bisect::Empty | ops::Bisect::MaxesLen(_)) => None,
-            Ok(ops::Bisect::AtLoc(loc)) => Some(Ok(loc)),
-        }
-    }
-    #[inline]
-    fn last_sublist(&self) -> Loc {
-        let pos = self.maxes.len() - 1;
-        let idx = self.chunks.keys()[pos].len();
-        Loc::new(pos, idx)
+        self.try_bisect::<LEFT>(value)
+            .map(|x| x.get_bound::<MAX>(self))
+            .transpose()
     }
 }
 pub type IrangeBounds<'py> = Bounds<Option<BoundKind<'py>>>;

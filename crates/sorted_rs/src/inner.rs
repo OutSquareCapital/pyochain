@@ -1,6 +1,15 @@
 use crate::{
-    bisect::bisect, bounds::Loc, chunks::ChunksMethods, delete, errors, item::Item,
-    lengths::Lengths, load::Load, maxes::Maxes, ops, traits::BisectRes, types::SeqOrAny,
+    bisect::{Bisect, bisect},
+    bounds::Loc,
+    chunks::ChunksMethods,
+    delete, errors,
+    item::Item,
+    lengths::Lengths,
+    load::Load,
+    maxes::Maxes,
+    ops,
+    traits::BisectRes,
+    types::SeqOrAny,
 };
 use derive_new::new;
 use pyo3::{BoundObject, basic::CompareOp, prelude::*, types::PyNotImplemented};
@@ -67,23 +76,23 @@ impl<C: ChunksMethods> InnerList<C> {
         self.inner_cmp(other, CompareOp::Ge)
     }
     pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        let loc = self.index_to_loc(index)?;
+        let loc = ops::Locate::new(self, index)
+            .into_loc(self)
+            .ok_or_else(errors::out_of_range)?;
         let val = self.chunks.values().get_at(loc).clone_ref(py);
         self.delete(py, loc);
         Ok(val.into_bound(py))
     }
     pub fn bisect_by_key<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        match self.try_bisect::<LEFT>(value)? {
-            ops::Bisect::Empty => Ok(0),
-            ops::Bisect::MaxesLen(_) => Ok(self.len()),
-            ops::Bisect::AtLoc(loc) => Ok(loc.into_index(self)),
-        }
+        self.try_bisect::<LEFT>(value)?.by_key(self).pipe(Ok)
     }
     pub(crate) fn del_item(&mut self, py: Python<'_>, index: isize) -> PyResult<()> {
         if self.is_empty() {
             Err(errors::out_of_range())
         } else {
-            self.set_pos(index).map(|loc| self.delete(py, loc))
+            self.set_pos(index)
+                .map(|loc| self.delete(py, loc))
+                .ok_or_else(errors::out_of_range)
         }
     }
     pub(crate) fn expand(&mut self, py: Python<'_>, pos: usize) {
@@ -100,18 +109,7 @@ impl<C: ChunksMethods> InnerList<C> {
         }
     }
     pub(super) fn append_item(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
-        match self.try_bisect_right(item.key())? {
-            ops::Bisect::Empty => {
-                self.maxes.push(item.key().clone().unbind());
-                self.chunks.push_new_chunk(item);
-            }
-            ops::Bisect::MaxesLen(pos) => {
-                self.maxes[pos] = item.key().clone().unbind();
-                self.chunks.push_in_chunk(pos, item);
-                self.expand(py, pos);
-            }
-            ops::Bisect::AtLoc(loc) => self.insert_in_chunk(py, loc, item),
-        }
+        self.try_bisect_right(item.key())?.append(py, self, item);
         self.len += 1;
         Ok(())
     }
@@ -124,66 +122,55 @@ impl<C: ChunksMethods> InnerList<C> {
         self.refresh_max(py, loc.pos);
     }
     #[inline]
-    pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {
-        self.maxes[pos] = self.chunks.keys()[pos].last().clone_ref(py);
+    pub(super) fn last_chunk_loc(&self) -> Loc {
+        let pos = self.maxes.len() - 1;
+        let idx = self.chunks.keys()[pos].len();
+        Loc::new(pos, idx)
     }
     #[inline]
-    fn index_to_loc(&mut self, index: isize) -> PyResult<Loc> {
-        match ops::Locate::new(self, index) {
-            ops::Locate::Empty => Err(errors::out_of_range()),
-            ops::Locate::Last => {
-                let pos = self.chunks.len() - 1;
-                let idx = self.chunks.keys()[pos].len() - 1_usize;
-                Ok(Loc::new(pos, idx))
-            }
-            ops::Locate::First => Ok(Loc::with_idx(0)),
-            ops::Locate::InFirstList(i) => Ok(Loc::with_idx(i)),
-            ops::Locate::InLastList(i) => {
-                let pos = self.chunks.len() - 1;
-                let idx = (self.chunks.values()[pos].len().cast_signed() + i).cast_unsigned();
-                Ok(Loc::new(pos, idx))
-            }
-            ops::Locate::InOtherList(i) => self.set_pos_usize(i),
-            ops::Locate::InOtherListNeg(i) => self.set_pos(i),
-        }
+    pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {
+        self.maxes[pos] = self.chunks.keys()[pos].last().clone_ref(py);
     }
     pub(super) fn get_item<'py>(
         &mut self,
         py: Python<'py>,
         index: isize,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        self.index_to_loc(index).map(|loc| {
-            self.chunks
-                .values()
-                .get_at(loc)
-                .clone_ref(py)
-                .into_bound(py)
-        })
+    ) -> Option<Bound<'py, PyAny>> {
+        let loc = ops::Locate::new(self, index).into_loc(self)?;
+        self.chunks
+            .values()
+            .get_at(loc)
+            .clone_ref(py)
+            .into_bound(py)
+            .pipe(Some)
     }
 
-    pub(super) fn set_pos(&mut self, mut index: isize) -> PyResult<Loc> {
+    pub(super) fn set_pos(&mut self, mut index: isize) -> Option<Loc> {
         if index.is_negative() {
             let pos = self.chunks.values().len() - 1;
             let last_len = self.chunks.values()[pos].len().cast_signed();
             if index >= -last_len {
                 let idx = (last_len + index).cast_unsigned();
-                return Ok(Loc::new(pos, idx));
+                return Some(Loc::new(pos, idx));
             }
             index += self.len.cast_signed();
             if index.is_negative() {
-                return Err(errors::out_of_range());
+                return None;
             }
         }
-        self.set_pos_usize(index.cast_unsigned())
+        self.try_set_pos_usize(index.cast_unsigned())
     }
-    pub(super) fn set_pos_usize(&mut self, index: usize) -> PyResult<Loc> {
-        if index >= self.len {
-            Err(errors::out_of_range())
-        } else if index < self.chunks.values()[0].len() {
-            Ok(Loc::with_idx(index))
+    pub(super) fn try_set_pos_usize(&mut self, index: usize) -> Option<Loc> {
+        (index < self.len()).then(|| self.set_pos_usize(index))
+    }
+    #[inline]
+    pub(super) fn set_pos_usize(&mut self, index: usize) -> Loc {
+        debug_assert!(index < self.len());
+        if index < self.chunks.values()[0].len() {
+            Loc::with_idx(index)
         } else {
             self.may_build();
-            Ok(self.lengths.pos_at(index))
+            self.lengths.pos_at(index)
         }
     }
     pub(super) fn may_build(&mut self) {
@@ -216,7 +203,7 @@ impl<C: ChunksMethods> InnerList<C> {
     }
     #[inline(always)]
     pub(super) fn try_bisect<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> BisectRes {
-        ops::Bisect::new::<LEFT, C>(self, value)
+        Bisect::new::<LEFT, C>(self, value)
     }
     #[inline(always)]
     pub(super) fn try_bisect_left(&self, value: &Bound<'_, PyAny>) -> BisectRes {
@@ -237,7 +224,7 @@ impl<C: ChunksMethods> InnerList<C> {
                     .iter()
                     .map(|a| a.bind(py))
                     .zip(seq.iter_py());
-                match (op, self.len == seq.len()?) {
+                match (op, self.len() == seq.len()?) {
                     (CompareOp::Eq, true) => it.try_all(|(a, b)| a.eq(b?)),
                     (CompareOp::Eq, false) => Ok(false),
                     (CompareOp::Ne, true) => it.try_any(|(a, b)| a.ne(b?)),

@@ -7,7 +7,6 @@ use crate::{
     KeyList,
     bounds::{Bounds, Loc},
     chunks::ChunksMethods,
-    errors, ops,
     traits::ListsMethods,
 };
 type PyVal<'py> = Bound<'py, PyAny>;
@@ -53,59 +52,53 @@ where
         }
         false
     }
-    fn not_in_list(&self) -> PyErr {
-        errors::not_in_list(self.value)
-    }
 }
-impl<'a, 'py, T> Search<'a, 'py, &'a mut T>
+impl<'a, T> Search<'a, '_, &'a mut T>
 where
     T: ListsMethods,
 {
-    pub fn on_index(list: &'a mut T, value: &'a PyVal<'py>, key: &'a PyVal<'py>) -> PyResult<Self> {
-        match list.try_bisect_left(key)? {
-            ops::Bisect::Empty => unreachable!(),
-            ops::Bisect::MaxesLen(_) => Err(errors::not_in_list(value)),
-            ops::Bisect::AtLoc(loc) => Ok(Search::new(list, loc, value, key)),
-        }
-    }
-    pub fn index_by_val(self, bounds: Bounds<usize>) -> PyResult<usize> {
+    pub fn index_by_val(self, bounds: Bounds<usize>) -> Option<PyResult<usize>> {
         match self.found_in_values() {
-            Ok(true) => match ops::Placement::new(bounds, self.loc.into_index(self.list)) {
-                ops::Placement::Within(index) => Ok(index),
-                ops::Placement::After => Err(self.not_in_list()),
-                ops::Placement::Before => {
-                    if bounds.start < self.list.bisect_by_key::<false>(self.value)? {
-                        Ok(bounds.start)
-                    } else {
-                        Err(self.not_in_list())
+            Ok(true) => match Placement::new(bounds, self.loc.into_index(self.list)) {
+                Placement::Within(index) => Some(Ok(index)),
+                Placement::After => None,
+                Placement::Before => {
+                    match self
+                        .list
+                        .bisect_by_key::<false>(self.value)
+                        .map(|pos| bounds.start < pos)
+                    {
+                        Ok(true) => Some(Ok(bounds.start)),
+                        Ok(false) => None,
+                        Err(e) => Some(Err(e)),
                     }
                 }
             },
-            Ok(false) => Err(self.not_in_list()),
-            Err(e) => Err(e),
+            Ok(false) => None,
+            Err(e) => Some(Err(e)),
         }
     }
-    pub fn index_by_key(mut self, bounds: Bounds<usize>) -> PyResult<usize> {
+    pub fn index_by_key(mut self, bounds: Bounds<usize>) -> Option<PyResult<usize>> {
         loop {
             match self.found_in_keys() {
-                Err(e) => return Err(e),
-                Ok(false) => return Err(self.not_in_list()),
+                Err(e) => return Some(Err(e)),
+                Ok(false) => return None,
                 Ok(true) => match self.found_in_values() {
-                    Ok(true) => match ops::Placement::new(bounds, self.loc.into_index(self.list)) {
-                        ops::Placement::Within(index) => return Ok(index),
-                        ops::Placement::After => return Err(self.not_in_list()),
-                        ops::Placement::Before => {
+                    Ok(true) => match Placement::new(bounds, self.loc.into_index(self.list)) {
+                        Placement::Within(index) => return Some(Ok(index)),
+                        Placement::After => return None,
+                        Placement::Before => {
                             if self.increment() {
-                                return Err(self.not_in_list());
+                                return None;
                             }
                         }
                     },
                     Ok(false) => {
                         if self.increment() {
-                            return Err(self.not_in_list());
+                            return None;
                         }
                     }
-                    Err(e) => return Err(e),
+                    Err(e) => return Some(Err(e)),
                 },
             }
         }
@@ -140,6 +133,24 @@ where
             if self.increment() {
                 return Ok(None);
             }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Placement {
+    Before,
+    Within(usize),
+    After,
+}
+impl Placement {
+    pub const fn new(bounds: Bounds<usize>, index: usize) -> Self {
+        if index < bounds.start {
+            Self::Before
+        } else if index < bounds.stop {
+            Self::Within(index)
+        } else {
+            Self::After
         }
     }
 }

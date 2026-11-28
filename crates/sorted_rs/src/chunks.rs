@@ -178,7 +178,7 @@ impl Chunks {
     pub(super) fn iter(&self) -> impl DoubleEndedIterator<Item = &Py<PyAny>> + Clone {
         self.0.iter().flatten()
     }
-    pub(super) fn iter_chunks(&self) -> impl DoubleEndedIterator<Item = &Chunk> {
+    pub(super) fn iter_chunks(&self) -> impl DoubleEndedIterator<Item = &Chunk> + Clone {
         self.0.iter()
     }
     pub(super) fn get_at(&self, loc: Loc) -> &Py<PyAny> {

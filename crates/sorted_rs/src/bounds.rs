@@ -24,13 +24,6 @@ impl From<PySliceIndices> for Bounds<usize> {
         .into()
     }
 }
-impl IntoIterator for Bounds<usize> {
-    type Item = usize;
-    type IntoIter = std::ops::Range<usize>;
-    fn into_iter(self) -> Self::IntoIter {
-        self.start..self.stop
-    }
-}
 impl Bounds<Option<isize>> {
     #[must_use]
     pub fn try_normalize<C: ChunksMethods>(self, list: &InnerList<C>) -> Option<Bounds<usize>> {

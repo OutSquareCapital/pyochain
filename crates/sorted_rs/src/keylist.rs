@@ -1,9 +1,9 @@
 use crate::{
     KeyList,
+    bisect::Bisect,
     bounds::{Bounds, Loc, RawIrangeSpecs},
     chunks::ChunksWithKeys,
     iter::IrangeBounds,
-    ops,
     search::Search,
     sort::WithKey,
     traits::ListsMethods,
@@ -43,19 +43,26 @@ impl ListsMethods for KeyList {
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         let key = self.call_fn(value)?;
         match self.try_bisect_left(&key)? {
-            ops::Bisect::Empty | ops::Bisect::MaxesLen(_) => Ok(0),
-            ops::Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).count(),
+            Bisect::Empty | Bisect::MaxesLen(_) => Ok(0),
+            Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).count(),
         }
     }
-    fn index_inner(&mut self, value: &Bound<'_, PyAny>, indices: Bounds<usize>) -> PyResult<usize> {
+    fn index_inner(
+        &mut self,
+        value: &Bound<'_, PyAny>,
+        indices: Bounds<usize>,
+    ) -> PyResult<Option<usize>> {
         let key = self.call_fn(value)?;
-        Search::on_index(self, value, &key)?.index_by_key(indices)
+        self.try_bisect_left(&key)?
+            .on_index()
+            .and_then(|loc| Search::new(self, loc, value, &key).index_by_key(indices))
+            .transpose()
     }
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
         let key = self.call_fn(value)?;
         match self.try_bisect_left(&key)? {
-            ops::Bisect::Empty | ops::Bisect::MaxesLen(_) => Ok(None),
-            ops::Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).find(),
+            Bisect::Empty | Bisect::MaxesLen(_) => Ok(None),
+            Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).find(),
         }
     }
 }
