@@ -19,7 +19,7 @@ impl<'py> Index<'py> {
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, list.len())?
                 .extract_from(py, list)
-                .iter()
+                .into_iter()
                 .collect_bound(py)
                 .map(Either::Left),
             Either::Right(index) => list
@@ -36,7 +36,7 @@ impl<'py> Index<'py> {
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, mapping.len())?
                 .extract_from(py, &mut mapping.list)
-                .iter()
+                .into_iter()
                 .map(|key| dict.get_item(key))
                 .try_collect_bound(py)
                 .map(Either::Left),
@@ -58,8 +58,11 @@ impl<'py> Index<'py> {
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, mapping.len())?
                 .extract_from(py, &mut mapping.list)
-                .iter()
-                .map(|key| tuple!(key.bind(py), &dict.get_item(key)?))
+                .into_iter()
+                .map(|key| {
+                    let value = dict.get_item(&key)?;
+                    tuple!(key.bind(py), &value)
+                })
                 .try_collect_bound(py)
                 .map(Either::Left),
             Either::Right(int) => {
@@ -89,7 +92,7 @@ impl<'py> Index<'py> {
                 let slice = Slice::try_new(&pyslice, set.len())?;
                 let values = slice
                     .extract_from(py, &mut set.list)
-                    .iter()
+                    .into_iter()
                     .collect_bound::<PySet>(py)?;
                 set.data.bind(py).difference_update((values,))?;
                 slice.delete_from(py, &mut set.list);
