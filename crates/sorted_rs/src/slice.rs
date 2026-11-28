@@ -1,8 +1,8 @@
 use std::hint::unreachable_unchecked;
 
 use derive_more::{Constructor, Deref};
-use either::Either;
 use pyo3::{prelude::*, types::PySlice};
+use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
 use crate::{
@@ -102,20 +102,17 @@ impl SliceIdxs {
         py: Python<'_>,
         list: &mut T,
     ) {
+        // .filter change the size hint and this has a pretty big impact on performance, pre-allocating solves it.
+        let capacity = self.ref_len - (self.stop - self.start);
         list.chunks
             .keys()
             .iter_chunks()
             .enumerate()
             .flat_map(|(pos, chunk)| (0..chunk.len()).map(move |idx| Loc::new(pos, idx)))
-            .pipe(|locs| {
-                if NEED_ADJUST {
-                    Either::Left(locs.clone().take(self.start).chain(locs.skip(self.stop)))
-                } else {
-                    Either::Right(locs.take(self.start))
-                }
-            })
-            .map(|loc| list.chunks.loc_item(loc).owned(py))
-            .collect::<Vec<_>>()
+            .enumerate()
+            .filter(|&(i, _)| i < self.start || (NEED_ADJUST && i >= self.stop))
+            .map(|(_, loc)| list.chunks.loc_item(loc).owned(py))
+            .collect_with_capacity::<Vec<_>>(capacity)
             .tap(|_| list.clear())
             .into_iter()
             .into_chunked()
