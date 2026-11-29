@@ -5,11 +5,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Final
 
 import pytest
-from _pytest.mark import ParameterSet
 
 from benchmarks._utils import SIZE_PARAMS
 from pyochain import Iter, Range, Seq
-from pyochain.abc import PyoIterator
 
 from ._utils import (
     LST_PARAMS,
@@ -24,7 +22,9 @@ from ._utils import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from pyochain.abc import PyoIterable
+    from _pytest.mark import ParameterSet
+
+    from pyochain.abc import PyoIterable, PyoIterator
 
     from .._utils import BenchFixture
 

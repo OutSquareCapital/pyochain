@@ -57,8 +57,8 @@ impl Slice {
         match self {
             Self::NoOp => {}
             Self::Forward(F::Full) => list.clear(),
-            Self::Forward(F::SmallToAdjust(idxs)) => idxs.fwd_del_small::<_, true>(py, list),
-            Self::Forward(F::Small(idxs)) => idxs.fwd_del_small::<_, false>(py, list),
+            Self::Forward(F::LargePartial(idxs)) => idxs.fwd_del_large::<_, true>(py, list),
+            Self::Forward(F::LargeToEnd(idxs)) => idxs.fwd_del_large::<_, false>(py, list),
             Self::Backward(idxs) | Self::Forward(F::ToEnd(idxs) | F::Partial(idxs)) => {
                 idxs.into_iter().rev().del_all(list, py);
             }
@@ -91,13 +91,13 @@ impl SliceIdxs {
         let is_small = self.ref_len <= 8 * (self.indices.stop - self.indices.start);
         match (to_end, is_small) {
             (true, _) if self.indices.start == 0 => Forward::Full,
-            (true, true) => Forward::Small(self),
+            (true, true) => Forward::LargeToEnd(self),
             (true, false) => Forward::ToEnd(self),
-            (false, true) => Forward::SmallToAdjust(self),
+            (false, true) => Forward::LargePartial(self),
             (false, false) => Forward::Partial(self),
         }
     }
-    fn fwd_del_small<T: ListsMethods, const NEED_ADJUST: bool>(
+    fn fwd_del_large<T: ListsMethods, const NEED_ADJUST: bool>(
         &self,
         py: Python<'_>,
         list: &mut T,
@@ -155,15 +155,15 @@ pub(super) enum Forward {
     Full,
     Partial(SliceIdxs),
     ToEnd(SliceIdxs),
-    Small(SliceIdxs),
-    SmallToAdjust(SliceIdxs),
+    LargeToEnd(SliceIdxs),
+    LargePartial(SliceIdxs),
 }
 impl Forward {
     fn extract(self, py: Python<'_>, list: &mut impl ListsMethods) -> VecPy {
         match self {
             Self::Full => list.chunks.values().iter_owned(py).collect::<Vec<_>>(),
-            Self::Partial(idxs) | Self::SmallToAdjust(idxs) => idxs.fwd_extract::<false>(py, list),
-            Self::ToEnd(idxs) | Self::Small(idxs) => idxs.fwd_extract::<true>(py, list),
+            Self::Partial(idxs) | Self::LargePartial(idxs) => idxs.fwd_extract::<false>(py, list),
+            Self::ToEnd(idxs) | Self::LargeToEnd(idxs) => idxs.fwd_extract::<true>(py, list),
         }
     }
 }
