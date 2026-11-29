@@ -33,9 +33,9 @@ Reading:
 
 Deleting:
 
-- `fwd_del_small` (`Small` and `SmallToAdjust`) clones the kept items, clears the list and rebuilds the chunks with `Chunked`, without any Python call. Moving the items out of the chunks instead of cloning them would avoid an incref and a decref per kept item.
+- `fwd_del_large` (`LargeToEnd` and `LargePartial`) clones the kept items, clears the list and rebuilds the chunks with `Chunked`, without any Python call. Moving the items out of the chunks instead of cloning them would avoid an incref and a decref per kept item.
 - `del sl[a:b]` on the other contiguous kinds (`ToEnd`, `Partial`, `Backward`) deletes item by item, and each merge of chunks resets `lengths`, which is rebuilt for the next one.
-- Every contiguous kind could share one algorithm: cut the two boundary chunks, drop the chunks in between at once, keep the others untouched, then merge a boundary chunk below `min_size` with a neighbor. It would also make `Small`/`SmallToAdjust` and their `8 *` threshold useless, since extraction already treats them like `ToEnd`/`Partial`.
+- Every contiguous kind could share one algorithm: cut the two boundary chunks, drop the chunks in between at once, keep the others untouched, then merge a boundary chunk below `min_size` with a neighbor. It would also make `LargeToEnd`/`LargePartial` and their `8 *` threshold useless, since extraction already treats them like `ToEnd`/`Partial`.
 
 With a step, reading and deleting:
 
@@ -165,7 +165,7 @@ Notation:
 #### 6. Chunk size bounds
 
 - Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`delete::Strategy::new`). `Chunked` (used by `Big`, `Repeated` and `fwd_del_small`) builds chunks of exactly `load` items, except the last.
+- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`delete::Strategy::new`). `Chunked` (used by `Big`, `Repeated` and `fwd_del_large`) builds chunks of exactly `load` items, except the last.
 - `load` is validated by `Load` ([`load.rs`](src/load.rs)).
 - Checked in `debug.rs`: yes.
 
@@ -222,7 +222,7 @@ Notation:
 - Invariant: the items of a `SortedVec` are in non-decreasing order of their key, and `InnerList::next_sorted` is only called on a non-empty list.
 - Established by: `SortedVec::from_iter` and `SortedVec::from_vec` (sort), and `IntoList::extend_into`, which only picks `Medium` and `Small` when the list isn't empty.
 - Relied on by: `InnerList::next_sorted` (compares from the previous location, never goes back), `LocIdxs::locate`, `Stream::extend_into`.
-- `fwd_del_small` feeds `Chunked` directly with items taken from the list itself, which are already in order: no `SortedVec` needed.
+- `fwd_del_large` feeds `Chunked` directly with items taken from the list itself, which are already in order: no `SortedVec` needed.
 
 #### 15. Batch application
 
@@ -358,7 +358,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `list_update.rs`: `Strategy::from_vec` (`4 * length`).
 - `sort/collectors.rs`: `Chunked::chunk_lens` (`list.len = length`), `Batch::extend_into` (`len += idxs.len()`, `chunk_by` groups are never empty, `keys()[last]`), `Stream::extend_into` (`keys()[loc.pos]`, `maxes[loc.pos]`, `len += 1`).
 - `lengths.rs`: `delete_at`, `add_at`, `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
-- `slice.rs`: `SliceIdxs::into_fwd` (`8 * ...`), `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds), `fwd_del_small` (`take(start)`, `skip(stop)`).
+- `slice.rs`: `SliceIdxs::into_fwd` (`8 * ...`), `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds), `fwd_del_large` (`i < start`, `i >= stop` and the `capacity` subtraction).
 - `iter/impls.rs`: `inner_next` (`+ 1`), `inner_next_back` (`at - 1`).
 - `iter/cursor.rs`: `load`, `new_pos`, `From<Loc> for u64` (packing).
 

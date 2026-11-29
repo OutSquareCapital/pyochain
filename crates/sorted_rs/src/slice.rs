@@ -88,8 +88,8 @@ impl SliceIdxs {
     }
     const fn into_fwd(self) -> Forward {
         let to_end = self.indices.stop == self.ref_len;
-        let is_small = self.ref_len <= 8 * (self.indices.stop - self.indices.start);
-        match (to_end, is_small) {
+        let is_large = self.ref_len <= 8 * (self.indices.stop - self.indices.start);
+        match (to_end, is_large) {
             (true, _) if self.indices.start == 0 => Forward::Full,
             (true, true) => Forward::LargeToEnd(self),
             (true, false) => Forward::ToEnd(self),
