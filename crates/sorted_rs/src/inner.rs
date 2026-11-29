@@ -90,7 +90,7 @@ impl<C: ChunksMethods> InnerList<C> {
         if self.is_empty() {
             Err(errors::out_of_range())
         } else {
-            self.set_pos(index)
+            self.get_pos(index)
                 .map(|loc| self.delete(py, loc))
                 .ok_or_else(errors::out_of_range)
         }
@@ -145,7 +145,7 @@ impl<C: ChunksMethods> InnerList<C> {
             .pipe(Some)
     }
 
-    pub(super) fn set_pos(&mut self, mut index: isize) -> Option<Loc> {
+    pub(super) fn get_pos(&mut self, mut index: isize) -> Option<Loc> {
         if index.is_negative() {
             let pos = self.chunks.values().len() - 1;
             let last_len = self.chunks.values()[pos].len().cast_signed();
@@ -158,13 +158,13 @@ impl<C: ChunksMethods> InnerList<C> {
                 return None;
             }
         }
-        self.try_set_pos_usize(index.cast_unsigned())
+        self.try_get_pos_usize(index.cast_unsigned())
     }
-    pub(super) fn try_set_pos_usize(&mut self, index: usize) -> Option<Loc> {
-        (index < self.len()).then(|| self.set_pos_usize(index))
+    pub(super) fn try_get_pos_usize(&mut self, index: usize) -> Option<Loc> {
+        (index < self.len()).then(|| self.get_pos_usize(index))
     }
     #[inline]
-    pub(super) fn set_pos_usize(&mut self, index: usize) -> Loc {
+    pub(super) fn get_pos_usize(&mut self, index: usize) -> Loc {
         debug_assert!(index < self.len());
         if index < self.chunks.values()[0].len() {
             Loc::with_idx(index)

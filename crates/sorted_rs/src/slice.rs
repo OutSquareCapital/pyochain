@@ -123,18 +123,18 @@ impl SliceIdxs {
         py: Python<'_>,
         list: &mut impl ListsMethods,
     ) -> VecPy {
-        let min = list.set_pos_usize(self.start);
-        let mut max = Loc::with_idx(min.idx + (self.stop - self.start));
+        let min = list.get_pos_usize(self.start);
+        let idx = min.idx + (self.stop - self.start);
         let start_list = &list.chunks.values()[min.pos];
-        match (start_list.len() >= max.idx, TO_END) {
+        match (start_list.len() >= idx, TO_END) {
             // Small slice optimization: start index and stop index are within the start list.
-            (true, _) => start_list[min.idx..max.idx]
+            (true, _) => start_list[min.idx..idx]
                 .iter()
                 .map(|x| x.clone_ref(py))
                 .collect(),
             (false, true) => get_slice(py, list.chunks.values(), min, list.last_chunk_loc()),
             (false, false) => {
-                max = list.set_pos_usize(self.stop);
+                let max = list.get_pos_usize(self.stop);
                 get_slice(py, list.chunks.values(), min, max)
             }
         }
@@ -177,13 +177,13 @@ pub(super) struct SliceIdxsWithStep {
 trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
     fn del_all<L: ListsMethods>(self, list: &mut L, py: Python<'_>) {
         self.for_each(|idx| {
-            let loc = list.set_pos_usize(idx);
+            let loc = list.get_pos_usize(idx);
             list.delete(py, loc);
         });
     }
     fn get_all<C: ChunksMethods>(self, list: &mut InnerList<C>, py: Python<'_>) -> VecPy {
         self.map(|idx| {
-            let loc = list.set_pos_usize(idx);
+            let loc = list.get_pos_usize(idx);
             list.chunks.values().get_at(loc).clone_ref(py)
         })
         .collect()

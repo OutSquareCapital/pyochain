@@ -88,13 +88,13 @@ impl<C: ChunksMethods> InnerList<C> {
     }
     fn islice_bounds(&mut self, specs: Bounds<Option<isize>>) -> IterBounds {
         specs.try_normalize(self).map(|bounds| {
-            let min = self.set_pos_usize(bounds.start);
+            let min = self.get_pos_usize(bounds.start);
             let max = if bounds.stop == self.len() {
                 let pos = self.chunks.values().len() - 1;
                 let idx = self.chunks.values()[pos].len();
                 Loc::new(pos, idx)
             } else {
-                self.set_pos_usize(bounds.stop)
+                self.get_pos_usize(bounds.stop)
             };
             Ok((min, max))
         })

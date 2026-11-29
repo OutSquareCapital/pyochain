@@ -95,8 +95,8 @@ impl Locate {
                 let idx = (list.chunks.values()[pos].len().cast_signed() + i).cast_unsigned();
                 Some(Loc::new(pos, idx))
             }
-            Self::InOtherList(i) => list.try_set_pos_usize(i),
-            Self::InOtherListNeg(i) => list.set_pos(i),
+            Self::InOtherList(i) => list.try_get_pos_usize(i),
+            Self::InOtherListNeg(i) => list.get_pos(i),
         }
     }
 }
