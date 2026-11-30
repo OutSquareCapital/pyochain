@@ -45,6 +45,7 @@ SLICES: Final[Seq[object]] = Iter[tuple[SliceFn, str]](
     (lambda n: slice(n // 2 + n // 16, n // 2, -1), "backward"),
     (lambda _: slice(None, None, 10), "step"),
     (lambda _: slice(None, None, -10), "backward_step"),
+    (lambda n: slice(None, None, n // 4), "huge_step"),
 ).pipe(into_inputs)
 """One slice per path of `ops::Slice` and `ForwardSlice`, built from the size of the collection."""
 NUM: Final[int] = 3
