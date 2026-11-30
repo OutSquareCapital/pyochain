@@ -163,7 +163,7 @@ impl Set {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.bind(py)
             .into_iter()
-            .collect_bound::<PyTuple>(py)?
+            .collect_pytuple(py)?
             .as_any()
             .pipe(Self::get_repr)
     }

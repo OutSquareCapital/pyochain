@@ -14,12 +14,11 @@ where
 
     fn try_from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>>;
 }
-pub trait FromBoundIterator<'py, I>: Sized
-where
-    I: IntoIterator,
-    I::Item: IntoPyObject<'py>,
-{
-    fn from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>>;
+pub trait FromBoundIterator<'py, T: IntoPyObject<'py>>: Sized {
+    fn from_iter_bound<I: IntoIterator<Item = T>>(
+        iter: I,
+        py: Python<'py>,
+    ) -> PyResult<Bound<'py, Self>>;
 }
 /// Mirror of std `Iterator::collect`, but for `PyO3` Python collection types.
 pub trait CollectBoundIterator<'py>: Iterator + Sized {
@@ -27,7 +26,7 @@ pub trait CollectBoundIterator<'py>: Iterator + Sized {
     fn collect_bound<B>(self, py: Python<'py>) -> PyResult<Bound<'py, B>>
     where
         Self::Item: IntoPyObject<'py>,
-        B: FromBoundIterator<'py, Self>,
+        B: FromBoundIterator<'py, Self::Item>,
     {
         B::from_iter_bound(self, py)
     }
@@ -42,26 +41,14 @@ pub trait CollectBoundIterator<'py>: Iterator + Sized {
     }
 }
 impl<I> CollectBoundIterator<'_> for I where I: Iterator {}
-impl<'py, T, I> FromBoundIterator<'py, I> for PyTuple
-where
-    T: IntoPyObject<'py>,
-    I: IntoIterator<Item = T>,
-    I::IntoIter: ExactSizeIterator<Item = T>,
-{
-    #[inline(always)]
-    fn from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        PyTuple::new(py, iter)
-    }
-}
 macro_rules! impl_from_bound_iterator {
     ($target:ty) => {
-        impl<'py, I> FromBoundIterator<'py, I> for $target
-        where
-            I: IntoIterator,
-            I::Item: IntoPyObject<'py>,
-        {
+        impl<'py, T: IntoPyObject<'py>> FromBoundIterator<'py, T> for $target {
             #[inline(always)]
-            fn from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
+            fn from_iter_bound<I>(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>>
+            where
+                I: IntoIterator<Item = T>,
+            {
                 Self::new(py, iter)
             }
         }
@@ -70,13 +57,12 @@ macro_rules! impl_from_bound_iterator {
 
 impl_from_bound_iterator!(PyList);
 impl_from_bound_iterator!(PySet);
-impl<'py, I> FromBoundIterator<'py, I> for PyFrozenSet
-where
-    I: IntoIterator,
-    I::Item: IntoPyObject<'py>,
-{
+impl<'py, T: IntoPyObject<'py>> FromBoundIterator<'py, T> for PyFrozenSet {
     #[inline(always)]
-    fn from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
+    fn from_iter_bound<I>(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>>
+    where
+        I: IntoIterator<Item = T>,
+    {
         let mut builder = PyFrozenSetBuilder::new(py)?;
         iter.into_iter()
             .try_for_each(|item| builder.add(item))
@@ -87,14 +73,16 @@ where
 /// Duplicate keys keep their first position and the last value, like `dict(pairs)` in Python.
 ///
 /// Items are inserted one by one with `PyDict_SetItem`.
-impl<'py, K, V, I> FromBoundIterator<'py, I> for PyDict
+impl<'py, K, V> FromBoundIterator<'py, (K, V)> for PyDict
 where
     K: IntoPyObject<'py>,
     V: IntoPyObject<'py>,
-    I: IntoIterator<Item = (K, V)>,
 {
     #[inline(always)]
-    fn from_iter_bound(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
+    fn from_iter_bound<I>(iter: I, py: Python<'py>) -> PyResult<Bound<'py, Self>>
+    where
+        I: IntoIterator<Item = (K, V)>,
+    {
         let dict = PyDict::new(py);
         iter.into_iter()
             .try_for_each(|(key, value)| dict.set_item(key, value))
@@ -222,3 +210,13 @@ where
         Ok(tup)
     }
 }
+/// Mirror of `collect` for `PyTuple`, which needs the exact length up front.
+pub trait CollectPyTuple<'py>: ExactSizeIterator + Sized {
+    fn collect_pytuple(self, py: Python<'py>) -> PyResult<Bound<'py, PyTuple>>
+    where
+        Self::Item: IntoPyObject<'py>,
+    {
+        PyTuple::new(py, self)
+    }
+}
+impl<I: ExactSizeIterator> CollectPyTuple<'_> for I {}

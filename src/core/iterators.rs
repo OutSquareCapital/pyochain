@@ -236,7 +236,7 @@ pub mod window {
         fn as_tuple<'py>(&self, py: Python<'py>, item: Py<PyAny>) -> PyResult<Bound<'py, PyTuple>> {
             let mut vec = self.get_vec();
             move_window(&mut vec, item);
-            vec.iter().collect_bound::<PyTuple>(py)
+            vec.iter().collect_pytuple(py)
         }
         #[inline]
         fn next<'py>(&self, py: Python<'py>) -> Option<PyResult<Bound<'py, PyAny>>> {
@@ -718,7 +718,7 @@ impl ZipLongest {
                 unsafe { item.cast_into_unchecked::<PyTuple>() }
                     .into_iter()
                     .map(PyochainOption::dispatch)
-                    .collect_bound(py)
+                    .collect_pytuple(py)
                     .map(Some)
             }
         }

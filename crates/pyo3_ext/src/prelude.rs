@@ -5,7 +5,9 @@ pub use super::ext_methods::{
     PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods, PySequenceExtMethods,
     PySetExtMethods, PySetExtMethodsMut,
 };
-pub use super::iter::{CollectBoundIterator, FromBoundIterator, TryFromBoundIterator};
+pub use super::iter::{
+    CollectBoundIterator, CollectPyTuple, FromBoundIterator, TryFromBoundIterator,
+};
 pub use super::pyany::PyAnyExtMethods;
 pub use super::types::{
     ItemsViewMethods, PyDequeMethods, PyFrozenClass, PyMutableSequenceMethods, PyMutableSetMethods,

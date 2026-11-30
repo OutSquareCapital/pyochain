@@ -223,7 +223,7 @@ where
                     Some(other) => other.as_ref().read().get_set(py).into_any(),
                     None => other,
                 })
-                .collect_bound(py)
+                .collect_pytuple(py)
                 .expect("The chain tuple.iter().map().collect(tuple) should never fail, since the length isn't affected")
                 .pipe(Self::Tuple),
         }
