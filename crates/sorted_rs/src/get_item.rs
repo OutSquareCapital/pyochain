@@ -17,7 +17,7 @@ impl<'py> Index<'py> {
     pub fn get_from_list<T: ListsMethods>(self, list: &mut T) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
         match self.0 {
-            Either::Left(slice) => Slice::try_new(&slice, list.len())?
+            Either::Left(slice) => Slice::try_new(&slice, list)?
                 .extract_from(py, list)
                 .into_iter()
                 .collect_bound(py)
@@ -34,7 +34,7 @@ impl<'py> Index<'py> {
         let mut mapping = view.mapping_mut();
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
-            Either::Left(slice) => Slice::try_new(&slice, mapping.len())?
+            Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
                 .extract_from(py, &mut mapping.list)
                 .into_iter()
                 .map(|key| dict.get_item(key))
@@ -56,7 +56,7 @@ impl<'py> Index<'py> {
         let mut mapping = view.mapping_mut();
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
-            Either::Left(slice) => Slice::try_new(&slice, mapping.len())?
+            Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
                 .extract_from(py, &mut mapping.list)
                 .into_iter()
                 .map(|key| {
@@ -79,7 +79,7 @@ impl<'py> Index<'py> {
     pub fn del_from_list<T: ListsMethods>(self, list: &mut T) -> PyResult<()> {
         let py = self.0.py();
         match self.0 {
-            Either::Left(slice) => Slice::try_new(&slice, list.len())?.delete_from(py, list),
+            Either::Left(slice) => Slice::try_new(&slice, list)?.delete_from(py, list),
             Either::Right(index) => list.del_item(py, index)?,
         }
         Ok(())
@@ -89,7 +89,7 @@ impl<'py> Index<'py> {
         let py = self.0.py();
         match self.0 {
             Either::Left(pyslice) => {
-                let slice = Slice::try_new(&pyslice, set.len())?;
+                let slice = Slice::try_new(&pyslice, &set.list)?;
                 let values = slice
                     .extract_from(py, &mut set.list)
                     .into_iter()
@@ -115,7 +115,7 @@ impl<'py> Index<'py> {
         let dict = mapping.data.clone_ref(py).into_bound(py);
         match self.0 {
             Either::Left(pyslice) => {
-                let slice = Slice::try_new(&pyslice, mapping.len())?;
+                let slice = Slice::try_new(&pyslice, &mapping.list)?;
                 let keys = slice.extract_from(py, &mut mapping.list);
                 slice.delete_from(py, &mut mapping.list);
                 keys.iter().try_for_each(|key| dict.del_item(key))

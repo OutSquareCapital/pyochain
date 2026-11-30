@@ -31,10 +31,9 @@ Reading:
 
 - `sl[a:b]` builds a `Vec` of clones, then a `PyList` that increments each reference a second time. The views and `del_from_set` do the same. A lazy iterator with an exact length would avoid the intermediate `Vec`.
 
-With a step, reading and deleting:
+Deleting with a step:
 
-- Each item looks up its chunk again from the root of the `lengths` tree. A cursor moving by `step` would avoid it.
-- Deleting could instead filter each chunk in a single pass (keeping the items not on the step), then rebalance the chunks below `min_size` once, like `DelRange` does for contiguous slices.
+- `del_all` deletes the items one by one: each one is looked up from the root of the `lengths` tree, then deleted with its own merge and split checks. Filtering each chunk in a single pass (keeping the items not on the step), then merging the chunks below `min_size` once, like `DelRange` does for contiguous slices, would avoid both.
 
 ### Rebuilding the list
 
@@ -281,21 +280,21 @@ A list with at least one chunk (`maxes` and `values` non-empty). Encoding it rem
 
 Built once by `try_normalize` (or, for slices, by `From<PySliceIndices> for Bounds`), then passed to the consumers. Encoding it removes the subtractions and ordering assumptions in them.
 
-| File              | Code                                                | Note                          |
-| ----------------- | --------------------------------------------------- | ----------------------------- |
-| `slice.rs`        | `self.indices.stop - self.indices.start`            | in `SliceIdxs::into_fwd`      |
-| `slice.rs`        | `debug_assert!(indices.stop <= ref_len)`            | in `Slice::try_new`           |
-| `search.rs`       | `index < bounds.start`                              | [^13]                         |
-| `slice.rs`        | `idxs.into_fwd()`                                   | in `extract_from`, `Backward` |
-| `slice.rs`        | `list.set_pos_usize(self.start)`                    | in `fwd_extract`              |
-| `slice.rs`        | `list.set_pos_usize(self.stop)`                     | in `fwd_extract`              |
-| `slice.rs`        | `Loc::with_idx(min.idx + (self.stop - self.start))` | in `fwd_extract`              |
-| `slice.rs`        | `list.set_pos_usize(idx)`                           | [^14]                         |
-| `slice.rs`        | `list.set_pos_usize(idx)`                           | in `get_all`                  |
-| `iter/builder.rs` | `self.set_pos_usize(bounds.start)`                  | in `islice_bounds`            |
-| `iter/builder.rs` | `self.set_pos_usize(bounds.stop)`                   | in `islice_bounds`            |
-| `bounds.rs`       | `if i.step > 0 { .. } else { .. }`                  | [^27]                         |
-| `bounds.rs`       | `Bounds::new(start, stop.cast_unsigned())`          | [^16]                         |
+| File              | Code                                                | Note                              |
+| ----------------- | --------------------------------------------------- | --------------------------------- |
+| `slice.rs`        | `self.indices.stop - self.indices.start`            | in `SliceIdxs::into_fwd`          |
+| `slice.rs`        | `debug_assert!(indices.stop <= ref_len)`            | in `Slice::try_new`               |
+| `search.rs`       | `index < bounds.start`                              | [^13]                             |
+| `slice.rs`        | `idxs.into_fwd()`                                   | in `extract_from`, `Backward`     |
+| `slice.rs`        | `list.set_pos_usize(self.start)`                    | in `fwd_extract`                  |
+| `slice.rs`        | `list.set_pos_usize(self.stop)`                     | in `fwd_extract`                  |
+| `slice.rs`        | `Loc::with_idx(min.idx + (self.stop - self.start))` | in `fwd_extract`                  |
+| `slice.rs`        | `list.set_pos_usize(idx)`                           | [^14]                             |
+| `slice.rs`        | `idxs.stop - 1`                                     | in `extract_from`, `BackwardStep` |
+| `iter/builder.rs` | `self.set_pos_usize(bounds.start)`                  | in `islice_bounds`                |
+| `iter/builder.rs` | `self.set_pos_usize(bounds.stop)`                   | in `islice_bounds`                |
+| `bounds.rs`       | `if i.step > 0 { .. } else { .. }`                  | [^27]                             |
+| `bounds.rs`       | `Bounds::new(start, stop.cast_unsigned())`          | [^16]                             |
 
 [^13]: in `Placement::new`; ordering comparisons
 
@@ -356,6 +355,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `lengths.rs`: `sub_at`, `add_at`, `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
 - `slice.rs`: `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds).
 - `slice.rs` (range deletion): `Bounds::into_del_range` (`start.pos + 1`, `start.idx..start_len`, `0..stop.idx`), `DelRange::dispatch` (cuts before `drop_chunks`, `whole.start` after it, `left.pos + 1`), `Slice::delete_from` (`stop - start`, `len -= count`), `drop_chunks` (`whole` drained from chunks and `maxes`), `rebalance_one` (`pos.saturating_sub(1)`), `join_next` (`maxes.remove(pos + 1)`), `Chunks::advance` (`self.0[from.pos..]`, `rest - chunk.len()`).
+- `slice.rs` (reading with a step): `get_stepped` (`idxs.count` items, each one `step` after the previous: never past the last item), `VecOfChunks::retreat` (`self[..from.pos]`, `len - rest`, `rest - len`).
 - `chunks.rs` (range deletion): `Chunk::drain` (see invariant 2), `join_next` (`remove(pos + 1)`).
 - `iter/impls.rs`: `inner_next` (`+ 1`), `inner_next_back` (`at - 1`).
 - `iter/cursor.rs`: `load`, `new_pos`, `From<Loc> for u64` (packing).

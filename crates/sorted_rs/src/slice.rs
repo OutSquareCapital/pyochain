@@ -1,5 +1,6 @@
 use std::{
     hint::unreachable_unchecked,
+    iter,
     ops::{ControlFlow, Range},
 };
 
@@ -20,26 +21,29 @@ pub(super) enum Slice {
     Forward(NoStep),
     /// Same items as `Forward`, read in reverse order.
     Backward(NoStep),
-    ForwardStep(SliceIdxsWithStep),
-    BackwardStep(SliceIdxsWithStep),
+    ForwardStep(Step),
+    BackwardStep(Step),
     /// Negative step with nothing to iterate (mirrors Python's `range`, which is empty when `start <= stop` for a negative step).
     NoOp,
 }
 impl Slice {
-    pub fn try_new(slice: &Bound<'_, PySlice>, ref_len: usize) -> PyResult<Self> {
+    pub fn try_new<C: Chunks>(slice: &Bound<'_, PySlice>, list: &InnerList<C>) -> PyResult<Self> {
+        let ref_len = list.len();
         let i = slice.indices(ref_len.cast_signed())?;
         let step = i.step.into();
-        let indices = i.conv::<Bounds<usize>>();
-        let idxs = SliceIdxs::new(indices, ref_len);
-        debug_assert!(indices.stop <= ref_len);
+        let count = i.slicelength;
+        let idxs = SliceIdxs::new(i.conv::<Bounds<usize>>(), ref_len);
+        debug_assert!(idxs.stop <= ref_len);
         match step {
             // SAFETY: Constructors guarantee that `step` is not zero (slice.indices raises `ValueError` on `step == 0`).
             ops::Nb::Zero => unsafe { unreachable_unchecked() },
-            _ if indices.start >= indices.stop => Self::NoOp,
+            _ if idxs.start >= idxs.stop => Self::NoOp,
             ops::Nb::One => Self::Forward(idxs.into_fwd()),
-            ops::Nb::GTOne(s) => Self::ForwardStep(idxs.with_step(s)),
+            ops::Nb::GTOne(s) => Self::ForwardStep(idxs.with_step(list, s, count)),
             ops::Nb::MinusOne => Self::Backward(idxs.into_fwd()),
-            ops::Nb::LTMinusOne(s) => Self::BackwardStep(idxs.with_step(s.unsigned_abs())),
+            ops::Nb::LTMinusOne(s) => {
+                Self::BackwardStep(idxs.with_step(list, s.unsigned_abs(), count))
+            }
         }
         .pipe(Ok)
     }
@@ -47,9 +51,15 @@ impl Slice {
         match self {
             Self::NoOp => Vec::new(),
             Self::Forward(fwd) => fwd.extract(py, list),
-            Self::ForwardStep(idxs) => idxs.into_iter().step_by(idxs.step).get_all(list, py),
+            Self::ForwardStep(Step::Walk(idxs)) => list.get_stepped::<true>(py, idxs),
+            Self::ForwardStep(Step::Lookup(idxs)) => {
+                idxs.into_iter().step_by(idxs.step).get_all(list, py)
+            }
             Self::Backward(fwd) => fwd.extract(py, list).tap_mut(|r| r.reverse()),
-            Self::BackwardStep(idxs) => idxs.into_iter().rev().step_by(idxs.step).get_all(list, py),
+            Self::BackwardStep(Step::Walk(idxs)) => list.get_stepped::<false>(py, idxs),
+            Self::BackwardStep(Step::Lookup(idxs)) => {
+                idxs.into_iter().rev().step_by(idxs.step).get_all(list, py)
+            }
         }
     }
     pub fn delete_from<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
@@ -74,8 +84,12 @@ impl Slice {
                     .into_del_range(start_len)
                     .dispatch(py, list);
             }
-            Self::ForwardStep(idxs) => idxs.into_iter().step_by(idxs.step).rev().del_all(list, py),
-            Self::BackwardStep(idxs) => idxs.into_iter().rev().step_by(idxs.step).del_all(list, py),
+            Self::ForwardStep(Step::Walk(idxs) | Step::Lookup(idxs)) => {
+                idxs.into_iter().step_by(idxs.step).rev().del_all(list, py);
+            }
+            Self::BackwardStep(Step::Walk(idxs) | Step::Lookup(idxs)) => {
+                idxs.into_iter().rev().step_by(idxs.step).del_all(list, py);
+            }
         }
     }
 }
@@ -118,8 +132,13 @@ pub(super) struct SliceIdxs {
     ref_len: usize,
 }
 impl SliceIdxs {
-    fn with_step(self, step: usize) -> SliceIdxsWithStep {
-        SliceIdxsWithStep::new(self, step)
+    fn with_step<C: Chunks>(self, list: &InnerList<C>, step: usize, count: usize) -> Step {
+        let idxs = SliceIdxsWithStep::new(self, step, count);
+        if step / *list.load > list.chunks.values().len().ilog2() as usize {
+            Step::Lookup(idxs)
+        } else {
+            Step::Walk(idxs)
+        }
     }
     const fn into_fwd(self) -> NoStep {
         let to_end = self.indices.stop == self.ref_len;
@@ -146,13 +165,24 @@ impl NoStep {
         }
     }
 }
+/// How the items of a slice with a step are found.
+#[derive(Clone, Copy)]
+pub(super) enum Step {
+    /// Walks the chunks from the previous item.
+    Walk(SliceIdxsWithStep),
+    /// Looks up each item from the root of the `lengths` tree:
+    /// a step can cross more chunks than a lookup visits nodes.
+    Lookup(SliceIdxsWithStep),
+}
+
 #[derive(Constructor, Clone, Copy, Deref)]
 pub(super) struct SliceIdxsWithStep {
     #[deref]
     inner: SliceIdxs,
     step: usize,
+    /// Number of items of the slice.
+    count: usize,
 }
-
 trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
     fn del_all<C: Chunks>(self, list: &mut InnerList<C>, py: Python<'_>) {
         self.for_each(|idx| {
@@ -256,6 +286,25 @@ impl<C: Chunks> InnerList<C> {
             }
         }
     }
+    /// The `idxs.count` items of a slice with a step, from the one at index `first`.\
+    /// Only `first` is looked up: each next item is `idxs.step` items away from the previous one along `next`.
+    fn get_stepped<const FWD: bool>(&mut self, py: Python<'_>, idxs: SliceIdxsWithStep) -> VecPy {
+        let first = if FWD { idxs.start } else { idxs.stop - 1 };
+        let mut loc = self.get_pos_usize(first);
+        let vals = self.chunks.values();
+        let next = if FWD {
+            VecOfChunks::advance
+        } else {
+            VecOfChunks::retreat
+        };
+        iter::once(loc)
+            .chain((1..idxs.count).map(move |_| {
+                loc = next(vals, loc, idxs.step);
+                loc
+            }))
+            .map(|loc| vals.get_at(loc).clone_ref(py))
+            .collect()
+    }
     fn get_slice(&self, py: Python<'_>, min: Loc, max: Loc) -> VecPy {
         let vals = self.chunks.values();
         vals[min.pos][min.idx..]
@@ -291,5 +340,26 @@ impl VecOfChunks {
             })
             .break_value()
             .unwrap_or_else(|| Loc::with_pos(self.len()))
+    }
+    /// Location of the item `count` items before `from`, found by walking the chunks back from `from.pos`.\
+    /// Is the first item if there are fewer than `count` items before `from`.
+    fn retreat(&self, from: Loc, count: usize) -> Loc {
+        iter::once((from.pos, from.idx))
+            .chain(
+                self[..from.pos]
+                    .iter()
+                    .map(|chunk| chunk.len())
+                    .enumerate()
+                    .rev(),
+            )
+            .try_fold(count, |rest, (pos, len)| {
+                if rest <= len {
+                    ControlFlow::Break(Loc::new(pos, len - rest))
+                } else {
+                    ControlFlow::Continue(rest - len)
+                }
+            })
+            .break_value()
+            .unwrap_or_default()
     }
 }
