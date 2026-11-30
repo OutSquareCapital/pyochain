@@ -173,6 +173,15 @@ impl<C: Chunks> InnerList<C> {
             self.lengths.pos_at(index)
         }
     }
+    #[inline]
+    pub(super) fn index_is_at(&self, index: usize) -> Loc {
+        debug_assert!(index < self.len() && self.lengths.is_built());
+        if index < self.chunks.values()[0].len() {
+            Loc::with_idx(index)
+        } else {
+            self.lengths.pos_at(index)
+        }
+    }
     pub(super) fn may_build(&mut self) {
         if self.lengths.is_not_built() {
             self.lengths.build(self.chunks.values());

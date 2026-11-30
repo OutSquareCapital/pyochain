@@ -1,5 +1,5 @@
 use derive_more::{Constructor, From};
-use pyo3::{prelude::*, types::slice::PySliceIndices};
+use pyo3::prelude::*;
 
 use crate::{chunks::Chunks, inner::InnerList};
 
@@ -13,16 +13,6 @@ pub type RawIrangeSpecs<'py> = (
 pub struct Bounds<T> {
     pub start: T,
     pub stop: T,
-}
-impl From<PySliceIndices> for Bounds<usize> {
-    fn from(i: PySliceIndices) -> Self {
-        if i.step > 0 {
-            (i.start.cast_unsigned(), i.stop.cast_unsigned())
-        } else {
-            ((i.stop + 1).cast_unsigned(), (i.start + 1).cast_unsigned())
-        }
-        .into()
-    }
 }
 impl Bounds<Option<isize>> {
     #[must_use]

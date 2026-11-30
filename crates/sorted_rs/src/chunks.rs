@@ -23,12 +23,12 @@ pub trait Chunks {
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
     fn remove_in_chunk(&mut self, loc: Loc);
-    fn remove_range_in_chunk(&mut self, cut: &ChunkRange);
+    fn remove_range_in_chunk(&mut self, range: &ChunkRange);
     /// Removes the items of `range` that are `step` items apart from `range.start`, and returns how many.\
     /// Unlike the other methods, it can leave the sublist empty: the caller must then remove it.
     ///
     /// Each run of kept items between two removed ones is moved once, with a single copy.
-    fn remove_stepped_in_chunk(&mut self, pos: usize, range: Range<usize>, step: usize) -> usize;
+    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize;
     fn remove_chunk(&mut self, pos: usize);
     fn remove_chunks(&mut self, range: Range<usize>);
     /// Moves the items of the chunk after `pos` at the end of it, and removes that chunk.
@@ -56,10 +56,11 @@ pub struct ChunksWithKeys {
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct VecOfChunks(Vec<Chunk>);
-/// Items `range` of the chunk at `pos`, which keeps at least one item.
-#[derive(Constructor)]
+/// Items `range` of the chunk at `pos`.
+#[derive(Constructor, Deref)]
 pub struct ChunkRange {
     pub(super) pos: usize,
+    #[deref]
     pub(super) inner: Range<usize>,
 }
 impl Chunks for ChunksWithKeys {
@@ -103,9 +104,9 @@ impl Chunks for ChunksWithKeys {
         self.keys.remove_range_in_chunk(range);
         self.values.remove_range_in_chunk(range);
     }
-    fn remove_stepped_in_chunk(&mut self, pos: usize, range: Range<usize>, step: usize) -> usize {
-        self.keys.remove_stepped_in_chunk(pos, range.clone(), step);
-        self.values.remove_stepped_in_chunk(pos, range, step)
+    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize {
+        self.keys.remove_stepped_in_chunk(range, step);
+        self.values.remove_stepped_in_chunk(range, step)
     }
     fn join_next(&mut self, pos: usize) {
         self.keys.join_next(pos);
@@ -174,17 +175,18 @@ impl Chunks for VecOfChunks {
     fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
         self[range.pos].drain(range.inner.clone());
     }
-    fn remove_stepped_in_chunk(&mut self, pos: usize, range: Range<usize>, step: usize) -> usize {
-        let chunk = &mut self[pos].0;
+    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize {
+        let chunk = &mut self[range.pos].0;
         let len = chunk.len();
         debug_assert!(range.end <= len && step > 0);
         let removed = range.len().div_ceil(step);
         let base = chunk.as_mut_ptr();
-        // SAFETY: the length is set to `range.start` first, so if dropping an item panics,
+        // SAFETY: the length is set to `range.inner.start` first, so if dropping an item panics,
         // the items from there are leaked instead of dropped twice.
-        // The `k`-th removed item is at `del = range.start + k * step < range.end <= len`, and is dropped once.
-        // Before it is dropped, `dst = range.start + k * (step - 1) <= del`, and every copy writes below
-        // `dst + run <= range.start + (k + 1) * (step - 1)`, which is below the next removed item:
+        // The `k`-th removed item is at `del = range.inner.start + k * step < range.inner.end <= len`,
+        // and is dropped once.
+        // Before it is dropped, `dst = range.inner.start + k * (step - 1) <= del`, and every copy writes below
+        // `dst + run <= range.inner.start + (k + 1) * (step - 1)`, which is below the next removed item:
         // removed items are never overwritten before being dropped. `ptr::copy` handles the overlap.
         // Every item of `[0, len - removed)` is then initialized exactly once.
         unsafe {
