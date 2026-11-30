@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
-from benchmarks._utils import SIZE_PARAMS
+from benchmarks._utils import SIZE_PARAMS, SIZES
 from pyochain import Iter, Range, Seq
 
 from ._utils import (

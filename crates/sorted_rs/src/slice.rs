@@ -84,10 +84,12 @@ impl Slice {
                     .into_del_range(start_len)
                     .dispatch(py, list);
             }
-            Self::ForwardStep(Step::Walk(idxs) | Step::Lookup(idxs)) => {
+            Self::ForwardStep(Step::Walk(idxs)) => list.delete_stepped::<true>(py, idxs),
+            Self::BackwardStep(Step::Walk(idxs)) => list.delete_stepped::<false>(py, idxs),
+            Self::ForwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().step_by(idxs.step).rev().del_all(list, py);
             }
-            Self::BackwardStep(Step::Walk(idxs) | Step::Lookup(idxs)) => {
+            Self::BackwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().rev().step_by(idxs.step).del_all(list, py);
             }
         }
@@ -165,12 +167,12 @@ impl NoStep {
         }
     }
 }
-/// How the items of a slice with a step are found.
+/// How the items of a slice with a step are found and deleted.
 #[derive(Clone, Copy)]
 pub(super) enum Step {
-    /// Walks the chunks from the previous item.
+    /// Walks the chunks from the previous item, and deletes by compacting every chunk the slice spans.
     Walk(SliceIdxsWithStep),
-    /// Looks up each item from the root of the `lengths` tree:
+    /// Looks up and deletes each item from the root of the `lengths` tree:
     /// a step can cross more chunks than a lookup visits nodes.
     Lookup(SliceIdxsWithStep),
 }
@@ -304,6 +306,47 @@ impl<C: Chunks> InnerList<C> {
             }))
             .map(|loc| vals.get_at(loc).clone_ref(py))
             .collect()
+    }
+    /// Deletes the `idxs.count` items of a slice with a step in a single pass over the chunks they span,
+    /// each one compacted in place.\
+    /// Both directions delete the same items: from the lowest one, `idxs.step` items apart.
+    fn delete_stepped<const FWD: bool>(&mut self, py: Python<'_>, idxs: SliceIdxsWithStep) {
+        if idxs.count == self.len {
+            self.clear();
+        } else {
+            let span = (idxs.count - 1) * idxs.step;
+            let lowest = if FWD {
+                idxs.start
+            } else {
+                idxs.stop - 1 - span
+            };
+            let first = if self.lengths.is_built() {
+                self.get_pos_usize(lowest)
+            } else {
+                self.chunks.keys().advance(Loc::default(), lowest)
+            };
+            let last = self.chunks.keys().advance(first, span);
+            self.len -= idxs.count;
+            self.lengths.inner.clear();
+            // `idx` is the location in the chunk of the next item to delete, carried over to the next chunk.
+            (first.pos..=last.pos).fold(first.idx, |idx, pos| {
+                let len = self.chunks.keys()[pos].len();
+                let stop = if pos == last.pos { last.idx + 1 } else { len };
+                let removed =
+                    self.chunks
+                        .remove_stepped_in_chunk(pos, idx.min(stop)..stop, idxs.step);
+                (idx + removed * idxs.step).saturating_sub(len)
+            });
+            // From the right, so that removing or merging a chunk never shifts the ones left to fix.
+            (first.pos..=last.pos).rev().for_each(|pos| {
+                if self.chunks.keys()[pos].is_empty() {
+                    self.drop_chunks(pos..pos + 1);
+                } else {
+                    self.refresh_max(py, pos);
+                    self.rebalance_one(py, pos);
+                }
+            });
+        }
     }
     fn get_slice(&self, py: Python<'_>, min: Loc, max: Loc) -> VecPy {
         let vals = self.chunks.values();

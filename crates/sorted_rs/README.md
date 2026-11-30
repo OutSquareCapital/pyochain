@@ -27,13 +27,7 @@ No benchmark uses a real key function yet.
 
 ### Slicing
 
-Reading:
-
 - `sl[a:b]` builds a `Vec` of clones, then a `PyList` that increments each reference a second time. The views and `del_from_set` do the same. A lazy iterator with an exact length would avoid the intermediate `Vec`.
-
-Deleting with a step:
-
-- `del_all` deletes the items one by one: each one is looked up from the root of the `lengths` tree, then deleted with its own merge and split checks. Filtering each chunk in a single pass (keeping the items not on the step), then merging the chunks below `min_size` once, like `DelRange` does for contiguous slices, would avoid both.
 
 ### Rebuilding the list
 
