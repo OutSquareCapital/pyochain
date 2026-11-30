@@ -1,7 +1,9 @@
+use std::range::Range;
+
 use crate::{
     KeyList,
     bisect::Bisect,
-    bounds::{Bounds, Loc, RawIrangeSpecs},
+    bounds::{Loc, RawIrangeSpecs},
     chunks::ChunksWithKeys,
     iter::IrangeBounds,
     search::Search,
@@ -50,12 +52,12 @@ impl ListsMethods for KeyList {
     fn index_inner(
         &mut self,
         value: &Bound<'_, PyAny>,
-        indices: Bounds<usize>,
+        range: Range<usize>,
     ) -> PyResult<Option<usize>> {
         let key = self.call_fn(value)?;
         self.try_bisect_left(&key)?
             .on_index()
-            .and_then(|loc| Search::new(self, loc, value, &key).index_by_key(indices))
+            .and_then(|loc| Search::new(self, loc, value, &key).index_by_key(range))
             .transpose()
     }
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {

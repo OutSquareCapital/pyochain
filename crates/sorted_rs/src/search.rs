@@ -1,14 +1,9 @@
-use std::ops::Deref;
+use std::{ops::Deref, range::Range};
 
 use derive_more::Constructor;
 use pyo3::prelude::*;
 
-use crate::{
-    KeyList,
-    bounds::{Bounds, Loc},
-    chunks::Chunks,
-    traits::ListsMethods,
-};
+use crate::{KeyList, bounds::Loc, chunks::Chunks, traits::ListsMethods};
 type PyVal<'py> = Bound<'py, PyAny>;
 #[derive(Debug, Constructor)]
 pub(super) struct Search<'a, 'py, T> {
@@ -57,18 +52,18 @@ impl<'a, T> Search<'a, '_, &'a mut T>
 where
     T: ListsMethods,
 {
-    pub fn index_by_val(self, bounds: Bounds<usize>) -> Option<PyResult<usize>> {
+    pub fn index_by_val(self, range: Range<usize>) -> Option<PyResult<usize>> {
         match self.found_in_values() {
-            Ok(true) => match Placement::new(bounds, self.loc.into_index(self.list)) {
+            Ok(true) => match Placement::new(range, self.loc.into_index(self.list)) {
                 Placement::Within(index) => Some(Ok(index)),
                 Placement::After => None,
                 Placement::Before => {
                     match self
                         .list
                         .bisect_by_key::<false>(self.value)
-                        .map(|pos| bounds.start < pos)
+                        .map(|pos| range.start < pos)
                     {
-                        Ok(true) => Some(Ok(bounds.start)),
+                        Ok(true) => Some(Ok(range.start)),
                         Ok(false) => None,
                         Err(e) => Some(Err(e)),
                     }
@@ -78,13 +73,13 @@ where
             Err(e) => Some(Err(e)),
         }
     }
-    pub fn index_by_key(mut self, bounds: Bounds<usize>) -> Option<PyResult<usize>> {
+    pub fn index_by_key(mut self, range: Range<usize>) -> Option<PyResult<usize>> {
         loop {
             match self.found_in_keys() {
                 Err(e) => return Some(Err(e)),
                 Ok(false) => return None,
                 Ok(true) => match self.found_in_values() {
-                    Ok(true) => match Placement::new(bounds, self.loc.into_index(self.list)) {
+                    Ok(true) => match Placement::new(range, self.loc.into_index(self.list)) {
                         Placement::Within(index) => return Some(Ok(index)),
                         Placement::After => return None,
                         Placement::Before => {
@@ -144,10 +139,10 @@ enum Placement {
     After,
 }
 impl Placement {
-    pub const fn new(bounds: Bounds<usize>, index: usize) -> Self {
-        if index < bounds.start {
+    pub const fn new(range: Range<usize>, index: usize) -> Self {
+        if index < range.start {
             Self::Before
-        } else if index < bounds.stop {
+        } else if index < range.end {
             Self::Within(index)
         } else {
             Self::After

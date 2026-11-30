@@ -1,4 +1,7 @@
-use std::ops::{Deref, DerefMut};
+use std::{
+    ops::{Deref, DerefMut},
+    range::Range,
+};
 
 use crate::{
     bisect,
@@ -38,7 +41,7 @@ pub trait ListsMethods:
     fn index_inner(
         &mut self,
         value: &Bound<'_, PyAny>,
-        indices: Bounds<usize>,
+        range: Range<usize>,
     ) -> PyResult<Option<usize>>;
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize>;

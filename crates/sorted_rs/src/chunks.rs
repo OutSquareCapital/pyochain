@@ -1,6 +1,7 @@
-use std::{ops::Range, vec::Drain};
+use std::{range::Range, vec::Drain};
 
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
+use derive_new::new;
 use pyo3::prelude::*;
 use std_tools::collections::WithCapacity;
 
@@ -57,10 +58,11 @@ pub struct ChunksWithKeys {
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct VecOfChunks(Vec<Chunk>);
 /// Items `range` of the chunk at `pos`.
-#[derive(Constructor, Deref)]
+#[derive(new, Deref)]
 pub struct ChunkRange {
     pub(super) pos: usize,
     #[deref]
+    #[new(into)]
     pub(super) inner: Range<usize>,
 }
 impl Chunks for ChunksWithKeys {
@@ -97,7 +99,7 @@ impl Chunks for ChunksWithKeys {
         self.values.remove_chunk(pos);
     }
     fn remove_chunks(&mut self, range: Range<usize>) {
-        self.keys.remove_chunks(range.clone());
+        self.keys.remove_chunks(range);
         self.values.remove_chunks(range);
     }
     fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
@@ -173,13 +175,13 @@ impl Chunks for VecOfChunks {
         self[loc.pos].remove(loc.idx);
     }
     fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
-        self[range.pos].drain(range.inner.clone());
+        self[range.pos].drain(range.inner);
     }
     fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize {
         let chunk = &mut self[range.pos].0;
         let len = chunk.len();
         debug_assert!(range.end <= len && step > 0);
-        let removed = range.len().div_ceil(step);
+        let removed = range.iter().len().div_ceil(step);
         let base = chunk.as_mut_ptr();
         // SAFETY: the length is set to `range.inner.start` first, so if dropping an item panics,
         // the items from there are leaked instead of dropped twice.

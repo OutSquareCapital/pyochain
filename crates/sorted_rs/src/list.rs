@@ -1,10 +1,12 @@
+use std::range::Range;
+
 use pyo3::prelude::*;
 use tap::{Conv, Pipe};
 
 use crate::{
     List,
     bisect::Bisect,
-    bounds::{Bounds, Loc, RawIrangeSpecs},
+    bounds::{Loc, RawIrangeSpecs},
     chunks::VecOfChunks,
     iter::IrangeBounds,
     search::Search,
@@ -55,11 +57,11 @@ impl ListsMethods for List {
     fn index_inner(
         &mut self,
         value: &Bound<'_, PyAny>,
-        indices: Bounds<usize>,
+        range: Range<usize>,
     ) -> PyResult<Option<usize>> {
         self.try_bisect_left(value)?
             .on_index()
-            .and_then(|x| Search::new(self, x, value, value).index_by_val(indices))
+            .and_then(|x| Search::new(self, x, value, value).index_by_val(range))
             .transpose()
     }
     #[inline]

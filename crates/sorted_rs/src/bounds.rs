@@ -1,3 +1,5 @@
+use std::range::Range;
+
 use derive_more::{Constructor, From};
 use pyo3::prelude::*;
 
@@ -16,7 +18,7 @@ pub struct Bounds<T> {
 }
 impl Bounds<Option<isize>> {
     #[must_use]
-    pub fn try_normalize<C: Chunks>(self, list: &InnerList<C>) -> Option<Bounds<usize>> {
+    pub fn try_normalize<C: Chunks>(self, list: &InnerList<C>) -> Option<Range<usize>> {
         if list.is_empty() {
             None
         } else {
@@ -34,7 +36,7 @@ impl Bounds<Option<isize>> {
             if start.cast_signed() >= stop {
                 None
             } else {
-                Some(Bounds::new(start, stop.cast_unsigned()))
+                Some((start..stop.cast_unsigned()).into())
             }
         }
     }
