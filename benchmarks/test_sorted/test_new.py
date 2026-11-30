@@ -88,6 +88,22 @@ def test_delitem_slice(
     run_pedantic(benchmark, cls, size, f)
 
 
+@pytest.mark.parametrize("step", (100, 1_000))
+@SEQ_PARAMS
+@pytest.mark.parametrize("size", SIZES[-2:])
+def test_delitem_step(
+    benchmark: BenchFixture, cls: type[SortedSequence], size: int, step: int
+) -> None:
+    """Steps of the order of a chunk (`load` = 1000), where deleting by filtering the chunks can stop beating deleting the items one by one.\n
+    Independent of the size of the collection."""
+    idx = slice(None, None, step)
+
+    def f(seq: SortedSequence) -> None:
+        del seq[idx]
+
+    run_pedantic(benchmark, cls, size, f)
+
+
 @pytest.mark.parametrize(
     "inputs",
     Iter[tuple[InputFn, str]](
