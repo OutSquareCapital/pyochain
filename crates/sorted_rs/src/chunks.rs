@@ -1,4 +1,4 @@
-use std::vec::Drain;
+use std::{ops::Range, vec::Drain};
 
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
 use pyo3::prelude::*;
@@ -23,7 +23,11 @@ pub trait ChunksMethods {
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
     fn remove_in_chunk(&mut self, loc: Loc);
+    fn remove_range_in_chunk(&mut self, cut: &ChunkRange);
     fn remove_chunk(&mut self, pos: usize);
+    fn remove_chunks(&mut self, range: Range<usize>);
+    /// Moves the items of the chunk after `pos` at the end of it, and removes that chunk.
+    fn join_next(&mut self, pos: usize);
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny>;
     fn merge(&mut self, loc: Loc, merge: delete::Merge) -> usize;
     fn loc_item(&self, loc: Loc) -> impl ItemRef<Owned = Self::Item>;
@@ -47,6 +51,12 @@ pub struct ChunksWithKeys {
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct Chunks(Vec<Chunk>);
+/// Items `range` of the chunk at `pos`, which keeps at least one item.
+#[derive(Constructor)]
+pub struct ChunkRange {
+    pub(super) pos: usize,
+    pub(super) inner: Range<usize>,
+}
 impl ChunksMethods for ChunksWithKeys {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
@@ -79,6 +89,18 @@ impl ChunksMethods for ChunksWithKeys {
     fn remove_chunk(&mut self, pos: usize) {
         self.keys.remove_chunk(pos);
         self.values.remove_chunk(pos);
+    }
+    fn remove_chunks(&mut self, range: Range<usize>) {
+        self.keys.remove_chunks(range.clone());
+        self.values.remove_chunks(range);
+    }
+    fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
+        self.keys.remove_range_in_chunk(range);
+        self.values.remove_range_in_chunk(range);
+    }
+    fn join_next(&mut self, pos: usize) {
+        self.keys.join_next(pos);
+        self.values.join_next(pos);
     }
     fn insert_in_chunk(&mut self, loc: Loc, (key, value): Self::Item) {
         self.keys.insert_in_chunk(loc, key);
@@ -134,8 +156,18 @@ impl ChunksMethods for Chunks {
     fn remove_chunk(&mut self, pos: usize) {
         self.0.remove(pos);
     }
+    fn remove_chunks(&mut self, range: Range<usize>) {
+        self.0.drain(range);
+    }
     fn remove_in_chunk(&mut self, loc: Loc) {
         self[loc.pos].remove(loc.idx);
+    }
+    fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
+        self[range.pos].drain(range.inner.clone());
+    }
+    fn join_next(&mut self, pos: usize) {
+        let mut next = self.0.remove(pos + 1).into_vec();
+        self[pos].append(&mut next);
     }
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item) {
         self[loc.pos].insert(loc.idx, item);
@@ -291,6 +323,11 @@ impl Chunk {
     pub fn remove(&mut self, idx: usize) {
         debug_assert!(self.0.len() > 1);
         self.0.remove(idx);
+    }
+    /// The sublist must keep at least one item.
+    pub fn drain(&mut self, range: Range<usize>) {
+        self.0.drain(range);
+        debug_assert!(!self.0.is_empty());
     }
     /// Both halves must keep at least one item.
     pub fn split_off(&mut self, at: usize) -> Self {

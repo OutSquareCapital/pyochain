@@ -31,15 +31,10 @@ Reading:
 
 - `sl[a:b]` builds a `Vec` of clones, then a `PyList` that increments each reference a second time. The views and `del_from_set` do the same. A lazy iterator with an exact length would avoid the intermediate `Vec`.
 
-Deleting:
-
-- `fwd_del_large` (`LargeToEnd` and `LargePartial`) clones the kept items, clears the list and rebuilds the chunks with `Chunked`, without any Python call. Moving the items out of the chunks instead of cloning them would avoid an incref and a decref per kept item.
-- `del sl[a:b]` on the other contiguous kinds (`ToEnd`, `Partial`, `Backward`) deletes item by item, and each merge of chunks resets `lengths`, which is rebuilt for the next one.
-- Every contiguous kind could share one algorithm: cut the two boundary chunks, drop the chunks in between at once, keep the others untouched, then merge a boundary chunk below `min_size` with a neighbor. It would also make `LargeToEnd`/`LargePartial` and their `8 *` threshold useless, since extraction already treats them like `ToEnd`/`Partial`.
-
 With a step, reading and deleting:
 
 - Each item looks up its chunk again from the root of the `lengths` tree. A cursor moving by `step` would avoid it.
+- Deleting could instead filter each chunk in a single pass (keeping the items not on the step), then rebalance the chunks below `min_size` once, like `DelRange` does for contiguous slices.
 
 ### Rebuilding the list
 
@@ -165,7 +160,7 @@ Notation:
 #### 6. Chunk size bounds
 
 - Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`delete::Strategy::new`). `Chunked` (used by `Big`, `Repeated` and `fwd_del_large`) builds chunks of exactly `load` items, except the last.
+- Enforced by: the upper bound at insert time (`Expand::new`, and the `while` loop of `Batch::extend_into`, which splits as many times as needed), the lower bound at delete time (`Load::must_merge`, used by `delete::Strategy::new` and by `DelRange::dispatch` in `slice.rs`, whose merges call `expand` on each merged chunk). `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
 - `load` is validated by `Load` ([`load.rs`](src/load.rs)).
 - Checked in `debug.rs`: yes.
 
@@ -173,7 +168,8 @@ Notation:
 
 - Invariant: either empty (not built), or consistent with `values`: `offset == values.len().next_power_of_two() - 1`, `inner[0] == len`, `inner.len() == offset + values.len()`, each internal node equals the sum of its children, and the nodes without children are 0.
 - Built lazily on the first index access past the first chunk (`set_pos_usize`, `into_index`).
-- Relied on by: `add_at` (`expand_at` is `add_at(pos, 1)`), `delete_at`, `loc_at`, `pos_at`.
+- Relied on by: `add_at` (`expand_at` is `add_at(pos, 1)`), `sub_at` (`delete::Strategy::LenSupToMin`, `DelRange::InChunk`), `loc_at`, `pos_at`.
+- `drop_chunks` and `join_next` (`slice.rs`) clear it, since the number of chunks changes.
 - `Batch::extend_into` only calls `add_at` while the index is built. A split clears it, so the remaining runs skip it, and it is rebuilt on demand.
 - Checked in `debug.rs`: yes, only when built.
 
@@ -183,7 +179,8 @@ Notation:
 
 - Invariant: `pos < maxes.len()` and `idx <= keys[pos].len()`.
 - `idx == len` is only valid as an end sentinel (`last_chunk_loc` in `inner.rs`, `islice_bounds` in `iter/builder.rs`) or as an insertion position (`InnerList::next_sorted`), never as an element access.
-- `pos == maxes.len()` (with `idx == 0`) is only valid as the end sentinel of `Groups` in `repeat.rs` (`Loc::next` past the last item, `group_end` of the last group), never as an element access.
+- `pos == maxes.len()` (with `idx == 0`) is only valid as the end sentinel of `Groups` in `repeat.rs` (`Loc::next` past the last item, `group_end` of the last group) and of `Chunks::advance` (`stop` of a contiguous `Slice::delete_from`), never as an element access.
+- `Chunks::advance` never returns `idx == len`: a location at the end of a chunk is `(pos + 1, 0)`. `DelRange` relies on it: the chunk of `stop` always keeps an item, and its max never changes.
 
 #### 9. Bisect results
 
@@ -222,7 +219,6 @@ Notation:
 - Invariant: the items of a `SortedVec` are in non-decreasing order of their key, and `InnerList::next_sorted` is only called on a non-empty list.
 - Established by: `SortedVec::from_iter` and `SortedVec::from_vec` (sort), and `IntoList::extend_into`, which only picks `Medium` and `Small` when the list isn't empty.
 - Relied on by: `InnerList::next_sorted` (compares from the previous location, never goes back), `LocIdxs::locate`, `Stream::extend_into`.
-- `fwd_del_large` feeds `Chunked` directly with items taken from the list itself, which are already in order: no `SortedVec` needed.
 
 #### 15. Batch application
 
@@ -357,8 +353,10 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `search.rs`: `found_in_keys`, `found_in_values`, `increment`.
 - `list_update.rs`: `Strategy::from_vec` (`4 * length`).
 - `sort/collectors.rs`: `Chunked::chunk_lens` (`list.len = length`), `Batch::extend_into` (`len += idxs.len()`, `chunk_by` groups are never empty, `keys()[last]`), `Stream::extend_into` (`keys()[loc.pos]`, `maxes[loc.pos]`, `len += 1`).
-- `lengths.rs`: `delete_at`, `add_at`, `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
-- `slice.rs`: `SliceIdxs::into_fwd` (`8 * ...`), `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds), `fwd_del_large` (`i < start`, `i >= stop` and the `capacity` subtraction).
+- `lengths.rs`: `sub_at`, `add_at`, `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
+- `slice.rs`: `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds).
+- `slice.rs` (range deletion): `Bounds::into_del_range` (`start.pos + 1`, `start.idx..start_len`, `0..stop.idx`), `DelRange::dispatch` (cuts before `drop_chunks`, `whole.start` after it, `left.pos + 1`), `Slice::delete_from` (`stop - start`, `len -= count`), `drop_chunks` (`whole` drained from chunks and `maxes`), `rebalance_one` (`pos.saturating_sub(1)`), `join_next` (`maxes.remove(pos + 1)`), `Chunks::advance` (`self.0[from.pos..]`, `rest - chunk.len()`).
+- `chunks.rs` (range deletion): `Chunk::drain` (see invariant 2), `join_next` (`remove(pos + 1)`).
 - `iter/impls.rs`: `inner_next` (`+ 1`), `inner_next_back` (`at - 1`).
 - `iter/cursor.rs`: `load`, `new_pos`, `From<Loc> for u64` (packing).
 

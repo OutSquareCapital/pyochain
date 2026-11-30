@@ -18,7 +18,7 @@ impl Strategy {
     #[must_use]
     pub fn new<C: ChunksMethods>(list: &InnerList<C>, pos: usize) -> Self {
         let remaining = list.chunks.keys()[pos].len() - 1;
-        if remaining > list.load.min_size() {
+        if !list.load.must_merge(remaining) {
             Self::LenSupToMin
         } else if list.chunks.keys().len() > 1 {
             match (pos, remaining) {
@@ -39,7 +39,7 @@ impl Strategy {
             Self::LenSupToMin => {
                 list.remove_in_chunk(py, loc);
                 if list.lengths.is_built() {
-                    list.lengths.delete_at(loc.pos);
+                    list.lengths.sub_at(loc.pos, 1);
                 }
             }
             Self::ManySublists(merge) => {

@@ -38,4 +38,8 @@ impl Load {
     pub const fn min_size(self) -> usize {
         self.0 / 2
     }
+    /// Whether a sublist of `len` items must be merged with a neighbor.
+    pub const fn must_merge(self, len: usize) -> bool {
+        len <= self.min_size()
+    }
 }

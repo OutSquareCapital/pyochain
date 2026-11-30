@@ -18,12 +18,14 @@ impl Lengths {
     pub const fn is_not_built(&self) -> bool {
         self.inner.is_empty()
     }
-    pub fn delete_at(&mut self, pos: usize) {
-        Self::path_to_root(self.offset + pos).for_each(|c| self.inner[c] -= 1);
-    }
     /// Accounts for `count` items added to the sublist at `pos`.
     pub fn add_at(&mut self, pos: usize, count: usize) {
         Self::path_to_root(self.offset + pos).for_each(|c| self.inner[c] += count);
+    }
+    /// Accounts for `count` items removed from the sublist at `pos`.
+    #[inline]
+    pub fn sub_at(&mut self, pos: usize, count: usize) {
+        Self::path_to_root(self.offset + pos).for_each(|c| self.inner[c] -= count);
     }
     pub fn loc_at(&self, loc: &Loc) -> usize {
         Self::path_to_root(self.offset + loc.pos)
