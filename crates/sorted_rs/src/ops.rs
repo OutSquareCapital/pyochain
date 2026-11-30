@@ -8,7 +8,7 @@
 //! As such, distrubuting logic by **module**, like [`delete`][] and [`list_update`][] is preferred over this way.W
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::ChunksMethods, inner::InnerList};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList};
 
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Nb {
@@ -39,7 +39,7 @@ pub enum Expand {
 impl Expand {
     #[inline(always)]
     #[must_use]
-    pub fn new<C: ChunksMethods>(data: &InnerList<C>, pos: usize) -> Self {
+    pub fn new<C: Chunks>(data: &InnerList<C>, pos: usize) -> Self {
         if data.chunks.keys()[pos].len() > data.load.max_size() {
             Self::MustSplit
         } else if data.lengths.is_built() {
@@ -62,7 +62,7 @@ pub(super) enum Locate {
 }
 impl Locate {
     #[inline]
-    pub fn new<C: ChunksMethods>(list: &InnerList<C>, index: isize) -> Self {
+    pub fn new<C: Chunks>(list: &InnerList<C>, index: isize) -> Self {
         match (list.len, index.conv::<Nb>()) {
             (1, Nb::Zero | Nb::MinusOne) => Self::First,
             (0 | 1, _) => Self::Empty,
@@ -80,7 +80,7 @@ impl Locate {
             (_, Nb::LTMinusOne(i)) => Self::InOtherListNeg(i),
         }
     }
-    pub(super) fn into_loc<C: ChunksMethods>(self, list: &mut InnerList<C>) -> Option<Loc> {
+    pub(super) fn into_loc<C: Chunks>(self, list: &mut InnerList<C>) -> Option<Loc> {
         match self {
             Self::Empty => None,
             Self::Last => {

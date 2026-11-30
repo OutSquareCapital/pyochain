@@ -1,5 +1,5 @@
 use crate::{
-    chunks::{Chunks, ChunksWithKeys},
+    chunks::{ChunksWithKeys, VecOfChunks},
     inner::InnerList,
     prelude::*,
 };
@@ -11,7 +11,7 @@ use std::ops::{Deref, DerefMut};
 
 use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 #[derive(Default, Deref, DerefMut)]
-pub struct List(pub(super) InnerList<Chunks>);
+pub struct List(pub(super) InnerList<VecOfChunks>);
 #[derive(Deref, DerefMut, new)]
 pub struct KeyList {
     #[deref]

@@ -3,7 +3,7 @@ use tap::prelude::*;
 
 use crate::{
     bounds::Loc,
-    chunks::{Chunks, ChunksMethods},
+    chunks::{Chunks, VecOfChunks},
     inner::InnerList,
 };
 
@@ -16,7 +16,7 @@ pub enum Strategy {
 impl Strategy {
     #[inline(always)]
     #[must_use]
-    pub fn new<C: ChunksMethods>(list: &InnerList<C>, pos: usize) -> Self {
+    pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
         let remaining = list.chunks.keys()[pos].len() - 1;
         if !list.load.must_merge(remaining) {
             Self::LenSupToMin
@@ -34,7 +34,7 @@ impl Strategy {
         }
     }
     #[inline]
-    pub fn dispatch<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>, loc: Loc) {
+    pub fn dispatch<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>, loc: Loc) {
         match self {
             Self::LenSupToMin => {
                 list.remove_in_chunk(py, loc);
@@ -72,7 +72,7 @@ impl Merge {
     /// Removes the item at `loc`, and merges its sublist with a neighbor as `merge` says.\
     /// Returns the position of the merged sublist. The other one is removed, and was right after it.
     #[inline]
-    pub(super) fn remove(self, values: &mut Chunks, loc: Loc) -> usize {
+    pub(super) fn remove(self, values: &mut VecOfChunks, loc: Loc) -> usize {
         match self {
             Self::IntoPrev => {
                 let mut rest = values.remove(loc.pos).into_vec();

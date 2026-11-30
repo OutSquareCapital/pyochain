@@ -1,7 +1,7 @@
 use crate::{
     ListGetter,
     bounds::{Bounds, Loc, RawIrangeSpecs},
-    chunks::ChunksMethods,
+    chunks::Chunks,
     inner::InnerList,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
     traits::ListsMethods,
@@ -60,7 +60,7 @@ where
         Ok(self)
     }
 }
-impl<C: ChunksMethods> InnerList<C> {
+impl<C: Chunks> InnerList<C> {
     fn irange_bounds(&self, specs: IrangeBounds<'_>) -> IterBounds {
         if self.is_empty() {
             None

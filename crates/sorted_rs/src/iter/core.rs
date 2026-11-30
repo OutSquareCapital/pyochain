@@ -2,8 +2,8 @@ use std::ptr;
 
 use crate::{
     ListGetter,
+    chunks::{Chunks, VecOfChunks},
     iter::{Iter, cursor::CursorMethods},
-    chunks::{Chunks, ChunksMethods},
 };
 use derive_more::Constructor;
 use pyo3::prelude::*;
@@ -13,7 +13,7 @@ use pyo3::prelude::*;
 #[derive(Debug, Constructor)]
 pub(super) struct InnerRef {
     /// Pointer to the values of the sorted collection.
-    values: *const Chunks,
+    values: *const VecOfChunks,
     /// Pointer to the length of the sorted collection.
     len: *const usize,
     /// Keeps the collection alive so `values` and `len` stay valid.
@@ -33,7 +33,7 @@ impl InnerRef {
         )
     }
     #[inline(always)]
-    pub fn values(&self) -> &Chunks {
+    pub fn values(&self) -> &VecOfChunks {
         unsafe { &*self.values }
     }
     #[inline(always)]

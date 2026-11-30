@@ -5,7 +5,7 @@ use crate::{
     List,
     bisect::Bisect,
     bounds::{Bounds, Loc, RawIrangeSpecs},
-    chunks::Chunks,
+    chunks::VecOfChunks,
     iter::IrangeBounds,
     search::Search,
     sort::Identity,
@@ -13,7 +13,7 @@ use crate::{
 };
 
 impl ListsMethods for List {
-    type Chunks = Chunks;
+    type Chunks = VecOfChunks;
     type Key<'py> = Identity<'py>;
     fn new_empty(&self, _py: Python<'_>) -> Self {
         Self::default()

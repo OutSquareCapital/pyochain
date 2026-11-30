@@ -1,7 +1,7 @@
 //! Invariants checks ported from the original `sortedcontainers` test suite.
 use crate::{
     KeyList,
-    chunks::ChunksMethods,
+    chunks::Chunks,
     inner::InnerList,
     prelude::*,
     types::{Dict, Set},
@@ -19,7 +19,7 @@ macro_rules! pyassert {
         }
     };
 }
-pub fn check_empty<C: ChunksMethods>(slf: &InnerList<C>) -> PyResult<()> {
+pub fn check_empty<C: Chunks>(slf: &InnerList<C>) -> PyResult<()> {
     pyassert!(slf.is_empty())?;
     pyassert!(slf.maxes.is_empty())?;
     pyassert!(slf.chunks.is_empty())

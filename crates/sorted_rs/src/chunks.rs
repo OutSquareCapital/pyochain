@@ -10,15 +10,15 @@ use crate::{
     item::{Item, ItemRef},
     types::{Pair, VecPy},
 };
-pub trait ChunksMethods {
+pub trait Chunks {
     type Item: Item;
     type IntoChunk: WithCapacity<Self::Item>;
     /// Returns a reference to the "keys" of the collection.\
     /// For collections sorted by *values*, this is equivalent to `InnerData::values`.\
     /// For collections sorted by *key*, this is equivalent to `KeysListsData::1`.
-    fn keys(&self) -> &Chunks;
+    fn keys(&self) -> &VecOfChunks;
     fn clone_ref(&self, py: Python<'_>) -> Self;
-    fn values(&self) -> &Chunks;
+    fn values(&self) -> &VecOfChunks;
     /// Moves the last `run.len()` items of the chunk into the sublist of the run,
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
@@ -46,24 +46,24 @@ pub trait ChunksMethods {
 }
 #[derive(Constructor, Default)]
 pub struct ChunksWithKeys {
-    keys: Chunks,
-    values: Chunks,
+    keys: VecOfChunks,
+    values: VecOfChunks,
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
-pub struct Chunks(Vec<Chunk>);
+pub struct VecOfChunks(Vec<Chunk>);
 /// Items `range` of the chunk at `pos`, which keeps at least one item.
 #[derive(Constructor)]
 pub struct ChunkRange {
     pub(super) pos: usize,
     pub(super) inner: Range<usize>,
 }
-impl ChunksMethods for ChunksWithKeys {
+impl Chunks for ChunksWithKeys {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
-    fn keys(&self) -> &Chunks {
+    fn keys(&self) -> &VecOfChunks {
         &self.keys
     }
-    fn values(&self) -> &Chunks {
+    fn values(&self) -> &VecOfChunks {
         &self.values
     }
     fn clear(&mut self) {
@@ -129,13 +129,13 @@ impl ChunksMethods for ChunksWithKeys {
         self.values.push_new_chunk(value);
     }
 }
-impl ChunksMethods for Chunks {
+impl Chunks for VecOfChunks {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;
-    fn values(&self) -> &Chunks {
+    fn values(&self) -> &VecOfChunks {
         self
     }
-    fn keys(&self) -> &Chunks {
+    fn keys(&self) -> &VecOfChunks {
         self
     }
     fn clear(&mut self) {
@@ -201,7 +201,7 @@ impl ChunksMethods for Chunks {
         self.0.push(Chunk::new(item));
     }
 }
-impl Chunks {
+impl VecOfChunks {
     #[inline(always)]
     pub(super) fn iter_owned(&self, py: Python<'_>) -> impl DoubleEndedIterator<Item = Py<PyAny>> {
         self.iter().map(move |x| x.clone_ref(py))

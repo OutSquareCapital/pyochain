@@ -1,6 +1,6 @@
 use crate::{
     bounds::Loc,
-    chunks::{Chunks, ChunksMethods},
+    chunks::{Chunks, VecOfChunks},
     item::{Item, ItemRef},
     sort::IntoChunked,
     traits::{ItemOf, ListsMethods},
@@ -85,7 +85,7 @@ impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {
 }
 impl<L: ListsMethods> ExactSizeIterator for Groups<'_, '_, L> {}
 impl Loc {
-    fn next(self, keys: &Chunks) -> Self {
+    fn next(self, keys: &VecOfChunks) -> Self {
         if self.idx + 1 < keys.len_of_chunk(&self) {
             Self::new(self.pos, self.idx + 1)
         } else {

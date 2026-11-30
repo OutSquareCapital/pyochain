@@ -1,7 +1,7 @@
 use derive_more::{Constructor, From};
 use pyo3::{prelude::*, types::slice::PySliceIndices};
 
-use crate::{chunks::ChunksMethods, inner::InnerList};
+use crate::{chunks::Chunks, inner::InnerList};
 
 pub type RawIrangeSpecs<'py> = (
     Option<Bound<'py, PyAny>>,
@@ -26,7 +26,7 @@ impl From<PySliceIndices> for Bounds<usize> {
 }
 impl Bounds<Option<isize>> {
     #[must_use]
-    pub fn try_normalize<C: ChunksMethods>(self, list: &InnerList<C>) -> Option<Bounds<usize>> {
+    pub fn try_normalize<C: Chunks>(self, list: &InnerList<C>) -> Option<Bounds<usize>> {
         if list.is_empty() {
             None
         } else {
@@ -63,7 +63,7 @@ impl Loc {
     pub const fn with_pos(pos: usize) -> Self {
         Self::new(pos, 0)
     }
-    pub(super) fn into_index<C: ChunksMethods>(self, list: &mut InnerList<C>) -> usize {
+    pub(super) fn into_index<C: Chunks>(self, list: &mut InnerList<C>) -> usize {
         if self.pos == 0 {
             self.idx
         } else {

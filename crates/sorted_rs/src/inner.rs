@@ -1,7 +1,7 @@
 use crate::{
     bisect::{Bisect, bisect},
     bounds::Loc,
-    chunks::ChunksMethods,
+    chunks::Chunks,
     delete, errors,
     item::Item,
     lengths::Lengths,
@@ -17,7 +17,7 @@ use pyo3_ext::{prelude::*, types::PyCmpOut};
 use std_tools::prelude::*;
 use tap::prelude::*;
 #[derive(Default, new)]
-pub struct InnerList<C: ChunksMethods> {
+pub struct InnerList<C: Chunks> {
     pub(super) chunks: C,
     pub(super) maxes: Maxes,
     /// Equivalent to `idx` and `offset` attributes in the original `sortedcontainers` implementation.
@@ -26,7 +26,7 @@ pub struct InnerList<C: ChunksMethods> {
     pub(super) len: usize,
     pub(super) load: Load,
 }
-impl<C: ChunksMethods> InnerList<C> {
+impl<C: Chunks> InnerList<C> {
     /// Duplicates the sublists, the maxes, the length and the load.\
     /// The lengths index is only a cache, and is rebuilt on demand.
     pub(super) fn clone_ref(&self, py: Python<'_>) -> Self {

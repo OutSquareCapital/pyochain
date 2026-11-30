@@ -1,6 +1,4 @@
-use crate::{
-    bounds::Loc, chunks::ChunksMethods, inner::InnerList, item::Item, sort::sorted::SortedVec,
-};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec};
 
 use derive_more::{Deref, From};
 use derive_new::new;
@@ -21,7 +19,7 @@ impl<T, I: ExactSizeIterator<Item = T>> IntoChunked<T> for I {}
 
 pub(crate) struct Chunked<I>(I);
 impl<I: ExactSizeIterator> Chunked<I> {
-    pub fn extend_into<C: ChunksMethods<Item = I::Item>>(
+    pub fn extend_into<C: Chunks<Item = I::Item>>(
         mut self,
         py: Python<'_>,
         list: &mut InnerList<C>,
@@ -30,7 +28,7 @@ impl<I: ExactSizeIterator> Chunked<I> {
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
     }
-    fn chunk_lens(&self, list: &mut InnerList<impl ChunksMethods>) -> RepeatN<usize> {
+    fn chunk_lens(&self, list: &mut InnerList<impl Chunks>) -> RepeatN<usize> {
         debug_assert!(list.is_empty());
         let length = self.0.len();
         let load = *list.load;
@@ -39,7 +37,7 @@ impl<I: ExactSizeIterator> Chunked<I> {
     }
 }
 impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
-    pub fn try_extend_into<C: ChunksMethods<Item = T>>(
+    pub fn try_extend_into<C: Chunks<Item = T>>(
         mut self,
         py: Python<'_>,
         list: &mut InnerList<C>,
@@ -61,11 +59,11 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
 /// Where the items of a sorted batch go in a list: one location per item, in the same order.\
 /// Computed without modifying the list, then applied from the last sublist to the first,
 /// so splitting a sublist never shifts the ones left to fill.
-pub(super) struct Batch<C: ChunksMethods> {
+pub(super) struct Batch<C: Chunks> {
     items: SortedVec<C::Item>,
     idxs: LocIdxs,
 }
-impl<C: ChunksMethods> Batch<C> {
+impl<C: Chunks> Batch<C> {
     pub fn new(items: SortedVec<C::Item>) -> Self {
         let idxs = Vec::with_capacity(items.len()).into();
         Self { items, idxs }
@@ -101,12 +99,12 @@ impl<C: ChunksMethods> Batch<C> {
     }
 }
 #[derive(new)]
-pub(super) struct Stream<C: ChunksMethods> {
+pub(super) struct Stream<C: Chunks> {
     items: SortedVec<C::Item>,
     #[new(default)]
     curr: Loc,
 }
-impl<C: ChunksMethods> Stream<C> {
+impl<C: Chunks> Stream<C> {
     /// Inserts the items into a non-empty list one by one, like `append`,
     /// but each item is only compared from the location of the previous one, and its key isn't computed again.
     pub fn extend_into(mut self, py: Python<'_>, list: &mut InnerList<C>) -> PyResult<()> {
@@ -126,11 +124,7 @@ impl<C: ChunksMethods> Stream<C> {
 struct LocIdxs(Vec<Loc>);
 impl LocIdxs {
     /// Pushes the location of `key`, the next item of the batch.
-    fn locate(
-        &mut self,
-        list: &InnerList<impl ChunksMethods>,
-        key: &Bound<'_, PyAny>,
-    ) -> PyResult<()> {
+    fn locate(&mut self, list: &InnerList<impl Chunks>, key: &Bound<'_, PyAny>) -> PyResult<()> {
         let loc = self
             .0
             .last()

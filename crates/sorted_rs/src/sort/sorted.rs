@@ -1,5 +1,5 @@
 use crate::{
-    chunks::ChunksMethods,
+    chunks::Chunks,
     sort::{
         collectors::{Batch, IntoChunked, Stream},
         keys::{KeyFn, SortKey},
@@ -52,7 +52,7 @@ impl<T: SortKey> ExtendKind<SortedVec<T>> {
     #[inline]
     pub fn extend_into<L>(self, py: Python<'_>, list: &mut L) -> PyResult<()>
     where
-        L: ListsMethods<Chunks: ChunksMethods<Item = T>>,
+        L: ListsMethods<Chunks: Chunks<Item = T>>,
     {
         match self {
             Self::Big(vec) => {

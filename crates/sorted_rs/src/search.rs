@@ -6,7 +6,7 @@ use pyo3::prelude::*;
 use crate::{
     KeyList,
     bounds::{Bounds, Loc},
-    chunks::ChunksMethods,
+    chunks::Chunks,
     traits::ListsMethods,
 };
 type PyVal<'py> = Bound<'py, PyAny>;

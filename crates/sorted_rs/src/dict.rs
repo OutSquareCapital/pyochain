@@ -10,7 +10,7 @@ use tap::prelude::*;
 
 use crate::{
     List,
-    chunks::ChunksMethods,
+    chunks::Chunks,
     errors,
     list_update::IntoList,
     prelude::*,

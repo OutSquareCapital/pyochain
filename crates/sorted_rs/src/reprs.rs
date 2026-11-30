@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use crate::{
     KeyList, List,
-    chunks::ChunksMethods,
+    chunks::Chunks,
     traits::ListsMethods,
     types::{Dict, Set},
 };

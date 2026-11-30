@@ -7,8 +7,8 @@ use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
 use crate::{
+    chunks::Chunks,
     sort::{ExtendKind, SortedByKeys, SortedVec},
-    chunks::ChunksMethods,
     traits::{ItemOf, ListsMethods},
     types::VecPy,
 };

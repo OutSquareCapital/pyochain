@@ -3,7 +3,7 @@ use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::ChunksMethods, inner::InnerList, item::Item};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.
@@ -19,7 +19,7 @@ impl Bisect {
     #[inline(always)]
     pub fn new<const LEFT: bool, C>(list: &InnerList<C>, value: &Bound<'_, PyAny>) -> PyResult<Self>
     where
-        C: ChunksMethods,
+        C: Chunks,
     {
         if list.is_empty() {
             Ok(Self::Empty)
@@ -35,14 +35,14 @@ impl Bisect {
             }
         }
     }
-    pub fn by_key(self, list: &mut InnerList<impl ChunksMethods>) -> usize {
+    pub fn by_key(self, list: &mut InnerList<impl Chunks>) -> usize {
         match self {
             Self::Empty => 0,
             Self::MaxesLen(_) => list.len(),
             Self::AtLoc(loc) => loc.into_index(list),
         }
     }
-    pub fn append<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>, item: C::Item) {
+    pub fn append<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>, item: C::Item) {
         match self {
             Self::Empty => {
                 list.maxes.push(item.key().clone().unbind());
@@ -63,7 +63,7 @@ impl Bisect {
             Self::AtLoc(loc) => Some(loc),
         }
     }
-    pub fn get_bound<const MAX: bool>(self, list: &InnerList<impl ChunksMethods>) -> Option<Loc> {
+    pub fn get_bound<const MAX: bool>(self, list: &InnerList<impl Chunks>) -> Option<Loc> {
         match self {
             Self::MaxesLen(_) if MAX => Some(list.last_chunk_loc()),
             Self::Empty | Self::MaxesLen(_) => None,

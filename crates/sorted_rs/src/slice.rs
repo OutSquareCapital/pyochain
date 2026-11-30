@@ -9,7 +9,7 @@ use tap::prelude::*;
 
 use crate::{
     bounds::{Bounds, Loc},
-    chunks::{ChunkRange, Chunks, ChunksMethods},
+    chunks::{ChunkRange, Chunks, VecOfChunks},
     inner::InnerList,
     ops,
     types::VecPy,
@@ -43,7 +43,7 @@ impl Slice {
         }
         .pipe(Ok)
     }
-    pub fn extract_from<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>) -> VecPy {
+    pub fn extract_from<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) -> VecPy {
         match self {
             Self::NoOp => Vec::new(),
             Self::Forward(fwd) => fwd.extract(py, list),
@@ -52,7 +52,7 @@ impl Slice {
             Self::BackwardStep(idxs) => idxs.into_iter().rev().step_by(idxs.step).get_all(list, py),
         }
     }
-    pub fn delete_from<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>) {
+    pub fn delete_from<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
         match self {
             Self::NoOp => {}
             Self::Forward(NoStep::Full) | Self::Backward(NoStep::Full) => list.clear(),
@@ -138,7 +138,7 @@ pub(super) enum NoStep {
     ToEnd(SliceIdxs),
 }
 impl NoStep {
-    fn extract<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>) -> VecPy {
+    fn extract<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) -> VecPy {
         match self {
             Self::Full => list.chunks.values().iter_owned(py).collect::<Vec<_>>(),
             Self::Partial(idxs) => list.fwd_extract::<false>(py, idxs),
@@ -154,13 +154,13 @@ pub(super) struct SliceIdxsWithStep {
 }
 
 trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
-    fn del_all<C: ChunksMethods>(self, list: &mut InnerList<C>, py: Python<'_>) {
+    fn del_all<C: Chunks>(self, list: &mut InnerList<C>, py: Python<'_>) {
         self.for_each(|idx| {
             let loc = list.get_pos_usize(idx);
             list.delete(py, loc);
         });
     }
-    fn get_all<C: ChunksMethods>(self, list: &mut InnerList<C>, py: Python<'_>) -> VecPy {
+    fn get_all<C: Chunks>(self, list: &mut InnerList<C>, py: Python<'_>) -> VecPy {
         self.map(|idx| {
             let loc = list.get_pos_usize(idx);
             list.chunks.values().get_at(loc).clone_ref(py)
@@ -187,7 +187,7 @@ enum DelRange {
 }
 impl DelRange {
     #[inline]
-    fn dispatch<C: ChunksMethods>(self, py: Python<'_>, list: &mut InnerList<C>) {
+    fn dispatch<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
         match self {
             Self::InChunk(cut) => {
                 if list.lengths.is_built() {
@@ -226,7 +226,7 @@ impl DelRange {
     }
 }
 
-impl<C: ChunksMethods> InnerList<C> {
+impl<C: Chunks> InnerList<C> {
     /// Removes the chunks of `range`, which changes the number of chunks: `lengths` is cleared.
     fn drop_chunks(&mut self, range: Range<usize>) {
         self.chunks.remove_chunks(range.clone());
@@ -275,7 +275,7 @@ impl<C: ChunksMethods> InnerList<C> {
         self.load.must_merge(self.chunks.keys()[pos].len())
     }
 }
-impl Chunks {
+impl VecOfChunks {
     /// Location of the item `count` items after `from`, found by walking the chunks from `from.pos`.\
     /// Is `Loc::with_pos(self.len())` if it is past the last item, and never has `idx == len` otherwise.
     fn advance(&self, from: Loc, count: usize) -> Loc {
