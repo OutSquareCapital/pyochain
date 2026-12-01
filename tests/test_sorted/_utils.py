@@ -96,15 +96,11 @@ BOUNDED_PARAMS = pytest.mark.parametrize(
         pytest.param(list, list_slice),
     )),
 )
-
-LIST_CLASSES = pytest.mark.parametrize(
-    "cls",
-    (
-        pytest.param(PySortedList, id="sortedcontainers"),
-        pytest.param(list),
-        pytest.param(SortedList, id="pyochain"),
-    ),
+SORTED_CLS = (
+    pytest.param(PySortedList, id="sortedcontainers"),
+    pytest.param(SortedList, id="pyochain"),
 )
+LIST_CLASSES = pytest.mark.parametrize("cls", (*SORTED_CLS, pytest.param(list)))
 
 
 def assert_stop_iter(it: Iterator[object], err: IterStop = StopIteration) -> None:

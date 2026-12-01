@@ -1,6 +1,6 @@
 use crate::{
     bisect::{Bisect, bisect},
-    bounds::Loc,
+    bounds::{Index, Loc},
     chunks::Chunks,
     delete, errors,
     item::Item,
@@ -53,10 +53,6 @@ impl<C: Chunks> InnerList<C> {
         self.len = 0;
         self.lengths.offset = 0;
     }
-    pub fn delete(&mut self, py: Python<'_>, loc: Loc) {
-        self.len -= 1;
-        delete::Strategy::new(self, loc.pos).dispatch(py, self, loc);
-    }
     pub fn eq<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
         self.inner_cmp(other, CompareOp::Eq)
     }
@@ -75,38 +71,26 @@ impl<C: Chunks> InnerList<C> {
     pub fn ge<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
         self.inner_cmp(other, CompareOp::Ge)
     }
-    pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        let loc = ops::Locate::new(self, index)
-            .into_loc(self)
-            .ok_or_else(errors::out_of_range)?;
-        let val = self.chunks.values().get_at(loc).clone_ref(py);
-        self.delete(py, loc);
-        Ok(val.into_bound(py))
-    }
     pub fn bisect_by_key<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         self.try_bisect::<LEFT>(value)?.by_key(self).pipe(Ok)
     }
     pub(crate) fn del_item(&mut self, py: Python<'_>, index: isize) -> PyResult<()> {
-        if self.is_empty() {
-            Err(errors::out_of_range())
-        } else {
-            self.get_pos(index)
-                .map(|loc| self.delete(py, loc))
-                .ok_or_else(errors::out_of_range)
-        }
+        Index::try_into_loc(self, index)
+            .map(|loc| self.delete(py, loc))
+            .ok_or_else(errors::out_of_range)
+    }
+    pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
+        let loc = Index::try_into_loc(self, index).ok_or_else(errors::out_of_range)?;
+        let val = self.chunks.values().get_at(loc).clone_ref(py);
+        self.delete(py, loc);
+        Ok(val.into_bound(py))
+    }
+    pub fn delete(&mut self, py: Python<'_>, loc: Loc) {
+        self.len -= 1;
+        delete::Strategy::new(self, loc.pos).dispatch(py, self, loc);
     }
     pub(crate) fn expand(&mut self, py: Python<'_>, pos: usize) {
-        match ops::Expand::new(self, pos) {
-            ops::Expand::MustSplit => {
-                let load = *self.load;
-                let last_max = self.chunks.split(py, pos, load);
-                self.maxes.insert(pos + 1, last_max);
-                self.refresh_max(py, pos);
-                self.lengths.inner.clear();
-            }
-            ops::Expand::IdxBuilt => self.lengths.add_at(pos, 1),
-            ops::Expand::NoOp => (),
-        }
+        ops::Expand::new(self, pos).expand(py, self);
     }
     pub(super) fn append_item(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
         self.try_bisect_right(item.key())?.append(py, self, item);
@@ -130,50 +114,13 @@ impl<C: Chunks> InnerList<C> {
         py: Python<'py>,
         index: isize,
     ) -> Option<Bound<'py, PyAny>> {
-        let loc = ops::Locate::new(self, index).into_loc(self)?;
+        let loc = Index::try_into_loc(self, index)?;
         self.chunks
             .values()
             .get_at(loc)
             .clone_ref(py)
             .into_bound(py)
             .pipe(Some)
-    }
-
-    pub(super) fn get_pos(&mut self, mut index: isize) -> Option<Loc> {
-        if index.is_negative() {
-            let last_len = self.chunks.last_chunk_len().cast_signed();
-            if index >= -last_len {
-                let idx = (last_len + index).cast_unsigned();
-                return Some(Loc::new(self.chunks.len() - 1, idx));
-            }
-            index += self.len.cast_signed();
-            if index.is_negative() {
-                return None;
-            }
-        }
-        self.try_get_pos_usize(index.cast_unsigned())
-    }
-    pub(super) fn try_get_pos_usize(&mut self, index: usize) -> Option<Loc> {
-        (index < self.len()).then(|| self.get_pos_usize(index))
-    }
-    #[inline]
-    pub(super) fn get_pos_usize(&mut self, index: usize) -> Loc {
-        debug_assert!(index < self.len());
-        if index < self.chunks.first_chunk_len() {
-            Loc::with_idx(index)
-        } else {
-            self.may_build();
-            self.lengths.pos_at(index)
-        }
-    }
-    #[inline]
-    pub(super) fn index_is_at(&self, index: usize) -> Loc {
-        debug_assert!(index < self.len() && self.lengths.is_built());
-        if index < self.chunks.first_chunk_len() {
-            Loc::with_idx(index)
-        } else {
-            self.lengths.pos_at(index)
-        }
     }
     pub(super) fn may_build(&mut self) {
         if self.lengths.is_not_built() {

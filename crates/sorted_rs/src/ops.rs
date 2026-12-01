@@ -1,98 +1,36 @@
-//! Logical kinds of operations for sorted lists.\
-//! Those enums allow to first make cheap conditional checks, and then match them on clearly named branches in a flat match statement, instead of having nested if statements with complex conditions.\
-//! More importantly, they factorize the common logic between the `SortedList` and `SortedKeyList` implementations.\
-//! They have very similar conditional checks, but different actions to take on each branch.
-//! ## Note to contributors
-//! As the codebase evolves, the actual internal implementation are drifting away from the original `sortedcontainers` implementation,\
-//! not only in purely architectural abstractions, just like this module (factorizing boolean control flow into named enums), but also in actual runtime computations.\
-//! As such, distrubuting logic by **module**, like [`delete`][] and [`list_update`][] is preferred over this way.W
-use tap::prelude::*;
+use pyo3::Python;
 
-use crate::{bounds::Loc, chunks::Chunks, inner::InnerList};
+use crate::{chunks::Chunks, inner::InnerList};
 
-#[derive(Debug, Clone, Copy)]
-pub(super) enum Nb {
-    GTOne(usize),
-    One,
-    Zero,
-    MinusOne,
-    LTMinusOne(isize),
-}
-impl From<isize> for Nb {
-    fn from(value: isize) -> Self {
-        match value {
-            0 => Self::Zero,
-            1 => Self::One,
-            -1 => Self::MinusOne,
-            _ if value > 1 => Self::GTOne(value.cast_unsigned()),
-            _ => Self::LTMinusOne(value),
-        }
-    }
-}
-
-/// Used in `expand`
-pub enum Expand {
-    MustSplit,
-    IdxBuilt,
+pub(super) enum Expand {
+    MustSplit(usize),
+    IdxBuilt(usize),
     NoOp,
 }
 impl Expand {
     #[inline(always)]
     #[must_use]
-    pub fn new<C: Chunks>(data: &InnerList<C>, pos: usize) -> Self {
-        if data.load.must_split(data.chunks.len_at_pos(pos)) {
-            Self::MustSplit
-        } else if data.lengths.is_built() {
-            Self::IdxBuilt
+    pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
+        if list.load.must_split(list.chunks.len_at_pos(pos)) {
+            Self::MustSplit(pos)
+        } else if list.lengths.is_built() {
+            Self::IdxBuilt(pos)
         } else {
             Self::NoOp
         }
     }
-}
-
-// Used in `pop` and `get_item`
-pub(super) enum Locate {
-    Empty,
-    Last,
-    First,
-    InFirstList(usize),
-    InLastList(isize),
-    InOtherList(usize),
-    InOtherListNeg(isize),
-}
-impl Locate {
-    #[inline]
-    pub fn new<C: Chunks>(list: &InnerList<C>, index: isize) -> Self {
-        match (list.len, index.conv::<Nb>()) {
-            (1, Nb::Zero | Nb::MinusOne) => Self::First,
-            (0 | 1, _) => Self::Empty,
-            (_, Nb::Zero) => Self::First,
-            (_, Nb::MinusOne) => Self::Last,
-            (_, Nb::One) if 1 < list.chunks.first_chunk_len() => Self::InFirstList(1),
-            (_, Nb::One) => Self::InOtherList(1),
-            (_, Nb::GTOne(i)) if i < list.chunks.first_chunk_len() => Self::InFirstList(i),
-            (_, Nb::LTMinusOne(i)) if -list.chunks.last_chunk_len().cast_signed() < i => {
-                Self::InLastList(i)
-            }
-            (_, Nb::GTOne(i)) => Self::InOtherList(i),
-            (_, Nb::LTMinusOne(i)) => Self::InOtherListNeg(i),
-        }
-    }
-    pub(super) fn into_loc<C: Chunks>(self, list: &mut InnerList<C>) -> Option<Loc> {
+    #[inline(always)]
+    pub(crate) fn expand<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
         match self {
-            Self::Empty => None,
-            Self::Last => {
-                let idx = list.chunks.last_chunk_len() - 1;
-                Some(Loc::new(list.chunks.len() - 1, idx))
+            Self::MustSplit(pos) => {
+                let load = *list.load;
+                let last_max = list.chunks.split(py, pos, load);
+                list.maxes.insert(pos + 1, last_max);
+                list.refresh_max(py, pos);
+                list.lengths.inner.clear();
             }
-            Self::First => Some(Loc::with_idx(0)),
-            Self::InFirstList(i) => Some(Loc::with_idx(i)),
-            Self::InLastList(i) => {
-                let idx = (list.chunks.last_chunk_len().cast_signed() + i).cast_unsigned();
-                Some(Loc::new(list.chunks.len() - 1, idx))
-            }
-            Self::InOtherList(i) => list.try_get_pos_usize(i),
-            Self::InOtherListNeg(i) => list.get_pos(i),
+            Self::IdxBuilt(pos) => list.lengths.add_at(pos, 1),
+            Self::NoOp => (),
         }
     }
 }

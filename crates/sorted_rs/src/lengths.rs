@@ -19,15 +19,15 @@ impl Lengths {
         self.inner.is_empty()
     }
     /// Accounts for `count` items added to the sublist at `pos`.
-    pub fn add_at(&mut self, pos: usize, count: usize) {
+    pub(super) fn add_at(&mut self, pos: usize, count: usize) {
         Self::path_to_root(self.offset + pos).for_each(|c| self.inner[c] += count);
     }
     /// Accounts for `count` items removed from the sublist at `pos`.
     #[inline]
-    pub fn sub_at(&mut self, pos: usize, count: usize) {
+    pub(super) fn sub_at(&mut self, pos: usize, count: usize) {
         Self::path_to_root(self.offset + pos).for_each(|c| self.inner[c] -= count);
     }
-    pub fn loc_at(&self, loc: &Loc) -> usize {
+    pub(super) fn loc_at(&self, loc: &Loc) -> usize {
         Self::path_to_root(self.offset + loc.pos)
             .take_while(|&c| c != 0)
             .filter(|c| c.is_multiple_of(2))

@@ -1,6 +1,6 @@
 use crate::{
     ListGetter,
-    bounds::{Bounds, Loc, RawIrangeSpecs},
+    bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     inner::InnerList,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
@@ -84,11 +84,11 @@ impl<C: Chunks> InnerList<C> {
     }
     fn islice_bounds(&mut self, specs: Bounds<Option<isize>>) -> IterBounds {
         specs.try_normalize(self).map(|range| {
-            let min = self.get_pos_usize(range.start);
+            let min = range.start.conv::<Index>().into_loc_mut(self);
             let max = if range.end == self.len() {
                 self.chunks.last_chunk_loc()
             } else {
-                self.get_pos_usize(range.end)
+                range.end.conv::<Index>().into_loc_mut(self)
             };
             Ok((min, max))
         })

@@ -1,14 +1,13 @@
-use std::{hint::unreachable_unchecked, iter, ops::ControlFlow, range::Range};
+use std::{iter, ops::ControlFlow, range::Range};
 
 use derive_more::{Constructor, Deref, IntoIterator};
 use pyo3::{prelude::*, types::PySlice};
 use tap::prelude::*;
 
 use crate::{
-    bounds::{Bounds, Loc},
+    bounds::{Bounds, Index, Loc},
     chunks::{ChunkRange, Chunks, VecOfChunks},
     inner::InnerList,
-    ops,
     types::VecPy,
 };
 
@@ -26,7 +25,6 @@ impl Slice {
     pub fn try_new<C: Chunks>(slice: &Bound<'_, PySlice>, list: &InnerList<C>) -> PyResult<Self> {
         let ref_len = list.len();
         let i = slice.indices(ref_len.cast_signed())?;
-        let step = i.step.into();
         // The bounds are always increasing. For a negative step, `start` is the lowest item of the slice,
         // so both directions iterate the same grid from `start`.
         let idxs = if i.step > 0 {
@@ -38,18 +36,14 @@ impl Slice {
         .conv::<Range<usize>>()
         .pipe(|r| SliceIdxs::new(r, i.slicelength));
         debug_assert!(idxs.end <= ref_len);
-        match (step, idxs.len == ref_len) {
-            // SAFETY: Constructors guarantee that `step` is not zero (slice.indices raises `ValueError` on `step == 0`).
-            (ops::Nb::Zero, _) => unsafe { unreachable_unchecked() },
+        match (i.step.try_conv::<usize>().ok(), idxs.len == ref_len) {
             _ if idxs.len == 0 => Self::NoOp,
-            (ops::Nb::One | ops::Nb::GTOne(_), true) => Self::Forward(NoStep::Full),
-            (ops::Nb::MinusOne | ops::Nb::LTMinusOne(_), true) => Self::Backward(NoStep::Full),
-            (ops::Nb::One, false) => Self::Forward(idxs.into_fwd(ref_len)),
-            (ops::Nb::GTOne(s), false) => Self::ForwardStep(idxs.with_step(list, s)),
-            (ops::Nb::MinusOne, false) => Self::Backward(idxs.into_fwd(ref_len)),
-            (ops::Nb::LTMinusOne(s), false) => {
-                Self::BackwardStep(idxs.with_step(list, s.unsigned_abs()))
-            }
+            (Some(_), true) => Self::Forward(NoStep::Full),
+            (None, true) => Self::Backward(NoStep::Full),
+            (Some(1), false) => Self::Forward(idxs.into_fwd(ref_len)),
+            (Some(s), false) => Self::ForwardStep(idxs.with_step(list, s)),
+            (None, false) if i.step == -1 => Self::Backward(idxs.into_fwd(ref_len)),
+            (None, false) => Self::BackwardStep(idxs.with_step(list, i.step.unsigned_abs())),
         }
         .pipe(Ok)
     }
@@ -115,7 +109,7 @@ impl Slice {
             }
             Self::ForwardStep(Step::Lookup(idxs)) | Self::BackwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().step_by(idxs.step).rev().for_each(|idx| {
-                    let loc = list.get_pos_usize(idx);
+                    let loc = idx.conv::<Index>().into_loc_mut(list);
                     list.delete(py, loc);
                 });
             }
@@ -210,7 +204,7 @@ pub(super) struct SliceIdxsWithStep {
 trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
     fn get_all<C: Chunks>(self, list: &mut InnerList<C>, py: Python<'_>) -> VecPy {
         self.map(|idx| {
-            let loc = list.get_pos_usize(idx);
+            let loc = idx.conv::<Index>().into_loc_mut(list);
             list.chunks.values().get_at(loc).clone_ref(py)
         })
         .collect()
@@ -283,7 +277,7 @@ impl<C: Chunks> InnerList<C> {
     }
     fn get_start(&self, idxs: SliceIdxs) -> Loc {
         if self.lengths.is_built() {
-            self.index_is_at(idxs.start)
+            idxs.start.conv::<Index>().into_loc(self)
         } else {
             self.chunks.keys().advance(Loc::default(), idxs.start)
         }
@@ -295,7 +289,7 @@ impl<C: Chunks> InnerList<C> {
         }
     }
     fn fwd_extract<const TO_END: bool>(&mut self, py: Python<'_>, idxs: SliceIdxs) -> VecPy {
-        let min = self.get_pos_usize(idxs.start);
+        let min = idxs.start.conv::<Index>().into_loc_mut(self);
         let idx = min.idx + idxs.len;
         let start_list = &self.chunks.values()[min.pos];
         match (start_list.len() >= idx, TO_END) {
@@ -305,14 +299,17 @@ impl<C: Chunks> InnerList<C> {
                 .map(|x| x.clone_ref(py))
                 .collect(),
             (false, true) => self.get_slice(py, min, self.chunks.last_chunk_loc()),
-            (false, false) => self.get_slice(py, min, self.index_is_at(idxs.end)),
+            (false, false) => {
+                let max = idxs.end.conv::<Index>().into_loc_mut(self);
+                self.get_slice(py, min, max)
+            }
         }
     }
     /// The `idxs.count` items of a slice with a step, from the one at index `first`.\
     /// Only `first` is looked up: each next item is `idxs.step` items away from the previous one along `next`.
     fn get_stepped<const FWD: bool>(&mut self, py: Python<'_>, idxs: SliceIdxsWithStep) -> VecPy {
         let first = if FWD { idxs.start } else { idxs.end - 1 };
-        let mut loc = self.get_pos_usize(first);
+        let mut loc = first.conv::<Index>().into_loc_mut(self);
         let vals = self.chunks.values();
         let next = if FWD {
             VecOfChunks::advance
