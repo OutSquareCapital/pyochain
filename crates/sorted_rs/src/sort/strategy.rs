@@ -89,7 +89,6 @@ impl KeysCheck {
             }
         }
     }
-
     /// Citation from `CPython`'s listobject.c:\
     /// > Choose the best compare, given what we now know about the keys.
     pub fn into_strategy(self) -> SortBy {
@@ -113,59 +112,64 @@ impl SortBy {
         use Element as El;
         use Object as Ob;
         use SortBy as Sb;
-        let mut try_cmp = TryCmp::default();
         match self {
-            Sb::Element(El::Object(Ob::Safe)) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.cmp(b)));
-            }
+            Sb::Element(El::Object(Ob::Safe)) => items.try_sort_by(Item::cmp)?,
             Sb::Element(El::Builtin(Bl::Int)) => items.sort_by(SortKey::long),
             Sb::Element(El::Builtin(Bl::Float)) => items.sort_by(SortKey::float),
             Sb::Element(El::Builtin(Bl::String)) => items.sort_by(SortKey::latin),
             Sb::Element(El::Object(Ob::Unsafe(func))) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.unsafe_object(b, func)));
+                items.try_sort_by(|a, b| a.unsafe_object(b, func))?;
             }
             Sb::Tuple(El::Builtin(Bl::Int)) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.tuple(b, SortKey::long)));
+                items.try_sort_by(|a, b| a.tuple(b, SortKey::long))?;
             }
             Sb::Tuple(El::Builtin(Bl::Float)) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.tuple(b, SortKey::float)));
+                items.try_sort_by(|a, b| a.tuple(b, SortKey::float))?;
             }
             Sb::Tuple(El::Builtin(Bl::String)) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.tuple(b, SortKey::latin)));
+                items.try_sort_by(|a, b| a.tuple(b, SortKey::latin))?;
             }
             Sb::Tuple(El::Object(Ob::Safe)) => {
-                items.sort_by(|a, b| try_cmp.catch(|| a.try_tuple(b, Item::cmp)));
+                items.try_sort_by(|a, b| a.try_tuple(b, Item::cmp))?;
             }
             Sb::Tuple(El::Object(Ob::Unsafe(func))) => {
-                items.sort_by(|a, b| {
-                    try_cmp.catch(|| a.try_tuple(b, |a, b| SortKey::unsafe_object(a, b, func)))
-                });
+                items.try_sort_by(|a, b| {
+                    a.try_tuple(b, |a, b| SortKey::unsafe_object(a, b, func))
+                })?;
             }
         }
-        try_cmp.0.map_or(Ok(items), Err)
+        Ok(items)
     }
 }
-/// First item of a non-empty exact tuple.
-#[inline(always)]
-fn try_get_first<'a, 'py>(item: &'a Bound<'py, PyAny>) -> Option<&'a Bound<'py, PyAny>> {
-    item.cast_exact::<PyTuple>().ok()?.as_slice().first()
+trait TrySortBy<T> {
+    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>) -> PyResult<()>;
 }
+impl<T> TrySortBy<T> for [T] {
+    #[inline(always)]
+    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>) -> PyResult<()> {
+        let mut try_cmp = TryCmp::default();
+        self.sort_by(|a, b| {
+            if try_cmp.0.is_some() {
+                Ordering::Equal
+            } else {
+                cmp(a, b).unwrap_or_else(|e| {
+                    try_cmp.0 = Some(e);
+                    Ordering::Equal
+                })
+            }
+        });
+        try_cmp.0.map_or(Ok(()), Err)
+    }
+}
+
 /// First error raised by a comparison during the sort.\
 /// Once set, the remaining comparisons don't call Python anymore: the order is discarded anyway.
 #[derive(Default)]
 struct TryCmp(Option<PyErr>);
-impl TryCmp {
-    #[inline(always)]
-    fn catch(&mut self, cmp: impl FnOnce() -> PyResult<Ordering>) -> Ordering {
-        if self.0.is_some() {
-            Ordering::Equal
-        } else {
-            cmp().unwrap_or_else(|e| {
-                self.0 = Some(e);
-                Ordering::Equal
-            })
-        }
-    }
+/// First item of a non-empty exact tuple.
+#[inline(always)]
+fn try_get_first<'a, 'py>(item: &'a Bound<'py, PyAny>) -> Option<&'a Bound<'py, PyAny>> {
+    item.cast_exact::<PyTuple>().ok()?.as_slice().first()
 }
 /// Is the element comparison a builtin with a specialized fast path, or a generic object comparison?
 #[derive(Debug, Clone, Copy, From)]

@@ -71,7 +71,7 @@ impl<C: Chunks> InnerList<C> {
                 Some(BoundKind::Exclusive(m)) => self.get_bound::<false, false>(&m)?,
             };
             let max = match specs.stop {
-                None => Ok(self.last_chunk_loc()),
+                None => Ok(self.chunks.last_chunk_loc()),
                 Some(BoundKind::Inclusive(m)) => self.get_bound::<false, true>(&m)?,
                 Some(BoundKind::Exclusive(m)) => self.get_bound::<true, true>(&m)?,
             };
@@ -86,7 +86,7 @@ impl<C: Chunks> InnerList<C> {
         specs.try_normalize(self).map(|range| {
             let min = self.get_pos_usize(range.start);
             let max = if range.end == self.len() {
-                self.last_chunk_loc()
+                self.chunks.last_chunk_loc()
             } else {
                 self.get_pos_usize(range.end)
             };
@@ -98,7 +98,7 @@ impl<C: Chunks> InnerList<C> {
         value: &Bound<'_, PyAny>,
     ) -> Option<PyResult<Loc>> {
         self.try_bisect::<LEFT>(value)
-            .map(|x| x.get_bound::<MAX>(self))
+            .map(|x| x.get_bound::<MAX>(&self.chunks))
             .transpose()
     }
 }

@@ -22,12 +22,6 @@ impl<'py> SortedByKeys<'py, VecPy> for VecPy {
         key.sort_vec(self)
     }
 }
-impl<'py, O, I: Iterator<Item = Bound<'py, O>>> SortedByKeys<'py, Bound<'py, O>> for I {
-    fn sorted_by_pykey<K: KeyFn<'py>>(self, key: &K) -> PyResult<SortedVec<K::Item>> {
-        self.map(|value| key.call(value.into_any()).map_err(Into::into))
-            .pipe(SortedVec::from_iter)
-    }
-}
 impl<'py, I: Iterator<Item = PyResult<Bound<'py, PyAny>>>>
     SortedByKeys<'py, PyResult<Bound<'py, PyAny>>> for I
 {

@@ -17,7 +17,7 @@ impl Strategy {
     #[inline(always)]
     #[must_use]
     pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
-        let remaining = list.chunks.keys()[pos].len() - 1;
+        let remaining = list.chunks.len_at_pos(pos) - 1;
         if !list.load.must_merge(remaining) {
             Self::LenSupToMin
         } else if list.chunks.keys().len() > 1 {

@@ -42,18 +42,18 @@ impl<L: ListsMethods> Groups<'_, '_, L> {
     fn group_end(&self, start: Loc) -> PyResult<Loc> {
         let keys = self.list.chunks.keys();
         std::iter::successors(Some(start), |&loc| keys.checked_loc_after(loc))
-        .tuple_windows()
-        .try_find_map(|(a, b)| {
-            self.list
-                .chunks
-                .loc_item(a)
-                .cmp(&self.list.chunks.loc_item(b))?
-                .is_lt()
-                .then_some(b)
-                .pipe(PyResult::Ok)
-        })?
-        .unwrap_or(Loc::with_pos(keys.len()))
-        .pipe(Ok)
+            .tuple_windows()
+            .try_find_map(|(a, b)| {
+                self.list
+                    .chunks
+                    .loc_item(a)
+                    .cmp(&self.list.chunks.loc_item(b))?
+                    .is_lt()
+                    .then_some(b)
+                    .pipe(PyResult::Ok)
+            })?
+            .unwrap_or(keys.end_loc())
+            .pipe(Ok)
     }
 }
 impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {

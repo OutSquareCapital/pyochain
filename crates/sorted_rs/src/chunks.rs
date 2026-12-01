@@ -43,11 +43,34 @@ pub trait Chunks {
     fn push_chunk(&mut self, py: Python<'_>, chunk: Self::IntoChunk) -> Py<PyAny>;
     fn push_in_chunk(&mut self, pos: usize, item: Self::Item);
     fn push_new_chunk(&mut self, item: Self::Item);
+    #[inline(always)]
     fn len(&self) -> usize {
-        self.keys().len()
+        self.keys().0.len()
     }
+    #[inline]
+    fn last_chunk_loc(&self) -> Loc {
+        let pos = self.keys().len() - 1;
+        Loc::new(pos, self.len_at_pos(pos))
+    }
+    #[inline]
+    fn end_loc(&self) -> Loc {
+        Loc::with_pos(self.len())
+    }
+    #[inline(always)]
+    fn len_at_pos(&self, pos: usize) -> usize {
+        self.keys()[pos].len()
+    }
+    #[inline(always)]
     fn is_empty(&self) -> bool {
-        self.keys().is_empty()
+        self.keys().0.is_empty()
+    }
+    #[inline(always)]
+    fn first_chunk_len(&self) -> usize {
+        self.keys()[0].len()
+    }
+    #[inline(always)]
+    fn last_chunk_len(&self) -> usize {
+        self.keys()[self.len() - 1].len()
     }
 }
 #[derive(Constructor, Default)]
@@ -68,9 +91,11 @@ pub struct ChunkRange {
 impl Chunks for ChunksWithKeys {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
+    #[inline(always)]
     fn keys(&self) -> &VecOfChunks {
         &self.keys
     }
+    #[inline(always)]
     fn values(&self) -> &VecOfChunks {
         &self.values
     }
@@ -144,20 +169,16 @@ impl Chunks for ChunksWithKeys {
 impl Chunks for VecOfChunks {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;
+    #[inline(always)]
     fn values(&self) -> &VecOfChunks {
         self
     }
+    #[inline(always)]
     fn keys(&self) -> &VecOfChunks {
         self
     }
     fn clear(&mut self) {
         self.0.clear();
-    }
-    fn len(&self) -> usize {
-        self.0.len()
-    }
-    fn is_empty(&self) -> bool {
-        self.0.is_empty()
     }
     fn clone_ref(&self, py: Python<'_>) -> Self {
         self.iter_chunks()
@@ -257,21 +278,19 @@ impl VecOfChunks {
     pub(super) fn iter_chunks(&self) -> impl DoubleEndedIterator<Item = &Chunk> + Clone {
         self.0.iter()
     }
+    #[inline]
     pub(super) fn get_at(&self, loc: Loc) -> &Py<PyAny> {
         &self[loc.pos][loc.idx]
     }
-    pub(super) fn len_of_chunk(&self, loc: &Loc) -> usize {
-        self[loc.pos].len()
-    }
     pub(super) fn loc_after(&self, loc: Loc) -> Loc {
-        if loc.idx + 1 < self.len_of_chunk(&loc) {
+        if loc.idx + 1 < self.len_at_pos(loc.pos) {
             Loc::new(loc.pos, loc.idx + 1)
         } else {
             Loc::with_pos(loc.pos + 1)
         }
     }
     pub(super) fn checked_loc_after(&self, loc: Loc) -> Option<Loc> {
-        if loc.idx + 1 < self.len_of_chunk(&loc) {
+        if loc.idx + 1 < self.len_at_pos(loc.pos) {
             Some(Loc::new(loc.pos, loc.idx + 1))
         } else {
             (loc.pos + 1 < self.len()).then(|| Loc::with_pos(loc.pos + 1))

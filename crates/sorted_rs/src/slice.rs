@@ -78,7 +78,7 @@ impl Slice {
             | Self::Backward(NoStep::Partial(idxs) | NoStep::ToEnd(idxs)) => {
                 debug_assert!(0 < idxs.len && idxs.end <= list.len && idxs.len < list.len);
                 let bounds = Bounds::from_idx(list, idxs, idxs.len);
-                let start_len = list.chunks.keys().len_of_chunk(&bounds.start);
+                let start_len = list.chunks.keys().len_at_pos(bounds.start.pos);
                 list.len -= idxs.len;
                 bounds.into_del_range(start_len).dispatch(py, list);
             }
@@ -93,7 +93,7 @@ impl Slice {
                 list.lengths.inner.clear();
                 // `offset` is the index in the chunk of the next item to delete, carried over to the next chunk.
                 touched.into_iter().fold(bounds.start.idx, |offset, pos| {
-                    let len = list.chunks.keys()[pos].len();
+                    let len = list.chunks.len_at_pos(pos);
                     let stop = if pos == bounds.stop.pos {
                         bounds.stop.idx
                     } else {
@@ -253,7 +253,7 @@ impl DelRange {
                 // then the result with a neighbor if it is still too small.
                 // A merged chunk is split back if it exceeds `max_size`, which one split always fixes:
                 // one of the two merged chunks was too small.
-                if list.is_chunk_small(left.pos) || list.is_chunk_small(left.pos + 1) {
+                if list.must_merge_at_pos(left.pos) || list.must_merge_at_pos(left.pos + 1) {
                     list.join_next(py, left.pos);
                     list.rebalance_one(py, left.pos);
                 }
@@ -290,7 +290,7 @@ impl<C: Chunks> InnerList<C> {
     }
     /// Merges the chunk at `pos` with a neighbor if it is too small.
     fn rebalance_one(&mut self, py: Python<'_>, pos: usize) {
-        if self.is_chunk_small(pos) && self.chunks.len() > 1 {
+        if self.must_merge_at_pos(pos) && self.chunks.len() > 1 {
             self.join_next(py, pos.saturating_sub(1));
         }
     }
@@ -304,7 +304,7 @@ impl<C: Chunks> InnerList<C> {
                 .iter()
                 .map(|x| x.clone_ref(py))
                 .collect(),
-            (false, true) => self.get_slice(py, min, self.last_chunk_loc()),
+            (false, true) => self.get_slice(py, min, self.chunks.last_chunk_loc()),
             (false, false) => {
                 let max = self.get_pos_usize(idxs.end);
                 self.get_slice(py, min, max)
@@ -345,8 +345,8 @@ impl<C: Chunks> InnerList<C> {
         self.lengths.inner.clear();
         self.expand(py, pos);
     }
-    fn is_chunk_small(&self, pos: usize) -> bool {
-        self.load.must_merge(self.chunks.keys()[pos].len())
+    fn must_merge_at_pos(&self, pos: usize) -> bool {
+        self.load.must_merge(self.chunks.len_at_pos(pos))
     }
 }
 impl VecOfChunks {
@@ -364,7 +364,7 @@ impl VecOfChunks {
                 }
             })
             .break_value()
-            .unwrap_or_else(|| Loc::with_pos(self.len()))
+            .unwrap_or_else(|| self.end_loc())
     }
     /// Location of the item `count` items before `from`, found by walking the chunks back from `from.pos`.\
     /// Is the first item if there are fewer than `count` items before `from`.

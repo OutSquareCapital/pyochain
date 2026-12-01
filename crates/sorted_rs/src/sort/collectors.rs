@@ -89,7 +89,7 @@ impl<C: Chunks> Batch<C> {
                     list.lengths.add_at(run[0].pos, run.len());
                 }
                 let mut last = run[0].pos;
-                while list.load.must_split(list.chunks.keys()[last].len()) {
+                while list.load.must_split(list.chunks.len_at_pos(last)) {
                     list.expand(py, last);
                     last += 1;
                 }
@@ -110,7 +110,7 @@ impl<C: Chunks> Stream<C> {
     pub fn extend_into(mut self, py: Python<'_>, list: &mut InnerList<C>) -> PyResult<()> {
         self.items.into_iter().try_for_each(|item| {
             let loc = list.next_sorted(self.curr, item.key())?;
-            if loc.idx == list.chunks.keys()[loc.pos].len() {
+            if loc.idx == list.chunks.len_at_pos(loc.pos) {
                 list.maxes[loc.pos] = item.key().clone().unbind();
             }
             list.insert_in_chunk(py, loc, item);

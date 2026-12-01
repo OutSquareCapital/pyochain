@@ -94,44 +94,37 @@ pub trait SortKey: Item {
             a.as_bytes_8().cmp(b.as_bytes_8())
         }
     }
-    /// Homogeneous compare: safe for any two comparable objects of the same type.
-    /// (ms->key_richcompare is set to ob_type->tp_richcompare in the pre-sort check.)
-    /// Note that we can't assert
-    ///     res == `PyObject_RichCompareBool(v`, w, `Py_LT`);
-    /// because of evil compare functions like this:
-    ///     lambda a, b:  `int(random.random()` * 3) - 1)
-    /// (which is actually in `test_sort.py`)
+    /// Original `CPython`'s listobject.c:\
+    /// > Homogeneous compare: safe for any two comparable objects of the same type.
+    /// > (ms->key_richcompare is set to ob_type->tp_richcompare in the pre-sort check.)
+    /// > Note that we can't assert
+    /// >    res == `PyObject_RichCompareBool(v`, w, `Py_LT`);
+    /// >because of evil compare functions like this:
+    /// >    lambda a, b:  `int(random.random()` * 3) - 1)
+    /// >(which is actually in `test_sort.py`)
     #[inline(always)]
     fn unsafe_object(&self, b: &Self, func: ffi::richcmpfunc) -> PyResult<Ordering> {
         let (a, b) = (self.key(), b.key());
+        /* No assumptions, because we check first: */
         unsafe {
-            /* No assumptions, because we check first: */
-            if (*a.get_type_ptr())
+            (*a.get_type_ptr())
                 .tp_richcompare
-                .is_some_and(|richcmp| std::ptr::fn_addr_eq(richcmp, func))
-            {
-                let out = func(a.as_ptr(), b.as_ptr(), ffi::Py_LT)
-                    .pipe(|ptr| Bound::from_owned_ptr_or_err(a.py(), ptr))?;
-                try_cast! {
-                    match out {
-                        CaseExact::PyNotImplemented(_) => a.lt_fast(b),
-                        CaseExact::PyBool(pybool) => {
-                            if pybool.is_true() {
-                                Ok(Ordering::Less)
-                            } else {
-                                Ok(Ordering::Equal)
-                            }
+                // The filter is present in original CPython.
+                // Honestly if you write code that could make this filter fail, you should probably be banned from using a computer ever again.
+                .filter(|richcmp| std::ptr::fn_addr_eq(*richcmp, func))
+                .map(|richcmp| richcmp(a.as_ptr(), b.as_ptr(), ffi::Py_LT))
+                .map(|ptr| Bound::from_owned_ptr_or_err(a.py(), ptr))
+                .transpose()
+                .and_then(|out| {
+                    try_cast! {match out {
+                        Some(CaseExact::PyNotImplemented(_)) | None => {
+                            a.rich_compare_bool(b, CompareOp::Lt)
                         }
-                        _ => match out.is_truthy() {
-                            Ok(true) => Ok(Ordering::Less),
-                            Ok(false) => Ok(Ordering::Equal),
-                            Err(e) => Err(e),
-                        },
-                    }
-                }
-            } else {
-                a.lt_fast(b)
-            }
+                        Some(CaseExact::PyBool(pybool)) => pybool.is_true().pipe(Ok),
+                        Some(any) => any.is_truthy(),
+                    }}
+                })
+                .map(|out| if out { Ordering::Less } else { Ordering::Equal })
         }
     }
     /// Comment from `CPython`'s listobject.c:\

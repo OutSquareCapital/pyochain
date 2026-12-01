@@ -122,12 +122,6 @@ impl<C: Chunks> InnerList<C> {
         self.refresh_max(py, loc.pos);
     }
     #[inline]
-    pub(super) fn last_chunk_loc(&self) -> Loc {
-        let pos = self.maxes.len() - 1;
-        let idx = self.chunks.keys()[pos].len();
-        Loc::new(pos, idx)
-    }
-    #[inline]
     pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {
         self.maxes[pos] = self.chunks.keys()[pos].last().clone_ref(py);
     }
@@ -147,11 +141,10 @@ impl<C: Chunks> InnerList<C> {
 
     pub(super) fn get_pos(&mut self, mut index: isize) -> Option<Loc> {
         if index.is_negative() {
-            let pos = self.chunks.values().len() - 1;
-            let last_len = self.chunks.values()[pos].len().cast_signed();
+            let last_len = self.chunks.last_chunk_len().cast_signed();
             if index >= -last_len {
                 let idx = (last_len + index).cast_unsigned();
-                return Some(Loc::new(pos, idx));
+                return Some(Loc::new(self.chunks.len() - 1, idx));
             }
             index += self.len.cast_signed();
             if index.is_negative() {
@@ -166,7 +159,7 @@ impl<C: Chunks> InnerList<C> {
     #[inline]
     pub(super) fn get_pos_usize(&mut self, index: usize) -> Loc {
         debug_assert!(index < self.len());
-        if index < self.chunks.values()[0].len() {
+        if index < self.chunks.first_chunk_len() {
             Loc::with_idx(index)
         } else {
             self.may_build();
@@ -176,7 +169,7 @@ impl<C: Chunks> InnerList<C> {
     #[inline]
     pub(super) fn index_is_at(&self, index: usize) -> Loc {
         debug_assert!(index < self.len() && self.lengths.is_built());
-        if index < self.chunks.values()[0].len() {
+        if index < self.chunks.first_chunk_len() {
             Loc::with_idx(index)
         } else {
             self.lengths.pos_at(index)

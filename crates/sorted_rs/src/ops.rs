@@ -40,7 +40,7 @@ impl Expand {
     #[inline(always)]
     #[must_use]
     pub fn new<C: Chunks>(data: &InnerList<C>, pos: usize) -> Self {
-        if data.load.must_split(data.chunks.keys()[pos].len()) {
+        if data.load.must_split(data.chunks.len_at_pos(pos)) {
             Self::MustSplit
         } else if data.lengths.is_built() {
             Self::IdxBuilt
@@ -68,12 +68,10 @@ impl Locate {
             (0 | 1, _) => Self::Empty,
             (_, Nb::Zero) => Self::First,
             (_, Nb::MinusOne) => Self::Last,
-            (_, Nb::One) if 1 < list.chunks.values()[0].len() => Self::InFirstList(1),
+            (_, Nb::One) if 1 < list.chunks.first_chunk_len() => Self::InFirstList(1),
             (_, Nb::One) => Self::InOtherList(1),
-            (_, Nb::GTOne(i)) if i < list.chunks.values()[0].len() => Self::InFirstList(i),
-            (_, Nb::LTMinusOne(i))
-                if -list.chunks.values().last().unwrap().len().cast_signed() < i =>
-            {
+            (_, Nb::GTOne(i)) if i < list.chunks.first_chunk_len() => Self::InFirstList(i),
+            (_, Nb::LTMinusOne(i)) if -list.chunks.last_chunk_len().cast_signed() < i => {
                 Self::InLastList(i)
             }
             (_, Nb::GTOne(i)) => Self::InOtherList(i),
@@ -84,16 +82,14 @@ impl Locate {
         match self {
             Self::Empty => None,
             Self::Last => {
-                let pos = list.chunks.len() - 1;
-                let idx = list.chunks.keys()[pos].len() - 1_usize;
-                Some(Loc::new(pos, idx))
+                let idx = list.chunks.last_chunk_len() - 1;
+                Some(Loc::new(list.chunks.len() - 1, idx))
             }
             Self::First => Some(Loc::with_idx(0)),
             Self::InFirstList(i) => Some(Loc::with_idx(i)),
             Self::InLastList(i) => {
-                let pos = list.chunks.len() - 1;
-                let idx = (list.chunks.values()[pos].len().cast_signed() + i).cast_unsigned();
-                Some(Loc::new(pos, idx))
+                let idx = (list.chunks.last_chunk_len().cast_signed() + i).cast_unsigned();
+                Some(Loc::new(list.chunks.len() - 1, idx))
             }
             Self::InOtherList(i) => list.try_get_pos_usize(i),
             Self::InOtherListNeg(i) => list.get_pos(i),
