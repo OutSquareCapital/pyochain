@@ -47,6 +47,8 @@ pub trait Chunks {
     fn len(&self) -> usize {
         self.keys().0.len()
     }
+    /// End of the list, inside the last chunk.\
+    /// Upper bound of bounded iterators: a reversed one starts from it, and stops if the list shrank below it meanwhile.
     #[inline]
     fn last_chunk_loc(&self) -> Loc {
         let pos = self.len() - 1;
