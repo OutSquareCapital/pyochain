@@ -68,7 +68,7 @@ impl ListsMethods for List {
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
         match self.try_bisect_left(value)? {
             Bisect::Empty | Bisect::MaxesLen(_) => Ok(None),
-            Bisect::AtLoc(loc) => match self.chunks.get_at(loc).bind(value.py()).eq(value) {
+            Bisect::AtLoc(loc) => match self.chunks.eq_at(loc, value) {
                 Ok(true) => Ok(Some(loc)),
                 Ok(false) => Ok(None),
                 Err(err) => Err(err),

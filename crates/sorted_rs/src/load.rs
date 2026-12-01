@@ -42,4 +42,7 @@ impl Load {
     pub const fn must_merge(self, len: usize) -> bool {
         len <= self.min_size()
     }
+    pub const fn must_split(self, len: usize) -> bool {
+        len > self.max_size()
+    }
 }

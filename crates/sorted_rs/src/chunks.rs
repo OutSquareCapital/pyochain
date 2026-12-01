@@ -242,6 +242,10 @@ impl Chunks for VecOfChunks {
     }
 }
 impl VecOfChunks {
+    #[inline]
+    pub(super) fn eq_at(&self, loc: Loc, x: &Bound<'_, PyAny>) -> PyResult<bool> {
+        self.get_at(loc).bind(x.py()).eq(x)
+    }
     #[inline(always)]
     pub(super) fn iter_owned(&self, py: Python<'_>) -> impl DoubleEndedIterator<Item = Py<PyAny>> {
         self.iter().map(move |x| x.clone_ref(py))
@@ -258,6 +262,20 @@ impl VecOfChunks {
     }
     pub(super) fn len_of_chunk(&self, loc: &Loc) -> usize {
         self[loc.pos].len()
+    }
+    pub(super) fn loc_after(&self, loc: Loc) -> Loc {
+        if loc.idx + 1 < self.len_of_chunk(&loc) {
+            Loc::new(loc.pos, loc.idx + 1)
+        } else {
+            Loc::with_pos(loc.pos + 1)
+        }
+    }
+    pub(super) fn checked_loc_after(&self, loc: Loc) -> Option<Loc> {
+        if loc.idx + 1 < self.len_of_chunk(&loc) {
+            Some(Loc::new(loc.pos, loc.idx + 1))
+        } else {
+            (loc.pos + 1 < self.len()).then(|| Loc::with_pos(loc.pos + 1))
+        }
     }
 }
 

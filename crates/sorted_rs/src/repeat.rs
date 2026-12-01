@@ -1,6 +1,6 @@
 use crate::{
     bounds::Loc,
-    chunks::{Chunks, VecOfChunks},
+    chunks::Chunks,
     item::{Item, ItemRef},
     sort::IntoChunked,
     traits::{ItemOf, ListsMethods},
@@ -41,10 +41,7 @@ struct Groups<'py, 'l, L: ListsMethods> {
 impl<L: ListsMethods> Groups<'_, '_, L> {
     fn group_end(&self, start: Loc) -> PyResult<Loc> {
         let keys = self.list.chunks.keys();
-        std::iter::successors(Some(start), |loc| {
-            let next = loc.next(keys);
-            (next.pos < keys.len()).then_some(next)
-        })
+        std::iter::successors(Some(start), |&loc| keys.checked_loc_after(loc))
         .tuple_windows()
         .try_find_map(|(a, b)| {
             self.list
@@ -73,7 +70,7 @@ impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {
                 self.cur = self.start;
             }
             let item = self.list.chunks.loc_item(self.cur).owned(self.py);
-            self.cur = self.cur.next(self.list.chunks.keys());
+            self.cur = self.list.chunks.keys().loc_after(self.cur);
             self.len -= 1;
             Ok(item)
         })
@@ -84,12 +81,3 @@ impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {
     }
 }
 impl<L: ListsMethods> ExactSizeIterator for Groups<'_, '_, L> {}
-impl Loc {
-    fn next(self, keys: &VecOfChunks) -> Self {
-        if self.idx + 1 < keys.len_of_chunk(&self) {
-            Self::new(self.pos, self.idx + 1)
-        } else {
-            Self::with_pos(self.pos + 1)
-        }
-    }
-}

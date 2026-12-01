@@ -18,34 +18,19 @@ where
     T::Target: ListsMethods,
 {
     fn found_in_keys(&self) -> PyResult<bool> {
-        let py = self.value.py();
-        self.list
-            .chunks
-            .keys()
-            .get_at(self.loc)
-            .bind(py)
-            .eq(self.key)
+        self.list.chunks.keys().eq_at(self.loc, self.key)
     }
     fn found_in_values(&self) -> PyResult<bool> {
-        let py = self.value.py();
-        self.list
-            .chunks
-            .values()
-            .get_at(self.loc)
-            .bind(py)
-            .eq(self.value)
+        self.list.chunks.values().eq_at(self.loc, self.value)
     }
     #[inline]
     fn increment(&mut self) -> bool {
-        self.loc.idx += 1;
-        if self.loc.idx == self.list.chunks.keys()[self.loc.pos].len() {
-            self.loc.pos += 1;
-            if self.loc.pos == self.list.chunks.keys().len() {
-                return true;
-            }
-            self.loc.idx = 0;
+        if let Some(loc) = self.list.chunks.keys().checked_loc_after(self.loc) {
+            self.loc = loc;
+            false
+        } else {
+            true
         }
-        false
     }
 }
 impl<'a, T> Search<'a, '_, &'a mut T>

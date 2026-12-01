@@ -41,7 +41,7 @@ impl Bounds<Option<isize>> {
         }
     }
 }
-#[derive(PartialEq, Eq, Default, Clone, Copy, Constructor, Debug)]
+#[derive(PartialEq, Eq, Default, Clone, Copy, Constructor, Debug, PartialOrd, Ord)]
 pub struct Loc {
     pub pos: usize,
     pub idx: usize,

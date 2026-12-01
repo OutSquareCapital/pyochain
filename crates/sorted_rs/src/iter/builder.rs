@@ -77,11 +77,7 @@ impl<C: Chunks> InnerList<C> {
             };
             match (min, max) {
                 (_, Err(e)) | (Err(e), _) => Some(Err(e)),
-                (Ok(min), Ok(max))
-                    if min.pos > max.pos || (min.pos == max.pos && min.idx >= max.idx) =>
-                {
-                    None
-                }
+                (Ok(min), Ok(max)) if min >= max => None,
                 (Ok(min), Ok(max)) => Some(Ok((min, max))),
             }
         }
@@ -90,9 +86,7 @@ impl<C: Chunks> InnerList<C> {
         specs.try_normalize(self).map(|range| {
             let min = self.get_pos_usize(range.start);
             let max = if range.end == self.len() {
-                let pos = self.chunks.values().len() - 1;
-                let idx = self.chunks.values()[pos].len();
-                Loc::new(pos, idx)
+                self.last_chunk_loc()
             } else {
                 self.get_pos_usize(range.end)
             };

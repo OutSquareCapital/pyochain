@@ -40,7 +40,7 @@ impl Expand {
     #[inline(always)]
     #[must_use]
     pub fn new<C: Chunks>(data: &InnerList<C>, pos: usize) -> Self {
-        if data.chunks.keys()[pos].len() > data.load.max_size() {
+        if data.load.must_split(data.chunks.keys()[pos].len()) {
             Self::MustSplit
         } else if data.lengths.is_built() {
             Self::IdxBuilt

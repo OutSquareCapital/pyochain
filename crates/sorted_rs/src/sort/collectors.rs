@@ -89,7 +89,7 @@ impl<C: Chunks> Batch<C> {
                     list.lengths.add_at(run[0].pos, run.len());
                 }
                 let mut last = run[0].pos;
-                while list.chunks.keys()[last].len() > list.load.max_size() {
+                while list.load.must_split(list.chunks.keys()[last].len()) {
                     list.expand(py, last);
                     last += 1;
                 }
