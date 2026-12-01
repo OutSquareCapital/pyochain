@@ -11,8 +11,8 @@ use crate::{
     views::ViewMethods,
 };
 #[derive(Constructor)]
-pub struct Index<'py>(IntoIndex<'py>);
-impl<'py> Index<'py> {
+pub struct Getter<'py>(IntoIndex<'py>);
+impl<'py> Getter<'py> {
     #[inline]
     pub fn get_from_list<T: ListsMethods>(self, list: &mut T) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();

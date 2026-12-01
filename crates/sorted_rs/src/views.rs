@@ -1,7 +1,7 @@
 use std::ops::Deref;
 
 use crate::{
-    get_item::Index,
+    get_item::Getter,
     prelude::*,
     types::{Dict, IndexOut, IntoIndex},
 };
@@ -38,7 +38,7 @@ where
         Ok(format!("{name}({values})"))
     }
     fn del_item(&self, index: IntoIndex<'_>) -> PyResult<()> {
-        Index::new(index).del_from_view(self)
+        Getter::new(index).del_from_view(self)
     }
 }
 impl<M> ViewMethods for OnKeys<M>
@@ -59,7 +59,7 @@ where
     type List = M::L;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        Index::new(index).get_from_values_view(self)
+        Getter::new(index).get_from_values_view(self)
     }
 }
 
@@ -70,6 +70,6 @@ where
     type List = M::L;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        Index::new(index).get_from_items_view(self)
+        Getter::new(index).get_from_items_view(self)
     }
 }

@@ -8,7 +8,7 @@ use crate::{
     bounds::{Bounds, Loc, RawIrangeSpecs},
     chunks::Chunks,
     errors,
-    get_item::Index,
+    get_item::Getter,
     inner::InnerList,
     iter::{IrangeBounds, builder::RawRangeIdxs},
     list_update::IntoList,
@@ -56,10 +56,10 @@ pub trait ListsMethods:
         values.extend_into(py, self)
     }
     fn get_item_or_slice<'py>(&mut self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        Index::new(index).get_from_list(self)
+        Getter::new(index).get_from_list(self)
     }
     fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
-        Index::new(index).del_from_list(self)
+        Getter::new(index).del_from_list(self)
     }
     fn discard(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
         match self.find(&value) {

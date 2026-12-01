@@ -4,7 +4,7 @@ use std::cmp::Ordering;
 
 use crate::{
     KeyList, List,
-    get_item::Index,
+    get_item::Getter,
     list_update::IntoList,
     prelude::*,
     types::{IntoIndex, Set},
@@ -128,7 +128,7 @@ impl<T: ListsMethods> Set<T> {
         try_add(&mut self.list, self.data.bind(value.py()), value)
     }
     pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
-        Index::new(index).del_from_set(self)
+        Getter::new(index).del_from_set(self)
     }
     pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         let set = self.data.bind(value.py());
