@@ -1,6 +1,6 @@
 use crate::{
     ListGetter,
-    bounds::Loc,
+    chunks::Chunks,
     iter::{
         core::InnerRef,
         cursor::{BoundedCursor, Cursor, CursorMethods},
@@ -9,7 +9,6 @@ use crate::{
 };
 use derive_more::Constructor;
 use pyo3::{ffi, prelude::*};
-use tap::prelude::*;
 pub type Fwd = Iter<true, Cursor>;
 pub type Rev = Iter<false, Cursor>;
 pub type BoundedFwd = Iter<true, BoundedCursor>;
@@ -36,7 +35,7 @@ impl<T: ListGetter> From<&Bound<'_, T>> for Rev {
 impl From<InnerRef> for Rev {
     #[inline]
     fn from(pyref: InnerRef) -> Self {
-        let cursor = pyref.values().len().pipe(Loc::with_pos).into();
+        let cursor = pyref.values().len_to_loc().into();
         pyref.into_iterator(cursor)
     }
 }

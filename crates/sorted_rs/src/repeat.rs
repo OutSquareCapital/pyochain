@@ -52,7 +52,7 @@ impl<L: ListsMethods> Groups<'_, '_, L> {
                     .then_some(b)
                     .pipe(PyResult::Ok)
             })?
-            .unwrap_or(keys.end_loc())
+            .unwrap_or(keys.len_to_loc())
             .pipe(Ok)
     }
 }

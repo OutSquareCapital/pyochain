@@ -49,11 +49,11 @@ pub trait Chunks {
     }
     #[inline]
     fn last_chunk_loc(&self) -> Loc {
-        let pos = self.keys().len() - 1;
+        let pos = self.len() - 1;
         Loc::new(pos, self.len_at_pos(pos))
     }
     #[inline]
-    fn end_loc(&self) -> Loc {
+    fn len_to_loc(&self) -> Loc {
         Loc::with_pos(self.len())
     }
     #[inline(always)]
@@ -416,5 +416,11 @@ impl Chunk {
     }
     pub fn into_vec(self) -> VecPy {
         self.0
+    }
+}
+impl Loc {
+    #[must_use]
+    const fn with_pos(pos: usize) -> Self {
+        Self::new(pos, 0)
     }
 }

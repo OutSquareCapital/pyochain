@@ -51,10 +51,6 @@ impl Loc {
     pub const fn with_idx(idx: usize) -> Self {
         Self::new(0, idx)
     }
-    #[must_use]
-    pub const fn with_pos(pos: usize) -> Self {
-        Self::new(pos, 0)
-    }
     pub(super) fn into_index<C: Chunks>(self, list: &mut InnerList<C>) -> usize {
         if self.pos == 0 {
             self.idx

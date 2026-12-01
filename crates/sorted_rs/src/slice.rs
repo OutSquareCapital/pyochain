@@ -305,10 +305,7 @@ impl<C: Chunks> InnerList<C> {
                 .map(|x| x.clone_ref(py))
                 .collect(),
             (false, true) => self.get_slice(py, min, self.chunks.last_chunk_loc()),
-            (false, false) => {
-                let max = self.get_pos_usize(idxs.end);
-                self.get_slice(py, min, max)
-            }
+            (false, false) => self.get_slice(py, min, self.index_is_at(idxs.end)),
         }
     }
     /// The `idxs.count` items of a slice with a step, from the one at index `first`.\
@@ -335,7 +332,7 @@ impl<C: Chunks> InnerList<C> {
         vals[min.pos][min.idx..]
             .iter()
             .chain(vals[min.pos + 1..max.pos].iter().flatten())
-            .chain(vals[max.pos][0..max.idx].iter())
+            .chain(vals[max.pos][..max.idx].iter())
             .map(|x| x.clone_ref(py))
             .collect()
     }
@@ -351,7 +348,7 @@ impl<C: Chunks> InnerList<C> {
 }
 impl VecOfChunks {
     /// Location of the item `count` items after `from`, found by walking the chunks from `from.pos`.\
-    /// Is `Loc::with_pos(self.len())` if it is past the last item, and never has `idx == len` otherwise.
+    /// Is `len_to_loc()` if it is past the last item, and never has `idx == len` otherwise.
     fn advance(&self, from: Loc, count: usize) -> Loc {
         self[from.pos..]
             .iter()
@@ -364,7 +361,7 @@ impl VecOfChunks {
                 }
             })
             .break_value()
-            .unwrap_or_else(|| self.end_loc())
+            .unwrap_or_else(|| self.len_to_loc())
     }
     /// Location of the item `count` items before `from`, found by walking the chunks back from `from.pos`.\
     /// Is the first item if there are fewer than `count` items before `from`.

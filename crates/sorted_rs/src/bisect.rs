@@ -65,7 +65,7 @@ impl Bisect {
     }
     pub fn get_bound<const MAX: bool>(self, chunks: &impl Chunks) -> Option<Loc> {
         match self {
-            Self::MaxesLen(_) if MAX => Some(chunks.last_chunk_loc()),
+            Self::MaxesLen(_) if MAX => Some(chunks.len_to_loc()),
             Self::Empty | Self::MaxesLen(_) => None,
             Self::AtLoc(loc) => Some(loc),
         }
