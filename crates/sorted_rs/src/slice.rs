@@ -9,6 +9,7 @@ use crate::{
     chunks::{ChunkRange, Chunks, VecOfChunks},
     inner::InnerList,
     types::VecPy,
+    updates::Expand,
 };
 
 #[derive(Clone, Copy)]
@@ -337,7 +338,7 @@ impl<C: Chunks> InnerList<C> {
         self.chunks.join_next(pos);
         self.maxes[pos] = self.maxes.remove(pos + 1);
         self.lengths.inner.clear();
-        self.expand(py, pos);
+        Expand::new(self, pos).expand(py, self);
     }
     fn must_merge_at_pos(&self, pos: usize) -> bool {
         self.load.must_merge(self.chunks.len_at_pos(pos))

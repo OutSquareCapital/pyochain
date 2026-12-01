@@ -1,19 +1,17 @@
-use pyo3::prelude::*;
-use tap::prelude::*;
-
 use crate::{
     bounds::Loc,
     chunks::{Chunks, VecOfChunks},
     inner::InnerList,
 };
-
-pub enum Strategy {
+use pyo3::prelude::*;
+use tap::prelude::*;
+pub enum Delete {
     LenSupToMin,
     ManySublists(Merge),
     NonEmpty,
     Empty,
 }
-impl Strategy {
+impl Delete {
     #[inline(always)]
     #[must_use]
     pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
@@ -47,7 +45,7 @@ impl Strategy {
                 list.maxes.remove(prev + 1);
                 list.lengths.inner.clear();
                 list.refresh_max(py, prev);
-                list.expand(py, prev);
+                Expand::new(list, prev).expand(py, list);
             }
             Self::NonEmpty => list.remove_in_chunk(py, loc),
             Self::Empty => {
@@ -91,6 +89,39 @@ impl Merge {
                 values[0] = values.remove(1);
                 0
             }
+        }
+    }
+}
+
+pub(super) enum Expand {
+    MustSplit(usize),
+    IdxBuilt(usize),
+    NoOp,
+}
+impl Expand {
+    #[inline(always)]
+    #[must_use]
+    pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
+        if list.load.must_split(list.chunks.len_at_pos(pos)) {
+            Self::MustSplit(pos)
+        } else if list.lengths.is_built() {
+            Self::IdxBuilt(pos)
+        } else {
+            Self::NoOp
+        }
+    }
+    #[inline(always)]
+    pub(crate) fn expand<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
+        match self {
+            Self::MustSplit(pos) => {
+                let load = *list.load;
+                let last_max = list.chunks.split(py, pos, load);
+                list.maxes.insert(pos + 1, last_max);
+                list.refresh_max(py, pos);
+                list.lengths.inner.clear();
+            }
+            Self::IdxBuilt(pos) => list.lengths.add_at(pos, 1),
+            Self::NoOp => (),
         }
     }
 }

@@ -7,9 +7,9 @@ use std_tools::collections::WithCapacity;
 
 use crate::{
     bounds::Loc,
-    delete,
     item::{Item, ItemRef},
     types::{Pair, VecPy},
+    updates,
 };
 pub trait Chunks {
     type Item: Item;
@@ -35,7 +35,7 @@ pub trait Chunks {
     /// Moves the items of the chunk after `pos` at the end of it, and removes that chunk.
     fn join_next(&mut self, pos: usize);
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny>;
-    fn merge(&mut self, loc: Loc, merge: delete::Merge) -> usize;
+    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize;
     fn loc_item(&self, loc: Loc) -> impl ItemRef<Owned = Self::Item>;
     /// Inserts `item` into the list at `loc`.
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item);
@@ -117,7 +117,7 @@ impl Chunks for ChunksWithKeys {
         self.values.0.insert(pos + 1, half);
         max
     }
-    fn merge(&mut self, loc: Loc, merge: delete::Merge) -> usize {
+    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize {
         self.keys.merge(loc, merge);
         self.values.merge(loc, merge)
     }
@@ -244,7 +244,7 @@ impl Chunks for VecOfChunks {
         self.0.insert(pos + 1, half);
         max
     }
-    fn merge(&mut self, loc: Loc, merge: delete::Merge) -> usize {
+    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize {
         merge.remove(self, loc)
     }
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {

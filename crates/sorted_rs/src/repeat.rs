@@ -23,6 +23,32 @@ impl Repeated {
             .map(|()| new_inst)
     }
 }
+impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {
+    type Item = PyResult<ItemOf<L>>;
+    fn next(&mut self) -> Option<Self::Item> {
+        (self.len > 0).then(|| {
+            if self.cur == self.end {
+                if self.copies == 0 {
+                    self.start = self.end;
+                    self.end = self.group_end(self.start)?;
+                    self.copies = self.num;
+                }
+                self.copies -= 1;
+                self.cur = self.start;
+            }
+            let item = self.list.chunks.loc_item(self.cur).owned(self.py);
+            self.cur = self.list.chunks.keys().loc_after(self.cur);
+            self.len -= 1;
+            Ok(item)
+        })
+    }
+    #[inline(always)]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (self.len, Some(self.len))
+    }
+}
+impl<L: ListsMethods> ExactSizeIterator for Groups<'_, '_, L> {}
+
 #[derive(new)]
 struct Groups<'py, 'l, L: ListsMethods> {
     py: Python<'py>,
@@ -56,28 +82,3 @@ impl<L: ListsMethods> Groups<'_, '_, L> {
             .pipe(Ok)
     }
 }
-impl<L: ListsMethods> Iterator for Groups<'_, '_, L> {
-    type Item = PyResult<ItemOf<L>>;
-    fn next(&mut self) -> Option<Self::Item> {
-        (self.len > 0).then(|| {
-            if self.cur == self.end {
-                if self.copies == 0 {
-                    self.start = self.end;
-                    self.end = self.group_end(self.start)?;
-                    self.copies = self.num;
-                }
-                self.copies -= 1;
-                self.cur = self.start;
-            }
-            let item = self.list.chunks.loc_item(self.cur).owned(self.py);
-            self.cur = self.list.chunks.keys().loc_after(self.cur);
-            self.len -= 1;
-            Ok(item)
-        })
-    }
-    #[inline(always)]
-    fn size_hint(&self) -> (usize, Option<usize>) {
-        (self.len, Some(self.len))
-    }
-}
-impl<L: ListsMethods> ExactSizeIterator for Groups<'_, '_, L> {}

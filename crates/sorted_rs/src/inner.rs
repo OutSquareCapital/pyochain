@@ -2,14 +2,14 @@ use crate::{
     bisect::{Bisect, bisect},
     bounds::{Index, Loc},
     chunks::Chunks,
-    delete, errors,
+    errors,
     item::Item,
     lengths::Lengths,
     load::Load,
     maxes::Maxes,
-    ops,
     traits::BisectRes,
     types::SeqOrAny,
+    updates::{self, Expand},
 };
 use derive_new::new;
 use pyo3::{BoundObject, basic::CompareOp, prelude::*, types::PyNotImplemented};
@@ -87,10 +87,7 @@ impl<C: Chunks> InnerList<C> {
     }
     pub fn delete(&mut self, py: Python<'_>, loc: Loc) {
         self.len -= 1;
-        delete::Strategy::new(self, loc.pos).dispatch(py, self, loc);
-    }
-    pub(crate) fn expand(&mut self, py: Python<'_>, pos: usize) {
-        ops::Expand::new(self, pos).expand(py, self);
+        updates::Delete::new(self, loc.pos).dispatch(py, self, loc);
     }
     pub(super) fn append_item(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
         self.try_bisect_right(item.key())?.append(py, self, item);
@@ -99,7 +96,8 @@ impl<C: Chunks> InnerList<C> {
     }
     pub(super) fn insert_in_chunk(&mut self, py: Python<'_>, loc: Loc, item: C::Item) {
         self.chunks.insert_in_chunk(loc, item);
-        self.expand(py, loc.pos);
+
+        Expand::new(self, loc.pos).expand(py, self);
     }
     pub(super) fn remove_in_chunk(&mut self, py: Python<'_>, loc: Loc) {
         self.chunks.remove_in_chunk(loc);

@@ -1,4 +1,7 @@
-use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec};
+use crate::{
+    bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec,
+    updates::Expand,
+};
 
 use derive_more::{Deref, From};
 use derive_new::new;
@@ -90,7 +93,7 @@ impl<C: Chunks> Batch<C> {
                 }
                 let mut last = run[0].pos;
                 while list.load.must_split(list.chunks.len_at_pos(last)) {
-                    list.expand(py, last);
+                    Expand::MustSplit(last).expand(py, list);
                     last += 1;
                 }
                 list.refresh_max(py, last);
