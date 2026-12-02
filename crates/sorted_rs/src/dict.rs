@@ -63,16 +63,7 @@ impl<T: ListsMethods> Dict<T> {
             .pipe(|x| self.copy_from_iter(py, x))
     }
     pub fn copy(&self, py: Python<'_>) -> PyResult<Self> {
-        let dict = self.data.bind(py).as_any();
-        let data = self
-            .chunks
-            .values()
-            .iter()
-            .map(|key| key.bind(py))
-            .map(|key| Ok((key, dict.get_item(key)?)))
-            .try_collect_bound::<PyDict>(py)?
-            .unbind();
-        Self::new(self.list.copy(py), data).pipe(Ok)
+        Self::new(self.list.copy(py), self.data.bind(py).copy()?.unbind()).pipe(Ok)
     }
     pub fn get_item<'py>(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         self.data.bind(key.py()).as_any().get_item(key)

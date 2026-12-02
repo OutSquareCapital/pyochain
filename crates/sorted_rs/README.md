@@ -36,7 +36,6 @@ No benchmark uses a real key function yet.
 
 ### Minor
 
-- `Dict::copy` rebuilds the `PyDict` key by key. `PyDict.copy()` may do, if the internal order of `data` is never observable.
 - `Big` clones the existing values, then `clear` releases them.
 - `Small` expands and updates `len` for each item. The thresholds `MIN_ITEMS = 4` and `4 * m >= n` of `Strategy` are not proven to be the best ones.
 
