@@ -17,7 +17,7 @@ impl Repeated {
     pub fn extend_into<L: ListsMethods>(self, py: Python<'_>, list: &L) -> PyResult<L> {
         let mut new_inst = list.new_empty(py);
         new_inst.load = list.load;
-        Groups::new(py, list, self.0, list.len * self.0)
+        Groups::new(py, list, self.0, list.len() * self.0)
             .into_chunked()
             .try_extend_into::<L::Chunks>(py, &mut new_inst)
             .map(|()| new_inst)

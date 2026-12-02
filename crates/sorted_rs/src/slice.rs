@@ -70,7 +70,7 @@ impl Slice {
             // Only the chunks at both ends of the range are modified, the ones in between are removed at once.
             Self::Forward(NoStep::Partial(idxs) | NoStep::ToEnd(idxs))
             | Self::Backward(NoStep::Partial(idxs) | NoStep::ToEnd(idxs)) => {
-                debug_assert!(0 < idxs.len && idxs.end <= list.len && idxs.len < list.len);
+                debug_assert!(0 < idxs.len && idxs.end <= list.len() && idxs.len < list.len());
                 let bounds = Bounds::from_idx(list, idxs, idxs.len);
                 let start_len = list.chunks.keys().len_at_pos(bounds.start.pos);
                 list.len -= idxs.len;

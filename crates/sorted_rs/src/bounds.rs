@@ -84,7 +84,7 @@ impl Index {
                 }
                 // Negative index in the middle chunks, we need to build the lengths and find the position
                 None => list
-                    .len
+                    .len()
                     .checked_add_signed(index)
                     .map(Index)
                     .map(|index| index.into_loc_mut(list)),
