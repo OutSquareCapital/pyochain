@@ -42,11 +42,14 @@ impl Bounds<Option<isize>> {
         }
     }
 }
-#[derive(PartialEq, Eq, Default, Clone, Copy, Constructor, Debug, PartialOrd, Ord)]
-pub struct Loc {
+#[derive(Constructor, Deref, PartialEq, Eq, Default, Clone, Copy, Debug, PartialOrd, Ord)]
+pub struct At<T = usize> {
     pub pos: usize,
-    pub idx: usize,
+    #[deref]
+    pub idx: T,
 }
+pub type Loc = At<usize>;
+pub type AtRange = At<Range<usize>>;
 impl Loc {
     pub(super) fn into_index<C: Chunks>(self, list: &mut InnerList<C>) -> usize {
         if self.pos == 0 {
@@ -105,5 +108,38 @@ impl Index {
         } else {
             list.lengths.pos_at(*self)
         }
+    }
+}
+pub trait LocIdx: Copy {
+    fn remove_in<T>(self, vec: &mut Vec<T>);
+    fn count(self) -> usize;
+    fn end(self) -> usize;
+}
+impl LocIdx for usize {
+    #[inline(always)]
+    fn remove_in<T>(self, vec: &mut Vec<T>) {
+        vec.remove(self);
+    }
+    #[inline(always)]
+    fn count(self) -> usize {
+        1
+    }
+    #[inline(always)]
+    fn end(self) -> usize {
+        self + 1
+    }
+}
+impl LocIdx for Range<usize> {
+    #[inline(always)]
+    fn remove_in<T>(self, vec: &mut Vec<T>) {
+        vec.drain(self);
+    }
+    #[inline(always)]
+    fn count(self) -> usize {
+        self.end - self.start
+    }
+    #[inline(always)]
+    fn end(self) -> usize {
+        self.end
     }
 }

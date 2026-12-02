@@ -3,7 +3,7 @@ use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, updates::Expand};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.
@@ -48,11 +48,7 @@ impl Bisect {
                 list.maxes.push(item.key().clone().unbind());
                 list.chunks.push_new_chunk(item);
             }
-            Self::MaxesLen(pos) => {
-                list.maxes[pos] = item.key().clone().unbind();
-                list.chunks.push_in_chunk(pos, item);
-                Expand::new(list, pos).expand(py, list);
-            }
+            Self::MaxesLen(pos) => list.push_in_chunk(py, pos, item),
             Self::AtLoc(loc) => list.insert_in_chunk(py, loc, item),
         }
     }

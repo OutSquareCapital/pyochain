@@ -1,7 +1,4 @@
-use crate::{
-    bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec,
-    updates::Expand,
-};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec};
 
 use derive_more::{Deref, From};
 use derive_new::new;
@@ -87,16 +84,8 @@ impl<C: Chunks> Batch<C> {
             .rev()
             .for_each(|run| {
                 list.chunks.drain_from(&mut chunk, run);
-                // Once a split clears the index, the remaining runs leave it to be rebuilt on demand.
-                if list.lengths.is_built() {
-                    list.lengths.add_at(run[0].pos, run.len());
-                }
-                let mut last = run[0].pos;
-                while list.load.must_split(list.chunks.len_at_pos(last)) {
-                    Expand::MustSplit(last).expand(py, list);
-                    last += 1;
-                }
-                list.refresh_max(py, last);
+                list.refresh_max(py, run[0].pos);
+                list.expand(py, run[0].pos);
             });
         Ok(())
     }
@@ -114,9 +103,10 @@ impl<C: Chunks> Stream<C> {
         self.items.into_iter().try_for_each(|item| {
             let loc = list.next_sorted(self.curr, item.key())?;
             if loc.idx == list.chunks.len_at_pos(loc.pos) {
-                list.maxes[loc.pos] = item.key().clone().unbind();
+                list.push_in_chunk(py, loc.pos, item);
+            } else {
+                list.insert_in_chunk(py, loc, item);
             }
-            list.insert_in_chunk(py, loc, item);
             list.len += 1;
             self.curr = loc;
             Ok(())

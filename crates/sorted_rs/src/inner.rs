@@ -1,6 +1,6 @@
 use crate::{
     bisect::{Bisect, bisect},
-    bounds::{Index, Loc},
+    bounds::{At, Index, Loc, LocIdx},
     chunks::Chunks,
     errors,
     item::Item,
@@ -9,7 +9,6 @@ use crate::{
     maxes::Maxes,
     traits::BisectRes,
     types::SeqOrAny,
-    updates::{self, Expand},
 };
 use derive_new::new;
 use pyo3::{BoundObject, basic::CompareOp, prelude::*, types::PyNotImplemented};
@@ -87,7 +86,7 @@ impl<C: Chunks> InnerList<C> {
     }
     pub fn delete(&mut self, py: Python<'_>, loc: Loc) {
         self.len -= 1;
-        updates::Delete::new(self, loc.pos).dispatch(py, self, loc);
+        self.shrink(py, loc);
     }
     pub(super) fn append_item(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
         self.try_bisect_right(item.key())?.append(py, self, item);
@@ -96,12 +95,35 @@ impl<C: Chunks> InnerList<C> {
     }
     pub(super) fn insert_in_chunk(&mut self, py: Python<'_>, loc: Loc, item: C::Item) {
         self.chunks.insert_in_chunk(loc, item);
-
-        Expand::new(self, loc.pos).expand(py, self);
+        self.expand(py, loc.pos);
     }
-    pub(super) fn remove_in_chunk(&mut self, py: Python<'_>, loc: Loc) {
-        self.chunks.remove_in_chunk(loc);
-        self.refresh_max(py, loc.pos);
+    #[inline]
+    pub(super) fn remove_in_chunk(&mut self, py: Python<'_>, at: At<impl LocIdx>) {
+        let tail = at.idx.end() == self.chunks.len_at_pos(at.pos);
+        self.chunks.remove_in_chunk(at);
+        if tail {
+            self.refresh_max(py, at.pos);
+        }
+    }
+    pub(super) fn push_in_chunk(&mut self, py: Python<'_>, pos: usize, item: C::Item) {
+        self.maxes[pos] = item.key().clone().unbind();
+        self.chunks.push_in_chunk(pos, item);
+        self.expand(py, pos);
+    }
+    #[inline]
+    pub(super) fn shrink(&mut self, py: Python<'_>, at: At<impl LocIdx>) {
+        if at.idx.count() == self.chunks.len_at_pos(at.pos) {
+            self.drop_chunks(at.pos);
+        } else {
+            self.remove_in_chunk(py, at);
+            self.expand(py, at.pos);
+        }
+    }
+    /// Removes the chunks of `span`, which changes the number of chunks: `lengths` is cleared.
+    pub(super) fn drop_chunks(&mut self, span: impl LocIdx) {
+        self.chunks.remove_chunks(span);
+        span.remove_in(&mut self.maxes);
+        self.lengths.inner.clear();
     }
     #[inline]
     pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {

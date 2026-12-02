@@ -5,11 +5,10 @@ use pyo3::{prelude::*, types::PySlice};
 use tap::prelude::*;
 
 use crate::{
-    bounds::{Bounds, Index, Loc},
-    chunks::{ChunkRange, Chunks, VecOfChunks},
+    bounds::{At, AtRange, Bounds, Index, Loc},
+    chunks::{Chunks, VecOfChunks},
     inner::InnerList,
     types::VecPy,
-    updates::Expand,
 };
 
 #[derive(Clone, Copy)]
@@ -94,17 +93,17 @@ impl Slice {
                     } else {
                         len
                     };
-                    let range = ChunkRange::new(pos, offset.min(stop)..stop);
+                    let range = At::new(pos, (offset.min(stop)..stop).into());
                     let removed = list.chunks.remove_stepped_in_chunk(&range, idxs.step);
                     (offset + removed * idxs.step).saturating_sub(len)
                 });
                 // From the right, so that removing or merging a chunk never shifts the ones left to fix.
                 touched.into_iter().rev().for_each(|pos| {
                     if list.chunks.keys()[pos].is_empty() {
-                        list.drop_chunks((pos..pos + 1).into());
+                        list.drop_chunks(pos);
                     } else {
                         list.refresh_max(py, pos);
-                        list.rebalance_one(py, pos);
+                        list.expand(py, pos);
                     }
                 });
             }
@@ -126,16 +125,16 @@ impl Bounds<Loc> {
     #[inline]
     #[must_use]
     fn into_del_range(self, start_len: usize) -> DelRange {
-        let left = || ChunkRange::new(self.start.pos, self.start.idx..start_len);
-        let right = || ChunkRange::new(self.stop.pos, 0..self.stop.idx);
+        let left = || At::new(self.start.pos, (self.start.idx..start_len).into());
+        let right = || At::new(self.stop.pos, (0..self.stop.idx).into());
         match (
             self.start.pos == self.stop.pos,
             self.start.idx,
             self.stop.idx,
         ) {
-            (true, ..) => DelRange::InChunk(ChunkRange::new(
+            (true, ..) => DelRange::InChunk(At::new(
                 self.start.pos,
-                self.start.idx..self.stop.idx,
+                (self.start.idx..self.stop.idx).into(),
             )),
             (false, 0, 0) => DelRange::Whole((self.start.pos..self.stop.pos).into()),
             (false, 0, _) => DelRange::RightCut((self.start.pos..self.stop.pos).into(), right()),
@@ -218,13 +217,13 @@ impl<T> ItemsVisitor for T where T: DoubleEndedIterator<Item = usize> {}
 /// so its max never changes.
 enum DelRange {
     /// `start` and `stop` are in the same chunk, which keeps items after the range.
-    InChunk(ChunkRange),
+    InChunk(AtRange),
     /// The chunks of the range are removed, and the chunks of `start` and `stop` lose their part of it.
-    BothCut(ChunkRange, Range<usize>, ChunkRange),
+    BothCut(AtRange, Range<usize>, AtRange),
     /// `stop` starts a chunk, or is the end sentinel.
-    LeftCut(ChunkRange, Range<usize>),
+    LeftCut(AtRange, Range<usize>),
     /// `start` starts a chunk.
-    RightCut(Range<usize>, ChunkRange),
+    RightCut(Range<usize>, AtRange),
     /// `start` starts a chunk, and `stop` starts a chunk or is the end sentinel.
     Whole(Range<usize>),
 }
@@ -232,37 +231,23 @@ impl DelRange {
     #[inline]
     fn dispatch<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
         match self {
-            Self::InChunk(range) => {
-                if list.lengths.is_built() {
-                    list.lengths.sub_at(range.pos, range.iter().len());
-                }
-                list.chunks.remove_range_in_chunk(&range);
-                list.rebalance_one(py, range.pos);
-            }
+            Self::InChunk(range) => list.shrink(py, range),
             Self::BothCut(left, whole, right) => {
-                list.chunks.remove_range_in_chunk(&left);
-                list.chunks.remove_range_in_chunk(&right);
-                list.refresh_max(py, left.pos);
+                list.remove_in_chunk(py, left);
+                list.remove_in_chunk(py, right);
                 list.drop_chunks(whole);
-                // Merges the adjacent chunks at `left.pos` and `left.pos + 1` if one of them is too small,
-                // then the result with a neighbor if it is still too small.
-                // A merged chunk is split back if it exceeds `max_size`, which one split always fixes:
-                // one of the two merged chunks was too small.
-                if list.must_merge_at_pos(left.pos) || list.must_merge_at_pos(left.pos + 1) {
-                    list.join_next(py, left.pos);
-                    list.rebalance_one(py, left.pos);
-                }
+                list.expand(py, left.pos + 1);
+                list.expand(py, left.pos);
             }
             Self::LeftCut(left, whole) => {
-                list.chunks.remove_range_in_chunk(&left);
-                list.refresh_max(py, left.pos);
+                list.remove_in_chunk(py, left);
                 list.drop_chunks(whole);
-                list.rebalance_one(py, left.pos);
+                list.expand(py, left.pos);
             }
             Self::RightCut(whole, right) => {
-                list.chunks.remove_range_in_chunk(&right);
+                list.remove_in_chunk(py, right);
                 list.drop_chunks(whole);
-                list.rebalance_one(py, whole.start);
+                list.expand(py, whole.start);
             }
             Self::Whole(whole) => list.drop_chunks(whole),
         }
@@ -270,23 +255,11 @@ impl DelRange {
 }
 
 impl<C: Chunks> InnerList<C> {
-    /// Removes the chunks of `range`, which changes the number of chunks: `lengths` is cleared.
-    fn drop_chunks(&mut self, range: Range<usize>) {
-        self.chunks.remove_chunks(range);
-        self.maxes.drain(range);
-        self.lengths.inner.clear();
-    }
     fn get_start(&self, idxs: SliceIdxs) -> Loc {
         if self.lengths.is_built() {
             idxs.start.conv::<Index>().into_loc(self)
         } else {
             self.chunks.keys().advance(Loc::default(), idxs.start)
-        }
-    }
-    /// Merges the chunk at `pos` with a neighbor if it is too small.
-    fn rebalance_one(&mut self, py: Python<'_>, pos: usize) {
-        if self.must_merge_at_pos(pos) && self.chunks.len() > 1 {
-            self.join_next(py, pos.saturating_sub(1));
         }
     }
     fn fwd_extract<const TO_END: bool>(&mut self, py: Python<'_>, idxs: SliceIdxs) -> VecPy {
@@ -333,15 +306,6 @@ impl<C: Chunks> InnerList<C> {
             .chain(vals[max.pos][..max.idx].iter())
             .map(|x| x.clone_ref(py))
             .collect()
-    }
-    fn join_next(&mut self, py: Python<'_>, pos: usize) {
-        self.chunks.join_next(pos);
-        self.maxes[pos] = self.maxes.remove(pos + 1);
-        self.lengths.inner.clear();
-        Expand::new(self, pos).expand(py, self);
-    }
-    fn must_merge_at_pos(&self, pos: usize) -> bool {
-        self.load.must_merge(self.chunks.len_at_pos(pos))
     }
 }
 impl VecOfChunks {

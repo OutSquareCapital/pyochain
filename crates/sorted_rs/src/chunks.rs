@@ -1,15 +1,11 @@
-use std::{range::Range, vec::Drain};
-
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
-use derive_new::new;
 use pyo3::prelude::*;
 use std_tools::collections::WithCapacity;
 
 use crate::{
-    bounds::Loc,
+    bounds::{At, AtRange, Loc, LocIdx},
     item::{Item, ItemRef},
     types::{Pair, VecPy},
-    updates,
 };
 pub trait Chunks {
     type Item: Item;
@@ -23,19 +19,16 @@ pub trait Chunks {
     /// Moves the last `run.len()` items of the chunk into the sublist of the run,
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
-    fn remove_in_chunk(&mut self, loc: Loc);
-    fn remove_range_in_chunk(&mut self, range: &ChunkRange);
+    fn remove_in_chunk(&mut self, at: At<impl LocIdx>);
     /// Removes the items of `range` that are `step` items apart from `range.start`, and returns how many.\
     /// Unlike the other methods, it can leave the sublist empty: the caller must then remove it.
     ///
     /// Each run of kept items between two removed ones is moved once, with a single copy.
-    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize;
-    fn remove_chunk(&mut self, pos: usize);
-    fn remove_chunks(&mut self, range: Range<usize>);
+    fn remove_stepped_in_chunk(&mut self, range: &AtRange, step: usize) -> usize;
+    fn remove_chunks(&mut self, span: impl LocIdx);
     /// Moves the items of the chunk after `pos` at the end of it, and removes that chunk.
     fn join_next(&mut self, pos: usize);
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny>;
-    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize;
     fn loc_item(&self, loc: Loc) -> impl ItemRef<Owned = Self::Item>;
     /// Inserts `item` into the list at `loc`.
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item);
@@ -82,14 +75,6 @@ pub struct ChunksWithKeys {
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct VecOfChunks(Vec<Chunk>);
-/// Items `range` of the chunk at `pos`.
-#[derive(new, Deref)]
-pub struct ChunkRange {
-    pub(super) pos: usize,
-    #[deref]
-    #[new(into)]
-    pub(super) inner: Range<usize>,
-}
 impl Chunks for ChunksWithKeys {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
@@ -117,23 +102,11 @@ impl Chunks for ChunksWithKeys {
         self.values.0.insert(pos + 1, half);
         max
     }
-    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize {
-        self.keys.merge(loc, merge);
-        self.values.merge(loc, merge)
+    fn remove_chunks(&mut self, span: impl LocIdx) {
+        self.keys.remove_chunks(span);
+        self.values.remove_chunks(span);
     }
-    fn remove_chunk(&mut self, pos: usize) {
-        self.keys.remove_chunk(pos);
-        self.values.remove_chunk(pos);
-    }
-    fn remove_chunks(&mut self, range: Range<usize>) {
-        self.keys.remove_chunks(range);
-        self.values.remove_chunks(range);
-    }
-    fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
-        self.keys.remove_range_in_chunk(range);
-        self.values.remove_range_in_chunk(range);
-    }
-    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize {
+    fn remove_stepped_in_chunk(&mut self, range: &AtRange, step: usize) -> usize {
         self.keys.remove_stepped_in_chunk(range, step);
         self.values.remove_stepped_in_chunk(range, step)
     }
@@ -145,9 +118,9 @@ impl Chunks for ChunksWithKeys {
         self.keys.insert_in_chunk(loc, key);
         self.values.insert_in_chunk(loc, value);
     }
-    fn remove_in_chunk(&mut self, loc: Loc) {
-        self.keys.remove_in_chunk(loc);
-        self.values.remove_in_chunk(loc);
+    fn remove_in_chunk(&mut self, at: At<impl LocIdx>) {
+        self.keys.remove_in_chunk(at);
+        self.values.remove_in_chunk(at);
     }
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
         self.keys.drain_from(&mut chunk.keys, idxs);
@@ -184,34 +157,30 @@ impl Chunks for VecOfChunks {
     }
     fn clone_ref(&self, py: Python<'_>) -> Self {
         self.iter_chunks()
-            .map(|chunk| chunk.clone_ref(py))
+            .map(|chunk| chunk.0.iter().map(|x| x.clone_ref(py)).collect::<Chunk>())
             .collect::<Vec<_>>()
             .into()
     }
-    fn remove_chunk(&mut self, pos: usize) {
-        self.0.remove(pos);
+    fn remove_chunks(&mut self, span: impl LocIdx) {
+        span.remove_in(&mut self.0);
     }
-    fn remove_chunks(&mut self, range: Range<usize>) {
-        self.0.drain(range);
+    fn remove_in_chunk(&mut self, at: At<impl LocIdx>) {
+        let chunk = &mut self[at.pos].0;
+        at.idx.remove_in(chunk);
+        debug_assert!(!chunk.is_empty());
     }
-    fn remove_in_chunk(&mut self, loc: Loc) {
-        self[loc.pos].remove(loc.idx);
-    }
-    fn remove_range_in_chunk(&mut self, range: &ChunkRange) {
-        self[range.pos].drain(range.inner);
-    }
-    fn remove_stepped_in_chunk(&mut self, range: &ChunkRange, step: usize) -> usize {
+    fn remove_stepped_in_chunk(&mut self, range: &AtRange, step: usize) -> usize {
         let chunk = &mut self[range.pos].0;
         let len = chunk.len();
         debug_assert!(range.end <= len && step > 0);
         let removed = range.iter().len().div_ceil(step);
         let base = chunk.as_mut_ptr();
-        // SAFETY: the length is set to `range.inner.start` first, so if dropping an item panics,
+        // SAFETY: the length is set to `range.idx.start` first, so if dropping an item panics,
         // the items from there are leaked instead of dropped twice.
-        // The `k`-th removed item is at `del = range.inner.start + k * step < range.inner.end <= len`,
+        // The `k`-th removed item is at `del = range.idx.start + k * step < range.idx.end <= len`,
         // and is dropped once.
-        // Before it is dropped, `dst = range.inner.start + k * (step - 1) <= del`, and every copy writes below
-        // `dst + run <= range.inner.start + (k + 1) * (step - 1)`, which is below the next removed item:
+        // Before it is dropped, `dst = range.idx.start + k * (step - 1) <= del`, and every copy writes below
+        // `dst + run <= range.idx.start + (k + 1) * (step - 1)`, which is below the next removed item:
         // removed items are never overwritten before being dropped. `ptr::copy` handles the overlap.
         // Every item of `[0, len - removed)` is then initialized exactly once.
         unsafe {
@@ -229,11 +198,11 @@ impl Chunks for VecOfChunks {
         removed
     }
     fn join_next(&mut self, pos: usize) {
-        let mut next = self.0.remove(pos + 1).into_vec();
-        self[pos].append(&mut next);
+        let mut next = self.0.remove(pos + 1).0;
+        self[pos].0.append(&mut next);
     }
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item) {
-        self[loc.pos].insert(loc.idx, item);
+        self[loc.pos].0.insert(loc.idx, item);
     }
     fn loc_item(&self, loc: Loc) -> impl ItemRef<Owned = Self::Item> {
         self.get_at(loc)
@@ -243,9 +212,6 @@ impl Chunks for VecOfChunks {
         let max = half.last().clone_ref(py);
         self.0.insert(pos + 1, half);
         max
-    }
-    fn merge(&mut self, loc: Loc, merge: updates::Merge) -> usize {
-        merge.remove(self, loc)
     }
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
         let start = chunk.len() - idxs.len();
@@ -258,7 +224,7 @@ impl Chunks for VecOfChunks {
         max
     }
     fn push_in_chunk(&mut self, pos: usize, item: Self::Item) {
-        self.0[pos].push(item);
+        self.0[pos].0.push(item);
     }
     fn push_new_chunk(&mut self, item: Self::Item) {
         self.0.push(Chunk::new(item));
@@ -329,6 +295,11 @@ impl WithCapacity<Pair<Py<PyAny>>> for ChunkKey {
 #[deref(forward)]
 #[into_iterator(ref)]
 pub struct Chunk(VecPy);
+impl FromIterator<Py<PyAny>> for Chunk {
+    fn from_iter<I: IntoIterator<Item = Py<PyAny>>>(iter: I) -> Self {
+        iter.into_iter().collect::<VecPy>().into()
+    }
+}
 impl From<VecPy> for Chunk {
     fn from(vec: VecPy) -> Self {
         debug_assert!(!vec.is_empty());
@@ -342,18 +313,9 @@ impl Chunk {
     pub fn iter(&self) -> std::slice::Iter<'_, Py<PyAny>> {
         self.0.iter()
     }
-    pub fn clone_ref(&self, py: Python<'_>) -> Self {
-        Self(self.0.iter().map(|x| x.clone_ref(py)).collect())
-    }
     pub fn last(&self) -> &Py<PyAny> {
         // SAFETY: the sublist is never empty, so `last` always returns `Some`.
         unsafe { self.0.last().unwrap_unchecked() }
-    }
-    pub fn push(&mut self, value: Py<PyAny>) {
-        self.0.push(value);
-    }
-    pub fn insert(&mut self, idx: usize, value: Py<PyAny>) {
-        self.0.insert(idx, value);
     }
     /// Inserts every item of `items` before the element that is at the `idx` of the matching location of `locs`
     /// in the original `Vec`.\
@@ -367,7 +329,7 @@ impl Chunk {
     ///
     /// Panics if `idxs` and `items` don't have the same length,
     /// or if `idxs` isn't sorted or one is greater than the length.
-    pub fn insert_many(&mut self, idxs: &[Loc], items: Drain<'_, Py<PyAny>>) {
+    fn insert_many(&mut self, idxs: &[Loc], items: std::vec::Drain<'_, Py<PyAny>>) {
         let old_len = self.len();
         // `Drain` is a std `ExactSizeIterator`: the unsafe code below can trust its length.
         let new_len = old_len + items.len();
@@ -398,26 +360,10 @@ impl Chunk {
         // `[0, src_end)` never moved, and `dst_end == src_end` once all items are written.
         unsafe { self.0.set_len(new_len) };
     }
-    /// The sublist must keep at least one item.
-    pub fn remove(&mut self, idx: usize) {
-        debug_assert!(self.0.len() > 1);
-        self.0.remove(idx);
-    }
-    /// The sublist must keep at least one item.
-    pub fn drain(&mut self, range: Range<usize>) {
-        self.0.drain(range);
-        debug_assert!(!self.0.is_empty());
-    }
     /// Both halves must keep at least one item.
-    pub fn split_off(&mut self, at: usize) -> Self {
+    fn split_off(&mut self, at: usize) -> Self {
         debug_assert!(0 < at && at < self.0.len());
         Self(self.0.split_off(at))
-    }
-    pub fn append(&mut self, other: &mut VecPy) {
-        self.0.append(other);
-    }
-    pub fn into_vec(self) -> VecPy {
-        self.0
     }
 }
 impl Loc {

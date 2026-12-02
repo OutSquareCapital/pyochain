@@ -1,127 +1,44 @@
-use crate::{
-    bounds::Loc,
-    chunks::{Chunks, VecOfChunks},
-    inner::InnerList,
-};
 use pyo3::prelude::*;
-use tap::prelude::*;
-pub enum Delete {
-    LenSupToMin,
-    ManySublists(Merge),
-    NonEmpty,
-    Empty,
-}
-impl Delete {
-    #[inline(always)]
-    #[must_use]
-    pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
-        let remaining = list.chunks.len_at_pos(pos) - 1;
-        if !list.load.must_merge(remaining) {
-            Self::LenSupToMin
-        } else if list.chunks.keys().len() > 1 {
-            match (pos, remaining) {
-                (0, 0) => Merge::NextReplacesFirst,
-                (0, _) => Merge::NextIntoFirst,
-                _ => Merge::IntoPrev,
-            }
-            .pipe(Self::ManySublists)
-        } else if remaining == 0 {
-            Self::Empty
-        } else {
-            Self::NonEmpty
-        }
-    }
-    #[inline]
-    pub fn dispatch<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>, loc: Loc) {
-        match self {
-            Self::LenSupToMin => {
-                list.remove_in_chunk(py, loc);
-                if list.lengths.is_built() {
-                    list.lengths.sub_at(loc.pos, 1);
-                }
-            }
-            Self::ManySublists(merge) => {
-                let prev = list.chunks.merge(loc, merge);
-                list.maxes.remove(prev + 1);
-                list.lengths.inner.clear();
-                list.refresh_max(py, prev);
-                Expand::new(list, prev).expand(py, list);
-            }
-            Self::NonEmpty => list.remove_in_chunk(py, loc),
-            Self::Empty => {
-                list.maxes.remove(loc.pos);
-                list.lengths.inner.clear();
-                list.chunks.remove_chunk(loc.pos);
-            }
-        }
-    }
-}
-/// How the sublist of the deleted item is merged with a neighbor.
-#[derive(Clone, Copy)]
-pub enum Merge {
-    /// The item's sublist (`pos > 0`) goes into the previous one.
-    IntoPrev,
-    /// The item is in the first sublist, which keeps other items: the second one goes into it.
-    NextIntoFirst,
-    /// The item is the only one of the first sublist: the second one replaces it.
-    NextReplacesFirst,
-}
-impl Merge {
-    /// Removes the item at `loc`, and merges its sublist with a neighbor as `merge` says.\
-    /// Returns the position of the merged sublist. The other one is removed, and was right after it.
-    #[inline]
-    pub(super) fn remove(self, values: &mut VecOfChunks, loc: Loc) -> usize {
-        match self {
-            Self::IntoPrev => {
-                let mut rest = values.remove(loc.pos).into_vec();
-                rest.remove(loc.idx);
-                values[loc.pos - 1].append(&mut rest);
-                loc.pos - 1
-            }
-            Self::NextIntoFirst => {
-                let mut next = values.remove(1).into_vec();
-                let first = &mut values[0];
-                first.remove(loc.idx);
-                first.append(&mut next);
-                0
-            }
-            Self::NextReplacesFirst => {
-                values[0] = values.remove(1);
-                0
-            }
-        }
-    }
-}
 
-pub(super) enum Expand {
-    MustSplit(usize),
-    IdxBuilt(usize),
-    NoOp,
-}
-impl Expand {
-    #[inline(always)]
-    #[must_use]
-    pub fn new<C: Chunks>(list: &InnerList<C>, pos: usize) -> Self {
-        if list.load.must_split(list.chunks.len_at_pos(pos)) {
-            Self::MustSplit(pos)
-        } else if list.lengths.is_built() {
-            Self::IdxBuilt(pos)
-        } else {
-            Self::NoOp
+use crate::{chunks::Chunks, inner::InnerList, lengths::Lengths};
+impl<C: Chunks> InnerList<C> {
+    #[inline]
+    pub(super) fn expand(&mut self, py: Python<'_>, mut pos: usize) {
+        if self.must_split_at(pos) {
+            while self.must_split_at(pos) {
+                self.split(py, pos);
+                pos += 1;
+            }
+        } else if self.must_merge_at(pos) && self.chunks.len() > 1 {
+            let pos = pos.saturating_sub(1);
+            self.chunks.join_next(pos);
+            self.maxes[pos] = self.maxes.remove(pos + 1);
+            self.lengths.inner.clear();
+            if self.must_split_at(pos) {
+                self.split(py, pos);
+            }
+        } else if self.lengths.is_built() {
+            let delta = self
+                .chunks
+                .len_at_pos(pos)
+                .wrapping_sub(self.lengths.inner[self.lengths.offset + pos]);
+            Lengths::path_to_root(self.lengths.offset + pos)
+                .for_each(|c| self.lengths.inner[c] = self.lengths.inner[c].wrapping_add(delta));
         }
     }
+    fn split(&mut self, py: Python<'_>, pos: usize) {
+        let load = *self.load;
+        let last_max = self.chunks.split(py, pos, load);
+        self.maxes.insert(pos + 1, last_max);
+        self.refresh_max(py, pos);
+        self.lengths.inner.clear();
+    }
     #[inline(always)]
-    pub(crate) fn expand<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>) {
-        match self {
-            Self::MustSplit(pos) => {
-                let load = *list.load;
-                let last_max = list.chunks.split(py, pos, load);
-                list.maxes.insert(pos + 1, last_max);
-                list.refresh_max(py, pos);
-                list.lengths.inner.clear();
-            }
-            Self::IdxBuilt(pos) => list.lengths.add_at(pos, 1),
-            Self::NoOp => (),
-        }
+    fn must_split_at(&self, pos: usize) -> bool {
+        self.chunks.len_at_pos(pos) > self.load.max_size()
+    }
+    #[inline(always)]
+    fn must_merge_at(&self, pos: usize) -> bool {
+        self.chunks.len_at_pos(pos) <= self.load.min_size()
     }
 }
