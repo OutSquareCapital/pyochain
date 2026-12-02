@@ -37,10 +37,9 @@ impl ListsMethods for List {
         self.bisect_by_key::<LEFT>(value)
     }
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        match self.try_bisect_left(value)? {
-            Bisect::Empty | Bisect::MaxesLen(_) => Ok(0),
-            Bisect::AtLoc(left) => match self.try_bisect_right(value)? {
-                Bisect::Empty => unreachable!(),
+        match self.try_bisect_left(value).transpose()? {
+            None | Some(Bisect::MaxesLen(_)) => Ok(0),
+            Some(Bisect::AtLoc(left)) => match Bisect::right(self, value)? {
                 Bisect::MaxesLen(_) => Ok(self.len() - left.into_index(self)),
                 Bisect::AtLoc(right) => {
                     if left.pos == right.pos {
@@ -59,20 +58,24 @@ impl ListsMethods for List {
         value: &Bound<'_, PyAny>,
         range: Range<usize>,
     ) -> PyResult<Option<usize>> {
-        self.try_bisect_left(value)?
-            .on_index()
+        self.try_bisect_left(value)
+            .transpose()?
+            .and_then(Bisect::on_index)
             .and_then(|x| Search::new(self, x, value, value).index_by_val(range))
             .transpose()
     }
     #[inline]
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
-        match self.try_bisect_left(value)? {
-            Bisect::Empty | Bisect::MaxesLen(_) => Ok(None),
-            Bisect::AtLoc(loc) => match self.chunks.eq_at(loc, value) {
-                Ok(true) => Ok(Some(loc)),
-                Ok(false) => Ok(None),
-                Err(err) => Err(err),
-            },
-        }
+        self.try_bisect_left(value)
+            .transpose()?
+            .and_then(|x| match x {
+                Bisect::MaxesLen(_) => None,
+                Bisect::AtLoc(loc) => match self.chunks.eq_at(loc, value) {
+                    Ok(true) => Some(Ok(loc)),
+                    Ok(false) => None,
+                    Err(err) => Some(Err(err)),
+                },
+            })
+            .transpose()
     }
 }

@@ -1,7 +1,7 @@
 use crate::{
     chunks::Chunks,
     sort::{
-        collectors::{Batch, IntoChunked, Stream},
+        collectors::{Batch, IntoChunked},
         keys::{KeyFn, SortKey},
         strategy::KeysCheck,
     },
@@ -39,7 +39,6 @@ impl<'py, I: Iterator<Item = Py<PyAny>>> SortedByKeys<'py, Py<PyAny>> for I {
 
 pub(crate) enum ExtendKind<T> {
     Small(T),
-    Medium(T),
     Big(T),
 }
 impl<T: SortKey> ExtendKind<SortedVec<T>> {
@@ -56,8 +55,7 @@ impl<T: SortKey> ExtendKind<SortedVec<T>> {
                     .extend_into::<L::Chunks>(py, list);
                 Ok(())
             }
-            Self::Medium(vec) => vec.pipe(Batch::<L::Chunks>::new).extend_into(py, list),
-            Self::Small(vec) => vec.pipe(Stream::<L::Chunks>::new).extend_into(py, list),
+            Self::Small(vec) => vec.pipe(Batch::<L::Chunks>::new).extend_into(py, list),
         }
     }
 }

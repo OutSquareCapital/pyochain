@@ -28,7 +28,7 @@ impl InnerRef {
         let guard = pyref.read();
         Self::new(
             ptr::from_ref(guard.chunks.values()),
-            ptr::from_ref(&guard.len()),
+            ptr::from_ref(&guard.len),
             owner,
         )
     }

@@ -44,9 +44,9 @@ impl ListsMethods for KeyList {
     }
     fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         let key = self.call_fn(value)?;
-        match self.try_bisect_left(&key)? {
-            Bisect::Empty | Bisect::MaxesLen(_) => Ok(0),
-            Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).count(),
+        match self.try_bisect_left(&key).transpose()? {
+            None | Some(Bisect::MaxesLen(_)) => Ok(0),
+            Some(Bisect::AtLoc(loc)) => Search::new(self, loc, value, &key).count(),
         }
     }
     fn index_inner(
@@ -55,16 +55,17 @@ impl ListsMethods for KeyList {
         range: Range<usize>,
     ) -> PyResult<Option<usize>> {
         let key = self.call_fn(value)?;
-        self.try_bisect_left(&key)?
-            .on_index()
+        self.try_bisect_left(&key)
+            .transpose()?
+            .and_then(Bisect::on_index)
             .and_then(|loc| Search::new(self, loc, value, &key).index_by_key(range))
             .transpose()
     }
     fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
         let key = self.call_fn(value)?;
-        match self.try_bisect_left(&key)? {
-            Bisect::Empty | Bisect::MaxesLen(_) => Ok(None),
-            Bisect::AtLoc(loc) => Search::new(self, loc, value, &key).find(),
+        match self.try_bisect_left(&key).transpose()? {
+            None | Some(Bisect::MaxesLen(_)) => Ok(None),
+            Some(Bisect::AtLoc(loc)) => Search::new(self, loc, value, &key).find(),
         }
     }
 }

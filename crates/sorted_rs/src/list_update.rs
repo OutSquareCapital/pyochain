@@ -79,14 +79,10 @@ enum Strategy {
     Size(ExtendKind<VecPy>),
 }
 impl Strategy {
-    /// Treshold on the number of values to add **as a whole**.
-    const MIN_ITEMS: usize = 4;
     fn from_vec(vec: VecPy, list: &impl ListsMethods) -> Self {
         let length = vec.len();
         if 4 * length >= list.len() {
             Self::Size(ExtendKind::Big(vec))
-        } else if length >= Self::MIN_ITEMS {
-            Self::Size(ExtendKind::Medium(vec))
         } else {
             Self::Size(ExtendKind::Small(vec))
         }
@@ -109,9 +105,6 @@ impl Strategy {
                 .chain(vec)
                 .sorted_by_pykey(&key)
                 .map(ExtendKind::Big),
-            Self::Size(ExtendKind::Medium(vec)) => {
-                vec.sorted_by_pykey(&key).map(ExtendKind::Medium)
-            }
             Self::Size(ExtendKind::Small(vec)) => vec.sorted_by_pykey(&key).map(ExtendKind::Small),
         }
     }

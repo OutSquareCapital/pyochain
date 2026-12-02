@@ -4,7 +4,6 @@ use std::{
 };
 
 use crate::{
-    bisect,
     bounds::{Bounds, Loc, RawIrangeSpecs},
     chunks::Chunks,
     errors,
@@ -21,7 +20,6 @@ use itertools::Itertools;
 use pyo3::prelude::*;
 use tap::prelude::*;
 
-pub type BisectRes = PyResult<bisect::Bisect>;
 pub type ItemOf<L> = <<L as ListsMethods>::Chunks as Chunks>::Item;
 pub trait ListsMethods:
     Deref<Target = InnerList<Self::Chunks>> + DerefMut + PyRepr + Sized + Send + Sync

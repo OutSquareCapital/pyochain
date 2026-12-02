@@ -3,66 +3,53 @@ use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item};
+use crate::{bounds::Loc, chunks::Chunks, inner::InnerList};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.
-type BisectRes = PyResult<usize>;
+pub type BisectRes = Option<PyResult<Bisect>>;
 
 pub enum Bisect {
-    Empty,
     /// hold the last position of the maxes list.
     MaxesLen(usize),
     AtLoc(Loc),
 }
 impl Bisect {
     #[inline(always)]
-    pub fn new<const LEFT: bool, C>(list: &InnerList<C>, value: &Bound<'_, PyAny>) -> PyResult<Self>
-    where
-        C: Chunks,
-    {
-        if list.is_empty() {
-            Ok(Self::Empty)
+    pub fn try_new<const LEFT: bool>(
+        list: &InnerList<impl Chunks>,
+        value: &Bound<'_, PyAny>,
+    ) -> BisectRes {
+        (!list.is_empty()).then(|| Self::new::<LEFT>(list, value))
+    }
+    #[inline(always)]
+    pub fn right(list: &InnerList<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Self::new::<false>(list, value)
+    }
+    #[inline(always)]
+    fn new<const LEFT: bool>(
+        list: &InnerList<impl Chunks>,
+        value: &Bound<'_, PyAny>,
+    ) -> PyResult<Self> {
+        let pos = bisect::<LEFT>(&list.maxes, value)?;
+        if pos == list.maxes.len() {
+            Ok(Self::MaxesLen(pos - 1))
         } else {
-            let pos = bisect::<LEFT>(&list.maxes, value)?;
-            if pos == list.maxes.len() {
-                Ok(Self::MaxesLen(pos - 1))
-            } else {
-                list.chunks.keys()[pos]
-                    .pipe_deref(|v| bisect::<LEFT>(v, value))
-                    .map(|idx| Loc::new(pos, idx))
-                    .map(Self::AtLoc)
-            }
+            list.chunks.keys()[pos]
+                .pipe_deref(|v| bisect::<LEFT>(v, value))
+                .map(|idx| Loc::new(pos, idx))
+                .map(Self::AtLoc)
         }
     }
     pub fn by_key(self, list: &mut InnerList<impl Chunks>) -> usize {
         match self {
-            Self::Empty => 0,
             Self::MaxesLen(_) => list.len(),
             Self::AtLoc(loc) => loc.into_index(list),
         }
     }
-    pub fn append<C: Chunks>(self, py: Python<'_>, list: &mut InnerList<C>, item: C::Item) {
-        match self {
-            Self::Empty => {
-                list.maxes.push(item.key().clone().unbind());
-                list.chunks.push_new_chunk(item);
-            }
-            Self::MaxesLen(pos) => list.push_in_chunk(py, pos, item),
-            Self::AtLoc(loc) => list.insert_in_chunk(py, loc, item),
-        }
-    }
     pub fn on_index(self) -> Option<Loc> {
         match self {
-            Self::Empty => unreachable!(),
             Self::MaxesLen(_) => None,
-            Self::AtLoc(loc) => Some(loc),
-        }
-    }
-    pub fn get_bound<const MAX: bool>(self, chunks: &impl Chunks) -> Option<Loc> {
-        match self {
-            Self::MaxesLen(_) if MAX => Some(chunks.last_chunk_loc()),
-            Self::Empty | Self::MaxesLen(_) => None,
             Self::AtLoc(loc) => Some(loc),
         }
     }
@@ -70,7 +57,7 @@ impl Bisect {
 
 /// bisect function, adapted from the Python standard library's bisect module.
 #[inline(always)]
-pub fn bisect<const LEFT: bool>(list: &[Py<PyAny>], item: &Bound<'_, PyAny>) -> BisectRes {
+pub fn bisect<const LEFT: bool>(list: &[Py<PyAny>], item: &Bound<'_, PyAny>) -> PyResult<usize> {
     if LEFT {
         resolve(list, item, |item, mid| {
             mid.rich_compare_bool(item, CompareOp::Lt).map(Not::not)
@@ -83,7 +70,7 @@ pub fn bisect<const LEFT: bool>(list: &[Py<PyAny>], item: &Bound<'_, PyAny>) -> 
 }
 
 #[inline(always)]
-fn resolve<F>(vec: &[Py<PyAny>], item: &Bound<'_, PyAny>, mut func: F) -> BisectRes
+fn resolve<F>(vec: &[Py<PyAny>], item: &Bound<'_, PyAny>, mut func: F) -> PyResult<usize>
 where
     F: FnMut(&Bound<'_, PyAny>, &Bound<'_, PyAny>) -> PyResult<bool>,
 {

@@ -1,5 +1,6 @@
 use crate::{
     bisect::Bisect,
+    bisect::BisectRes,
     bounds::{At, Index, Loc, LocIdx},
     chunks::Chunks,
     errors,
@@ -7,7 +8,6 @@ use crate::{
     lengths::Lengths,
     load::Load,
     maxes::Maxes,
-    traits::BisectRes,
     types::SeqOrAny,
 };
 use derive_new::new;
@@ -71,7 +71,11 @@ impl<C: Chunks> InnerList<C> {
         self.inner_cmp(other, CompareOp::Ge)
     }
     pub fn bisect_by_key<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.try_bisect::<LEFT>(value)?.by_key(self).pipe(Ok)
+        Bisect::try_new::<LEFT>(self, value)
+            .transpose()?
+            .map(|x| x.by_key(self))
+            .unwrap_or_default()
+            .pipe(Ok)
     }
     pub(crate) fn del_item(&mut self, py: Python<'_>, index: isize) -> PyResult<()> {
         Index::try_into_loc(self, index)
@@ -89,7 +93,14 @@ impl<C: Chunks> InnerList<C> {
         self.shrink(py, loc);
     }
     pub(super) fn append_item(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
-        self.try_bisect_right(item.key())?.append(py, self, item);
+        match self.try_bisect_right(item.key()).transpose()? {
+            None => {
+                self.maxes.push(item.key().clone().unbind());
+                self.chunks.push_new_chunk(item);
+            }
+            Some(Bisect::MaxesLen(pos)) => self.push_in_chunk(py, pos, item),
+            Some(Bisect::AtLoc(loc)) => self.insert_in_chunk(py, loc, item),
+        }
         self.len += 1;
         Ok(())
     }
@@ -148,16 +159,12 @@ impl<C: Chunks> InnerList<C> {
         }
     }
     #[inline(always)]
-    pub(super) fn try_bisect<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> BisectRes {
-        Bisect::new::<LEFT, C>(self, value)
-    }
-    #[inline(always)]
     pub(super) fn try_bisect_left(&self, value: &Bound<'_, PyAny>) -> BisectRes {
-        self.try_bisect::<true>(value)
+        Bisect::try_new::<true>(self, value)
     }
     #[inline(always)]
     pub(super) fn try_bisect_right(&self, value: &Bound<'_, PyAny>) -> BisectRes {
-        self.try_bisect::<false>(value)
+        Bisect::try_new::<false>(self, value)
     }
     #[inline]
     fn inner_cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {

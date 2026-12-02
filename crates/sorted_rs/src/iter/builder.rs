@@ -1,5 +1,6 @@
 use crate::{
     ListGetter,
+    bisect::Bisect,
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     inner::InnerList,
@@ -97,8 +98,12 @@ impl<C: Chunks> InnerList<C> {
         &self,
         value: &Bound<'_, PyAny>,
     ) -> Option<PyResult<Loc>> {
-        self.try_bisect::<LEFT>(value)
-            .map(|x| x.get_bound::<MAX>(&self.chunks))
+        Bisect::try_new::<LEFT>(self, value)?
+            .map(|x| match x {
+                Bisect::MaxesLen(_) if MAX => Some(self.chunks.last_chunk_loc()),
+                Bisect::MaxesLen(_) => None,
+                Bisect::AtLoc(loc) => Some(loc),
+            })
             .transpose()
     }
 }
