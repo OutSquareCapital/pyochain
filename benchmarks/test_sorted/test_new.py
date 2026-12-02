@@ -10,9 +10,11 @@ from benchmarks._utils import SIZE_PARAMS, SIZES
 from pyochain import Iter, Range, Seq
 
 from ._utils import (
+    DICT_PARAMS,
     LST_PARAMS,
     SC_SIZES,
     SEQ_PARAMS,
+    Dict,
     List,
     SortedCollection,
     SortedSequence,
@@ -145,3 +147,11 @@ def test_init_sorted(
 ) -> None:
     values = inputs(size)
     assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
+
+
+@DICT_PARAMS
+@SIZE_PARAMS
+def test_dict_copy(benchmark: BenchFixture, cls: type[Dict], size: int) -> None:
+    obj = Range(size).iter().enumerate().collect(cls)
+    assert obj == obj.copy()
+    _ = benchmark(obj.copy)
