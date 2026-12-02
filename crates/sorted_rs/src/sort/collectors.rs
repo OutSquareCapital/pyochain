@@ -1,8 +1,12 @@
-use crate::{bounds::Loc, chunks::Chunks, inner::InnerList, item::Item, sort::sorted::SortedVec};
+use crate::{
+    bisect::bisect, bounds::Loc, chunks::Chunks, inner::InnerList, item::Item,
+    sort::sorted::SortedVec,
+};
 
 use derive_more::{Deref, From};
 use derive_new::new;
-use pyo3::prelude::*;
+use pyo3::{basic::CompareOp, prelude::*};
+use pyo3_ext::prelude::PyAnyExtMethods;
 use std::iter::RepeatN;
 use std_tools::prelude::TryIterator;
 use tap::Pipe;
@@ -126,5 +130,29 @@ impl LocIdxs {
             .pipe(|prev| list.next_sorted(prev, key))?;
         self.0.push(loc);
         Ok(())
+    }
+}
+impl<C: Chunks> InnerList<C> {
+    /// Location of `key`, the item following the one at `Loc` in a sorted batch.\
+    /// Only compares from `Loc`, since `key` can't go before it.
+    /// Stays valid if the previous item was already inserted at `Loc`, and its sublist split.\
+    /// Uses `bisect_right` semantics like `append`: a key equal to a max goes into the next sublist,
+    /// and a key greater than every max goes into the last one.
+    fn next_sorted(&self, loc: Loc, key: &Bound<'_, PyAny>) -> PyResult<Loc> {
+        let last = self.maxes.len() - 1;
+        let pos = if loc.pos == last
+            || key.rich_compare_bool(self.maxes[loc.pos].bind(key.py()), CompareOp::Lt)?
+        {
+            loc.pos
+        } else {
+            bisect::<false>(&self.maxes[loc.pos + 1..last], key)? + loc.pos + 1
+        };
+        let low = if pos == loc.pos { loc.idx } else { 0 };
+        let idx = bisect::<false>(&self.chunks.keys()[pos][low..], key)?;
+        Ok(Loc::new(pos, low + idx))
+    }
+    fn push_chunk(&mut self, py: Python<'_>, chunk: C::IntoChunk) {
+        let max = self.chunks.push_chunk(py, chunk);
+        self.maxes.push(max);
     }
 }

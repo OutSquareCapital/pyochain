@@ -56,7 +56,6 @@ impl Slice {
             Self::ForwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().step_by(idxs.step).get_all(list, py)
             }
-            Self::Backward(fwd) => fwd.extract(py, list).tap_mut(|r| r.reverse()),
             Self::BackwardStep(Step::Walk(idxs)) => list.get_stepped::<false>(py, idxs),
             Self::BackwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().step_by(idxs.step).rev().get_all(list, py)
