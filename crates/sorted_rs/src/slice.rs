@@ -51,6 +51,7 @@ impl Slice {
         match self {
             Self::NoOp => Vec::new(),
             Self::Forward(fwd) => fwd.extract(py, list),
+            Self::Backward(fwd) => fwd.extract(py, list).tap_mut(|r| r.reverse()),
             Self::ForwardStep(Step::Walk(idxs)) => list.get_stepped::<true>(py, idxs),
             Self::ForwardStep(Step::Lookup(idxs)) => {
                 idxs.into_iter().step_by(idxs.step).get_all(list, py)
@@ -93,7 +94,7 @@ impl Slice {
                     } else {
                         len
                     };
-                    let range = At::new(pos, (offset.min(stop)..stop).into());
+                    let range = AtRange::new(pos, (offset.min(stop)..stop).into());
                     let removed = list.chunks.remove_stepped_in_chunk(&range, idxs.step);
                     (offset + removed * idxs.step).saturating_sub(len)
                 });
@@ -118,7 +119,11 @@ impl Slice {
 }
 impl Bounds<Loc> {
     fn from_idx<C: Chunks>(list: &InnerList<C>, idxs: SliceIdxs, count: usize) -> Self {
-        let first = list.get_start(idxs);
+        let first = if list.lengths.is_built() {
+            idxs.start.conv::<Index>().into_loc(list)
+        } else {
+            list.chunks.keys().advance(Loc::default(), idxs.start)
+        };
         Self::new(first, list.chunks.keys().advance(first, count))
     }
     /// `start_len` is the length of the chunk of `start`.
@@ -255,13 +260,6 @@ impl DelRange {
 }
 
 impl<C: Chunks> InnerList<C> {
-    fn get_start(&self, idxs: SliceIdxs) -> Loc {
-        if self.lengths.is_built() {
-            idxs.start.conv::<Index>().into_loc(self)
-        } else {
-            self.chunks.keys().advance(Loc::default(), idxs.start)
-        }
-    }
     fn fwd_extract<const TO_END: bool>(&mut self, py: Python<'_>, idxs: SliceIdxs) -> VecPy {
         let min = idxs.start.conv::<Index>().into_loc_mut(self);
         let idx = min.idx + idxs.len;
