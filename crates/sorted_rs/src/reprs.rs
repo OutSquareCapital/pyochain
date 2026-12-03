@@ -1,9 +1,8 @@
 use std::fmt::Display;
 
 use crate::{
-    KeyList, List,
     chunks::Chunks,
-    traits::ListsMethods,
+    inner::ListOf,
     types::{Dict, Set},
 };
 use pyo3::{
@@ -27,15 +26,7 @@ pub trait PyRepr {
     fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
 }
 
-impl PyRepr for List {
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        self.chunks.iter().collect_bound::<PyList>(py)?.repr()
-    }
-    fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        Ok(None)
-    }
-}
-impl PyRepr for KeyList {
+impl<C: Chunks> PyRepr for ListOf<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         self.chunks
             .values()
@@ -44,10 +35,10 @@ impl PyRepr for KeyList {
             .repr()
     }
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.func.bind(py).repr().map(Some)
+        self.chunks.key_repr(py)
     }
 }
-impl<T: ListsMethods> PyRepr for Set<T> {
+impl<C: Chunks> PyRepr for Set<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         self.list.items_repr(py)
     }
@@ -55,7 +46,7 @@ impl<T: ListsMethods> PyRepr for Set<T> {
         self.list.key_repr(py)
     }
 }
-impl<T: ListsMethods> PyRepr for Dict<T> {
+impl<C: Chunks> PyRepr for Dict<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         let dict = self.data.bind(py).as_any();
         self.chunks

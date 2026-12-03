@@ -26,9 +26,10 @@ impl InnerRef {
     pub fn from_owner<T: ListGetter>(value: &Bound<'_, T>, pyref: &T) -> Self {
         let owner = value.clone().into_any().unbind();
         let guard = pyref.read();
+        let list = guard.as_ref();
         Self::new(
-            ptr::from_ref(guard.chunks.values()),
-            ptr::from_ref(&guard.len),
+            ptr::from_ref(list.chunks.values()),
+            ptr::from_ref(&list.len),
             owner,
         )
     }

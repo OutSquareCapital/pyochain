@@ -4,7 +4,7 @@ use derive_more::{Constructor, Deref, From};
 use pyo3::prelude::*;
 use tap::{Pipe, TryConv};
 
-use crate::{chunks::Chunks, inner::InnerList};
+use crate::{chunks::Chunks, inner::ListOf};
 
 pub type RawIrangeSpecs<'py> = (
     Option<Bound<'py, PyAny>>,
@@ -19,7 +19,7 @@ pub struct Bounds<T> {
 }
 impl Bounds<Option<isize>> {
     #[must_use]
-    pub fn try_normalize<C: Chunks>(self, list: &InnerList<C>) -> Option<Range<usize>> {
+    pub fn try_normalize<C: Chunks>(self, list: &ListOf<C>) -> Option<Range<usize>> {
         if list.is_empty() {
             None
         } else {
@@ -50,16 +50,6 @@ pub struct At<T = usize> {
 }
 pub type Loc = At<usize>;
 pub type AtRange = At<Range<usize>>;
-impl Loc {
-    pub(super) fn into_index<C: Chunks>(self, list: &mut InnerList<C>) -> usize {
-        if self.pos == 0 {
-            self.idx
-        } else {
-            list.may_build();
-            list.lengths.loc_at(&self)
-        }
-    }
-}
 impl From<Index> for Loc {
     fn from(index: Index) -> Self {
         Self::new(0, index.0)
@@ -69,7 +59,7 @@ impl From<Index> for Loc {
 pub(super) struct Index(usize);
 impl Index {
     #[inline]
-    pub fn try_into_loc<C: Chunks>(list: &mut InnerList<C>, index: isize) -> Option<Loc> {
+    pub fn try_into_loc<C: Chunks>(list: &mut ListOf<C>, index: isize) -> Option<Loc> {
         (!list.is_empty())
             .then_some(index)?
             .try_conv::<usize>()
@@ -91,17 +81,17 @@ impl Index {
             })
     }
     #[inline]
-    pub(super) fn into_loc_mut(self, list: &mut InnerList<impl Chunks>) -> Loc {
+    pub(super) fn into_loc_mut(self, list: &mut ListOf<impl Chunks>) -> Loc {
         debug_assert!(self.0 < list.len());
         if self.0 < list.chunks.first_chunk_len() {
             self.into()
         } else {
-            list.may_build();
+            list.lengths.may_build(list.chunks.values());
             list.lengths.pos_at(*self)
         }
     }
     #[inline]
-    pub(super) fn into_loc(self, list: &InnerList<impl Chunks>) -> Loc {
+    pub(super) fn into_loc(self, list: &ListOf<impl Chunks>) -> Loc {
         debug_assert!(self.0 < list.len() && list.lengths.is_built());
         if self.0 < list.chunks.first_chunk_len() {
             self.into()

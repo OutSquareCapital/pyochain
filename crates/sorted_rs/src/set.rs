@@ -3,11 +3,12 @@ use parking_lot::RwLock;
 use std::cmp::Ordering;
 
 use crate::{
-    KeyList, List,
+    VecOfChunks,
+    chunks::{Chunks, ChunksWithKeys},
     get_item::Getter,
+    inner::ListOf,
     list_update::IntoList,
-    prelude::*,
-    types::{IntoIndex, Set},
+    types::{IntoIndex, List, Set},
 };
 use either::Either;
 use pyo3::{
@@ -22,9 +23,9 @@ use pyo3_ext::{
 use pyochain_macros::try_cast_into;
 use tap::prelude::*;
 pub trait PySetDataRef:
-    PyFrozenClass + AsRef<RwLock<Set<Self::L>>> + From<Set<Self::L>> + Init
+    PyFrozenClass + AsRef<RwLock<Set<Self::C>>> + From<Set<Self::C>> + Init
 {
-    type L: ListsMethods;
+    type C: Chunks;
 
     #[inline(always)]
     fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
@@ -79,26 +80,28 @@ pub trait PySetDataRef:
         op.call(self.as_ref().read().data.bind(py), args)
     }
 }
-impl Set<List> {
+impl Set<VecOfChunks> {
     pub fn build(iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         Self::build_inner(List::default(), iterable)
     }
 }
-impl TryFrom<Bound<'_, PyAny>> for Set<List> {
+impl TryFrom<Bound<'_, PyAny>> for Set<VecOfChunks> {
     type Error = PyErr;
     fn try_from(iterable: Bound<'_, PyAny>) -> PyResult<Self> {
         Self::build_inner(List::default(), Some(iterable))
     }
 }
-impl Set<KeyList> {
+impl Set<ChunksWithKeys> {
     pub fn build(key: Bound<'_, PyAny>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        let list = KeyList::new(key.unbind());
-        Self::build_inner(list, iterable)
+        key.unbind()
+            .pipe(ChunksWithKeys::new)
+            .pipe(ListOf::new)
+            .pipe(|list| Self::build_inner(list, iterable))
     }
 }
-impl<T: ListsMethods> Set<T> {
+impl<C: Chunks> Set<C> {
     #[inline(always)]
-    fn build_inner(mut list: T, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
+    fn build_inner(mut list: ListOf<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         let py = iterable.py();
         let set = PySet::empty(py)?;
         if let Some(it) = iterable {
@@ -145,7 +148,7 @@ impl<T: ListsMethods> Set<T> {
         self.data
             .bind(py)
             .copy()
-            .map(|data| Self::new(self.list.copy(py), data.unbind()))
+            .map(|data| Self::new(self.list.clone_ref(py), data.unbind()))
     }
     pub fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
         match self.data.bind(value.py()).contains(value) {
@@ -297,10 +300,11 @@ impl SetOp {
     }
 }
 #[inline(always)]
-fn try_add<T>(list: &mut T, set: &Bound<'_, PySet>, value: Bound<'_, PyAny>) -> PyResult<()>
-where
-    T: ListsMethods,
-{
+fn try_add(
+    list: &mut ListOf<impl Chunks>,
+    set: &Bound<'_, PySet>,
+    value: Bound<'_, PyAny>,
+) -> PyResult<()> {
     match set.contains(&value) {
         Ok(true) => Ok(()),
         Ok(false) => {

@@ -10,27 +10,26 @@ use parking_lot::RwLock;
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    KeyList, List, ListGetter, PySetDataRef, SetOp, SetPred,
-    prelude::ListsMethods,
+    ChunksWithKeys, ListGetter, PySetDataRef, SetOp, SetPred, VecOfChunks,
     types::{self, IntoIndex},
 };
 use std_tools::prelude::ResultExt;
 use tap::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
-pub struct SortedSet(pub(super) RwLock<types::Set<List>>);
+pub struct SortedSet(pub(super) RwLock<types::Set<VecOfChunks>>);
 #[pymethods]
 impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
     pub fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<List>::build(iterable)?
+        types::Set::<VecOfChunks>::build(iterable)?
             .conv::<Self>()
             .init()
             .pipe(Ok)
     }
 }
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
-pub struct SortedKeySet(pub(super) RwLock<types::Set<KeyList>>);
+pub struct SortedKeySet(pub(super) RwLock<types::Set<ChunksWithKeys>>);
 #[pymethods]
 impl SortedKeySet {
     #[new]
@@ -39,21 +38,21 @@ impl SortedKeySet {
         key: Bound<'_, PyAny>,
         iterable: Option<Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<KeyList>::build(key, iterable)?
+        types::Set::<ChunksWithKeys>::build(key, iterable)?
             .conv::<Self>()
             .init()
             .pipe(Ok)
     }
 }
 impl PySetDataRef for SortedSet {
-    type L = List;
+    type C = VecOfChunks;
 }
 impl PySetDataRef for SortedKeySet {
-    type L = KeyList;
+    type C = ChunksWithKeys;
 }
 #[py_abc(SortedSet, SortedKeySet)]
 pub(super) trait SortedSetMethods:
-    ListGetter<T = types::Set<<Self as ListGetter>::L>> + PySetDataRef<L = <Self as ListGetter>::L>
+    ListGetter<T = types::Set<<Self as ListGetter>::C>> + PySetDataRef<C = <Self as ListGetter>::C>
 {
     #[getter]
     #[inline(always)]

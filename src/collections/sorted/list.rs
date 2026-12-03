@@ -4,21 +4,21 @@ use pyo3::{exceptions::PyNotImplementedError, prelude::*};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    IntoList, KeyList, List, PyListsDataRef,
+    ChunksWithKeys, IntoList, ListOf, PyListsDataRef, VecOfChunks,
     prelude::*,
-    types::{IntoIndex, SeqOrAny},
+    types::{self, IntoIndex, SeqOrAny},
 };
 use std_tools::prelude::*;
 use tap::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
-pub struct SortedList(pub(super) RwLock<List>);
+pub struct SortedList(pub(super) RwLock<types::List>);
 
 #[pymethods]
 impl SortedList {
     #[new]
     #[pyo3(signature = (iterable = None))]
     fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        let data = Self::from(List::default());
+        let data = Self::from(types::List::default());
         if let Some(values) = iterable {
             data.extend(&values)?;
         }
@@ -27,7 +27,7 @@ impl SortedList {
 }
 
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
-pub struct SortedKeyList(pub(super) RwLock<KeyList>);
+pub struct SortedKeyList(pub(super) RwLock<types::KeyList>);
 
 #[pymethods]
 impl SortedKeyList {
@@ -37,7 +37,11 @@ impl SortedKeyList {
         key: Bound<'_, PyAny>,
         iterable: Option<Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let slf = key.unbind().pipe(KeyList::new).conv::<Self>();
+        let slf = key
+            .unbind()
+            .pipe(ChunksWithKeys::new)
+            .pipe(types::KeyList::new)
+            .conv::<Self>();
         if let Some(iterable) = iterable {
             slf.extend(&iterable)?;
         }
@@ -45,14 +49,14 @@ impl SortedKeyList {
     }
 }
 impl PyListsDataRef for SortedList {
-    type List = List;
+    type C = VecOfChunks;
 }
 impl PyListsDataRef for SortedKeyList {
-    type List = KeyList;
+    type C = ChunksWithKeys;
 }
 #[py_abc(SortedList, SortedKeyList)]
 pub(super) trait SortedListMethods:
-    ListGetter<T = <Self as ListGetter>::L> + PyListsDataRef<List = <Self as ListGetter>::L>
+    ListGetter<T = ListOf<<Self as ListGetter>::C>> + PyListsDataRef<C = <Self as ListGetter>::C>
 {
     fn __add__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
@@ -131,10 +135,10 @@ pub(super) trait SortedListMethods:
         self.write().count(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read().copy(py).conv::<Self>().into_bound(py)
+        self.read().clone_ref(py).conv::<Self>().into_bound(py)
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write().discard(value)
+        self.write().discard(&value)
     }
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = iterable.py();

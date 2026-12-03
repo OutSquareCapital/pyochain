@@ -1,3 +1,1 @@
-pub use crate::{
-    core::ListGetter, iter::PySortedIter, reprs::PyRepr, traits::ListsMethods, views::ViewMethods,
-};
+pub use crate::{core::ListGetter, iter::PySortedIter, reprs::PyRepr, views::ViewMethods};

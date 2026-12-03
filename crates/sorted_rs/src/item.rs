@@ -4,7 +4,6 @@ use pyo3::prelude::*;
 use pyo3_ext::prelude::PyAnyExtMethods;
 pub trait Item: Sized {
     fn key<'py>(&self) -> &Bound<'py, PyAny>;
-
     ///Generic, safe comparison.
     /// For fast, *unsafe* comparisons, see [`SortKey`](crate::sort::SortKey).
     #[inline(always)]

@@ -10,7 +10,7 @@ use parking_lot::RwLock;
 use pyo3::prelude::*;
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    KeyList, List,
+    ChunksWithKeys, VecOfChunks,
     iter::{self, IterMethods},
     prelude::*,
     types,
@@ -20,7 +20,7 @@ pub(crate) type ObjOrVec<'py> = PyResult<Either<Bound<'py, PyoVec>, Bound<'py, P
 pub(super) type IterRes<'py> = PyResult<Bound<'py, SortedIterBounded>>;
 
 macro_rules! impl_getters {
-    ($($from:ty => $into:ty[$list:ty]),+ $(,)?) => {
+    ($($from:ty => $into:ty[$chunks:ty]),+ $(,)?) => {
         $(
             impl From<$from> for $into {
                 fn from(inner: $from) -> Self {
@@ -34,19 +34,19 @@ macro_rules! impl_getters {
             }
             impl ListGetter for $into {
                  type T = $from;
-                 type L = $list;
+                 type C = $chunks;
              }
         )+
     };
 }
 
 impl_getters! {
-    types::Dict<List> => sorted::SortedDict[List],
-    types::Dict<KeyList> => sorted::SortedKeyDict[KeyList],
-    KeyList => sorted::SortedKeyList[KeyList],
-    List => sorted::SortedList[List],
-    types::Set<List> => sorted::SortedSet[List],
-    types::Set<KeyList> => sorted::SortedKeySet[KeyList],
+    types::Dict<VecOfChunks> => sorted::SortedDict[VecOfChunks],
+    types::Dict<ChunksWithKeys> => sorted::SortedKeyDict[ChunksWithKeys],
+    types::KeyList => sorted::SortedKeyList[ChunksWithKeys],
+    types::List => sorted::SortedList[VecOfChunks],
+    types::Set<VecOfChunks> => sorted::SortedSet[VecOfChunks],
+    types::Set<ChunksWithKeys> => sorted::SortedKeySet[ChunksWithKeys],
 }
 #[py_abc(
     sorted::SortedList,
@@ -110,7 +110,7 @@ pub(super) trait SortedCollectionsMethods: ListGetter {
 #[py_abc(sorted::SortedKeyList, sorted::SortedKeySet, sorted::SortedKeyDict)]
 pub(super) trait KeyedSortedCollection: SortedCollectionsMethods
 where
-    Self: ListGetter<L = KeyList>,
+    Self: ListGetter<C = ChunksWithKeys>,
 {
     #[pyo3(signature = (min_key = None, max_key = None, inclusive = (true, true)))]
     fn irange_key<'py>(

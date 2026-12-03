@@ -1,118 +1,108 @@
-use std::{ops::Deref, range::Range};
+use std::{borrow::Borrow, range::Range};
 
-use derive_more::Constructor;
 use pyo3::prelude::*;
 
-use crate::{KeyList, bounds::Loc, chunks::Chunks, traits::ListsMethods};
-type PyVal<'py> = Bound<'py, PyAny>;
-#[derive(Debug, Constructor)]
-pub(super) struct Search<'a, 'py, T> {
-    list: T,
+use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, inner::ListOf};
+
+/// A value located at the left bisect of its key.
+pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
     loc: Loc,
-    value: &'a PyVal<'py>,
-    key: &'a PyVal<'py>,
+    key: C::KeyOf<'a, 'py>,
+    value: &'a Bound<'py, PyAny>,
 }
-impl<T> Search<'_, '_, T>
-where
-    T: Deref,
-    T::Target: ListsMethods,
-{
-    fn found_in_keys(&self) -> PyResult<bool> {
-        self.list.chunks.keys().eq_at(self.loc, self.key)
-    }
-    fn found_in_values(&self) -> PyResult<bool> {
-        self.list.chunks.values().eq_at(self.loc, self.value)
-    }
-    #[inline]
-    fn increment(&mut self) -> bool {
-        if let Some(loc) = self.list.chunks.keys().checked_loc_after(self.loc) {
-            self.loc = loc;
-            false
-        } else {
-            true
+impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
+    /// `None` if no key of the list is greater or equal to the key of `value`.
+    pub(super) fn new(list: &ListOf<C>, value: &'a Bound<'py, PyAny>) -> PyResult<Option<Self>> {
+        let key = list.chunks.key_of(value)?;
+        match list.try_bisect_left(key.borrow()).transpose()? {
+            None | Some(Bisect::MaxesLen(_)) => Ok(None),
+            Some(Bisect::AtLoc(loc)) => Ok(Some(Self { loc, key, value })),
         }
     }
-}
-impl<'a, T> Search<'a, '_, &'a mut T>
-where
-    T: ListsMethods,
-{
-    pub fn index_by_val(self, range: Range<usize>) -> Option<PyResult<usize>> {
-        match self.found_in_values() {
-            Ok(true) => match Placement::new(range, self.loc.into_index(self.list)) {
-                Placement::Within(index) => Some(Ok(index)),
-                Placement::After => None,
-                Placement::Before => {
-                    match self
-                        .list
-                        .bisect_by_key::<false>(self.value)
-                        .map(|pos| range.start < pos)
-                    {
-                        Ok(true) => Some(Ok(range.start)),
-                        Ok(false) => None,
-                        Err(e) => Some(Err(e)),
+    /// Locations holding the value, from `self.loc` and as long as the keys are equal to its key.
+    fn matches(&self, chunks: &C) -> impl Iterator<Item = PyResult<Loc>> {
+        let keys = chunks.keys();
+        let values = chunks.values();
+        std::iter::successors(Some(self.loc), move |&loc| keys.checked_loc_after(loc))
+            .map_while(move |loc| match keys.eq_at(loc, self.key.borrow()) {
+                Ok(true) => Some(Ok(loc)),
+                Ok(false) => None,
+                Err(e) => Some(Err(e)),
+            })
+            .filter_map(move |found| match found {
+                Ok(loc) if C::KEYS_ARE_VALUES => Some(Ok(loc)),
+                Ok(loc) => match values.eq_at(loc, self.value) {
+                    Ok(true) => Some(Ok(loc)),
+                    Ok(false) => None,
+                    Err(e) => Some(Err(e)),
+                },
+                Err(e) => Some(Err(e)),
+            })
+    }
+    pub(super) fn find(&self, list: &ListOf<C>) -> PyResult<Option<Loc>> {
+        self.matches(&list.chunks).next().transpose()
+    }
+    pub(super) fn count(&self, list: &mut ListOf<C>) -> PyResult<usize> {
+        if C::KEYS_ARE_VALUES {
+            match Bisect::right(list, self.value)? {
+                Bisect::MaxesLen(_) => {
+                    Ok(list.len() - list.lengths.index_of(list.chunks.values(), self.loc))
+                }
+                Bisect::AtLoc(right) => {
+                    if self.loc.pos == right.pos {
+                        Ok(right.idx - self.loc.idx)
+                    } else {
+                        let right_idx = list.lengths.index_of(list.chunks.values(), right);
+                        let left_idx = list.lengths.index_of(list.chunks.values(), self.loc);
+                        Ok(right_idx - left_idx)
                     }
                 }
-            },
-            Ok(false) => None,
-            Err(e) => Some(Err(e)),
+            }
+        } else {
+            self.matches(&list.chunks)
+                .try_fold(0, |total, found| found.map(|_| total + 1))
         }
     }
-    pub fn index_by_key(mut self, range: Range<usize>) -> Option<PyResult<usize>> {
-        loop {
-            match self.found_in_keys() {
-                Err(e) => return Some(Err(e)),
-                Ok(false) => return None,
-                Ok(true) => match self.found_in_values() {
-                    Ok(true) => match Placement::new(range, self.loc.into_index(self.list)) {
-                        Placement::Within(index) => return Some(Ok(index)),
-                        Placement::After => return None,
-                        Placement::Before => {
-                            if self.increment() {
-                                return None;
-                            }
-                        }
-                    },
-                    Ok(false) => {
-                        if self.increment() {
-                            return None;
-                        }
-                    }
-                    Err(e) => return Some(Err(e)),
-                },
-            }
-        }
-    }
-}
-impl<T> Search<'_, '_, T>
-where
-    T: Deref<Target = KeyList>,
-{
-    pub fn count(mut self) -> PyResult<usize> {
-        let mut total = 0;
-        loop {
-            if !self.found_in_keys()? {
-                return Ok(total);
-            }
-            if self.found_in_values()? {
-                total += 1;
-            }
-            if self.increment() {
-                return Ok(total);
-            }
-        }
-    }
-    pub fn find(mut self) -> PyResult<Option<Loc>> {
-        loop {
-            if !self.found_in_keys()? {
-                return Ok(None);
-            }
-            if self.found_in_values()? {
-                return Ok(Some(self.loc));
-            }
-            if self.increment() {
-                return Ok(None);
-            }
+    pub(super) fn index(
+        &self,
+        list: &mut ListOf<C>,
+        indices: Range<usize>,
+    ) -> PyResult<Option<usize>> {
+        if C::KEYS_ARE_VALUES {
+            let placement = self
+                .matches(&list.chunks)
+                .map(|found| {
+                    found.map(|loc| {
+                        Placement::new(indices, list.lengths.index_of(list.chunks.values(), loc))
+                    })
+                })
+                .next()
+                .transpose()?;
+            placement
+                .and_then(|placement| match placement {
+                    Placement::Within(index) => Some(Ok(index)),
+                    Placement::Before => list
+                        .bisect_by_key::<false>(self.value)
+                        .map(|pos| (indices.start < pos).then_some(indices.start))
+                        .transpose(),
+                    Placement::After => None,
+                })
+                .transpose()
+        } else {
+            self.matches(&list.chunks)
+                .map(|found| {
+                    found.map(|loc| {
+                        Placement::new(indices, list.lengths.index_of(list.chunks.values(), loc))
+                    })
+                })
+                .find(|placement| !matches!(placement, Ok(Placement::Before)))
+                .transpose()
+                .map(|placement| {
+                    placement.and_then(|placement| match placement {
+                        Placement::Within(index) => Some(index),
+                        Placement::Before | Placement::After => None,
+                    })
+                })
         }
     }
 }

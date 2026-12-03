@@ -5,7 +5,7 @@ use crate::{bounds::Loc, chunks::VecOfChunks};
 /// > "a tree of pair-wise sums of the lengths of the lists. The tree is maintained as a dense binary tree."
 ///
 /// See more [here](https://grantjenks.com/docs/sortedcontainers/implementation.html)
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Lengths {
     pub(super) inner: Vec<usize>,
     pub(super) offset: usize,
@@ -17,6 +17,20 @@ impl Lengths {
     }
     pub const fn is_not_built(&self) -> bool {
         self.inner.is_empty()
+    }
+    pub(super) fn may_build(&mut self, values: &VecOfChunks) {
+        if self.is_not_built() {
+            self.build(values);
+        }
+    }
+    /// Index of `loc` in the list. Builds the tree first if `loc` is past the first chunk.
+    pub(super) fn index_of(&mut self, values: &VecOfChunks, loc: Loc) -> usize {
+        if loc.pos == 0 {
+            loc.idx
+        } else {
+            self.may_build(values);
+            self.loc_at(&loc)
+        }
     }
     pub(super) fn loc_at(&self, loc: &Loc) -> usize {
         Self::path_to_root(self.offset + loc.pos)

@@ -15,12 +15,12 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{KeyList, List, ListGetter, types};
+use sorted_rs::{ChunksWithKeys, ListGetter, VecOfChunks, types};
 use tap::prelude::*;
 
 #[derive(Deref)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends= abc::PyoMutableMapping, mapping)]
-pub struct SortedDict(pub(super) RwLock<types::Dict<List>>);
+pub struct SortedDict(pub(super) RwLock<types::Dict<VecOfChunks>>);
 
 #[pymethods]
 impl SortedDict {
@@ -30,7 +30,7 @@ impl SortedDict {
         iterable: Option<Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let mut dict = types::Dict::<List>::empty(iterable.py());
+        let mut dict = types::Dict::<VecOfChunks>::empty(iterable.py());
         dict.update(iterable, kwargs)?;
         dict.conv::<Self>().init().pipe(Ok)
     }
@@ -43,7 +43,7 @@ impl SortedDictMethods for SortedDict {
 #[derive(Deref)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableMapping, mapping)]
 
-pub struct SortedKeyDict(pub(super) RwLock<types::Dict<KeyList>>);
+pub struct SortedKeyDict(pub(super) RwLock<types::Dict<ChunksWithKeys>>);
 
 #[pymethods]
 impl SortedKeyDict {
@@ -55,8 +55,11 @@ impl SortedKeyDict {
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         let py = key.py();
-        let list = KeyList::new(key.unbind());
-        let mut dict = types::Dict::new(list, PyDict::new(py).unbind());
+        let mut dict = key
+            .unbind()
+            .pipe(ChunksWithKeys::new)
+            .pipe(types::KeyList::new)
+            .pipe(|list| types::Dict::new(list, PyDict::new(py).unbind()));
         dict.update(iterable, kwargs)?;
         dict.conv::<Self>().init().pipe(Ok)
     }
@@ -69,7 +72,7 @@ impl SortedDictMethods for SortedKeyDict {
 
 #[py_abc(SortedDict, SortedKeyDict)]
 pub(super) trait SortedDictMethods:
-    ListGetter<T = types::Dict<<Self as ListGetter>::L>> + From<types::Dict<Self::L>>
+    ListGetter<T = types::Dict<<Self as ListGetter>::C>> + From<types::Dict<Self::C>>
 {
     type KView: PySortedViewMethods + From<Py<Self>>;
     type VView: PySortedViewMethods + From<Py<Self>>;
@@ -130,7 +133,7 @@ pub(super) trait SortedDictMethods:
         iterable: &Bound<'py, PyAny>,
         value: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, SortedDict>> {
-        types::Dict::<List>::from_keys(iterable, value)?
+        types::Dict::<VecOfChunks>::from_keys(iterable, value)?
             .conv::<SortedDict>()
             .into_bound(iterable.py())
     }

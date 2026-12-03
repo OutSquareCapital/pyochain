@@ -9,15 +9,14 @@ use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;
 
 use crate::{
-    List,
+    VecOfChunks,
     chunks::Chunks,
     errors,
     list_update::IntoList,
-    prelude::*,
-    types::{Dict, Pair},
+    types::{Dict, List, Pair},
 };
 
-impl Dict<List> {
+impl Dict<VecOfChunks> {
     #[must_use]
     pub fn empty(py: Python<'_>) -> Self {
         Self::new(List::default(), PyDict::new(py).unbind())
@@ -34,7 +33,7 @@ impl Dict<List> {
             .pipe(|v| Self::empty(py).copy_from_iter(py, v))
     }
 }
-impl<T: ListsMethods> Dict<T> {
+impl<C: Chunks> Dict<C> {
     pub fn or(&self, value: &Bound<'_, PyMapping>) -> PyResult<Self> {
         let py = value.py();
         let dict = self.data.bind(py).as_any();
@@ -63,7 +62,7 @@ impl<T: ListsMethods> Dict<T> {
             .pipe(|x| self.copy_from_iter(py, x))
     }
     pub fn copy(&self, py: Python<'_>) -> PyResult<Self> {
-        Self::new(self.list.copy(py), self.data.bind(py).copy()?.unbind()).pipe(Ok)
+        Self::new(self.list.clone_ref(py), self.data.bind(py).copy()?.unbind()).pipe(Ok)
     }
     pub fn get_item<'py>(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         self.data.bind(key.py()).as_any().get_item(key)

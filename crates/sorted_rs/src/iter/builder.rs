@@ -3,9 +3,8 @@ use crate::{
     bisect::Bisect,
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
-    inner::InnerList,
+    inner::ListOf,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
-    traits::ListsMethods,
     types::Pair,
 };
 use pyo3::prelude::*;
@@ -55,13 +54,13 @@ where
         let bounds = if BY_KEY {
             specs.conv::<IrangeBounds>()
         } else {
-            guard.as_ref().irange(specs)?
+            guard.as_ref().chunks.irange(specs)?
         };
         self.bounds = guard.as_ref().irange_bounds(bounds);
         Ok(self)
     }
 }
-impl<C: Chunks> InnerList<C> {
+impl<C: Chunks> ListOf<C> {
     fn irange_bounds(&self, specs: IrangeBounds<'_>) -> IterBounds {
         if self.is_empty() {
             None

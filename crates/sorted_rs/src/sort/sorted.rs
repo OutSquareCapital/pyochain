@@ -1,11 +1,11 @@
 use crate::{
     chunks::Chunks,
+    inner::ListOf,
     sort::{
         collectors::{Batch, IntoChunked},
         keys::{KeyFn, SortKey},
         strategy::KeysCheck,
     },
-    traits::ListsMethods,
     types::VecPy,
 };
 use derive_more::{Deref, IntoIterator};
@@ -43,19 +43,18 @@ pub(crate) enum ExtendKind<T> {
 }
 impl<T: SortKey> ExtendKind<SortedVec<T>> {
     #[inline]
-    pub fn extend_into<L>(self, py: Python<'_>, list: &mut L) -> PyResult<()>
-    where
-        L: ListsMethods<Chunks: Chunks<Item = T>>,
-    {
+    pub fn extend_into<C: Chunks<Item = T>>(
+        self,
+        py: Python<'_>,
+        list: &mut ListOf<C>,
+    ) -> PyResult<()> {
         match self {
             Self::Big(vec) => {
                 list.clear();
-                vec.into_iter()
-                    .into_chunked()
-                    .extend_into::<L::Chunks>(py, list);
+                vec.into_iter().into_chunked().extend_into::<C>(py, list);
                 Ok(())
             }
-            Self::Small(vec) => vec.pipe(Batch::<L::Chunks>::new).extend_into(py, list),
+            Self::Small(vec) => Batch::find_in(list, vec).map(|batch| batch.apply_on(py, list)),
         }
     }
 }

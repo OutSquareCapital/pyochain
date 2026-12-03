@@ -1,6 +1,7 @@
 use std::ops::Deref;
 
 use crate::{
+    chunks::Chunks,
     get_item::Getter,
     prelude::*,
     types::{Dict, IndexOut, IntoIndex},
@@ -18,15 +19,15 @@ pub struct OnValues<M>(Py<M>);
 pub struct OnItems<M>(Py<M>);
 pub trait ViewMethods: From<Py<Self::Mapping>> + Deref<Target = Py<Self::Mapping>>
 where
-    Dict<Self::List>: PyRepr,
+    Dict<Self::C>: PyRepr,
 {
-    type List: ListsMethods;
-    type Mapping: PyFrozenClass + Deref<Target = RwLock<Dict<Self::List>>>;
+    type C: Chunks;
+    type Mapping: PyFrozenClass + Deref<Target = RwLock<Dict<Self::C>>>;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>>;
-    fn mapping(&self) -> RwLockReadGuard<'_, Dict<Self::List>> {
+    fn mapping(&self) -> RwLockReadGuard<'_, Dict<Self::C>> {
         self.get().deref().read()
     }
-    fn mapping_mut(&self) -> RwLockWriteGuard<'_, Dict<Self::List>> {
+    fn mapping_mut(&self) -> RwLockWriteGuard<'_, Dict<Self::C>> {
         self.get().deref().write()
     }
     fn length(&self) -> usize {
@@ -43,9 +44,9 @@ where
 }
 impl<M> ViewMethods for OnKeys<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::L>>>,
+    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
 {
-    type List = M::L;
+    type C = M::C;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         self.mapping_mut().list.get_item_or_slice(index)
@@ -54,9 +55,9 @@ where
 
 impl<M> ViewMethods for OnValues<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::L>>>,
+    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
 {
-    type List = M::L;
+    type C = M::C;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_values_view(self)
@@ -65,9 +66,9 @@ where
 
 impl<M> ViewMethods for OnItems<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::L>>>,
+    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
 {
-    type List = M::L;
+    type C = M::C;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_items_view(self)

@@ -1,6 +1,5 @@
 use crate::{
-    bisect::bisect, bounds::Loc, chunks::Chunks, inner::InnerList, item::Item,
-    sort::sorted::SortedVec,
+    bisect::bisect, bounds::Loc, chunks::Chunks, inner::ListOf, item::Item, sort::sorted::SortedVec,
 };
 
 use pyo3::{basic::CompareOp, prelude::*};
@@ -20,16 +19,12 @@ impl<T, I: ExactSizeIterator<Item = T>> IntoChunked<T> for I {}
 
 pub(crate) struct Chunked<I>(I);
 impl<I: ExactSizeIterator> Chunked<I> {
-    pub fn extend_into<C: Chunks<Item = I::Item>>(
-        mut self,
-        py: Python<'_>,
-        list: &mut InnerList<C>,
-    ) {
+    pub fn extend_into<C: Chunks<Item = I::Item>>(mut self, py: Python<'_>, list: &mut ListOf<C>) {
         self.chunk_lens(list)
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
     }
-    fn chunk_lens(&self, list: &mut InnerList<impl Chunks>) -> RepeatN<usize> {
+    fn chunk_lens(&self, list: &mut ListOf<impl Chunks>) -> RepeatN<usize> {
         debug_assert!(list.is_empty());
         let length = self.0.len();
         let load = *list.load;
@@ -41,7 +36,7 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
     pub fn try_extend_into<C: Chunks<Item = T>>(
         mut self,
         py: Python<'_>,
-        list: &mut InnerList<C>,
+        list: &mut ListOf<C>,
     ) -> PyResult<()> {
         self.chunk_lens(list)
             .map(|len| {
@@ -61,22 +56,18 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
 /// Computed without modifying the list, then applied from the last sublist to the first,
 /// so splitting a sublist never shifts the ones left to fill.
 pub(super) struct Batch<C: Chunks> {
-    items: SortedVec<C::Item>,
+    chunk: C::IntoChunk,
     idxs: Vec<Loc>,
 }
 impl<C: Chunks> Batch<C> {
-    pub fn new(items: SortedVec<C::Item>) -> Self {
-        let idxs = Vec::with_capacity(items.len());
-        Self { items, idxs }
-    }
-    pub fn extend_into(mut self, py: Python<'_>, list: &mut InnerList<C>) -> PyResult<()> {
-        let capacity = self.items.len();
-        let mut chunk = self
-            .items
+    pub(super) fn find_in(list: &ListOf<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
+        let capacity = items.len();
+        let mut idxs = Vec::<Loc>::with_capacity(capacity);
+        let chunk = items
             .into_iter()
             .map(|item| {
                 let key = item.key();
-                let loc = self.idxs.last().copied().unwrap_or_default();
+                let loc = idxs.last().copied().unwrap_or_default();
                 let last = list.maxes.len() - 1;
                 let pos = if loc.pos == last
                     || key.rich_compare_bool(list.maxes[loc.pos].bind(key.py()), CompareOp::Lt)?
@@ -87,23 +78,24 @@ impl<C: Chunks> Batch<C> {
                 };
                 let low = if pos == loc.pos { loc.idx } else { 0 };
                 let idx = bisect::<false>(&list.chunks.keys()[pos][low..], key)?;
-                self.idxs.push(Loc::new(pos, low + idx));
+                idxs.push(Loc::new(pos, low + idx));
                 PyResult::Ok(item)
             })
             .try_collect_with_capacity::<PyResult<C::IntoChunk>>(capacity)?;
+        Ok(Self { chunk, idxs })
+    }
+    pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut ListOf<C>) {
         list.len += self.idxs.len();
         self.idxs
             .chunk_by(|a, b| a.pos == b.pos)
             .rev()
             .for_each(|run| {
-                list.chunks.drain_from(&mut chunk, run);
-                list.refresh_max(py, run[0].pos);
-                list.expand(py, run[0].pos);
+                list.chunks.drain_from(&mut self.chunk, run);
+                list.refit(py, run[0].pos);
             });
-        Ok(())
     }
 }
-impl<C: Chunks> InnerList<C> {
+impl<C: Chunks> ListOf<C> {
     fn push_chunk(&mut self, py: Python<'_>, chunk: C::IntoChunk) {
         let max = self.chunks.push_chunk(py, chunk);
         self.maxes.push(max);
