@@ -154,7 +154,10 @@ mod tests {
 
     #[test]
     fn extract_attribute_on_variant_is_honored() {
-        let variant: Variant = parse_quote!(#[extract] Usize(usize));
+        let variant: Variant = parse_quote!(
+            #[extract]
+            Usize(usize)
+        );
         let (arm, name) = get_arm_and_name(&variant).unwrap();
         assert_eq!(name, "usize");
         assert!(arm.to_string().contains("extract"));

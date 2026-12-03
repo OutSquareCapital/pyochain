@@ -8,8 +8,7 @@ use syn::{
     punctuated::Punctuated,
     visit_mut::{self, VisitMut},
 };
-const INVALID_PATTERN_MSG: &str =
-    "use `Case::Type(binding)`, `Case::Type(_)`, `CaseExact::Type(binding)` or `CaseExact::Type(_)`";
+const INVALID_PATTERN_MSG: &str = "use `Case::Type(binding)`, `Case::Type(_)`, `CaseExact::Type(binding)` or `CaseExact::Type(_)`";
 const CASE: &str = "Case";
 const CASE_EXACT: &str = "CaseExact";
 /// Main enum for the two variants of `try_cast` macro: borrowed and owned.
