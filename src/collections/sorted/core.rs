@@ -10,7 +10,7 @@ use parking_lot::RwLock;
 use pyo3::prelude::*;
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ChunksWithKeys, VecOfChunks,
+    ChunksByKey, ChunksByVal,
     iter::{self, IterMethods},
     prelude::*,
     types,
@@ -41,12 +41,12 @@ macro_rules! impl_getters {
 }
 
 impl_getters! {
-    types::Dict<VecOfChunks> => sorted::SortedDict[VecOfChunks],
-    types::Dict<ChunksWithKeys> => sorted::SortedKeyDict[ChunksWithKeys],
-    types::KeyList => sorted::SortedKeyList[ChunksWithKeys],
-    types::List => sorted::SortedList[VecOfChunks],
-    types::Set<VecOfChunks> => sorted::SortedSet[VecOfChunks],
-    types::Set<ChunksWithKeys> => sorted::SortedKeySet[ChunksWithKeys],
+    types::Dict<ChunksByVal> => sorted::SortedDict[ChunksByVal],
+    types::Dict<ChunksByKey> => sorted::SortedKeyDict[ChunksByKey],
+    types::ListOfKeys => sorted::SortedKeyList[ChunksByKey],
+    types::ListOfVals => sorted::SortedList[ChunksByVal],
+    types::Set<ChunksByVal> => sorted::SortedSet[ChunksByVal],
+    types::Set<ChunksByKey> => sorted::SortedKeySet[ChunksByKey],
 }
 #[py_abc(
     sorted::SortedList,
@@ -110,7 +110,7 @@ pub(super) trait SortedCollectionsMethods: ListGetter {
 #[py_abc(sorted::SortedKeyList, sorted::SortedKeySet, sorted::SortedKeyDict)]
 pub(super) trait KeyedSortedCollection: SortedCollectionsMethods
 where
-    Self: ListGetter<C = ChunksWithKeys>,
+    Self: ListGetter<C = ChunksByKey>,
 {
     #[pyo3(signature = (min_key = None, max_key = None, inclusive = (true, true)))]
     fn irange_key<'py>(

@@ -3,12 +3,12 @@ use parking_lot::RwLock;
 use std::cmp::Ordering;
 
 use crate::{
-    VecOfChunks,
-    chunks::{Chunks, ChunksWithKeys},
+    ChunksByVal,
+    chunks::{Chunks, ChunksByKey},
     get_item::Getter,
-    list::ListOf,
+    list::List,
     list_update::IntoList,
-    types::{IntoIndex, List, Set},
+    types::{IntoIndex, Set},
 };
 use either::Either;
 use pyo3::{
@@ -80,28 +80,28 @@ pub trait PySetDataRef:
         op.call(self.as_ref().read().data.bind(py), args)
     }
 }
-impl Set<VecOfChunks> {
+impl Set<ChunksByVal> {
     pub fn build(iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         Self::build_inner(List::default(), iterable)
     }
 }
-impl TryFrom<Bound<'_, PyAny>> for Set<VecOfChunks> {
+impl TryFrom<Bound<'_, PyAny>> for Set<ChunksByVal> {
     type Error = PyErr;
     fn try_from(iterable: Bound<'_, PyAny>) -> PyResult<Self> {
         Self::build_inner(List::default(), Some(iterable))
     }
 }
-impl Set<ChunksWithKeys> {
+impl Set<ChunksByKey> {
     pub fn build(key: Bound<'_, PyAny>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         key.unbind()
-            .pipe(ChunksWithKeys::new)
-            .pipe(ListOf::new)
+            .pipe(ChunksByKey::new)
+            .pipe(List::new)
             .pipe(|list| Self::build_inner(list, iterable))
     }
 }
 impl<C: Chunks> Set<C> {
     #[inline(always)]
-    fn build_inner(mut list: ListOf<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
+    fn build_inner(mut list: List<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         let py = iterable.py();
         let set = PySet::empty(py)?;
         if let Some(it) = iterable {
@@ -301,7 +301,7 @@ impl SetOp {
 }
 #[inline(always)]
 fn try_add(
-    list: &mut ListOf<impl Chunks>,
+    list: &mut List<impl Chunks>,
     set: &Bound<'_, PySet>,
     value: Bound<'_, PyAny>,
 ) -> PyResult<()> {

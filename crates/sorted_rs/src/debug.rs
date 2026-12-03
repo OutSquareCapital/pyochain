@@ -1,8 +1,8 @@
 //! Invariants checks ported from the original `sortedcontainers` test suite.
 use crate::{
     chunks::Chunks,
-    list::ListOf,
-    types::{Dict, KeyList, Set},
+    list::List,
+    types::{Dict, ListOfKeys, Set},
 };
 use pyo3::{prelude::*, types::PyString};
 use std_tools::prelude::*;
@@ -17,7 +17,7 @@ macro_rules! pyassert {
         }
     };
 }
-pub fn check_empty<C: Chunks>(slf: &ListOf<C>) -> PyResult<()> {
+pub fn check_empty<C: Chunks>(slf: &List<C>) -> PyResult<()> {
     pyassert!(slf.is_empty())?;
     pyassert!(slf.maxes.is_empty())?;
     pyassert!(slf.chunks.is_empty())
@@ -40,11 +40,11 @@ pub fn check_set<C: Chunks>(py: Python<'_>, slf: &Set<C>) -> PyResult<()> {
     check_list(py, &slf.list)?;
     pyassert!(slf.chunks.values().iter().try_all(|x| set.contains(x))?)
 }
-pub fn check_list<C: Chunks>(py: Python<'_>, slf: &ListOf<C>) -> PyResult<()> {
+pub fn check_list<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
     check_sublists(py, slf).inspect_err(|e| e.add_note(py, list_infos(py, slf).unwrap()).unwrap())
 }
 
-pub fn check_key_list(py: Python<'_>, slf: &KeyList) -> PyResult<()> {
+pub fn check_key_list(py: Python<'_>, slf: &ListOfKeys) -> PyResult<()> {
     check_sublists(py, slf)
         .and_then(|()| check_values_match_keys(py, slf))
         .inspect_err(|e| {
@@ -62,7 +62,7 @@ pub fn check_key_list(py: Python<'_>, slf: &KeyList) -> PyResult<()> {
 }
 
 /// Check keys matches key mapped to lists.
-fn check_values_match_keys(py: Python<'_>, data: &KeyList) -> PyResult<()> {
+fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
     let key_fn = data.chunks.func.bind(py);
     data.chunks
         .values()
@@ -77,7 +77,7 @@ fn check_values_match_keys(py: Python<'_>, data: &KeyList) -> PyResult<()> {
         })
 }
 
-fn check_sublists<C: Chunks>(py: Python<'_>, slf: &ListOf<C>) -> PyResult<()> {
+fn check_sublists<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
     let values_len = slf.chunks.values().len();
     pyassert!(slf.maxes.len() == values_len && values_len == slf.chunks.keys().len())?;
     pyassert!(
@@ -154,7 +154,7 @@ fn check_sublists<C: Chunks>(py: Python<'_>, slf: &ListOf<C>) -> PyResult<()> {
     }
     Ok(())
 }
-fn list_infos(py: Python<'_>, slf: &ListOf<impl Chunks>) -> PyResult<String> {
+fn list_infos(py: Python<'_>, slf: &List<impl Chunks>) -> PyResult<String> {
     [
         format!("len: {}", slf.len()),
         format!("load: {:?}", slf.load),

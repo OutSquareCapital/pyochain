@@ -1,4 +1,4 @@
-use crate::{chunks::Chunks, list::ListOf, prelude::*};
+use crate::{chunks::Chunks, list::List, prelude::*};
 use derive_more::{AsMut, AsRef, Constructor, Deref, DerefMut};
 use pyo3::prelude::*;
 use pyo3_ext::{prelude::*, types::PyFrozenClass};
@@ -13,13 +13,13 @@ pub struct Collection<T, U> {
     pub list: T,
     pub data: Py<U>,
 }
-impl<C: Chunks> AsRef<Self> for ListOf<C> {
+impl<C: Chunks> AsRef<Self> for List<C> {
     #[inline(always)]
     fn as_ref(&self) -> &Self {
         self
     }
 }
-impl<C: Chunks> AsMut<Self> for ListOf<C> {
+impl<C: Chunks> AsMut<Self> for List<C> {
     #[inline(always)]
     fn as_mut(&mut self) -> &mut Self {
         self
@@ -28,7 +28,7 @@ impl<C: Chunks> AsMut<Self> for ListOf<C> {
 
 pub trait ListGetter: PyFrozenClass + AsRef<RwLock<Self::T>> + Init {
     type C: Chunks;
-    type T: AsRef<ListOf<Self::C>> + AsMut<ListOf<Self::C>> + PyRepr + Send + Sync;
+    type T: AsRef<List<Self::C>> + AsMut<List<Self::C>> + PyRepr + Send + Sync;
     #[inline(always)]
     fn read(&self) -> RwLockReadGuard<'_, Self::T> {
         self.as_ref().try_read().unwrap()

@@ -1,6 +1,6 @@
 use crate::{
     chunks::Chunks,
-    list::ListOf,
+    list::List,
     sort::{
         collectors::{Batch, IntoChunked},
         keys::{KeyFn, SortKey},
@@ -46,7 +46,7 @@ impl<T: SortKey> ExtendKind<SortedVec<T>> {
     pub fn extend_into<C: Chunks<Item = T>>(
         self,
         py: Python<'_>,
-        list: &mut ListOf<C>,
+        list: &mut List<C>,
     ) -> PyResult<()> {
         match self {
             Self::Big(vec) => {

@@ -2,7 +2,7 @@ use std::{borrow::Borrow, range::Range};
 
 use pyo3::prelude::*;
 
-use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, list::ListOf};
+use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, list::List};
 
 /// A value located at the left bisect of its key.
 pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
@@ -12,7 +12,7 @@ pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
 }
 impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
     /// `None` if no key of the list is greater or equal to the key of `value`.
-    pub(super) fn new(list: &ListOf<C>, value: &'a Bound<'py, PyAny>) -> PyResult<Option<Self>> {
+    pub(super) fn new(list: &List<C>, value: &'a Bound<'py, PyAny>) -> PyResult<Option<Self>> {
         let key = list.chunks.key_of(value)?;
         match list.try_bisect_left(key.borrow()).transpose()? {
             None | Some(Bisect::MaxesLen(_)) => Ok(None),
@@ -39,10 +39,10 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                 Err(e) => Some(Err(e)),
             })
     }
-    pub(super) fn find(&self, list: &ListOf<C>) -> PyResult<Option<Loc>> {
+    pub(super) fn find(&self, list: &List<C>) -> PyResult<Option<Loc>> {
         self.matches(&list.chunks).next().transpose()
     }
-    pub(super) fn count(&self, list: &mut ListOf<C>) -> PyResult<usize> {
+    pub(super) fn count(&self, list: &mut List<C>) -> PyResult<usize> {
         if C::KEYS_ARE_VALUES {
             match Bisect::right(list, self.value)? {
                 Bisect::MaxesLen(_) => {
@@ -65,7 +65,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
     }
     pub(super) fn index(
         &self,
-        list: &mut ListOf<C>,
+        list: &mut List<C>,
         indices: Range<usize>,
     ) -> PyResult<Option<usize>> {
         if C::KEYS_ARE_VALUES {

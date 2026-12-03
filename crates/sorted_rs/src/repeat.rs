@@ -2,7 +2,7 @@ use crate::{
     bounds::Loc,
     chunks::Chunks,
     item::{Item, ItemRef},
-    list::ListOf,
+    list::List,
     sort::IntoChunked,
 };
 use derive_more::Constructor;
@@ -14,8 +14,8 @@ use tap::Pipe;
 #[derive(Constructor, Clone, Copy)]
 pub(crate) struct Repeated(usize);
 impl Repeated {
-    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &ListOf<C>) -> PyResult<ListOf<C>> {
-        let mut new_inst = list.chunks.new_empty(py).pipe(ListOf::new);
+    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
+        let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
         new_inst.load = list.load;
         Groups::new(py, list, self.0, list.len() * self.0)
             .into_chunked()
@@ -52,7 +52,7 @@ impl<C: Chunks> ExactSizeIterator for Groups<'_, '_, C> {}
 #[derive(new)]
 struct Groups<'py, 'l, C: Chunks> {
     py: Python<'py>,
-    list: &'l ListOf<C>,
+    list: &'l List<C>,
     #[new(default)]
     copies: usize,
     #[new(default)]

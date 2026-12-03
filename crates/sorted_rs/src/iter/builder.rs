@@ -4,7 +4,7 @@ use crate::{
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
-    list::ListOf,
+    list::List,
     types::Pair,
 };
 use pyo3::prelude::*;
@@ -60,7 +60,7 @@ where
         Ok(self)
     }
 }
-impl<C: Chunks> ListOf<C> {
+impl<C: Chunks> List<C> {
     fn irange_bounds(&self, specs: IrangeBounds<'_>) -> IterBounds {
         if self.is_empty() {
             None

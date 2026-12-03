@@ -1,6 +1,6 @@
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::VecOfChunks};
+use crate::{bounds::Loc, chunks::ChunksByVal};
 /// Quoting Grant Jenks:
 /// > "a tree of pair-wise sums of the lengths of the lists. The tree is maintained as a dense binary tree."
 ///
@@ -18,13 +18,13 @@ impl Lengths {
     pub const fn is_not_built(&self) -> bool {
         self.inner.is_empty()
     }
-    pub(super) fn may_build(&mut self, values: &VecOfChunks) {
+    pub(super) fn may_build(&mut self, values: &ChunksByVal) {
         if self.is_not_built() {
             self.build(values);
         }
     }
     /// Index of `loc` in the list. Builds the tree first if `loc` is past the first chunk.
-    pub(super) fn index_of(&mut self, values: &VecOfChunks, loc: Loc) -> usize {
+    pub(super) fn index_of(&mut self, values: &ChunksByVal, loc: Loc) -> usize {
         if loc.pos == 0 {
             loc.idx
         } else {
@@ -55,7 +55,7 @@ impl Lengths {
         .unwrap()
         .pipe(|(pos, index)| Loc::new(pos - self.offset, index))
     }
-    pub fn build(&mut self, values: &VecOfChunks) {
+    pub fn build(&mut self, values: &ChunksByVal) {
         debug_assert!(self.is_not_built());
         let levels = values.len().next_power_of_two().ilog2();
         self.offset = 2_usize.pow(levels) - 1;

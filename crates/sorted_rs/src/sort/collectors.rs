@@ -1,5 +1,5 @@
 use crate::{
-    bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::ListOf, sort::sorted::SortedVec,
+    bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::List, sort::sorted::SortedVec,
 };
 
 use pyo3::{basic::CompareOp, prelude::*};
@@ -19,12 +19,12 @@ impl<T, I: ExactSizeIterator<Item = T>> IntoChunked<T> for I {}
 
 pub(crate) struct Chunked<I>(I);
 impl<I: ExactSizeIterator> Chunked<I> {
-    pub fn extend_into<C: Chunks<Item = I::Item>>(mut self, py: Python<'_>, list: &mut ListOf<C>) {
+    pub fn extend_into<C: Chunks<Item = I::Item>>(mut self, py: Python<'_>, list: &mut List<C>) {
         self.chunk_lens(list)
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
     }
-    fn chunk_lens(&self, list: &mut ListOf<impl Chunks>) -> RepeatN<usize> {
+    fn chunk_lens(&self, list: &mut List<impl Chunks>) -> RepeatN<usize> {
         debug_assert!(list.is_empty());
         let length = self.0.len();
         let load = *list.load;
@@ -36,7 +36,7 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
     pub fn try_extend_into<C: Chunks<Item = T>>(
         mut self,
         py: Python<'_>,
-        list: &mut ListOf<C>,
+        list: &mut List<C>,
     ) -> PyResult<()> {
         self.chunk_lens(list)
             .map(|len| {
@@ -60,7 +60,7 @@ pub(super) struct Batch<C: Chunks> {
     idxs: Vec<Loc>,
 }
 impl<C: Chunks> Batch<C> {
-    pub(super) fn find_in(list: &ListOf<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
+    pub(super) fn find_in(list: &List<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
         let capacity = items.len();
         let mut idxs = Vec::<Loc>::with_capacity(capacity);
         let chunk = items
@@ -84,7 +84,7 @@ impl<C: Chunks> Batch<C> {
             .try_collect_with_capacity::<PyResult<C::IntoChunk>>(capacity)?;
         Ok(Self { chunk, idxs })
     }
-    pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut ListOf<C>) {
+    pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut List<C>) {
         list.len += self.idxs.len();
         self.idxs
             .chunk_by(|a, b| a.pos == b.pos)
@@ -95,7 +95,7 @@ impl<C: Chunks> Batch<C> {
             });
     }
 }
-impl<C: Chunks> ListOf<C> {
+impl<C: Chunks> List<C> {
     fn push_chunk(&mut self, py: Python<'_>, chunk: C::IntoChunk) {
         let max = self.chunks.push_chunk(py, chunk);
         self.maxes.push(max);

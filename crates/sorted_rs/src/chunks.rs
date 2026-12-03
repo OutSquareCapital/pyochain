@@ -37,9 +37,9 @@ pub trait Chunks: Sized {
     /// Returns a reference to the "keys" of the collection.\
     /// For collections sorted by *values*, this is equivalent to `InnerData::values`.\
     /// For collections sorted by *key*, this is equivalent to `KeysListsData::1`.
-    fn keys(&self) -> &VecOfChunks;
+    fn keys(&self) -> &ChunksByVal;
     fn clone_ref(&self, py: Python<'_>) -> Self;
-    fn values(&self) -> &VecOfChunks;
+    fn values(&self) -> &ChunksByVal;
     /// Moves the last `run.len()` items of the chunk into the sublist of the run,
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
@@ -93,17 +93,17 @@ pub trait Chunks: Sized {
     }
 }
 #[derive(new)]
-pub struct ChunksWithKeys {
+pub struct ChunksByKey {
     #[new(default)]
-    keys: VecOfChunks,
+    keys: ChunksByVal,
     #[new(default)]
-    values: VecOfChunks,
+    values: ChunksByVal,
     pub func: Py<PyAny>,
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
-pub struct VecOfChunks(Vec<Chunk>);
+pub struct ChunksByVal(Vec<Chunk>);
 
-impl Chunks for VecOfChunks {
+impl Chunks for ChunksByVal {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;
     type Key<'py> = Identity<'py>;
@@ -130,11 +130,11 @@ impl Chunks for VecOfChunks {
         Ok(value.unbind())
     }
     #[inline(always)]
-    fn values(&self) -> &VecOfChunks {
+    fn values(&self) -> &ChunksByVal {
         self
     }
     #[inline(always)]
-    fn keys(&self) -> &VecOfChunks {
+    fn keys(&self) -> &ChunksByVal {
         self
     }
     fn clear(&mut self) {
@@ -215,7 +215,7 @@ impl Chunks for VecOfChunks {
         self.0.push(Chunk::new(item));
     }
 }
-impl Chunks for ChunksWithKeys {
+impl Chunks for ChunksByKey {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
     type Key<'py> = WithKey<'py>;
@@ -236,11 +236,11 @@ impl Chunks for ChunksWithKeys {
         Ok((self.key_of(&value)?.unbind(), value.unbind()))
     }
     #[inline(always)]
-    fn keys(&self) -> &VecOfChunks {
+    fn keys(&self) -> &ChunksByVal {
         &self.keys
     }
     #[inline(always)]
-    fn values(&self) -> &VecOfChunks {
+    fn values(&self) -> &ChunksByVal {
         &self.values
     }
     fn clear(&mut self) {
@@ -308,7 +308,7 @@ impl Chunks for ChunksWithKeys {
         self.values.push_new_chunk(value);
     }
 }
-impl VecOfChunks {
+impl ChunksByVal {
     #[inline]
     pub(super) fn eq_at(&self, loc: Loc, x: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.get_at(loc).bind(x.py()).eq(x)

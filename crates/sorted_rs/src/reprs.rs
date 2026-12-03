@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use crate::{
     chunks::Chunks,
-    list::ListOf,
+    list::List,
     types::{Dict, Set},
 };
 use pyo3::{
@@ -26,7 +26,7 @@ pub trait PyRepr {
     fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
 }
 
-impl<C: Chunks> PyRepr for ListOf<C> {
+impl<C: Chunks> PyRepr for List<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         self.chunks
             .values()

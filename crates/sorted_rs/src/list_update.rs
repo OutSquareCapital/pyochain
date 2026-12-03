@@ -8,13 +8,13 @@ use tap::prelude::*;
 
 use crate::{
     chunks::Chunks,
-    list::ListOf,
+    list::List,
     sort::{ExtendKind, SortedByKeys, SortedVec},
     types::VecPy,
 };
 
 pub trait PyListsDataRef:
-    PyFrozenClass + AsRef<RwLock<ListOf<Self::C>>> + From<ListOf<Self::C>>
+    PyFrozenClass + AsRef<RwLock<List<Self::C>>> + From<List<Self::C>>
 {
     type C: Chunks;
 }
@@ -40,13 +40,13 @@ impl IntoList {
             None => right.try_iter().map(Bound::unbind).map(Into::into),
         }
     }
-    pub fn into_new_list<C: Chunks>(self, py: Python<'_>, list: &ListOf<C>) -> PyResult<ListOf<C>> {
-        let mut new_inst = list.chunks.new_empty(py).pipe(ListOf::new);
+    pub fn into_new_list<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
+        let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
         self.extend_into(py, &mut new_inst)?;
         Ok(new_inst)
     }
-    pub fn concat_into<C: Chunks>(self, py: Python<'_>, list: &ListOf<C>) -> PyResult<ListOf<C>> {
-        let mut new_inst = list.chunks.new_empty(py).pipe(ListOf::new);
+    pub fn concat_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
+        let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
         let key = list.chunks.key_func(py);
         let slf = list.chunks.values().iter_owned(py);
         match self {
@@ -61,7 +61,7 @@ impl IntoList {
         Ok(new_inst)
     }
     #[inline]
-    pub fn extend_into(self, py: Python<'_>, list: &mut ListOf<impl Chunks>) -> PyResult<()> {
+    pub fn extend_into(self, py: Python<'_>, list: &mut List<impl Chunks>) -> PyResult<()> {
         //TODO: Check `itertools::merge` to see if it can be beneficial here.
         match self {
             _ if list.is_empty() => Strategy::Empty(self),
@@ -81,7 +81,7 @@ enum Strategy {
     Size(ExtendKind<VecPy>),
 }
 impl Strategy {
-    fn from_vec(vec: VecPy, list: &ListOf<impl Chunks>) -> Self {
+    fn from_vec(vec: VecPy, list: &List<impl Chunks>) -> Self {
         let length = vec.len();
         if 4 * length >= list.len() {
             Self::Size(ExtendKind::Big(vec))
@@ -92,7 +92,7 @@ impl Strategy {
     fn sorted<C: Chunks>(
         self,
         py: Python<'_>,
-        list: &ListOf<C>,
+        list: &List<C>,
     ) -> PyResult<ExtendKind<SortedVec<C::Item>>> {
         let key = list.chunks.key_func(py);
         match self {

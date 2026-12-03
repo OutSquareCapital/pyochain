@@ -1,7 +1,7 @@
 use pyo3::prelude::*;
 
-use crate::{chunks::Chunks, list::ListOf, lengths::Lengths};
-impl<C: Chunks> ListOf<C> {
+use crate::{chunks::Chunks, lengths::Lengths, list::List};
+impl<C: Chunks> List<C> {
     #[inline]
     pub(super) fn expand(&mut self, py: Python<'_>, mut pos: usize) {
         if self.must_split_at(pos) {

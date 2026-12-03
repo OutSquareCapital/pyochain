@@ -22,7 +22,7 @@ use std::borrow::Borrow;
 use std_tools::prelude::*;
 use tap::prelude::*;
 #[derive(new)]
-pub struct ListOf<C: Chunks> {
+pub struct List<C: Chunks> {
     pub(super) chunks: C,
     #[new(default)]
     pub(super) maxes: Maxes,
@@ -34,12 +34,12 @@ pub struct ListOf<C: Chunks> {
     #[new(default)]
     pub(super) load: Load,
 }
-impl<C: Chunks + Default> Default for ListOf<C> {
+impl<C: Chunks + Default> Default for List<C> {
     fn default() -> Self {
         Self::new(C::default())
     }
 }
-impl<C: Chunks> ListOf<C> {
+impl<C: Chunks> List<C> {
     /// Duplicates the sublists, the maxes, the length and the load.\
     /// The lengths index is only a cache, and is rebuilt on demand.
     #[must_use]

@@ -15,12 +15,12 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{ChunksWithKeys, ListGetter, VecOfChunks, types};
+use sorted_rs::{ChunksByKey, ChunksByVal, ListGetter, types};
 use tap::prelude::*;
 
 #[derive(Deref)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends= abc::PyoMutableMapping, mapping)]
-pub struct SortedDict(pub(super) RwLock<types::Dict<VecOfChunks>>);
+pub struct SortedDict(pub(super) RwLock<types::Dict<ChunksByVal>>);
 
 #[pymethods]
 impl SortedDict {
@@ -30,7 +30,7 @@ impl SortedDict {
         iterable: Option<Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let mut dict = types::Dict::<VecOfChunks>::empty(iterable.py());
+        let mut dict = types::Dict::<ChunksByVal>::empty(iterable.py());
         dict.update(iterable, kwargs)?;
         dict.conv::<Self>().init().pipe(Ok)
     }
@@ -43,7 +43,7 @@ impl SortedDictMethods for SortedDict {
 #[derive(Deref)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableMapping, mapping)]
 
-pub struct SortedKeyDict(pub(super) RwLock<types::Dict<ChunksWithKeys>>);
+pub struct SortedKeyDict(pub(super) RwLock<types::Dict<ChunksByKey>>);
 
 #[pymethods]
 impl SortedKeyDict {
@@ -57,8 +57,8 @@ impl SortedKeyDict {
         let py = key.py();
         let mut dict = key
             .unbind()
-            .pipe(ChunksWithKeys::new)
-            .pipe(types::KeyList::new)
+            .pipe(ChunksByKey::new)
+            .pipe(types::ListOfKeys::new)
             .pipe(|list| types::Dict::new(list, PyDict::new(py).unbind()));
         dict.update(iterable, kwargs)?;
         dict.conv::<Self>().init().pipe(Ok)
@@ -133,7 +133,7 @@ pub(super) trait SortedDictMethods:
         iterable: &Bound<'py, PyAny>,
         value: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, SortedDict>> {
-        types::Dict::<VecOfChunks>::from_keys(iterable, value)?
+        types::Dict::<ChunksByVal>::from_keys(iterable, value)?
             .conv::<SortedDict>()
             .into_bound(iterable.py())
     }

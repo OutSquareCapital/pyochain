@@ -9,14 +9,14 @@ use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;
 
 use crate::{
-    VecOfChunks,
+    ChunksByVal, List,
     chunks::Chunks,
     errors,
     list_update::IntoList,
-    types::{Dict, List, Pair},
+    types::{Dict, Pair},
 };
 
-impl Dict<VecOfChunks> {
+impl Dict<ChunksByVal> {
     #[must_use]
     pub fn empty(py: Python<'_>) -> Self {
         Self::new(List::default(), PyDict::new(py).unbind())

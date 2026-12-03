@@ -6,7 +6,7 @@ use pyo3_ext::prelude::*;
 use crate::{
     chunks::Chunks,
     errors,
-    list::ListOf,
+    list::List,
     slice::Slice,
     types::{IndexOut, IntoIndex, Set},
     views::ViewMethods,
@@ -15,7 +15,7 @@ use crate::{
 pub struct Getter<'py>(IntoIndex<'py>);
 impl<'py> Getter<'py> {
     #[inline]
-    pub fn get_from_list(self, list: &mut ListOf<impl Chunks>) -> PyResult<IndexOut<'py>> {
+    pub fn get_from_list(self, list: &mut List<impl Chunks>) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, list)?
@@ -77,7 +77,7 @@ impl<'py> Getter<'py> {
         }
     }
     #[inline]
-    pub fn del_from_list(self, list: &mut ListOf<impl Chunks>) -> PyResult<()> {
+    pub fn del_from_list(self, list: &mut List<impl Chunks>) -> PyResult<()> {
         let py = self.0.py();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, list)?.delete_from(py, list),

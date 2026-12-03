@@ -10,26 +10,26 @@ use parking_lot::RwLock;
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ChunksWithKeys, ListGetter, PySetDataRef, SetOp, SetPred, VecOfChunks,
+    ChunksByKey, ChunksByVal, ListGetter, PySetDataRef, SetOp, SetPred,
     types::{self, IntoIndex},
 };
 use std_tools::prelude::ResultExt;
 use tap::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
-pub struct SortedSet(pub(super) RwLock<types::Set<VecOfChunks>>);
+pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
 #[pymethods]
 impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
     pub fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<VecOfChunks>::build(iterable)?
+        types::Set::<ChunksByVal>::build(iterable)?
             .conv::<Self>()
             .init()
             .pipe(Ok)
     }
 }
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
-pub struct SortedKeySet(pub(super) RwLock<types::Set<ChunksWithKeys>>);
+pub struct SortedKeySet(pub(super) RwLock<types::Set<ChunksByKey>>);
 #[pymethods]
 impl SortedKeySet {
     #[new]
@@ -38,17 +38,17 @@ impl SortedKeySet {
         key: Bound<'_, PyAny>,
         iterable: Option<Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksWithKeys>::build(key, iterable)?
+        types::Set::<ChunksByKey>::build(key, iterable)?
             .conv::<Self>()
             .init()
             .pipe(Ok)
     }
 }
 impl PySetDataRef for SortedSet {
-    type C = VecOfChunks;
+    type C = ChunksByVal;
 }
 impl PySetDataRef for SortedKeySet {
-    type C = ChunksWithKeys;
+    type C = ChunksByKey;
 }
 #[py_abc(SortedSet, SortedKeySet)]
 pub(super) trait SortedSetMethods:

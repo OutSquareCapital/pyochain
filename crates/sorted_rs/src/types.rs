@@ -6,7 +6,7 @@ use pyo3::{
     types::{PyDict, PyList, PySequence, PySet, PySlice},
 };
 
-use crate::{ChunksWithKeys, Collection, ListOf, VecOfChunks};
+use crate::{ChunksByKey, ChunksByVal, Collection, List};
 
 /// A `Vec` which contains python objects.
 pub type VecPy = Vec<Py<PyAny>>;
@@ -19,9 +19,9 @@ pub type SeqOrAny<'py> = AnyOr<'py, PySequence>;
 pub type IntoIndex<'py> = Either<Bound<'py, PySlice>, isize>;
 /// Return type from an indexing operation
 pub type IndexOut<'py> = AnyOr<'py, PyList>;
-pub type List = ListOf<VecOfChunks>;
-pub type KeyList = ListOf<ChunksWithKeys>;
-pub type Dict<T> = Collection<ListOf<T>, PyDict>;
-pub type Set<T> = Collection<ListOf<T>, PySet>;
+pub type ListOfVals = List<ChunksByVal>;
+pub type ListOfKeys = List<ChunksByKey>;
+pub type Dict<T> = Collection<List<T>, PyDict>;
+pub type Set<T> = Collection<List<T>, PySet>;
 /// A sorted dict coming from python
 pub type DictRef<T> = Py<RwLock<Dict<T>>>;
