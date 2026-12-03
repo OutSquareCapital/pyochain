@@ -2,6 +2,7 @@ use std::fmt::Display;
 
 use crate::{
     chunks::Chunks,
+    item::KeyFunc,
     list::List,
     types::{Dict, Set},
 };
@@ -35,7 +36,7 @@ impl<C: Chunks> PyRepr for List<C> {
             .repr()
     }
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.chunks.key_repr(py)
+        self.chunks.func().key_repr(py)
     }
 }
 impl<C: Chunks> PyRepr for Set<C> {

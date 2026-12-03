@@ -1,14 +1,9 @@
-use crate::{
-    bounds::Loc,
-    chunks::Chunks,
-    item::{Item, ItemRef},
-    list::List,
-    sort::IntoChunked,
-};
+use crate::{bounds::Loc, chunks::Chunks, list::List, sort::IntoChunked};
 use derive_more::Constructor;
 use derive_new::new;
 use itertools::Itertools;
 use pyo3::prelude::*;
+use pyo3_ext::prelude::PyAnyExtMethods;
 use std_tools::prelude::*;
 use tap::Pipe;
 #[derive(Constructor, Clone, Copy)]
@@ -36,7 +31,7 @@ impl<C: Chunks> Iterator for Groups<'_, '_, C> {
                 self.copies -= 1;
                 self.cur = self.start;
             }
-            let item = self.list.chunks.loc_item(self.cur).owned(self.py);
+            let item = self.list.chunks.item_at(self.py, self.cur);
             self.cur = self.list.chunks.keys().loc_after(self.cur);
             self.len -= 1;
             Ok(item)
@@ -70,10 +65,9 @@ impl<C: Chunks> Groups<'_, '_, C> {
         std::iter::successors(Some(start), |&loc| keys.checked_loc_after(loc))
             .tuple_windows()
             .try_find_map(|(a, b)| {
-                self.list
-                    .chunks
-                    .loc_item(a)
-                    .cmp(&self.list.chunks.loc_item(b))?
+                keys.get_at(a)
+                    .bind(self.py)
+                    .lt_fast(keys.get_at(b).bind(self.py))?
                     .is_lt()
                     .then_some(b)
                     .pipe(PyResult::Ok)

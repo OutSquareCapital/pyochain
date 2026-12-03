@@ -63,7 +63,7 @@ pub fn check_key_list(py: Python<'_>, slf: &ListOfKeys) -> PyResult<()> {
 
 /// Check keys matches key mapped to lists.
 fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
-    let key_fn = data.chunks.func.bind(py);
+    let key_fn = data.chunks.func().bind(py);
     data.chunks
         .values()
         .iter_chunks()

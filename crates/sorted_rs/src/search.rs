@@ -1,26 +1,26 @@
 use std::{borrow::Borrow, range::Range};
 
+use derive_more::Constructor;
 use pyo3::prelude::*;
 
-use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, list::List};
+use crate::{
+    bisect::Bisect,
+    bounds::Loc,
+    chunks::Chunks,
+    item::{Item, KeyFunc},
+    list::List,
+};
 
 /// A value located at the left bisect of its key.
+#[derive(Constructor)]
 pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
     loc: Loc,
-    key: C::KeyOf<'a, 'py>,
+    key: <<C::Item as Item>::Func as KeyFunc>::Key<'a, 'py>,
     value: &'a Bound<'py, PyAny>,
 }
 impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
-    /// `None` if no key of the list is greater or equal to the key of `value`.
-    pub(super) fn new(list: &List<C>, value: &'a Bound<'py, PyAny>) -> PyResult<Option<Self>> {
-        let key = list.chunks.key_of(value)?;
-        match list.try_bisect_left(key.borrow()).transpose()? {
-            None | Some(Bisect::MaxesLen(_)) => Ok(None),
-            Some(Bisect::AtLoc(loc)) => Ok(Some(Self { loc, key, value })),
-        }
-    }
     /// Locations holding the value, from `self.loc` and as long as the keys are equal to its key.
-    fn matches(&self, chunks: &C) -> impl Iterator<Item = PyResult<Loc>> {
+    pub(super) fn matches(&self, chunks: &C) -> impl Iterator<Item = PyResult<Loc>> {
         let keys = chunks.keys();
         let values = chunks.values();
         std::iter::successors(Some(self.loc), move |&loc| keys.checked_loc_after(loc))
@@ -30,7 +30,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                 Err(e) => Some(Err(e)),
             })
             .filter_map(move |found| match found {
-                Ok(loc) if C::KEYS_ARE_VALUES => Some(Ok(loc)),
+                Ok(loc) if C::Item::BY_KEY => Some(Ok(loc)),
                 Ok(loc) => match values.eq_at(loc, self.value) {
                     Ok(true) => Some(Ok(loc)),
                     Ok(false) => None,
@@ -39,11 +39,8 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                 Err(e) => Some(Err(e)),
             })
     }
-    pub(super) fn find(&self, list: &List<C>) -> PyResult<Option<Loc>> {
-        self.matches(&list.chunks).next().transpose()
-    }
     pub(super) fn count(&self, list: &mut List<C>) -> PyResult<usize> {
-        if C::KEYS_ARE_VALUES {
+        if C::Item::BY_KEY {
             match Bisect::right(list, self.value)? {
                 Bisect::MaxesLen(_) => {
                     Ok(list.len() - list.lengths.index_of(list.chunks.values(), self.loc))
@@ -68,7 +65,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
         list: &mut List<C>,
         indices: Range<usize>,
     ) -> PyResult<Option<usize>> {
-        if C::KEYS_ARE_VALUES {
+        if C::Item::BY_KEY {
             let placement = self
                 .matches(&list.chunks)
                 .map(|found| {

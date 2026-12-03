@@ -10,9 +10,7 @@ use pyo3_ext::{prelude::*, pystring::UnicodeByteKind};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 
-use crate::item::Item;
-
-use super::keys::SortKey;
+use crate::item::{Item, SortKey};
 
 /// The actual, high level dispatch type for the sort strategy.\
 /// The two variants simply answer: "Is the comparison done on a tuple or a single element?"
@@ -107,34 +105,41 @@ impl KeysCheck {
     }
 }
 impl SortBy {
-    pub(super) fn sort<T: SortKey>(self, mut items: Vec<T>) -> PyResult<Vec<T>> {
+    pub(super) fn sort<T: Item>(self, mut items: Vec<T>) -> PyResult<Vec<T>> {
         use Builtin as Bl;
         use Element as El;
         use Object as Ob;
         use SortBy as Sb;
         match self {
-            Sb::Element(El::Object(Ob::Safe)) => items.try_sort_by(Item::cmp)?,
-            Sb::Element(El::Builtin(Bl::Int)) => items.sort_by(SortKey::long),
-            Sb::Element(El::Builtin(Bl::Float)) => items.sort_by(SortKey::float),
-            Sb::Element(El::Builtin(Bl::String)) => items.sort_by(SortKey::latin),
+            Sb::Element(El::Object(Ob::Safe)) => {
+                items.try_sort_by(|a, b| a.as_key().cmp(b.as_key()))?;
+            }
+            Sb::Element(El::Builtin(Bl::Int)) => items.sort_by(|a, b| a.as_key().long(b.as_key())),
+            Sb::Element(El::Builtin(Bl::Float)) => {
+                items.sort_by(|a, b| a.as_key().float(b.as_key()));
+            }
+            Sb::Element(El::Builtin(Bl::String)) => {
+                items.sort_by(|a, b| a.as_key().latin(b.as_key()));
+            }
             Sb::Element(El::Object(Ob::Unsafe(func))) => {
-                items.try_sort_by(|a, b| a.unsafe_object(b, func))?;
+                items.try_sort_by(|a, b| a.as_key().unsafe_object(b.as_key(), func))?;
             }
             Sb::Tuple(El::Builtin(Bl::Int)) => {
-                items.try_sort_by(|a, b| a.tuple(b, SortKey::long))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::long))?;
             }
             Sb::Tuple(El::Builtin(Bl::Float)) => {
-                items.try_sort_by(|a, b| a.tuple(b, SortKey::float))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::float))?;
             }
             Sb::Tuple(El::Builtin(Bl::String)) => {
-                items.try_sort_by(|a, b| a.tuple(b, SortKey::latin))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::latin))?;
             }
             Sb::Tuple(El::Object(Ob::Safe)) => {
-                items.try_sort_by(|a, b| a.try_tuple(b, Item::cmp))?;
+                items.try_sort_by(|a, b| a.as_key().try_tuple(b.as_key(), SortKey::cmp))?;
             }
             Sb::Tuple(El::Object(Ob::Unsafe(func))) => {
                 items.try_sort_by(|a, b| {
-                    a.try_tuple(b, |a, b| SortKey::unsafe_object(a, b, func))
+                    a.as_key()
+                        .try_tuple(b.as_key(), |a, b| a.unsafe_object(b, func))
                 })?;
             }
         }

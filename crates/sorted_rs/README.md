@@ -356,8 +356,8 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `ops.rs`: `Locate::new` (`-last < i`).
 - `bounds.rs`: `try_normalize` (user inputs), `Lengths::index_of` (cache).
 - `search.rs`: `Search::index` (bisect and `Placement` results).
-- `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sorted_by_pykey(...)?`).
-- `sort/keys.rs`: `KeyFn::call` (the key function can raise).
+- `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sort_vec(...)?` and `SortedVec::from_iter(...)?`).
+- `item.rs`: `KeyFunc::val_to_key` and `KeyFunc::val_to_item` (the key function can raise).
 - `sort/sorted.rs`: `SortedVec::from_iter` (`item?` on every item), `SortedVec::from_vec`.
 - `sort/strategy.rs`: `TryCmp::catch` (keeps the first comparison error, the result of the sort is then discarded).
 - `sort/collectors.rs`: `LocIdxs::locate` and `List::next_sorted` (`rich_compare_bool` and `bisect` call `__lt__`, which can raise).
@@ -374,9 +374,9 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `iter/impls.rs`: `yield_ptr` (`Py_INCREF`).
 - `iter/core.rs`: `Deref` (`&*self.list`), `unsafe impl Send` and `Sync`.
 - `iter/traits.rs`: `unwrap_unchecked` and `cast_unchecked` (FFI contract).
-- `sort/keys.rs`:
-  - `SortKey::key` (`Python::assume_attached`: the GIL must be held);
-  - `key_cast`, `long`, `float`, `latin` (`cast_unchecked` and unchecked reads, only valid once `KeysCheck` proved the types of every key);
+- `item.rs`:
+  - `Item::as_key` (`Python::assume_attached`: the GIL must be held);
+  - `SortKey::key_cast`, `long`, `float`, `latin` (`cast_unchecked` and unchecked reads, only valid once `KeysCheck` proved the types of every key);
   - `unsafe_object` (calls `tp_richcompare` directly);
 - `sort/strategy.rs`: `KeysCheck::check_key` (`cast_unchecked`), `Object::from` (`(*ty).tp_richcompare`).
 - `chunks.rs`: `Chunk::insert_many` (`ptr::copy`, `ptr::write`, `set_len`), `Chunk::last` (`unwrap_unchecked`, relies on invariant 2).

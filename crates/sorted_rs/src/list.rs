@@ -5,7 +5,7 @@ use crate::{
     chunks::Chunks,
     errors,
     get_item::Getter,
-    item::Item,
+    item::{Item, KeyFunc},
     iter::builder::RawRangeIdxs,
     lengths::Lengths,
     load::Load,
@@ -62,10 +62,10 @@ impl<C: Chunks> List<C> {
     }
     pub fn append(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = value.py();
-        let item = self.chunks.item(value)?;
-        match self.try_bisect_right(item.key()).transpose()? {
+        let item = self.chunks.func().val_to_item(value)?;
+        match self.try_bisect_right(&item.as_key()).transpose()? {
             None => {
-                self.maxes.push(item.key().clone().unbind());
+                self.maxes.push(item.as_key().as_unbound().clone_ref(py));
                 self.chunks.push_new_chunk(item);
             }
             Some(Bisect::MaxesLen(pos)) => self.push_in_chunk(py, pos, item),
@@ -79,7 +79,8 @@ impl<C: Chunks> List<C> {
     #[inline]
     pub fn bisect<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         self.chunks
-            .key_of(value)?
+            .func()
+            .call_on(value)?
             .borrow()
             .pipe(|x| self.bisect_by_key::<LEFT>(x))
     }
@@ -99,10 +100,13 @@ impl<C: Chunks> List<C> {
         Bisect::try_new::<false>(self, value)
     }
     pub fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
-        Search::new(self, value)?.map_or(Ok(None), |search| search.find(self))
+        self.search(value)?
+            .and_then(|search| search.matches(&self.chunks).next())
+            .transpose()
     }
     pub fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        Search::new(self, value)?.map_or(Ok(0), |search| search.count(self))
+        self.search(value)?
+            .map_or(Ok(0), |search| search.count(self))
     }
     pub fn index(
         &mut self,
@@ -112,9 +116,20 @@ impl<C: Chunks> List<C> {
         let indices = Bounds::new(start, stop)
             .try_normalize(self)
             .ok_or_else(|| errors::not_in_list(value))?;
-        Search::new(self, value)?
+        self.search(value)?
             .map_or(Ok(None), |search| search.index(self, indices))?
             .ok_or_else(|| errors::not_in_list(value))
+    }
+    /// `None` if no key of the list is greater or equal to the key of `value`.
+    fn search<'a, 'py>(
+        &self,
+        value: &'a Bound<'py, PyAny>,
+    ) -> PyResult<Option<Search<'a, 'py, C>>> {
+        let key = self.chunks.func().call_on(value)?;
+        match self.try_bisect_left(key.borrow()).transpose()? {
+            None | Some(Bisect::MaxesLen(_)) => Ok(None),
+            Some(Bisect::AtLoc(loc)) => Ok(Some(Search::new(loc, key, value))),
+        }
     }
     #[inline]
     pub fn contains(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
@@ -219,7 +234,7 @@ impl<C: Chunks> List<C> {
         self.expand(py, loc.pos);
     }
     pub(super) fn push_in_chunk(&mut self, py: Python<'_>, pos: usize, item: C::Item) {
-        self.maxes[pos] = item.key().clone().unbind();
+        self.maxes[pos] = item.as_key().as_unbound().clone_ref(py);
         self.chunks.push_in_chunk(pos, item);
         self.expand(py, pos);
     }

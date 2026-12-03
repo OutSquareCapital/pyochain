@@ -1,39 +1,20 @@
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
 use derive_new::new;
-use pyo3::{prelude::*, types::PyString};
-use pyo3_ext::args::BoundedEnum;
-use std::borrow::Borrow;
+use pyo3::prelude::*;
 use std_tools::collections::WithCapacity;
-use tap::{Conv, Pipe};
 
 use crate::{
-    bounds::{At, AtRange, Loc, LocIdx, RawIrangeSpecs},
-    item::{Item, ItemRef},
-    iter::IrangeBounds,
-    sort::{Identity, KeyFn, WithKey},
+    bounds::{At, AtRange, Loc, LocIdx},
+    item::Item,
     types::{Pair, VecPy},
 };
 pub trait Chunks: Sized {
     type Item: Item;
-    type Key<'py>: KeyFn<'py, Item = Self::Item>;
     type IntoChunk: WithCapacity<Self::Item>;
-    /// The key of a value: borrowed when the values are their own keys.
-    type KeyOf<'a, 'py: 'a>: Borrow<Bound<'py, PyAny>>;
-    /// A stored item, borrowed.
-    type Ref<'a>: ItemRef<Owned = Self::Item>
-    where
-        Self: 'a;
-    /// Whether the keys are the values themselves: items with equal keys are then equal.
-    const KEYS_ARE_VALUES: bool;
-    fn key_of<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::KeyOf<'a, 'py>>;
     #[must_use]
     fn new_empty(&self, py: Python<'_>) -> Self;
-    fn key_func<'py>(&self, py: Python<'py>) -> Self::Key<'py>;
-    /// The item stored for `value`: itself, or its key and itself.
-    fn item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item>;
-    fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
-    /// The repr of the key function, if any.
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
+    /// The key function of the items.
+    fn func(&self) -> &<Self::Item as Item>::Func;
     /// Returns a reference to the "keys" of the collection.\
     /// For collections sorted by *values*, this is equivalent to `InnerData::values`.\
     /// For collections sorted by *key*, this is equivalent to `KeysListsData::1`.
@@ -53,7 +34,8 @@ pub trait Chunks: Sized {
     /// Moves the items of the chunk after `pos` at the end of it, and removes that chunk.
     fn join_next(&mut self, pos: usize);
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny>;
-    fn loc_item(&self, loc: Loc) -> Self::Ref<'_>;
+    /// The item at `loc`, cloned.
+    fn item_at(&self, py: Python<'_>, loc: Loc) -> Self::Item;
     /// Inserts `item` into the list at `loc`.
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item);
     fn clear(&mut self);
@@ -98,7 +80,7 @@ pub struct ChunksByKey {
     keys: ChunksByVal,
     #[new(default)]
     values: ChunksByVal,
-    pub func: Py<PyAny>,
+    func: Py<PyAny>,
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct ChunksByVal(Vec<Chunk>);
@@ -106,28 +88,11 @@ pub struct ChunksByVal(Vec<Chunk>);
 impl Chunks for ChunksByVal {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;
-    type Key<'py> = Identity<'py>;
-    type KeyOf<'a, 'py: 'a> = &'a Bound<'py, PyAny>;
-    type Ref<'a> = &'a Py<PyAny>;
-    const KEYS_ARE_VALUES: bool = true;
-    fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
-        specs.conv::<IrangeBounds>().pipe(Ok)
-    }
-    fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        Ok(None)
-    }
-    fn key_of<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::KeyOf<'a, 'py>> {
-        Ok(value)
-    }
     fn new_empty(&self, _py: Python<'_>) -> Self {
         Self::default()
     }
-    fn key_func<'py>(&self, py: Python<'py>) -> Self::Key<'py> {
-        Identity(py)
-    }
-    #[inline(always)]
-    fn item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
-        Ok(value.unbind())
+    fn func(&self) -> &() {
+        &()
     }
     #[inline(always)]
     fn values(&self) -> &ChunksByVal {
@@ -189,8 +154,8 @@ impl Chunks for ChunksByVal {
     fn insert_in_chunk(&mut self, loc: Loc, item: Self::Item) {
         self[loc.pos].0.insert(loc.idx, item);
     }
-    fn loc_item(&self, loc: Loc) -> Self::Ref<'_> {
-        self.get_at(loc)
+    fn item_at(&self, py: Python<'_>, loc: Loc) -> Self::Item {
+        self.get_at(loc).clone_ref(py)
     }
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny> {
         let half = self.0[pos].split_off(load);
@@ -218,22 +183,11 @@ impl Chunks for ChunksByVal {
 impl Chunks for ChunksByKey {
     type Item = Pair<Py<PyAny>>;
     type IntoChunk = ChunkKey;
-    type Key<'py> = WithKey<'py>;
-    type KeyOf<'a, 'py: 'a> = Bound<'py, PyAny>;
-    type Ref<'a> = (&'a Py<PyAny>, &'a Py<PyAny>);
-    const KEYS_ARE_VALUES: bool = false;
-    fn key_of<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::KeyOf<'a, 'py>> {
-        self.func.bind(value.py()).call1((value,))
-    }
     fn new_empty(&self, py: Python<'_>) -> Self {
         Self::new(self.func.clone_ref(py))
     }
-    fn key_func<'py>(&self, py: Python<'py>) -> Self::Key<'py> {
-        self.func.clone_ref(py).into_bound(py).pipe(WithKey)
-    }
-    #[inline(always)]
-    fn item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
-        Ok((self.key_of(&value)?.unbind(), value.unbind()))
+    fn func(&self) -> &Py<PyAny> {
+        &self.func
     }
     #[inline(always)]
     fn keys(&self) -> &ChunksByVal {
@@ -254,15 +208,11 @@ impl Chunks for ChunksByKey {
             func: self.func.clone_ref(py),
         }
     }
-    fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
-        let py = specs.0.py();
-        IrangeBounds::with_keys(specs, self.func.bind(py))
-    }
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.func.bind(py).repr().map(Some)
-    }
-    fn loc_item(&self, loc: Loc) -> Self::Ref<'_> {
-        (self.keys.get_at(loc), self.values.get_at(loc))
+    fn item_at(&self, py: Python<'_>, loc: Loc) -> Self::Item {
+        (
+            self.keys.get_at(loc).clone_ref(py),
+            self.values.get_at(loc).clone_ref(py),
+        )
     }
     fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny> {
         let max = self.keys.split(py, pos, load);

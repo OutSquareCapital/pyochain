@@ -3,6 +3,7 @@ use crate::{
     bisect::Bisect,
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
+    item::KeyFunc,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
     list::List,
     types::Pair,
@@ -54,7 +55,7 @@ where
         let bounds = if BY_KEY {
             specs.conv::<IrangeBounds>()
         } else {
-            guard.as_ref().chunks.irange(specs)?
+            guard.as_ref().chunks.func().irange(specs)?
         };
         self.bounds = guard.as_ref().irange_bounds(bounds);
         Ok(self)

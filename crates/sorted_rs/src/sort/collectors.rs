@@ -66,7 +66,7 @@ impl<C: Chunks> Batch<C> {
         let chunk = items
             .into_iter()
             .map(|item| {
-                let key = item.key();
+                let key = item.as_key();
                 let loc = idxs.last().copied().unwrap_or_default();
                 let last = list.maxes.len() - 1;
                 let pos = if loc.pos == last
@@ -74,10 +74,10 @@ impl<C: Chunks> Batch<C> {
                 {
                     loc.pos
                 } else {
-                    bisect::<false>(&list.maxes[loc.pos + 1..last], key)? + loc.pos + 1
+                    bisect::<false>(&list.maxes[loc.pos + 1..last], &key)? + loc.pos + 1
                 };
                 let low = if pos == loc.pos { loc.idx } else { 0 };
-                let idx = bisect::<false>(&list.chunks.keys()[pos][low..], key)?;
+                let idx = bisect::<false>(&list.chunks.keys()[pos][low..], &key)?;
                 idxs.push(Loc::new(pos, low + idx));
                 PyResult::Ok(item)
             })

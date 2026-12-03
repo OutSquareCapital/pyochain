@@ -8,8 +8,9 @@ use tap::prelude::*;
 
 use crate::{
     chunks::Chunks,
+    item::KeyFunc,
     list::List,
-    sort::{ExtendKind, SortedByKeys, SortedVec},
+    sort::{ExtendKind, SortedVec},
     types::VecPy,
 };
 
@@ -47,14 +48,17 @@ impl IntoList {
     }
     pub fn concat_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
         let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
-        let key = list.chunks.key_func(py);
         let slf = list.chunks.values().iter_owned(py);
         match self {
             Self::PyIter(it) => slf
                 .map(|x| Ok(x.into_bound(py)))
                 .chain(it.into_bound(py))
-                .sorted_by_pykey(&key),
-            Self::Vec(vec) => slf.chain(vec).sorted_by_pykey(&key),
+                .map(|value| list.chunks.func().val_to_item(value?))
+                .pipe(SortedVec::from_iter),
+            Self::Vec(vec) => slf
+                .chain(vec)
+                .map(|value| list.chunks.func().val_to_item(value.into_bound(py)))
+                .pipe(SortedVec::from_iter),
         }
         .map(ExtendKind::Big)?
         .extend_into(py, &mut new_inst)?;
@@ -94,20 +98,26 @@ impl Strategy {
         py: Python<'_>,
         list: &List<C>,
     ) -> PyResult<ExtendKind<SortedVec<C::Item>>> {
-        let key = list.chunks.key_func(py);
         match self {
-            Self::Empty(IntoList::Vec(vec)) => vec.sorted_by_pykey(&key).map(ExtendKind::Big),
-            Self::Empty(IntoList::PyIter(it)) => {
-                it.into_bound(py).sorted_by_pykey(&key).map(ExtendKind::Big)
+            Self::Empty(IntoList::Vec(vec)) => {
+                list.chunks.func().sort_vec(py, vec).map(ExtendKind::Big)
             }
+            Self::Empty(IntoList::PyIter(it)) => it
+                .into_bound(py)
+                .map(|value| list.chunks.func().val_to_item(value?))
+                .pipe(SortedVec::from_iter)
+                .map(ExtendKind::Big),
             Self::Size(ExtendKind::Big(vec)) => list
                 .chunks
                 .values()
                 .iter_owned(py)
                 .chain(vec)
-                .sorted_by_pykey(&key)
+                .map(|value| list.chunks.func().val_to_item(value.into_bound(py)))
+                .pipe(SortedVec::from_iter)
                 .map(ExtendKind::Big),
-            Self::Size(ExtendKind::Small(vec)) => vec.sorted_by_pykey(&key).map(ExtendKind::Small),
+            Self::Size(ExtendKind::Small(vec)) => {
+                list.chunks.func().sort_vec(py, vec).map(ExtendKind::Small)
+            }
         }
     }
 }

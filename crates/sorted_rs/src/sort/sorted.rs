@@ -1,47 +1,20 @@
 use crate::{
     chunks::Chunks,
+    item::Item,
     list::List,
     sort::{
         collectors::{Batch, IntoChunked},
-        keys::{KeyFn, SortKey},
         strategy::KeysCheck,
     },
-    types::VecPy,
 };
 use derive_more::{Deref, IntoIterator};
 use pyo3::prelude::*;
-use tap::prelude::*;
-/// Pre-compute the keys for all items, then sort by those keys.\
-/// Implemented once per kind of item, since each needs its own conversion before the key function is called.
-pub(crate) trait SortedByKeys<'py, T>: Sized {
-    fn sorted_by_pykey<K: KeyFn<'py>>(self, key: &K) -> PyResult<SortedVec<K::Item>>;
-}
-
-impl<'py> SortedByKeys<'py, VecPy> for VecPy {
-    fn sorted_by_pykey<K: KeyFn<'py>>(self, key: &K) -> PyResult<SortedVec<K::Item>> {
-        key.sort_vec(self)
-    }
-}
-impl<'py, I: Iterator<Item = PyResult<Bound<'py, PyAny>>>>
-    SortedByKeys<'py, PyResult<Bound<'py, PyAny>>> for I
-{
-    fn sorted_by_pykey<K: KeyFn<'py>>(self, key: &K) -> PyResult<SortedVec<K::Item>> {
-        self.map(|value| key.call(value?).map_err(Into::into))
-            .pipe(SortedVec::from_iter)
-    }
-}
-impl<'py, I: Iterator<Item = Py<PyAny>>> SortedByKeys<'py, Py<PyAny>> for I {
-    fn sorted_by_pykey<K: KeyFn<'py>>(self, key: &K) -> PyResult<SortedVec<K::Item>> {
-        self.map(|value| key.call(value.into_bound(key.py())).map_err(Into::into))
-            .pipe(SortedVec::from_iter)
-    }
-}
 
 pub(crate) enum ExtendKind<T> {
     Small(T),
     Big(T),
 }
-impl<T: SortKey> ExtendKind<SortedVec<T>> {
+impl<T: Item> ExtendKind<SortedVec<T>> {
     #[inline]
     pub fn extend_into<C: Chunks<Item = T>>(
         self,
@@ -61,23 +34,23 @@ impl<T: SortKey> ExtendKind<SortedVec<T>> {
 /// A sorted vec, ready to be added to a sorted list.
 #[derive(Deref, IntoIterator)]
 pub struct SortedVec<T>(Vec<T>);
-impl<T: SortKey> SortedVec<T> {
+impl<T: Item> SortedVec<T> {
     /// Citation from `CPython`'s listobject.c for the first phase of the sort:\
     /// > The pre-sort check: here's where we decide which compare function to use.\
     /// > How much optimization is safe?\
     /// > We test for homogeneity with respect to  several properties that are expensive to check at compare-time.
-    fn from_iter(mut items: impl Iterator<Item = PyResult<T>>) -> PyResult<Self> {
+    pub(crate) fn from_iter(mut items: impl Iterator<Item = PyResult<T>>) -> PyResult<Self> {
         let capacity = items.size_hint().0;
         match items.next() {
             Some(Err(e)) => Err(e),
             Some(Ok(first)) => {
                 let mut vec = Vec::with_capacity(capacity);
-                let mut keys = KeysCheck::new(first.key());
-                keys.check(first.key());
+                let mut keys = KeysCheck::new(&first.as_key());
+                keys.check(&first.as_key());
                 vec.push(first);
                 items.try_for_each(|item| {
                     let item = item?;
-                    keys.check(item.key());
+                    keys.check(&item.as_key());
                     vec.push(item);
                     PyResult::Ok(())
                 })?;
@@ -87,12 +60,12 @@ impl<T: SortKey> SortedVec<T> {
         }
     }
     /// Same as [`Self::new`], for items already collected: sorts them without moving them to a new `Vec`.
-    pub(super) fn from_vec(vec: Vec<T>) -> PyResult<Self> {
+    pub(crate) fn from_vec(vec: Vec<T>) -> PyResult<Self> {
         match vec.first() {
             Some(first) => {
-                let mut keys = KeysCheck::new(first.key());
+                let mut keys = KeysCheck::new(&first.as_key());
                 for item in &vec {
-                    keys.check(item.key());
+                    keys.check(&item.as_key());
                 }
                 keys.into_strategy().sort(vec).map(Self)
             }
