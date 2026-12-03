@@ -7,7 +7,7 @@ use tap::prelude::*;
 use crate::{
     bounds::{At, AtRange, Bounds, Index, Loc},
     chunks::{Chunks, VecOfChunks},
-    inner::ListOf,
+    list::ListOf,
     types::VecPy,
 };
 

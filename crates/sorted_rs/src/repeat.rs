@@ -1,8 +1,8 @@
 use crate::{
     bounds::Loc,
     chunks::Chunks,
-    inner::ListOf,
     item::{Item, ItemRef},
+    list::ListOf,
     sort::IntoChunked,
 };
 use derive_more::Constructor;

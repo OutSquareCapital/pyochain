@@ -6,7 +6,7 @@ use pyo3_ext::prelude::*;
 use crate::{
     chunks::Chunks,
     errors,
-    inner::ListOf,
+    list::ListOf,
     slice::Slice,
     types::{IndexOut, IntoIndex, Set},
     views::ViewMethods,

@@ -3,8 +3,8 @@ use crate::{
     bisect::Bisect,
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
-    inner::ListOf,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
+    list::ListOf,
     types::Pair,
 };
 use pyo3::prelude::*;

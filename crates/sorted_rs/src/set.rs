@@ -6,7 +6,7 @@ use crate::{
     VecOfChunks,
     chunks::{Chunks, ChunksWithKeys},
     get_item::Getter,
-    inner::ListOf,
+    list::ListOf,
     list_update::IntoList,
     types::{IntoIndex, List, Set},
 };

@@ -4,7 +4,7 @@ use derive_more::{Constructor, Deref, From};
 use pyo3::prelude::*;
 use tap::{Pipe, TryConv};
 
-use crate::{chunks::Chunks, inner::ListOf};
+use crate::{chunks::Chunks, list::ListOf};
 
 pub type RawIrangeSpecs<'py> = (
     Option<Bound<'py, PyAny>>,

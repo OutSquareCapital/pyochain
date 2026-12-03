@@ -1,6 +1,6 @@
 use crate::{
     chunks::Chunks,
-    inner::ListOf,
+    list::ListOf,
     sort::{
         collectors::{Batch, IntoChunked},
         keys::{KeyFn, SortKey},

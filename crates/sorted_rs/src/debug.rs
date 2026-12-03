@@ -1,7 +1,7 @@
 //! Invariants checks ported from the original `sortedcontainers` test suite.
 use crate::{
     chunks::Chunks,
-    inner::ListOf,
+    list::ListOf,
     types::{Dict, KeyList, Set},
 };
 use pyo3::{prelude::*, types::PyString};

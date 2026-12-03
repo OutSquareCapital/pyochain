@@ -8,7 +8,7 @@ use tap::prelude::*;
 
 use crate::{
     chunks::Chunks,
-    inner::ListOf,
+    list::ListOf,
     sort::{ExtendKind, SortedByKeys, SortedVec},
     types::VecPy,
 };

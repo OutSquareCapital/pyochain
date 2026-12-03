@@ -2,7 +2,7 @@ use std::{borrow::Borrow, range::Range};
 
 use pyo3::prelude::*;
 
-use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, inner::ListOf};
+use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, list::ListOf};
 
 /// A value located at the left bisect of its key.
 pub(super) struct Search<'a, 'py: 'a, C: Chunks> {

@@ -3,7 +3,7 @@ use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::Chunks, inner::ListOf};
+use crate::{bounds::Loc, chunks::Chunks, list::ListOf};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.

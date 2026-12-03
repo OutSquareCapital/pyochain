@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use crate::{
     chunks::Chunks,
-    inner::ListOf,
+    list::ListOf,
     types::{Dict, Set},
 };
 use pyo3::{

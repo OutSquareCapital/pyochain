@@ -1,6 +1,6 @@
 use pyo3::prelude::*;
 
-use crate::{chunks::Chunks, inner::ListOf, lengths::Lengths};
+use crate::{chunks::Chunks, list::ListOf, lengths::Lengths};
 impl<C: Chunks> ListOf<C> {
     #[inline]
     pub(super) fn expand(&mut self, py: Python<'_>, mut pos: usize) {

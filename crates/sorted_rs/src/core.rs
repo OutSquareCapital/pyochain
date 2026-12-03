@@ -1,4 +1,4 @@
-use crate::{chunks::Chunks, inner::ListOf, prelude::*};
+use crate::{chunks::Chunks, list::ListOf, prelude::*};
 use derive_more::{AsMut, AsRef, Constructor, Deref, DerefMut};
 use pyo3::prelude::*;
 use pyo3_ext::{prelude::*, types::PyFrozenClass};

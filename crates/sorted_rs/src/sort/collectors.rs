@@ -1,5 +1,5 @@
 use crate::{
-    bisect::bisect, bounds::Loc, chunks::Chunks, inner::ListOf, item::Item, sort::sorted::SortedVec,
+    bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::ListOf, sort::sorted::SortedVec,
 };
 
 use pyo3::{basic::CompareOp, prelude::*};
