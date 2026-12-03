@@ -102,99 +102,7 @@ pub struct ChunksWithKeys {
 }
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct VecOfChunks(Vec<Chunk>);
-impl Chunks for ChunksWithKeys {
-    type Item = Pair<Py<PyAny>>;
-    type IntoChunk = ChunkKey;
-    type Key<'py> = WithKey<'py>;
-    type KeyOf<'a, 'py: 'a> = Bound<'py, PyAny>;
-    type Ref<'a> = (&'a Py<PyAny>, &'a Py<PyAny>);
-    const KEYS_ARE_VALUES: bool = false;
-    fn key_of<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::KeyOf<'a, 'py>> {
-        self.func.bind(value.py()).call1((value,))
-    }
-    fn new_empty(&self, py: Python<'_>) -> Self {
-        Self::new(self.func.clone_ref(py))
-    }
-    fn key_func<'py>(&self, py: Python<'py>) -> Self::Key<'py> {
-        self.func.clone_ref(py).into_bound(py).pipe(WithKey)
-    }
-    #[inline(always)]
-    fn item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
-        Ok((self.key_of(&value)?.unbind(), value.unbind()))
-    }
-    #[inline(always)]
-    fn keys(&self) -> &VecOfChunks {
-        &self.keys
-    }
-    #[inline(always)]
-    fn values(&self) -> &VecOfChunks {
-        &self.values
-    }
-    fn clear(&mut self) {
-        self.keys.clear();
-        self.values.clear();
-    }
-    fn clone_ref(&self, py: Python<'_>) -> Self {
-        Self {
-            keys: self.keys.clone_ref(py),
-            values: self.values.clone_ref(py),
-            func: self.func.clone_ref(py),
-        }
-    }
-    fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
-        let py = specs.0.py();
-        IrangeBounds::with_keys(specs, self.func.bind(py))
-    }
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.func.bind(py).repr().map(Some)
-    }
-    fn loc_item(&self, loc: Loc) -> Self::Ref<'_> {
-        (self.keys.get_at(loc), self.values.get_at(loc))
-    }
-    fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny> {
-        let max = self.keys.split(py, pos, load);
-        let half = self.values.0[pos].split_off(load);
-        self.values.0.insert(pos + 1, half);
-        max
-    }
-    fn remove_chunks(&mut self, span: impl LocIdx) {
-        self.keys.remove_chunks(span);
-        self.values.remove_chunks(span);
-    }
-    fn remove_stepped_in_chunk(&mut self, range: &AtRange, step: usize) -> usize {
-        self.keys.remove_stepped_in_chunk(range, step);
-        self.values.remove_stepped_in_chunk(range, step)
-    }
-    fn join_next(&mut self, pos: usize) {
-        self.keys.join_next(pos);
-        self.values.join_next(pos);
-    }
-    fn insert_in_chunk(&mut self, loc: Loc, (key, value): Self::Item) {
-        self.keys.insert_in_chunk(loc, key);
-        self.values.insert_in_chunk(loc, value);
-    }
-    fn remove_in_chunk(&mut self, at: At<impl LocIdx>) {
-        self.keys.remove_in_chunk(at);
-        self.values.remove_in_chunk(at);
-    }
-    fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
-        self.keys.drain_from(&mut chunk.keys, idxs);
-        self.values.drain_from(&mut chunk.values, idxs);
-    }
-    fn push_chunk(&mut self, py: Python<'_>, chunk: Self::IntoChunk) -> Py<PyAny> {
-        let max = self.keys.push_chunk(py, chunk.keys);
-        self.values.0.push(chunk.values.into());
-        max
-    }
-    fn push_in_chunk(&mut self, pos: usize, (key, value): Self::Item) {
-        self.keys.push_in_chunk(pos, key);
-        self.values.push_in_chunk(pos, value);
-    }
-    fn push_new_chunk(&mut self, (key, value): Self::Item) {
-        self.keys.push_new_chunk(key);
-        self.values.push_new_chunk(value);
-    }
-}
+
 impl Chunks for VecOfChunks {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;
@@ -307,6 +215,99 @@ impl Chunks for VecOfChunks {
         self.0.push(Chunk::new(item));
     }
 }
+impl Chunks for ChunksWithKeys {
+    type Item = Pair<Py<PyAny>>;
+    type IntoChunk = ChunkKey;
+    type Key<'py> = WithKey<'py>;
+    type KeyOf<'a, 'py: 'a> = Bound<'py, PyAny>;
+    type Ref<'a> = (&'a Py<PyAny>, &'a Py<PyAny>);
+    const KEYS_ARE_VALUES: bool = false;
+    fn key_of<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::KeyOf<'a, 'py>> {
+        self.func.bind(value.py()).call1((value,))
+    }
+    fn new_empty(&self, py: Python<'_>) -> Self {
+        Self::new(self.func.clone_ref(py))
+    }
+    fn key_func<'py>(&self, py: Python<'py>) -> Self::Key<'py> {
+        self.func.clone_ref(py).into_bound(py).pipe(WithKey)
+    }
+    #[inline(always)]
+    fn item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
+        Ok((self.key_of(&value)?.unbind(), value.unbind()))
+    }
+    #[inline(always)]
+    fn keys(&self) -> &VecOfChunks {
+        &self.keys
+    }
+    #[inline(always)]
+    fn values(&self) -> &VecOfChunks {
+        &self.values
+    }
+    fn clear(&mut self) {
+        self.keys.clear();
+        self.values.clear();
+    }
+    fn clone_ref(&self, py: Python<'_>) -> Self {
+        Self {
+            keys: self.keys.clone_ref(py),
+            values: self.values.clone_ref(py),
+            func: self.func.clone_ref(py),
+        }
+    }
+    fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
+        let py = specs.0.py();
+        IrangeBounds::with_keys(specs, self.func.bind(py))
+    }
+    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
+        self.func.bind(py).repr().map(Some)
+    }
+    fn loc_item(&self, loc: Loc) -> Self::Ref<'_> {
+        (self.keys.get_at(loc), self.values.get_at(loc))
+    }
+    fn split(&mut self, py: Python<'_>, pos: usize, load: usize) -> Py<PyAny> {
+        let max = self.keys.split(py, pos, load);
+        let half = self.values.0[pos].split_off(load);
+        self.values.0.insert(pos + 1, half);
+        max
+    }
+    fn remove_chunks(&mut self, span: impl LocIdx) {
+        self.keys.remove_chunks(span);
+        self.values.remove_chunks(span);
+    }
+    fn remove_stepped_in_chunk(&mut self, range: &AtRange, step: usize) -> usize {
+        self.keys.remove_stepped_in_chunk(range, step);
+        self.values.remove_stepped_in_chunk(range, step)
+    }
+    fn join_next(&mut self, pos: usize) {
+        self.keys.join_next(pos);
+        self.values.join_next(pos);
+    }
+    fn insert_in_chunk(&mut self, loc: Loc, (key, value): Self::Item) {
+        self.keys.insert_in_chunk(loc, key);
+        self.values.insert_in_chunk(loc, value);
+    }
+    fn remove_in_chunk(&mut self, at: At<impl LocIdx>) {
+        self.keys.remove_in_chunk(at);
+        self.values.remove_in_chunk(at);
+    }
+    fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
+        self.keys.drain_from(&mut chunk.keys, idxs);
+        self.values.drain_from(&mut chunk.values, idxs);
+    }
+    fn push_chunk(&mut self, py: Python<'_>, chunk: Self::IntoChunk) -> Py<PyAny> {
+        let max = self.keys.push_chunk(py, chunk.keys);
+        self.values.0.push(chunk.values.into());
+        max
+    }
+    fn push_in_chunk(&mut self, pos: usize, (key, value): Self::Item) {
+        self.keys.push_in_chunk(pos, key);
+        self.values.push_in_chunk(pos, value);
+    }
+    fn push_new_chunk(&mut self, (key, value): Self::Item) {
+        self.keys.push_new_chunk(key);
+        self.values.push_new_chunk(value);
+    }
+}
 impl VecOfChunks {
     #[inline]
     pub(super) fn eq_at(&self, loc: Loc, x: &Bound<'_, PyAny>) -> PyResult<bool> {
@@ -342,7 +343,6 @@ impl VecOfChunks {
         }
     }
 }
-
 #[derive(Constructor, From)]
 pub struct ChunkKey {
     keys: VecPy,
