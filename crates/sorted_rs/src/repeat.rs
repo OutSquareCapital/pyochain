@@ -2,7 +2,7 @@ use crate::{bounds::Loc, chunks::Chunks, list::List, sort::IntoChunked};
 use derive_more::Constructor;
 use derive_new::new;
 use itertools::Itertools;
-use pyo3::prelude::*;
+use pyo3::{exceptions::PyMemoryError, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
 use std_tools::prelude::*;
 use tap::Pipe;
@@ -12,7 +12,10 @@ impl Repeated {
     pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
         let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
         new_inst.load = list.load;
-        Groups::new(py, list, self.0, list.len() * self.0)
+        list.len()
+            .checked_mul(self.0)
+            .ok_or_else(|| PyMemoryError::new_err(()))
+            .map(|len| Groups::new(py, list, self.0, len))?
             .into_chunked()
             .try_extend_into::<C>(py, &mut new_inst)
             .map(|()| new_inst)

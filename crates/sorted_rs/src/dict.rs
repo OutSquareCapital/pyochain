@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use pyo3::{
     exceptions::PyKeyError,
     prelude::*,
@@ -117,10 +118,13 @@ impl<C: Chunks> Dict<C> {
         v.into_iter()
             .map(|res| {
                 res.and_then(|(key, value)| {
+                    // A key already in the dict only has its value replaced: keep each key once.
+                    let len = inner.len();
                     inner.set_item(&key, &value)?;
-                    Ok(key.unbind())
+                    (inner.len() > len).then(|| key.unbind()).pipe(Ok)
                 })
             })
+            .flatten_ok()
             .collect::<PyResult<Vec<_>>>()?
             .conv::<IntoList>()
             .into_new_list(py, &self.list)
@@ -191,6 +195,7 @@ impl<C: Chunks> Dict<C> {
                 match (m, kwargs) {
                     (Some(CaseExact::PyDict(d)), None) => d,
                     (Some(CaseExact::PyDict(d)), Some(kw)) => {
+                        let d = d.copy()?;
                         d.update(kw.as_mapping())?;
                         d
                     }
