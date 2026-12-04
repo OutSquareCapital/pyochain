@@ -281,7 +281,8 @@ impl DelStepped {
             if list.chunks.keys()[pos].is_empty() {
                 list.drop_chunks(pos);
             } else {
-                list.refit(py, pos);
+                list.refresh_max(py, pos);
+                list.expand(py, pos);
             }
         });
     }

@@ -3,10 +3,11 @@ from __future__ import annotations
 import pytest
 import sortedcontainers as sc
 
+from pyochain import Range
 from pyochain.collections import SortedKeyList, SortedList
 from pyochain.collections._sorted import check_sorted_key_list, check_sorted_list  # ruff: ignore[import-private-name]
 
-from ._utils import LIST_CLASSES, List, update_list
+from ._utils import LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
 
 
 @LIST_CLASSES
@@ -71,3 +72,29 @@ def test_extend_self(cls: type[List]) -> None:
             return
         case _:
             assert x == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+
+
+@pytest.mark.parametrize("cls", SORTED_CLS)
+def test_extend_after_merge(cls: type[SortedList[int] | sc.SortedList[int]]) -> None:
+    """The last sublist is merged into the previous one while the batch still has items for it."""
+    base = Range(0, 110, 10)
+    r = Range(1, 11)
+    small = (85, 105)
+    x = cls(base)
+    reset_list(x)
+    r.iter().for_each(lambda value: _add(x, value))
+    update_list(x, (85, 105))
+    assert x == base.iter().chain(r, small).sort()
+    match x:
+        case SortedList():
+            check_sorted_list(x)
+        case _:
+            return
+
+
+def _add(x: SortedList[int] | sc.SortedList[int], value: int) -> None:
+    match x:
+        case SortedList():
+            x.append(value)
+        case _:
+            x.add(value)

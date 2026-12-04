@@ -253,10 +253,6 @@ impl<C: Chunks> List<C> {
         span.remove_in(&mut self.maxes);
         self.lengths.inner.clear();
     }
-    pub(super) fn refit(&mut self, py: Python<'_>, pos: usize) {
-        self.refresh_max(py, pos);
-        self.expand(py, pos);
-    }
     #[inline(always)]
     pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {
         self.maxes[pos] = self.chunks.keys()[pos].last().clone_ref(py);

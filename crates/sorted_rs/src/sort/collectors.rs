@@ -91,7 +91,9 @@ impl<C: Chunks> Batch<C> {
             .rev()
             .for_each(|run| {
                 list.chunks.drain_from(&mut self.chunk, run);
-                list.refit(py, run[0].pos);
+                let pos = run[0].pos;
+                list.refresh_max(py, pos);
+                list.grow(py, pos);
             });
     }
 }

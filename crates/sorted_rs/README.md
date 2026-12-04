@@ -152,7 +152,7 @@ Notation:
 #### 6. Chunk size bounds
 
 - Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: `List::expand`, called after every change to a chunk (insertions, `shrink`, `DelRange::extend_into`, `DelStepped::extend_into`, `Batch`): it splits as many times as needed, or merges with a neighbor, splitting the merged chunk back if needed. `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
+- Enforced by: `List::expand`, called after every change to a chunk (insertions, `shrink`, `DelRange::extend_into`, `DelStepped::extend_into`): it splits as many times as needed, or merges with a neighbor, splitting the merged chunk back if needed. `Batch` calls `List::grow` instead, the same without the merge. `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
 - `load` is validated by `Load` ([`load.rs`](src/load.rs)).
 - Checked in `debug.rs`: yes.
 
@@ -214,7 +214,7 @@ Notation:
 
 #### 15. Batch application
 
-- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet.
+- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet. A merge would: `Batch` only calls `List::grow`, which never merges.
 - `Chunk::insert_many` (`unsafe`: `ptr::copy`, `ptr::write`, `set_len`) requires one location per item, with sorted indices, each `<= len`. Not covered by Rust unit tests: only exercised through `Batch` by the Python tests.
 
 ### Known gaps
