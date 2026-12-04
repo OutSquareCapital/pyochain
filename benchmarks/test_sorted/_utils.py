@@ -57,7 +57,7 @@ COLLECTION_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SEQS +
 
 
 def update(
-    benchmark: BenchFixture, cls: type[List], size: int, values: Vec[int]
+    benchmark: BenchFixture, cls: type[List], size: int, values: PyoIterable[int]
 ) -> None:
     if cls is SortedList:
         run_pedantic(benchmark, SortedList, size, lambda lst: lst.extend(values))

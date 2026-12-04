@@ -19,6 +19,7 @@ from ._utils import (
     SortedCollection,
     SortedSequence,
     run_pedantic,
+    update,
 )
 
 if TYPE_CHECKING:
@@ -155,3 +156,11 @@ def test_dict_copy(benchmark: BenchFixture, cls: type[Dict], size: int) -> None:
     obj = Range(size).iter().enumerate().collect(cls)
     assert obj == obj.copy()
     _ = benchmark(obj.copy)
+
+
+@LST_PARAMS
+@SC_SIZES
+def test_update_tail(benchmark: BenchFixture, cls: type[List], size: int) -> None:
+    """`size // 8` values greater than all the others.\n
+    Few enough to be inserted in place rather than re-sorting the list, and all of them land in the last chunk."""
+    update(benchmark, cls, size, Range(size, size + size // 8))
