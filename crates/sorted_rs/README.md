@@ -37,7 +37,7 @@ No benchmark uses a real key function yet.
 ### Minor
 
 - `Big` clones the existing values, then `clear` releases them.
-- `Small` expands and updates `len` for each item. The thresholds `MIN_ITEMS = 4` and `4 * m >= n` of `Strategy` are not proven to be the best ones.
+- `Small` expands for each item. The thresholds `MIN_ITEMS = 4` and `4 * m >= n` of `Strategy` are not proven to be the best ones.
 
 ## Informations about sorted set operations
 
@@ -145,25 +145,24 @@ Notation:
 
 #### 5. Length total
 
-- Invariant: `len == Σ values[i].len()`.
-- Updated by hand in: `Append::extend_into`, `Delete::extend_into`, and `sort/collectors.rs` (`Chunked` sets it, `Batch` and `Stream` add to it).
-- Checked in `debug.rs`: yes.
+- Invariant: `List::len() == Σ values[i].len()`.
+- Equal to the root of the `lengths` tree, so it is maintained by `List::grow` and `List::build_lengths`.
+- Checked in `debug.rs`: through the checks of 7.
 
 #### 6. Chunk size bounds
 
 - Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: `List::expand`, called after every change to a chunk (insertions, `shrink`, `DelRange::extend_into`, `DelStepped::extend_into`): it splits as many times as needed, or merges with a neighbor, splitting the merged chunk back if needed. `Batch` calls `List::grow` instead, the same without the merge, or `Chunks::drain_split` when a run would make its chunk too large, which builds the chunks directly with the sizes the splits would give. `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
+- Enforced by: `List::expand`, called after every change to a chunk (insertions, `shrink`, `DelRange::apply_on`): it splits as many times as needed, or merges with a neighbor, splitting the merged chunk back if needed. `Batch` never needs it: `Chunks::drain_split` builds the chunks directly with the sizes the splits would give when a run would make its chunk too large, and otherwise the chunk stays within bounds, so only `List::grow` repairs `lengths`. `DelStepped` calls `List::reshape`, the same without repairing `lengths`. `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
 - `load` is validated by `Load` ([`load.rs`](src/load.rs)).
 - Checked in `debug.rs`: yes.
 
 #### 7. Length tree (`lengths`)
 
-- Invariant: either empty (not built), or consistent with `values`: `offset == values.len().next_power_of_two() - 1`, `inner[0] == len`, `inner.len() == offset + values.len()`, each internal node equals the sum of its children, and the nodes without children are 0.
-- Built lazily on the first index access past the first chunk (`set_pos_usize`, `Lengths::index_of`).
-- Relied on by: `List::expand` (only when the chunk count doesn't change: the leaf still holds the old length), `loc_at`, `pos_at`.
-- `List::split`, the merge of `List::expand` (`updates.rs`) and `drop_chunks` (`inner.rs`) clear it, since the number of chunks changes.
-- `List::expand` only updates it while it is built. A split clears it, so the remaining runs skip it, and it is rebuilt on demand.
-- Checked in `debug.rs`: yes, only when built.
+- Invariant: `offset == values.len().next_power_of_two() - 1` and `inner.len() == offset + values.len()` (so empty if and only if there is no chunk), each internal node equals the sum of its children, and the nodes without children are 0.
+- Always built, unlike `sortedcontainers`: reads (`index_of`, `pos_at`) take `&self`, so they only need the read lock.
+- Relied on by: `List::grow` (only when the chunk count doesn't change: the leaf still holds the old length), `loc_at`, `pos_at`.
+- When the number of chunks changes, `List::build_lengths` (`Lengths::build`) repairs it from the first changed chunk: once per merge or group of splits in `List::expand`, per `drop_chunks`, once after all the runs in `Batch::apply_on`, and once after all the chunks of `DelStepped::apply_on` (which uses `List::reshape` and `List::remove_chunks`, the variants that don't repair it). It rebuilds the whole tree when the depth changes, and builds it from the first leaf for `Chunked` and the first chunk of `List::append`.
+- Checked in `debug.rs`: yes.
 
 ### Locations
 
@@ -214,7 +213,7 @@ Notation:
 
 #### 15. Batch application
 
-- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet. A merge would: `Batch` only calls `List::grow`, which never merges, or `Chunks::drain_split`, which only replaces the chunk of the run.
+- Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet. A merge would: `Batch` only calls `List::grow`, which only repairs `lengths`, or `Chunks::drain_split`, which only replaces the chunk of the run.
 - `Chunk::insert_many` (`unsafe`: `ptr::copy`, `ptr::write`, `set_len`) requires one location per item, with sorted indices, each `<= len`. Not covered by Rust unit tests: only exercised through `Batch` by the Python tests.
 
 ### Known gaps
@@ -338,7 +337,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `search.rs`: `Search::matches` (`eq_at`, `checked_loc_after`).
 - `list_update.rs`: `Strategy::from_vec` (`4 * length`).
 - `sort/collectors.rs`: `Chunked::chunk_lens` (`list.len = length`), `Batch::extend_into` (`len += idxs.len()`, `chunk_by` groups are never empty, `keys()[last]`), `Stream::extend_into` (`keys()[loc.pos]`, `len += 1`).
-- `lengths.rs`: `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`inner[size - 1..]` and `split_at_mut(size)` per level).
+- `lengths.rs`: `loc_at` (tree indices on the path to the root), `pos_at` (`pos - offset`), `build` (`offset + pos`, `values[pos..]`, `(first + 2).next_power_of_two() - 1` ends the level of `first`).
 - `slice.rs`: `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds).
 - `slice.rs` (range deletion): `Bounds::into_del_range` (`start.pos + 1`, `start.idx..start_len`, `0..stop.idx`), `DelRange::extend_into` (cuts before `drop_chunks`, `whole.start` after it, `left.pos + 1`), `Slice::delete_from` (`stop - start`, `len -= count`), `Chunks::advance` (`self.0[from.pos..]`, `rest - chunk.len()`).
 - `slice.rs` (reading with a step): `get_stepped` (`idxs.count` items, each one `step` after the previous: never past the last item), `ChunksByVal::retreat` (`self[..from.pos]`, `len - rest`, `rest - len`).
@@ -354,7 +353,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `search.rs`: `Search::new` (`MaxesLen`).
 - `inner.rs`: `shrink` and `List::expand` (chunk length, `chunks.len() > 1`).
 - `ops.rs`: `Locate::new` (`-last < i`).
-- `bounds.rs`: `try_normalize` (user inputs), `Lengths::index_of` (cache).
+- `bounds.rs`: `try_normalize` (user inputs).
 - `search.rs`: `Search::index` (bisect and `Placement` results).
 - `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sort_vec(...)?` and `SortedVec::from_iter(...)?`).
 - `item.rs`: `KeyFunc::val_to_key` and `KeyFunc::val_to_item` (the key function can raise).

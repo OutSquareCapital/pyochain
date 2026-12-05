@@ -4,41 +4,49 @@ use crate::{chunks::Chunks, lengths::Lengths, list::List};
 impl<C: Chunks> List<C> {
     #[inline]
     pub(super) fn expand(&mut self, py: Python<'_>, pos: usize) {
+        match self.reshape(py, pos) {
+            Some(first) => self.build_lengths(first),
+            None => self.grow(pos),
+        }
+    }
+    /// Merges the chunk at `pos` with its neighbor, or splits it, without repairing `lengths`.\
+    /// Returns the first chunk from which the number of chunks changed, if it did.
+    pub(super) fn reshape(&mut self, py: Python<'_>, pos: usize) -> Option<usize> {
         if self.must_merge_at(pos) && self.chunks.len() > 1 {
             let pos = pos.saturating_sub(1);
             self.chunks.join_next(pos);
             self.maxes[pos] = self.maxes.remove(pos + 1);
-            self.lengths.inner.clear();
             if self.must_split_at(pos) {
                 self.split(py, pos);
             }
+            Some(pos)
         } else {
-            self.grow(py, pos);
+            self.must_split_at(pos).then(|| {
+                let mut at = pos;
+                while self.must_split_at(at) {
+                    self.split(py, at);
+                    at += 1;
+                }
+                pos
+            })
         }
     }
-    /// [`expand`](Self::expand) without merging: the chunks before `pos` are left untouched.
+    /// Repairs `lengths` after the length of the chunk at `pos` changed, but not the number of chunks:
+    /// only its leaf, which still holds the old length, and the ancestors.
     #[inline]
-    pub(super) fn grow(&mut self, py: Python<'_>, mut pos: usize) {
-        if self.must_split_at(pos) {
-            while self.must_split_at(pos) {
-                self.split(py, pos);
-                pos += 1;
-            }
-        } else if self.lengths.is_built() {
-            let delta = self
-                .chunks
-                .len_at_pos(pos)
-                .wrapping_sub(self.lengths.inner[self.lengths.offset + pos]);
-            Lengths::path_to_root(self.lengths.offset + pos)
-                .for_each(|c| self.lengths.inner[c] = self.lengths.inner[c].wrapping_add(delta));
-        }
+    pub(super) fn grow(&mut self, pos: usize) {
+        let delta = self
+            .chunks
+            .len_at_pos(pos)
+            .wrapping_sub(self.lengths.inner[self.lengths.offset + pos]);
+        Lengths::path_to_root(self.lengths.offset + pos)
+            .for_each(|c| self.lengths.inner[c] = self.lengths.inner[c].wrapping_add(delta));
     }
     fn split(&mut self, py: Python<'_>, pos: usize) {
         let load = *self.load;
         let last_max = self.chunks.split(py, pos, load);
         self.maxes.insert(pos + 1, last_max);
         self.refresh_max(py, pos);
-        self.lengths.inner.clear();
     }
     #[inline(always)]
     fn must_split_at(&self, pos: usize) -> bool {

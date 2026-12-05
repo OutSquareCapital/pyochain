@@ -15,7 +15,7 @@ use crate::{
 pub struct Getter<'py>(IntoIndex<'py>);
 impl<'py> Getter<'py> {
     #[inline]
-    pub fn get_from_list(self, list: &mut List<impl Chunks>) -> PyResult<IndexOut<'py>> {
+    pub fn get_from_list(self, list: &List<impl Chunks>) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, list)?
@@ -32,11 +32,11 @@ impl<'py> Getter<'py> {
     #[inline]
     pub fn get_from_values_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
-        let mut mapping = view.mapping_mut();
+        let mapping = view.mapping();
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
-                .extract_from(py, &mut mapping.list)
+                .extract_from(py, &mapping.list)
                 .into_iter()
                 .map(|key| dict.get_item(key))
                 .try_collect_bound(py)
@@ -54,11 +54,11 @@ impl<'py> Getter<'py> {
     #[inline]
     pub fn get_from_items_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
-        let mut mapping = view.mapping_mut();
+        let mapping = view.mapping();
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
-                .extract_from(py, &mut mapping.list)
+                .extract_from(py, &mapping.list)
                 .into_iter()
                 .map(|key| {
                     let value = dict.get_item(&key)?;
@@ -92,7 +92,7 @@ impl<'py> Getter<'py> {
             Either::Left(pyslice) => {
                 let slice = Slice::try_new(&pyslice, &set.list)?;
                 let values = slice
-                    .extract_from(py, &mut set.list)
+                    .extract_from(py, &set.list)
                     .into_iter()
                     .collect_bound::<PySet>(py)?;
                 set.data.bind(py).difference_update((values,))?;
@@ -117,7 +117,7 @@ impl<'py> Getter<'py> {
         match self.0 {
             Either::Left(pyslice) => {
                 let slice = Slice::try_new(&pyslice, &mapping.list)?;
-                let keys = slice.extract_from(py, &mut mapping.list);
+                let keys = slice.extract_from(py, &mapping.list);
                 slice.delete_from(py, &mut mapping.list);
                 keys.iter().try_for_each(|key| dict.del_item(key))
             }

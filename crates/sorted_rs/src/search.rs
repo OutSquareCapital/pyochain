@@ -39,39 +39,29 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                 Err(e) => Some(Err(e)),
             })
     }
-    pub(super) fn count(&self, list: &mut List<C>) -> PyResult<usize> {
+    pub(super) fn count(&self, list: &List<C>) -> PyResult<usize> {
         if C::Item::BY_KEY {
             self.matches(&list.chunks)
                 .try_fold(0, |total, found| found.map(|_| total + 1))
         } else {
             match Bisect::right(list, self.value)? {
-                Bisect::MaxesLen(_) => {
-                    Ok(list.len() - list.lengths.index_of(list.chunks.values(), self.loc))
-                }
+                Bisect::MaxesLen(_) => Ok(list.len() - list.lengths.index_of(self.loc)),
                 Bisect::AtLoc(right) => {
                     if self.loc.pos == right.pos {
                         Ok(right.idx - self.loc.idx)
                     } else {
-                        let right_idx = list.lengths.index_of(list.chunks.values(), right);
-                        let left_idx = list.lengths.index_of(list.chunks.values(), self.loc);
+                        let right_idx = list.lengths.index_of(right);
+                        let left_idx = list.lengths.index_of(self.loc);
                         Ok(right_idx - left_idx)
                     }
                 }
             }
         }
     }
-    pub(super) fn index(
-        &self,
-        list: &mut List<C>,
-        indices: Range<usize>,
-    ) -> PyResult<Option<usize>> {
+    pub(super) fn index(&self, list: &List<C>, indices: Range<usize>) -> PyResult<Option<usize>> {
         if C::Item::BY_KEY {
             self.matches(&list.chunks)
-                .map(|found| {
-                    found.map(|loc| {
-                        Placement::new(indices, list.lengths.index_of(list.chunks.values(), loc))
-                    })
-                })
+                .map(|found| found.map(|loc| Placement::new(indices, list.lengths.index_of(loc))))
                 .find(|placement| !matches!(placement, Ok(Placement::Before)))
                 .transpose()
                 .map(|placement| {
@@ -83,11 +73,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
         } else {
             let placement = self
                 .matches(&list.chunks)
-                .map(|found| {
-                    found.map(|loc| {
-                        Placement::new(indices, list.lengths.index_of(list.chunks.values(), loc))
-                    })
-                })
+                .map(|found| found.map(|loc| Placement::new(indices, list.lengths.index_of(loc))))
                 .next()
                 .transpose()?;
             placement

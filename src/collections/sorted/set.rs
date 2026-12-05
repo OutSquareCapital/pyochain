@@ -63,7 +63,7 @@ pub(super) trait SortedSetMethods:
         self.get_set(value.py()).contains(value)
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        self.write()
+        self.read()
             .list
             .get_item_or_slice(index)
             .and_then_left(Bound::try_into_py)

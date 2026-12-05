@@ -69,10 +69,10 @@ pub(super) trait SortedCollectionsMethods: ListGetter {
         iter::Rev::from(slf).into_py(py)
     }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.write().as_mut().bisect::<true>(value)
+        self.read().as_ref().bisect::<true>(value)
     }
     fn bisect_right(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.write().as_mut().bisect::<false>(value)
+        self.read().as_ref().bisect::<false>(value)
     }
     #[pyo3(signature = (value, start = None, stop = None, /))]
     fn index(
@@ -81,7 +81,7 @@ pub(super) trait SortedCollectionsMethods: ListGetter {
         start: Option<isize>,
         stop: Option<isize>,
     ) -> PyResult<usize> {
-        self.write().as_mut().index(&value, (start, stop))
+        self.read().as_ref().index(&value, (start, stop))
     }
     #[pyo3(signature = (minimum = None, maximum = None, inclusive = (true, true)))]
     fn irange<'py>(
@@ -124,9 +124,9 @@ where
             .build()
     }
     fn bisect_key_left(&self, key: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.write().as_mut().bisect_by_key::<true>(key)
+        self.read().as_ref().bisect_by_key::<true>(key)
     }
     fn bisect_key_right(&self, key: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.write().as_mut().bisect_by_key::<false>(key)
+        self.read().as_ref().bisect_by_key::<false>(key)
     }
 }

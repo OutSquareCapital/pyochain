@@ -80,15 +80,6 @@ fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
 fn check_sublists<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
     let values_len = slf.chunks.values().len();
     pyassert!(slf.maxes.len() == values_len && values_len == slf.chunks.keys().len())?;
-    pyassert!(
-        slf.len()
-            == slf
-                .chunks
-                .values()
-                .iter_chunks()
-                .map(|x| x.len())
-                .sum::<usize>()
-    )?;
     // Check all sublists are sorted.
     slf.chunks.keys().iter_chunks().try_for_each(|sublist| {
         (1..sublist.len())
@@ -127,29 +118,27 @@ fn check_sublists<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
             .skip(1)
             .all(|sublist| sublist.len() >= slf.load.min_size())
     )?;
-    if slf.lengths.is_built() {
-        pyassert!(slf.len() == slf.lengths.inner[0])?;
-        pyassert!(slf.lengths.inner.len() == slf.lengths.offset + slf.chunks.len())?;
-        // Check index leaf nodes equal length of sublists.
-        slf.chunks
-            .values()
-            .iter_chunks()
-            .enumerate()
-            .try_for_each(|(val_idx, val)| {
-                let leaf = slf.lengths.inner[slf.lengths.offset + val_idx];
-                pyassert!(leaf == val.len())
-            })?;
-        // Check index branch nodes are the sum of their children.
-        for pos in 0..slf.lengths.offset {
-            let child = (pos << 1) + 1;
-            if child >= slf.lengths.inner.len() {
-                pyassert!(slf.lengths.inner[pos] == 0)?;
-            } else if child + 1 == slf.lengths.inner.len() {
-                pyassert!(slf.lengths.inner[pos] == slf.lengths.inner[child])?;
-            } else {
-                let child_sum = slf.lengths.inner[child] + slf.lengths.inner[child + 1];
-                pyassert!(child_sum == slf.lengths.inner[pos])?;
-            }
+    pyassert!(slf.lengths.offset == slf.chunks.len().next_power_of_two() - 1)?;
+    pyassert!(slf.lengths.inner.len() == slf.lengths.offset + slf.chunks.len())?;
+    // Check index leaf nodes equal length of sublists.
+    slf.chunks
+        .values()
+        .iter_chunks()
+        .enumerate()
+        .try_for_each(|(val_idx, val)| {
+            let leaf = slf.lengths.inner[slf.lengths.offset + val_idx];
+            pyassert!(leaf == val.len())
+        })?;
+    // Check index branch nodes are the sum of their children.
+    for pos in 0..slf.lengths.offset {
+        let child = (pos << 1) + 1;
+        if child >= slf.lengths.inner.len() {
+            pyassert!(slf.lengths.inner[pos] == 0)?;
+        } else if child + 1 == slf.lengths.inner.len() {
+            pyassert!(slf.lengths.inner[pos] == slf.lengths.inner[child])?;
+        } else {
+            let child_sum = slf.lengths.inner[child] + slf.lengths.inner[child + 1];
+            pyassert!(child_sum == slf.lengths.inner[pos])?;
         }
     }
     Ok(())

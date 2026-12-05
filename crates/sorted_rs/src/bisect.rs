@@ -38,10 +38,10 @@ impl Bisect {
                 .map(Self::AtLoc)
         }
     }
-    pub fn by_key(self, list: &mut List<impl Chunks>) -> usize {
+    pub fn by_key(self, list: &List<impl Chunks>) -> usize {
         match self {
             Self::MaxesLen(_) => list.len(),
-            Self::AtLoc(loc) => list.lengths.index_of(list.chunks.values(), loc),
+            Self::AtLoc(loc) => list.lengths.index_of(loc),
         }
     }
 }

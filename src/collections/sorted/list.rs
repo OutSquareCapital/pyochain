@@ -95,7 +95,7 @@ pub(super) trait SortedListMethods:
     }
 
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        self.write()
+        self.read()
             .get_item_or_slice(index)
             .and_then_left(Bound::try_into_py)
     }
@@ -132,7 +132,7 @@ pub(super) trait SortedListMethods:
         self.write().clear();
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<usize> {
-        self.write().count(&value)
+        self.read().count(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         self.read().clone_ref(py).conv::<Self>().into_bound(py)

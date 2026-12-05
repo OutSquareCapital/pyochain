@@ -49,7 +49,7 @@ where
     type C = M::C;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        self.mapping_mut().list.get_item_or_slice(index)
+        self.mapping().list.get_item_or_slice(index)
     }
 }
 

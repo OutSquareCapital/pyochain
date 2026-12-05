@@ -24,13 +24,12 @@ impl<I: ExactSizeIterator> Chunked<I> {
         self.chunk_lens(list)
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
+        list.build_lengths(0);
     }
     fn chunk_lens(&self, list: &mut List<impl Chunks>) -> RepeatN<usize> {
         debug_assert!(list.is_empty());
-        let length = self.0.len();
         let load = *list.load;
-        list.len = length;
-        std::iter::repeat_n(load, length.div_ceil(load))
+        std::iter::repeat_n(load, self.0.len().div_ceil(load))
     }
 }
 impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
@@ -50,12 +49,14 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
                 list.push_chunk(py, chunk?);
                 Ok(())
             })
+            .map(|()| list.build_lengths(0))
     }
 }
 
 /// Where the items of a sorted batch go in a list: one location per item, in the same order.\
 /// Computed without modifying the list, then applied from the last sublist to the first,
-/// so splitting a sublist never shifts the ones left to fill.
+/// so splitting a sublist never shifts the ones left to fill.\
+/// The lengths index is repaired once, from the first sublist that was split.
 pub(super) struct Batch<C: Chunks> {
     chunk: C::IntoChunk,
     idxs: Vec<Loc>,
@@ -86,25 +87,29 @@ impl<C: Chunks> Batch<C> {
         Ok(Self { chunk, idxs })
     }
     pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut List<C>) {
-        list.len += self.idxs.len();
-        self.idxs
-            .chunk_by(|a, b| a.pos == b.pos)
-            .rev()
-            .for_each(|run| {
-                let pos = run[0].pos;
-                if list.chunks.len_at_pos(pos) + run.len() > list.load.max_size() {
-                    let count = list.chunks.drain_split(&mut self.chunk, run, *list.load);
-                    list.chunks.keys()[pos..pos + count]
-                        .iter()
-                        .map(|chunk| chunk.last().clone_ref(py))
-                        .pipe(|new| list.maxes.splice(pos..=pos, new));
-                    list.lengths.inner.clear();
-                } else {
-                    list.chunks.drain_from(&mut self.chunk, run);
-                    list.refresh_max(py, pos);
-                    list.grow(py, pos);
-                }
-            });
+        let first_split =
+            self.idxs
+                .chunk_by(|a, b| a.pos == b.pos)
+                .rev()
+                .fold(None, |first_split, run| {
+                    let pos = run[0].pos;
+                    if list.chunks.len_at_pos(pos) + run.len() > list.load.max_size() {
+                        let count = list.chunks.drain_split(&mut self.chunk, run, *list.load);
+                        list.chunks.keys()[pos..pos + count]
+                            .iter()
+                            .map(|chunk| chunk.last().clone_ref(py))
+                            .pipe(|new| list.maxes.splice(pos..=pos, new));
+                        Some(pos)
+                    } else {
+                        list.chunks.drain_from(&mut self.chunk, run);
+                        list.refresh_max(py, pos);
+                        list.grow(pos);
+                        first_split
+                    }
+                });
+        if let Some(pos) = first_split {
+            list.build_lengths(pos);
+        }
     }
 }
 impl<C: Chunks> List<C> {

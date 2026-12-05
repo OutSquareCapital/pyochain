@@ -4,6 +4,7 @@ use crate::{
     ListGetter,
     chunks::{Chunks, ChunksByVal},
     iter::{Iter, cursor::CursorMethods},
+    lengths::Lengths,
 };
 use derive_more::Constructor;
 use pyo3::prelude::*;
@@ -14,14 +15,14 @@ use pyo3::prelude::*;
 pub(super) struct InnerRef {
     /// Pointer to the values of the sorted collection.
     values: *const ChunksByVal,
-    /// Pointer to the length of the sorted collection.
-    len: *const usize,
+    /// Pointer to the lengths index of the sorted collection, whose root is its length.
+    lengths: *const Lengths,
     /// Keeps the collection alive so `values` and `len` stay valid.
     owner: Py<PyAny>,
 }
 impl InnerRef {
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
-        Self::new(self.values, self.len, self.owner.clone_ref(py))
+        Self::new(self.values, self.lengths, self.owner.clone_ref(py))
     }
     pub fn from_owner<T: ListGetter>(value: &Bound<'_, T>, pyref: &T) -> Self {
         let owner = value.clone().into_any().unbind();
@@ -29,7 +30,7 @@ impl InnerRef {
         let list = guard.as_ref();
         Self::new(
             ptr::from_ref(list.chunks.values()),
-            ptr::from_ref(&list.len),
+            ptr::from_ref(&list.lengths),
             owner,
         )
     }
@@ -39,13 +40,13 @@ impl InnerRef {
     }
     #[inline(always)]
     pub fn len(&self) -> usize {
-        unsafe { *self.len }
+        unsafe { (*self.lengths).len() }
     }
     #[inline(always)]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
-
+    #[inline]
     pub fn into_iterator<const FWD: bool, T: CursorMethods>(self, cursor: T) -> Iter<FWD, T> {
         Iter::new(self, cursor)
     }

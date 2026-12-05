@@ -77,7 +77,7 @@ impl<C: Chunks> Dict<C> {
         dict.set_item(key, value)
     }
     pub fn peekitem<'py>(
-        &mut self,
+        &self,
         py: Python<'py>,
         index: isize,
     ) -> PyResult<Pair<Bound<'py, PyAny>>> {

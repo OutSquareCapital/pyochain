@@ -59,40 +59,30 @@ impl From<Index> for Loc {
 pub(super) struct Index(usize);
 impl Index {
     #[inline]
-    pub fn try_into_loc<C: Chunks>(list: &mut List<C>, index: isize) -> Option<Loc> {
+    pub fn try_into_loc<C: Chunks>(list: &List<C>, index: isize) -> Option<Loc> {
         (!list.is_empty())
             .then_some(index)?
             .try_conv::<usize>()
             .ok()
             .pipe(|i| match i {
                 Some(i) if i >= list.len() => None,
-                Some(i) => Some(Self(i).into_loc_mut(list)),
+                Some(i) => Some(Self(i).into_loc(list)),
                 // Negative index in the last chunk
                 None if -list.chunks.last_chunk_len().cast_signed() <= index => {
                     let idx = (list.chunks.last_chunk_len().cast_signed() + index).cast_unsigned();
                     Some(Loc::new(list.chunks.len() - 1, idx))
                 }
-                // Negative index in the middle chunks, we need to build the lengths and find the position
+                // Negative index in the middle chunks, we need the lengths to find the position
                 None => list
                     .len()
                     .checked_add_signed(index)
                     .map(Index)
-                    .map(|index| index.into_loc_mut(list)),
+                    .map(|index| index.into_loc(list)),
             })
     }
     #[inline]
-    pub(super) fn into_loc_mut(self, list: &mut List<impl Chunks>) -> Loc {
-        debug_assert!(self.0 < list.len());
-        if self.0 < list.chunks.first_chunk_len() {
-            self.into()
-        } else {
-            list.lengths.may_build(list.chunks.values());
-            list.lengths.pos_at(*self)
-        }
-    }
-    #[inline]
     pub(super) fn into_loc(self, list: &List<impl Chunks>) -> Loc {
-        debug_assert!(self.0 < list.len() && list.lengths.is_built());
+        debug_assert!(self.0 < list.len());
         if self.0 < list.chunks.first_chunk_len() {
             self.into()
         } else {

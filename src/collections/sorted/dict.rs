@@ -159,7 +159,7 @@ pub(super) trait SortedDictMethods:
         py: Python<'py>,
         index: isize,
     ) -> PyResult<(Bound<'py, PyAny>, Bound<'py, PyAny>)> {
-        self.write().peekitem(py, index)
+        self.read().peekitem(py, index)
     }
     #[pyo3(signature = (key, default = None, /))]
     fn setdefault<'py>(

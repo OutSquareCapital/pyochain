@@ -30,8 +30,6 @@ pub struct List<C: Chunks> {
     #[new(default)]
     pub(super) lengths: Lengths,
     #[new(default)]
-    pub(super) len: usize,
-    #[new(default)]
     pub(super) load: Load,
 }
 impl<C: Chunks + Default> Default for List<C> {
@@ -40,25 +38,23 @@ impl<C: Chunks + Default> Default for List<C> {
     }
 }
 impl<C: Chunks> List<C> {
-    /// Duplicates the sublists, the maxes, the length and the load.\
-    /// The lengths index is only a cache, and is rebuilt on demand.
+    /// Duplicates the sublists, the maxes, the lengths index and the load.
     #[must_use]
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
         Self {
             chunks: self.chunks.clone_ref(py),
             maxes: self.maxes.clone_ref(py),
             lengths: self.lengths.clone(),
-            len: self.len,
             load: self.load,
         }
     }
     #[inline(always)]
     pub fn len(&self) -> usize {
-        self.len
+        self.lengths.len()
     }
     #[inline(always)]
     pub fn is_empty(&self) -> bool {
-        self.len == 0
+        self.lengths.inner.is_empty()
     }
     pub fn append(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = value.py();
@@ -67,29 +63,33 @@ impl<C: Chunks> List<C> {
             None => {
                 self.maxes.push(item.as_key().as_unbound().clone_ref(py));
                 self.chunks.push_new_chunk(item);
+                self.build_lengths(0);
             }
             Some(Bisect::MaxesLen(pos)) => self.push_in_chunk(py, pos, item),
             Some(Bisect::AtLoc(loc)) => self.insert_in_chunk(py, loc, item),
         }
-        self.len += 1;
         Ok(())
     }
     /// Equivalent to `bisect_ky_key` if the collection is sorted **by value**.\
     /// If the collection is sorted **by key**, *value* is first transformed by the *key* function before the bisect operation.
     #[inline]
-    pub fn bisect<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
+    pub fn bisect<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         self.chunks
             .func()
             .call_on(value)?
             .borrow()
             .pipe(|x| self.bisect_by_key::<LEFT>(x))
     }
-    pub fn bisect_by_key<const LEFT: bool>(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
+    pub fn bisect_by_key<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         Bisect::try_new::<LEFT>(self, value)
             .transpose()?
             .map(|x| x.by_key(self))
             .unwrap_or_default()
             .pipe(Ok)
+    }
+    #[inline(always)]
+    pub(super) fn build_lengths(&mut self, pos: usize) {
+        self.lengths.build(self.chunks.values(), pos);
     }
     #[inline(always)]
     pub(super) fn try_bisect_left(&self, value: &Bound<'_, PyAny>) -> BisectRes {
@@ -104,15 +104,11 @@ impl<C: Chunks> List<C> {
             .and_then(|search| search.matches(&self.chunks).next())
             .transpose()
     }
-    pub fn count(&mut self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
+    pub fn count(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         self.search(value)?
             .map_or(Ok(0), |search| search.count(self))
     }
-    pub fn index(
-        &mut self,
-        value: &Bound<'_, PyAny>,
-        (start, stop): RawRangeIdxs,
-    ) -> PyResult<usize> {
+    pub fn index(&self, value: &Bound<'_, PyAny>, (start, stop): RawRangeIdxs) -> PyResult<usize> {
         let indices = Bounds::new(start, stop)
             .try_normalize(self)
             .ok_or_else(|| errors::not_in_list(value))?;
@@ -138,7 +134,6 @@ impl<C: Chunks> List<C> {
     pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         match self.find(value) {
             Ok(Some(loc)) => {
-                self.len -= 1;
                 self.shrink(value.py(), loc);
                 Ok(())
             }
@@ -148,7 +143,6 @@ impl<C: Chunks> List<C> {
     }
     pub fn remove(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         self.find(value)?
-            .inspect(|_| self.len -= 1)
             .map(|loc| self.shrink(value.py(), loc))
             .ok_or_else(|| errors::not_in_list(value))
     }
@@ -160,9 +154,7 @@ impl<C: Chunks> List<C> {
     pub fn clear(&mut self) {
         self.chunks.clear();
         self.maxes.clear();
-        self.lengths.inner.clear();
-        self.len = 0;
-        self.lengths.offset = 0;
+        self.build_lengths(0);
     }
     pub fn concat(&self, py: Python<'_>, other: IntoList) -> PyResult<Self> {
         other.concat_into(py, self)
@@ -170,7 +162,7 @@ impl<C: Chunks> List<C> {
     pub fn extend(&mut self, py: Python<'_>, values: IntoList) -> PyResult<()> {
         values.extend_into(py, self)
     }
-    pub fn get_item_or_slice<'py>(&mut self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
+    pub fn get_item_or_slice<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_list(self)
     }
     pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
@@ -204,7 +196,6 @@ impl<C: Chunks> List<C> {
     pub(crate) fn del_item(&mut self, py: Python<'_>, index: isize) -> PyResult<()> {
         Index::try_into_loc(self, index)
             .ok_or_else(errors::out_of_range)
-            .inspect(|_| self.len -= 1)
             .map(|loc| self.shrink(py, loc))
     }
     pub fn imul(&mut self, py: Python<'_>, num: usize) -> PyResult<()> {
@@ -217,7 +208,6 @@ impl<C: Chunks> List<C> {
     pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         let loc = Index::try_into_loc(self, index).ok_or_else(errors::out_of_range)?;
         let val = self.chunks.values().get_at(loc).clone_ref(py);
-        self.len -= 1;
         self.shrink(py, loc);
         Ok(val.into_bound(py))
     }
@@ -247,21 +237,21 @@ impl<C: Chunks> List<C> {
             self.expand(py, at.pos);
         }
     }
-    /// Removes the chunks of `span`, which changes the number of chunks: `lengths` is cleared.
+    /// Removes the chunks of `span`, which changes the number of chunks: `lengths` is repaired from the first one.
     pub(super) fn drop_chunks(&mut self, span: impl LocIdx) {
+        self.remove_chunks(span);
+        self.build_lengths(span.end() - span.count());
+    }
+    /// [`drop_chunks`](Self::drop_chunks) without repairing `lengths`.
+    pub(super) fn remove_chunks(&mut self, span: impl LocIdx) {
         self.chunks.remove_chunks(span);
         span.remove_in(&mut self.maxes);
-        self.lengths.inner.clear();
     }
     #[inline(always)]
     pub(super) fn refresh_max(&mut self, py: Python<'_>, pos: usize) {
         self.maxes[pos] = self.chunks.keys()[pos].last().clone_ref(py);
     }
-    pub(super) fn get_item<'py>(
-        &mut self,
-        py: Python<'py>,
-        index: isize,
-    ) -> Option<Bound<'py, PyAny>> {
+    pub(super) fn get_item<'py>(&self, py: Python<'py>, index: isize) -> Option<Bound<'py, PyAny>> {
         let loc = Index::try_into_loc(self, index)?;
         self.chunks
             .values()
@@ -295,7 +285,7 @@ impl<C: Chunks> List<C> {
                                 Ok(None)
                             }
                         })?
-                        .map_or_else(|| Ok(op.as_fn::<usize>()(&self.len, &seq.len()?)), Ok),
+                        .map_or_else(|| Ok(op.as_fn::<usize>()(&self.len(), &seq.len()?)), Ok),
                 }
             })
             .map_right(|_| PyNotImplemented::get(py).into_bound().pipe(Ok))

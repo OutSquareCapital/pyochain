@@ -45,8 +45,8 @@ where
     pub fn islice(mut self, specs: RawRangeIdxs) -> Self {
         self.bounds = self
             .inner
-            .write()
-            .as_mut()
+            .read()
+            .as_ref()
             .islice_bounds(specs.conv::<Bounds<_>>());
         self
     }
@@ -83,13 +83,13 @@ impl<C: Chunks> List<C> {
             }
         }
     }
-    fn islice_bounds(&mut self, specs: Bounds<Option<isize>>) -> IterBounds {
+    fn islice_bounds(&self, specs: Bounds<Option<isize>>) -> IterBounds {
         specs.try_normalize(self).map(|range| {
-            let min = range.start.conv::<Index>().into_loc_mut(self);
+            let min = range.start.conv::<Index>().into_loc(self);
             let max = if range.end == self.len() {
                 self.chunks.last_chunk_loc()
             } else {
-                range.end.conv::<Index>().into_loc_mut(self)
+                range.end.conv::<Index>().into_loc(self)
             };
             Ok((min, max))
         })
