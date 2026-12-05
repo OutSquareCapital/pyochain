@@ -1,11 +1,11 @@
 use crate::{
-    ListGetter,
     bisect::Bisect,
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     item::KeyFunc,
     iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
     list::List,
+    pyclasses::CollectionLocked,
     types::Pair,
 };
 use pyo3::prelude::*;
@@ -15,14 +15,14 @@ pub type RawRangeIdxs = Pair<Option<isize>>;
 type IterBounds = Option<PyResult<Pair<Loc>>>;
 
 #[derive(Debug)]
-pub struct Builder<'a, 'py, T: ListGetter> {
+pub struct Builder<'a, 'py, T: CollectionLocked> {
     pyref: &'a Bound<'py, T>,
     inner: &'a T,
     bounds: IterBounds,
 }
-impl<'a, 'py, T: ListGetter> Builder<'a, 'py, T>
+impl<'a, 'py, T: CollectionLocked> Builder<'a, 'py, T>
 where
-    T: ListGetter,
+    T: CollectionLocked,
 {
     #[must_use]
     pub fn new(pyref: &'a Bound<'py, T>) -> Self {

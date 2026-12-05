@@ -1,13 +1,12 @@
 use std::ops::Deref;
 
 use crate::{
-    chunks::Chunks,
     get_item::Getter,
     prelude::*,
-    types::{Dict, IndexOut, IntoIndex},
+    pyclasses::DictLocked,
+    types::{IndexOut, IntoIndex},
 };
 use derive_more::{Deref, From};
-use parking_lot::{RwLockReadGuard, RwLockWriteGuard};
 use pyo3::{PyTypeInfo, prelude::*};
 
 #[derive(From, Deref)]
@@ -16,58 +15,33 @@ pub struct OnKeys<M>(Py<M>);
 pub struct OnValues<M>(Py<M>);
 #[derive(From, Deref)]
 pub struct OnItems<M>(Py<M>);
-pub trait ViewMethods: From<Py<Self::Mapping>> + Deref<Target = Py<Self::Mapping>>
-where
-    Dict<Self::C>: PyRepr,
-{
-    type C: Chunks;
-    type Mapping: ListGetter<C = Self::C, T = Dict<Self::C>>;
+pub trait ViewMethods: From<Py<Self::Mapping>> + Deref<Target = Py<Self::Mapping>> {
+    type Mapping: DictLocked;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>>;
-    fn mapping(&self) -> PyResult<RwLockReadGuard<'_, Dict<Self::C>>> {
-        self.get().read()
-    }
-    fn mapping_mut(&self) -> PyResult<RwLockWriteGuard<'_, Dict<Self::C>>> {
-        self.get().write()
-    }
-    fn length(&self) -> PyResult<usize> {
-        self.mapping().map(|mapping| mapping.list.len())
-    }
     fn repr_from<Wrapper: PyTypeInfo>(&self, py: Python<'_>) -> PyResult<String> {
         let name = Wrapper::type_object(py).name()?;
-        let values = self.mapping()?.repr::<Self::Mapping>(py)?;
+        let values = self.get().read()?.repr::<Self::Mapping>(py)?;
         Ok(format!("{name}({values})"))
     }
     fn del_item(&self, index: IntoIndex<'_>) -> PyResult<()> {
         Getter::new(index).del_from_view(self)
     }
 }
-impl<M> ViewMethods for OnKeys<M>
-where
-    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
-{
-    type C = M::C;
+impl<M: DictLocked> ViewMethods for OnKeys<M> {
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        self.mapping()?.list.get_item_or_slice(index)
+        self.get().read()?.list.get_item_or_slice(index)
     }
 }
 
-impl<M> ViewMethods for OnValues<M>
-where
-    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
-{
-    type C = M::C;
+impl<M: DictLocked> ViewMethods for OnValues<M> {
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_values_view(self)
     }
 }
 
-impl<M> ViewMethods for OnItems<M>
-where
-    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
-{
-    type C = M::C;
+impl<M: DictLocked> ViewMethods for OnItems<M> {
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_items_view(self)

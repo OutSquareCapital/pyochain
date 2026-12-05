@@ -1,11 +1,11 @@
 use crate::{
-    ListGetter,
     chunks::Chunks,
     iter::{
         core::InnerRef,
         cursor::{BoundedCursor, Cursor, CursorMethods},
         traits::{Item, IterMethods},
     },
+    pyclasses::CollectionLocked,
 };
 use derive_more::Constructor;
 use pyo3::{ffi, prelude::*};
@@ -21,7 +21,7 @@ pub struct Iter<const FWD: bool, T> {
     cursor: T,
 }
 
-impl<T: ListGetter> TryFrom<&Bound<'_, T>> for Fwd {
+impl<T: CollectionLocked> TryFrom<&Bound<'_, T>> for Fwd {
     type Error = PyErr;
     #[inline]
     fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {
@@ -30,7 +30,7 @@ impl<T: ListGetter> TryFrom<&Bound<'_, T>> for Fwd {
             .pipe(Ok)
     }
 }
-impl<T: ListGetter> TryFrom<&Bound<'_, T>> for Rev {
+impl<T: CollectionLocked> TryFrom<&Bound<'_, T>> for Rev {
     type Error = PyErr;
     #[inline]
     fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {

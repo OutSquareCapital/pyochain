@@ -2,81 +2,20 @@ use derive_more::Constructor;
 use std::cmp::Ordering;
 
 use crate::{
-    ChunksByVal, ListGetter,
+    ChunksByVal,
     chunks::{Chunks, ChunksByKey},
     get_item::Getter,
     list::List,
     list_update::IntoList,
+    pyclasses::SetLocked,
     types::{IntoIndex, Set},
 };
-use either::Either;
 use pyo3::{
-    basic::CompareOp,
     prelude::*,
-    types::{PyBool, PyNotImplemented, PySet, PyTuple},
+    types::{PyBool, PySet, PyTuple},
 };
-use pyo3_ext::{
-    prelude::*,
-    types::{FromCmp, PyCmpOut},
-};
-use pyochain_macros::try_cast_into;
+use pyo3_ext::prelude::*;
 use tap::prelude::*;
-pub trait PySetDataRef:
-    ListGetter<T = Set<<Self as ListGetter>::C>> + From<Set<<Self as ListGetter>::C>>
-{
-    #[inline(always)]
-    fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
-        let py = value.py();
-        let slf = self.read()?.get_set(py);
-        try_cast_into! {
-            match value {
-                CaseExact::Self(sorted) if std::ptr::eq(sorted.get(), self) => {
-                    op.on_identity().pipe(Either::Left).pipe(Ok)
-                }
-                CaseExact::Self(sorted) => slf
-                    .rich_compare_bool(sorted.get().read()?.data.bind(py), op)
-                    .map(Either::Left),
-                Case::PySet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
-                _ => PyNotImplemented::from_cmp(py),
-            }
-        }
-    }
-    #[inline]
-    fn op<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<Bound<'py, Self>>
-    where
-        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
-    {
-        let py = other.py();
-        let other_set = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
-        let slf = self.read()?;
-        op.call(slf.data.bind(py), other_set)
-            .and_then(|x| slf.wrap(x))?
-            .conv::<Self>()
-            .into_bound(py)
-    }
-    #[inline]
-    fn op_mut<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<()>
-    where
-        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
-    {
-        let py = other.py();
-        let args = IntoArgs::new(self, other).try_conv::<Args<'_>>()?;
-        let mut slf = self.write()?;
-        let set = &slf.data.clone_ref(py).into_bound(py);
-        op.call_mut(set, args)?;
-        slf.list.clear();
-        set.iter_py()
-            .unbind()
-            .conv::<IntoList>()
-            .extend_into(py, &mut slf.list)
-    }
-    #[inline]
-    fn map_pred<'py>(&self, other: Bound<'py, PyAny>, op: SetPred) -> PyResult<Bound<'py, PyBool>> {
-        let py = other.py();
-        let args = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
-        op.call(self.read()?.data.bind(py), args)
-    }
-}
 impl Set<ChunksByVal> {
     pub fn build(iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
         Self::build_inner(List::default(), iterable)
@@ -110,7 +49,7 @@ impl<C: Chunks> Set<C> {
     pub fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
         self.data.clone_ref(py).into_bound(py)
     }
-    fn wrap(&self, values: Bound<'_, PySet>) -> PyResult<Self> {
+    pub(super) fn wrap(&self, values: Bound<'_, PySet>) -> PyResult<Self> {
         let py = values.py();
         let list = values
             .iter()
@@ -173,7 +112,11 @@ pub enum SetPred {
 }
 impl SetPred {
     #[inline(always)]
-    fn call<'py>(self, set: &Bound<'py, PySet>, other: Args<'py>) -> PyResult<Bound<'py, PyBool>> {
+    pub(super) fn call<'py>(
+        self,
+        set: &Bound<'py, PySet>,
+        other: Args<'py>,
+    ) -> PyResult<Bound<'py, PyBool>> {
         match (self, other) {
             (_, Args::Tuple(_)) => unreachable!(),
             (Self::Subset | Self::Superset, Args::None | Args::Slf) => {
@@ -205,7 +148,7 @@ pub enum Args<'py> {
 }
 impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyTuple>> for Args<'py>
 where
-    C: PySetDataRef,
+    C: SetLocked,
 {
     type Error = PyErr;
     #[inline(always)]
@@ -233,7 +176,7 @@ where
 
 impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyAny>> for Args<'py>
 where
-    C: PySetDataRef,
+    C: SetLocked,
 {
     type Error = PyErr;
     #[inline(always)]

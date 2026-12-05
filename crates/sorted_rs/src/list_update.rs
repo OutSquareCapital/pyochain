@@ -5,7 +5,7 @@ use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
 use crate::{
-    ListGetter,
+    ListLocked,
     chunks::Chunks,
     item::KeyFunc,
     list::List,
@@ -13,10 +13,6 @@ use crate::{
     types::VecPy,
 };
 
-pub trait PyListsDataRef:
-    ListGetter<T = List<<Self as ListGetter>::C>> + From<List<<Self as ListGetter>::C>>
-{
-}
 #[derive(From)]
 pub enum IntoList {
     Vec(VecPy),
@@ -24,7 +20,7 @@ pub enum IntoList {
 }
 impl IntoList {
     #[inline]
-    pub fn try_new<R: PyListsDataRef>(right: &Bound<'_, PyAny>) -> PyResult<Self> {
+    pub fn try_new<R: ListLocked>(right: &Bound<'_, PyAny>) -> PyResult<Self> {
         let py = right.py();
         match right.cast_exact::<R>().ok().map(Bound::get) {
             Some(list) => list

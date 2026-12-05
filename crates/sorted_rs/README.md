@@ -89,7 +89,7 @@ Same as `union`, but replaces step **1** with the corresponding set method.
 
 ### Paths in the current impl
 
-Every set operation goes through one of the two entry points of `PySetDataRef` ([`set.rs`](src/set.rs)): `op` for the non-mutating ones, `op_mut` for the mutating ones. The four original paths are merged into these two.
+Every set operation goes through one of the two entry points of `SetLocked` ([`set.rs`](src/set.rs)): `op` for the non-mutating ones, `op_mut` for the mutating ones. The four original paths are merged into these two.
 
 The `len` check of the original paths **4** is dropped (at least until running focused benchmarks), as it is not clear that it is worth the added complexity, since a rust `Vec` and a Python `list` clearly have different performance characteristics. `Dict::update` still has a similar heuristic (`10 * pairs.len() > inner.len()`).
 
@@ -218,11 +218,11 @@ Notation:
 
 ### Known gaps
 
-- `core.rs` uses `try_read().unwrap()` / `try_write().unwrap()`, which panics on lock contention, and on any re-entrant call made while the lock is held.
+- `pyclasses/collection.rs`: `read` / `write` raise a `RuntimeError` whenever the lock is already held for writing (for `read`) or held at all (for `write`), instead of waiting. This covers re-entrant calls from Python callbacks, but also contention between threads, which should wait instead.
 - `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held.
 - Some updates aren't atomic:
   - `ExtendKind::Small::extend_into` (`Stream`) compares and inserts item by item, so an exception leaves a partial update;
-  - `reset`, `Dict::update` and `PySetDataRef::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
+  - `reset`, `Dict::update` and `SetLocked::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Medium` locates every item before mutating anything, and `Big` sorts before `clear`: both are atomic.
 - `iter/core.rs` marks `InnerRef` as `Send` and `Sync`, and releases the read lock before iterating. Mutating the list while an iterator is alive is a data race in Rust terms; only the GIL currently prevents it.
 - The iterator cursor (`iter/cursor.rs`) packs `pos` in the 32 high bits of a `u64`. `idx` is bounded by `Load` (invariant 6), `pos` is not: the number of chunks depends on the total length. It overflows past `2^32` chunks, i.e. about 4 billion elements with `load = 1`, or about 2 trillion with the default load. Two fixes are possible, none applied yet:
@@ -355,17 +355,17 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `ops.rs`: `Locate::new` (`-last < i`).
 - `bounds.rs`: `try_normalize` (user inputs).
 - `search.rs`: `Search::index` (bisect and `Placement` results).
-- `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sort_vec(...)?` and `SortedVec::from_iter(...)?`).
+- `list_update.rs`: `IntoList::try_new` (`cast_exact`, `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sort_vec(...)?` and `SortedVec::from_iter(...)?`).
 - `item.rs`: `KeyFunc::val_to_key` and `KeyFunc::val_to_item` (the key function can raise).
 - `sort/sorted.rs`: `SortedVec::from_iter` (`item?` on every item), `SortedVec::from_vec`.
 - `sort/strategy.rs`: `SortBy::sort` (the first comparison error stops the sort by panicking, and is caught back as a `PyErr`; the result of the sort is then discarded).
 - `sort/collectors.rs`: `LocIdxs::locate` and `List::next_sorted` (`rich_compare_bool` and `bisect` call `__lt__`, which can raise).
-- `set.rs`: `PySetDataRef::op_mut` (the Python set is mutated before the list is cleared and rebuilt).
+- `set.rs`: `SetLocked::op_mut` (the Python set is mutated before the list is cleared and rebuilt).
 - `bisect.rs`: `resolve` (`func(...)?`, `__lt__`).
 - `lengths.rs`: `pos_at` (`index - len`, `inner.get(child)` ends the descent).
 - `iter/impls.rs`: `inner_next` and `inner_next_back` (`Option` guards).
 - `iter/core.rs`: `from_owner` (read lock).
-- `core.rs`: `try_read().unwrap()`, `try_write().unwrap()` (lock contention).
+- `pyclasses/collection.rs`: `read`, `write` (lock already held).
 
 ### U: unsafe, FFI, external contract
 

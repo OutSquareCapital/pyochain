@@ -60,7 +60,7 @@ pub trait PySortedViewMethods:
         self.get_item(index).and_then_left(TryIntoPy::try_into_py)
     }
     fn __len__(&self) -> PyResult<usize> {
-        self.deref().length()
+        self.deref().get().__len__()
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.deref().repr_from::<Self>(py)

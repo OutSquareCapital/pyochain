@@ -21,7 +21,7 @@ pub type IntoIndex<'py> = Either<Bound<'py, PySlice>, isize>;
 pub type IndexOut<'py> = AnyOr<'py, PyList>;
 pub type ListOfVals = List<ChunksByVal>;
 pub type ListOfKeys = List<ChunksByKey>;
-pub type Dict<T> = Collection<List<T>, PyDict>;
-pub type Set<T> = Collection<List<T>, PySet>;
+pub type Dict<T> = Collection<T, PyDict>;
+pub type Set<T> = Collection<T, PySet>;
 /// A sorted dict coming from python
 pub type DictRef<T> = Py<RwLock<Dict<T>>>;

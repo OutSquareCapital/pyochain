@@ -37,6 +37,18 @@ impl<C: Chunks + Default> Default for List<C> {
         Self::new(C::default())
     }
 }
+impl<C: Chunks> AsRef<Self> for List<C> {
+    #[inline(always)]
+    fn as_ref(&self) -> &Self {
+        self
+    }
+}
+impl<C: Chunks> AsMut<Self> for List<C> {
+    #[inline(always)]
+    fn as_mut(&mut self) -> &mut Self {
+        self
+    }
+}
 impl<C: Chunks> List<C> {
     /// Duplicates the sublists, the maxes, the lengths index and the load.
     #[must_use]

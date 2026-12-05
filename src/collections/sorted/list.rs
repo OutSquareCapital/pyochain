@@ -1,10 +1,10 @@
 use crate::{abc, collections::sorted::core::ObjOrVec};
 use parking_lot::RwLock;
-use pyo3::{exceptions::PyNotImplementedError, prelude::*};
+use pyo3::prelude::*;
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ChunksByKey, IntoList, PyListsDataRef,
+    ChunksByKey, ListLocked,
     types::{self, IntoIndex, SeqOrAny},
 };
 use std_tools::prelude::*;
@@ -19,7 +19,7 @@ impl SortedList {
     fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
         let data = Self::from(types::ListOfVals::default());
         if let Some(values) = iterable {
-            data.extend(&values)?;
+            ListLocked::extend(&data, &values)?;
         }
         data.init().pipe(Ok)
     }
@@ -42,111 +42,101 @@ impl SortedKeyList {
             .pipe(types::ListOfKeys::new)
             .conv::<Self>();
         if let Some(iterable) = iterable {
-            slf.extend(&iterable)?;
+            ListLocked::extend(&slf, &iterable)?;
         }
         slf.init().pipe(Ok)
     }
 }
-impl PyListsDataRef for SortedList {}
-impl PyListsDataRef for SortedKeyList {}
 #[py_abc(SortedList, SortedKeyList)]
-pub(super) trait SortedListMethods: PyListsDataRef {
+pub(super) trait SortedListMethods: ListLocked {
     fn __add__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        let py = other.py();
-        let out = IntoList::try_new::<Self>(other)?;
-        self.read()?.concat(py, out)?.conv::<Self>().into_bound(py)
+        ListLocked::__add__(self, other)
     }
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.copy(py)
+        ListLocked::__copy__(self, py)
     }
     fn __eq__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.eq(other)
+        ListLocked::__eq__(self, other)
     }
 
     fn __ne__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.ne(other)
+        ListLocked::__ne__(self, other)
     }
 
     fn __lt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.lt(other)
+        ListLocked::__lt__(self, other)
     }
 
     fn __gt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.gt(other)
+        ListLocked::__gt__(self, other)
     }
 
     fn __le__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.le(other)
+        ListLocked::__le__(self, other)
     }
 
     fn __ge__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        self.read()?.ge(other)
+        ListLocked::__ge__(self, other)
     }
 
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
-        self.write()?.del_item_or_slice(index)
+        ListLocked::__delitem__(self, index)
     }
 
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        self.read()?
-            .get_item_or_slice(index)
-            .and_then_left(Bound::try_into_py)
+        ListLocked::__getitem__(self, index).and_then_left(Bound::try_into_py)
     }
     fn __radd__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        self.__add__(other)
+        ListLocked::__radd__(self, other)
     }
     fn __rmul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        self.__mul__(py, num)
+        ListLocked::__rmul__(self, py, num)
     }
     fn __setitem__(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.set_item(index, value)
+        ListLocked::__setitem__(self, index, value)
     }
 
     fn __iadd__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        self.extend(&other)
+        ListLocked::__iadd__(self, other)
     }
     fn __mul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        self.read()?.mul(py, num)?.conv::<Self>().into_bound(py)
+        ListLocked::__mul__(self, py, num)
     }
     fn __imul__(&self, py: Python<'_>, num: usize) -> PyResult<()> {
-        self.write()?.imul(py, num)
+        ListLocked::__imul__(self, py, num)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.read()?.contains(value)
+        ListLocked::__contains__(self, value)
     }
     fn append(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.append(value)
+        ListLocked::append(self, value)
     }
     fn clear(&self) -> PyResult<()> {
-        self.write().map(|mut x| x.clear())
+        ListLocked::clear(self)
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<usize> {
-        self.read()?.count(&value)
+        ListLocked::count(self, value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read()?.clone_ref(py).conv::<Self>().into_bound(py)
+        ListLocked::copy(self, py)
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.discard(&value)
+        ListLocked::discard(self, value)
     }
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
-        let py = iterable.py();
-        let out = IntoList::try_new::<Self>(iterable)?;
-        self.write()?.extend(py, out)
+        ListLocked::extend(self, iterable)
     }
-    #[allow(unused_variables)]
     fn insert(&self, index: Bound<'_, PyAny>, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.append(value)
+        ListLocked::insert(self, index, value)
     }
     #[pyo3(signature = (index = -1))]
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        self.write()?.pop(py, index)
+        ListLocked::pop(self, py, index)
     }
     fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.remove(value)
+        ListLocked::remove(self, value)
     }
     fn reverse(&self) -> PyResult<()> {
-        let msg = "use ``sl.rev()`` instead";
-        Err(PyNotImplementedError::new_err(msg))
+        ListLocked::reverse(self)
     }
 }

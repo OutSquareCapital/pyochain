@@ -1,10 +1,10 @@
 use std::ptr;
 
 use crate::{
-    ListGetter,
     chunks::{Chunks, ChunksByVal},
     iter::{Iter, cursor::CursorMethods},
     lengths::Lengths,
+    pyclasses::CollectionLocked,
 };
 use derive_more::Constructor;
 use pyo3::prelude::*;
@@ -25,7 +25,7 @@ impl InnerRef {
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
         Self::new(self.values, self.lengths, self.owner.clone_ref(py))
     }
-    pub fn from_owner<T: ListGetter>(value: &Bound<'_, T>, pyref: &T) -> PyResult<Self> {
+    pub fn from_owner<T: CollectionLocked>(value: &Bound<'_, T>, pyref: &T) -> PyResult<Self> {
         let owner = value.clone().into_any().unbind();
         let guard = pyref.read()?;
         let list = guard.as_ref();
