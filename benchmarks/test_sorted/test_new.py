@@ -164,3 +164,16 @@ def test_update_tail(benchmark: BenchFixture, cls: type[List], size: int) -> Non
     """`size // 8` values greater than all the others.\n
     Few enough to be inserted in place rather than re-sorting the list, and all of them land in the last chunk."""
     update(benchmark, cls, size, Range(size, size + size // 8))
+
+
+@LST_PARAMS
+@SC_SIZES
+def test_update_interleaved(
+    benchmark: BenchFixture, cls: type[List], size: int
+) -> None:
+    """Each of the last `size // 16` values added twice: `size // 8` values in total, as in `test_update_tail`.\n
+    Each one lands next to its equal, so the new items alternate with the existing ones, and make their chunks overflow."""
+    values = (
+        Range(size - size // 16, size).iter().flat_map(lambda x: (x, x)).collect(Seq)
+    )
+    update(benchmark, cls, size, values)
