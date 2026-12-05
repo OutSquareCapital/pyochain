@@ -6,6 +6,7 @@ use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
 use std::iter::RepeatN;
 use std_tools::prelude::TryIterator;
+use tap::Pipe;
 
 pub(crate) trait IntoChunked<T> {
     fn into_chunked(self) -> Chunked<Self>
@@ -90,10 +91,19 @@ impl<C: Chunks> Batch<C> {
             .chunk_by(|a, b| a.pos == b.pos)
             .rev()
             .for_each(|run| {
-                list.chunks.drain_from(&mut self.chunk, run);
                 let pos = run[0].pos;
-                list.refresh_max(py, pos);
-                list.grow(py, pos);
+                if list.chunks.len_at_pos(pos) + run.len() > list.load.max_size() {
+                    let count = list.chunks.drain_split(&mut self.chunk, run, *list.load);
+                    list.chunks.keys()[pos..pos + count]
+                        .iter()
+                        .map(|chunk| chunk.last().clone_ref(py))
+                        .pipe(|new| list.maxes.splice(pos..=pos, new));
+                    list.lengths.inner.clear();
+                } else {
+                    list.chunks.drain_from(&mut self.chunk, run);
+                    list.refresh_max(py, pos);
+                    list.grow(py, pos);
+                }
             });
     }
 }

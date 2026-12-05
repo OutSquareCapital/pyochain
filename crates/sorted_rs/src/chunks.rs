@@ -24,6 +24,11 @@ pub trait Chunks: Sized {
     /// Moves the last `run.len()` items of the chunk into the sublist of the run,
     /// each item at the matching location of `run`.
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]);
+    /// Like [`drain_from`](Self::drain_from), for a run that would make its sublist too large:
+    /// the items of the sublist and of the run are moved once, straight into new sublists of `load` items,
+    /// the last one taking the rest (`load < len <= 2 * load`), which replace the sublist.\
+    /// Returns how many sublists replace it.
+    fn drain_split(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc], load: usize) -> usize;
     fn remove_in_chunk(&mut self, at: At<impl LocIdx>);
     /// Removes the items of `range` that are `step` items apart from `range.start`, and returns how many.\
     /// Unlike the other methods, it can leave the sublist empty: the caller must then remove it.
@@ -164,8 +169,41 @@ impl Chunks for ChunksByVal {
         max
     }
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
-        let start = chunk.len() - idxs.len();
-        self.0[idxs[0].pos].insert_many(idxs, chunk.drain(start..));
+        self.0[idxs[0].pos].insert_many(idxs, chunk.drain(chunk.len() - idxs.len()..));
+    }
+    fn drain_split(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc], load: usize) -> usize {
+        let pos = idxs[0].pos;
+        let total = self.len_at_pos(pos) + idxs.len();
+        let full = (total - load - 1) / load;
+        let mut old = std::mem::take(&mut self.0[pos].0).into_iter();
+        let mut new = chunk
+            .drain(chunk.len() - idxs.len()..)
+            .zip(idxs)
+            .map(|(item, loc)| (loc.idx, item))
+            .peekable();
+        let mut moved = 0;
+        // An item of the run goes before the item of the sublist at its index, and after the previous items of the run.
+        // The items of the sublist between two of them are moved as one block.
+        let chunks = std::iter::repeat_n(load, full)
+            .chain(std::iter::once(total - full * load))
+            .map(|len| {
+                let mut out = VecPy::with_capacity(len);
+                while out.len() < len {
+                    new.next_if(|(idx, _)| *idx == moved)
+                        .map(|(_, item)| out.push(item))
+                        .unwrap_or_else(|| {
+                            let room = len - out.len();
+                            let count = new.peek().map_or(room, |(idx, _)| (idx - moved).min(room));
+                            out.extend(old.by_ref().take(count));
+                            moved += count;
+                        });
+                }
+                out
+            })
+            .map(Chunk::from)
+            .collect::<Vec<_>>();
+        self.0.splice(pos..=pos, chunks);
+        full + 1
     }
     fn push_chunk(&mut self, py: Python<'_>, chunk: Self::IntoChunk) -> Py<PyAny> {
         let chunk = Chunk::from(chunk);
@@ -243,6 +281,10 @@ impl Chunks for ChunksByKey {
     fn drain_from(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc]) {
         self.keys.drain_from(&mut chunk.keys, idxs);
         self.values.drain_from(&mut chunk.values, idxs);
+    }
+    fn drain_split(&mut self, chunk: &mut Self::IntoChunk, idxs: &[Loc], load: usize) -> usize {
+        self.values.drain_split(&mut chunk.values, idxs, load);
+        self.keys.drain_split(&mut chunk.keys, idxs, load)
     }
     fn push_chunk(&mut self, py: Python<'_>, chunk: Self::IntoChunk) -> Py<PyAny> {
         let max = self.keys.push_chunk(py, chunk.keys);
