@@ -987,13 +987,7 @@ impl Peekable {
 
     fn next_if(&mut self, func: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = func.py();
-        match self
-            .iterator
-            .clone_ref(py)
-            .into_bound(py)
-            .next()
-            .transpose()?
-        {
+        match self.__next__(py)? {
             Some(matched) if func.call1((&matched,))?.is_truthy()? => {
                 matched.unbind().pipe(PySome::new).into_py_any(py)
             }
@@ -1006,13 +1000,7 @@ impl Peekable {
 
     fn next_if_eq(&mut self, expected: Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = expected.py();
-        match self
-            .iterator
-            .clone_ref(py)
-            .into_bound(py)
-            .next()
-            .transpose()?
-        {
+        match self.__next__(py)? {
             Some(nxt) if nxt.eq(expected)? => nxt.unbind().pipe(PySome::new).into_py_any(py),
             other => {
                 self.peeked = other.map(Bound::unbind);
@@ -1023,35 +1011,30 @@ impl Peekable {
 
     fn next_if_map(&mut self, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = f.py();
-        self.iterator
-            .clone_ref(py)
-            .into_bound(py)
-            .next()
-            .transpose()?
-            .map_or_else(
-                || PyNull::get(py).into_py_any(py),
-                |item| {
-                    let call_result = f.call1((&item,))?;
-                    try_cast! {
-                        match call_result {
-                            CaseExact::PyoOk(some) => some
-                                .get()
-                                .value
-                                .clone_ref(py)
-                                .pipe(PySome::new)
-                                .into_py_any(py),
-                            CaseExact::PyoErr(err) => {
-                                self.peeked = err.get().error.clone_ref(py).pipe(Some);
-                                PyNull::get(py).into_py_any(py)
-                            }
-                            other => {
-                                let msg = format!("Expected a `pyochain.PyoResult`, got {other:?}");
-                                Err(PyTypeError::new_err(msg))
-                            }
+        self.__next__(py)?.map_or_else(
+            || PyNull::get(py).into_py_any(py),
+            |item| {
+                let call_result = f.call1((&item,))?;
+                try_cast! {
+                    match call_result {
+                        CaseExact::PyoOk(some) => some
+                            .get()
+                            .value
+                            .clone_ref(py)
+                            .pipe(PySome::new)
+                            .into_py_any(py),
+                        CaseExact::PyoErr(err) => {
+                            self.peeked = err.get().error.clone_ref(py).pipe(Some);
+                            PyNull::get(py).into_py_any(py)
+                        }
+                        other => {
+                            let msg = format!("Expected a `pyochain.PyoResult`, got {other:?}");
+                            Err(PyTypeError::new_err(msg))
                         }
                     }
-                },
-            )
+                }
+            },
+        )
     }
 }
 #[pyclass(module = "pyochain._iterators", generic)]
