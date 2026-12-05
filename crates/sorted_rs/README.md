@@ -359,7 +359,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `list_update.rs`: `IntoList::try_new` (`cast_exact`, blocking `read` on the other list, `try_iter`), `IntoList::extend_into` (`list.is_empty()`, `try_collect_with_size_hint_capacity` consumes the Python iterator), `Strategy::sorted` (`sort_vec(...)?` and `SortedVec::from_iter(...)?`).
 - `item.rs`: `KeyFunc::val_to_key` and `KeyFunc::val_to_item` (the key function can raise).
 - `sort/sorted.rs`: `SortedVec::from_iter` (`item?` on every item), `SortedVec::from_vec`.
-- `sort/strategy.rs`: `TryCmp::catch` (keeps the first comparison error, the result of the sort is then discarded).
+- `sort/strategy.rs`: `SortBy::sort` (the first comparison error stops the sort by panicking, and is caught back as a `PyErr`; the result of the sort is then discarded).
 - `sort/collectors.rs`: `LocIdxs::locate` and `List::next_sorted` (`rich_compare_bool` and `bisect` call `__lt__`, which can raise).
 - `set.rs`: `PySetDataRef::op_mut` (the Python set is mutated before the list is cleared and rebuilt).
 - `bisect.rs`: `resolve` (`func(...)?`, `__lt__`).

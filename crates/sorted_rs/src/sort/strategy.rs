@@ -1,4 +1,4 @@
-use std::cmp::Ordering;
+use std::{cmp::Ordering, panic::AssertUnwindSafe};
 
 use derive_more::From;
 use pyo3::{
@@ -110,9 +110,9 @@ impl SortBy {
         use Element as El;
         use Object as Ob;
         use SortBy as Sb;
-        match self {
+        AssertUnwindSafe(|| match self {
             Sb::Element(El::Object(Ob::Safe)) => {
-                items.try_sort_by(|a, b| a.as_key().cmp(b.as_key()))?;
+                items.try_sort_by(|a, b| a.as_key().cmp(b.as_key()));
             }
             Sb::Element(El::Builtin(Bl::Int)) => items.sort_by(|a, b| a.as_key().long(b.as_key())),
             Sb::Element(El::Builtin(Bl::Float)) => {
@@ -122,55 +122,47 @@ impl SortBy {
                 items.sort_by(|a, b| a.as_key().latin(b.as_key()));
             }
             Sb::Element(El::Object(Ob::Unsafe(func))) => {
-                items.try_sort_by(|a, b| a.as_key().unsafe_object(b.as_key(), func))?;
+                items.try_sort_by(|a, b| a.as_key().unsafe_object(b.as_key(), func));
             }
             Sb::Tuple(El::Builtin(Bl::Int)) => {
-                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::long))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::long));
             }
             Sb::Tuple(El::Builtin(Bl::Float)) => {
-                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::float))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::float));
             }
             Sb::Tuple(El::Builtin(Bl::String)) => {
-                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::latin))?;
+                items.try_sort_by(|a, b| a.as_key().tuple(b.as_key(), SortKey::latin));
             }
             Sb::Tuple(El::Object(Ob::Safe)) => {
-                items.try_sort_by(|a, b| a.as_key().try_tuple(b.as_key(), SortKey::cmp))?;
+                items.try_sort_by(|a, b| a.as_key().try_tuple(b.as_key(), SortKey::cmp));
             }
             Sb::Tuple(El::Object(Ob::Unsafe(func))) => {
                 items.try_sort_by(|a, b| {
                     a.as_key()
                         .try_tuple(b.as_key(), |a, b| a.unsafe_object(b, func))
-                })?;
+                });
             }
-        }
-        Ok(items)
+        })
+        .pipe(std::panic::catch_unwind)
+        .map(|()| items)
+        .map_err(|payload| {
+            payload
+                .downcast::<PyErr>()
+                .unwrap_or_else(|payload| std::panic::resume_unwind(payload))
+                .pipe(|err| *err)
+        })
     }
 }
 trait TrySortBy<T> {
-    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>) -> PyResult<()>;
+    /// Panics with the [`PyErr`] of the first comparison that raises.
+    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>);
 }
 impl<T> TrySortBy<T> for [T] {
     #[inline(always)]
-    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>) -> PyResult<()> {
-        let mut try_cmp = TryCmp::default();
-        self.sort_by(|a, b| {
-            if try_cmp.0.is_some() {
-                Ordering::Equal
-            } else {
-                cmp(a, b).unwrap_or_else(|e| {
-                    try_cmp.0 = Some(e);
-                    Ordering::Equal
-                })
-            }
-        });
-        try_cmp.0.map_or(Ok(()), Err)
+    fn try_sort_by(&mut self, cmp: impl Fn(&T, &T) -> PyResult<Ordering>) {
+        self.sort_by(|a, b| cmp(a, b).unwrap_or_else(|err| std::panic::panic_any(err)));
     }
 }
-
-/// First error raised by a comparison during the sort.\
-/// Once set, the remaining comparisons don't call Python anymore: the order is discarded anyway.
-#[derive(Default)]
-struct TryCmp(Option<PyErr>);
 /// First item of a non-empty exact tuple.
 #[inline(always)]
 fn try_get_first<'a, 'py>(item: &'a Bound<'py, PyAny>) -> Option<&'a Bound<'py, PyAny>> {
