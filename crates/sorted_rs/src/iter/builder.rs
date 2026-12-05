@@ -37,21 +37,20 @@ where
         I: PySortedIter<Inner = BoundedFwd>,
     {
         let (min, max) = self.bounds.transpose()?.unwrap_or_default();
-        InnerRef::from_owner(self.pyref, self.inner)
+        InnerRef::from_owner(self.pyref, self.inner)?
             .into_iterator(min.conv::<Cursor>().into_bounded(max.into()))
             .into_py(self.pyref.py())
     }
-    #[must_use]
-    pub fn islice(mut self, specs: RawRangeIdxs) -> Self {
+    pub fn islice(mut self, specs: RawRangeIdxs) -> PyResult<Self> {
         self.bounds = self
             .inner
-            .read()
+            .read()?
             .as_ref()
             .islice_bounds(specs.conv::<Bounds<_>>());
-        self
+        Ok(self)
     }
     pub fn irange<const BY_KEY: bool>(mut self, specs: RawIrangeSpecs) -> PyResult<Self> {
-        let guard = self.inner.read();
+        let guard = self.inner.read()?;
         let bounds = if BY_KEY {
             guard.as_ref().chunks.func().irange(specs)?
         } else {

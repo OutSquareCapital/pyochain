@@ -1,9 +1,8 @@
 use derive_more::Constructor;
-use parking_lot::RwLock;
 use std::cmp::Ordering;
 
 use crate::{
-    ChunksByVal,
+    ChunksByVal, ListGetter,
     chunks::{Chunks, ChunksByKey},
     get_item::Getter,
     list::List,
@@ -23,21 +22,19 @@ use pyo3_ext::{
 use pyochain_macros::try_cast_into;
 use tap::prelude::*;
 pub trait PySetDataRef:
-    PyFrozenClass + AsRef<RwLock<Set<Self::C>>> + From<Set<Self::C>> + Init
+    ListGetter<T = Set<<Self as ListGetter>::C>> + From<Set<<Self as ListGetter>::C>>
 {
-    type C: Chunks;
-
     #[inline(always)]
     fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
-        let slf = self.as_ref().read().get_set(py);
+        let slf = self.read()?.get_set(py);
         try_cast_into! {
             match value {
                 CaseExact::Self(sorted) if std::ptr::eq(sorted.get(), self) => {
                     op.on_identity().pipe(Either::Left).pipe(Ok)
                 }
                 CaseExact::Self(sorted) => slf
-                    .rich_compare_bool(sorted.get().as_ref().read().data.bind(py), op)
+                    .rich_compare_bool(sorted.get().read()?.data.bind(py), op)
                     .map(Either::Left),
                 Case::PySet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
@@ -47,11 +44,11 @@ pub trait PySetDataRef:
     #[inline]
     fn op<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<Bound<'py, Self>>
     where
-        for<'a> Args<'py>: From<IntoArgs<'a, 'py, Self, T>>,
+        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
     {
         let py = other.py();
-        let other_set = IntoArgs::new(self, other).conv::<Args<'py>>();
-        let slf = self.as_ref().read();
+        let other_set = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        let slf = self.read()?;
         op.call(slf.data.bind(py), other_set)
             .and_then(|x| slf.wrap(x))?
             .conv::<Self>()
@@ -60,11 +57,11 @@ pub trait PySetDataRef:
     #[inline]
     fn op_mut<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<()>
     where
-        for<'a> Args<'py>: From<IntoArgs<'a, 'py, Self, T>>,
+        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
     {
         let py = other.py();
-        let args = IntoArgs::new(self, other).conv::<Args<'_>>();
-        let mut slf = self.as_ref().write();
+        let args = IntoArgs::new(self, other).try_conv::<Args<'_>>()?;
+        let mut slf = self.write()?;
         let set = &slf.data.clone_ref(py).into_bound(py);
         op.call_mut(set, args)?;
         slf.list.clear();
@@ -76,8 +73,8 @@ pub trait PySetDataRef:
     #[inline]
     fn map_pred<'py>(&self, other: Bound<'py, PyAny>, op: SetPred) -> PyResult<Bound<'py, PyBool>> {
         let py = other.py();
-        let args = IntoArgs::new(self, other).conv::<Args<'py>>();
-        op.call(self.as_ref().read().data.bind(py), args)
+        let args = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        op.call(self.read()?.data.bind(py), args)
     }
 }
 impl Set<ChunksByVal> {
@@ -206,44 +203,46 @@ pub enum Args<'py> {
     /// Any other type of argument.
     Any(Bound<'py, PyAny>),
 }
-impl<'py, C> From<IntoArgs<'_, 'py, C, PyTuple>> for Args<'py>
+impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyTuple>> for Args<'py>
 where
     C: PySetDataRef,
 {
+    type Error = PyErr;
     #[inline(always)]
-    fn from(args: IntoArgs<'_, 'py, C, PyTuple>) -> Self {
+    fn try_from(args: IntoArgs<'_, 'py, C, PyTuple>) -> PyResult<Self> {
         let py = args.obj.py();
         let slice = args.obj.as_slice();
         match slice.len().cmp(&1) {
-            Ordering::Less => Self::None,
-            Ordering::Equal => IntoArgs::new(args.pyref, slice[0].clone()).into(),
-            Ordering::Greater => args.obj
+            Ordering::Less => Ok(Self::None),
+            Ordering::Equal => IntoArgs::new(args.pyref, slice[0].clone()).try_into(),
+            Ordering::Greater => args
+                .obj
                 .into_iter()
                 .map(|other| match other.cast_exact::<C>().map(Bound::get).ok() {
                     Some(other) if std::ptr::eq(other, args.pyref) => {
-                        args.pyref.as_ref().read().get_set(py).into_any()
+                        Ok(args.pyref.read()?.get_set(py).into_any())
                     }
-                    Some(other) => other.as_ref().read().get_set(py).into_any(),
-                    None => other,
+                    Some(other) => Ok(other.read()?.get_set(py).into_any()),
+                    None => Ok(other),
                 })
-                .collect_pytuple(py)
-                .expect("The chain tuple.iter().map().collect(tuple) should never fail, since the length isn't affected")
-                .pipe(Self::Tuple),
+                .try_collect_bound(py)
+                .map(Self::Tuple),
         }
     }
 }
 
-impl<'py, C> From<IntoArgs<'_, 'py, C, PyAny>> for Args<'py>
+impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyAny>> for Args<'py>
 where
     C: PySetDataRef,
 {
+    type Error = PyErr;
     #[inline(always)]
-    fn from(args: IntoArgs<'_, 'py, C, PyAny>) -> Self {
+    fn try_from(args: IntoArgs<'_, 'py, C, PyAny>) -> PyResult<Self> {
         let py = args.obj.py();
         match args.obj.cast_exact::<C>().map(Bound::get).ok() {
-            Some(other) if std::ptr::eq(other, args.pyref) => Self::Slf,
-            Some(other) => Self::Any(other.as_ref().read().get_set(py).into_any()),
-            None => Self::Any(args.obj),
+            Some(other) if std::ptr::eq(other, args.pyref) => Ok(Self::Slf),
+            Some(other) => Ok(Self::Any(other.read()?.get_set(py).into_any())),
+            None => Ok(Self::Any(args.obj)),
         }
     }
 }

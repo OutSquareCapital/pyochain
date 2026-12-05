@@ -10,7 +10,7 @@ use parking_lot::RwLock;
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ChunksByKey, ChunksByVal, ListGetter, PySetDataRef, SetOp, SetPred,
+    ChunksByKey, ChunksByVal, PySetDataRef, SetOp, SetPred,
     types::{self, IntoIndex},
 };
 use std_tools::prelude::ResultExt;
@@ -44,32 +44,26 @@ impl SortedKeySet {
             .pipe(Ok)
     }
 }
-impl PySetDataRef for SortedSet {
-    type C = ChunksByVal;
-}
-impl PySetDataRef for SortedKeySet {
-    type C = ChunksByKey;
-}
+impl PySetDataRef for SortedSet {}
+impl PySetDataRef for SortedKeySet {}
 #[py_abc(SortedSet, SortedKeySet)]
-pub(super) trait SortedSetMethods:
-    ListGetter<T = types::Set<<Self as ListGetter>::C>> + PySetDataRef<C = <Self as ListGetter>::C>
-{
+pub(super) trait SortedSetMethods: PySetDataRef {
     #[getter]
     #[inline(always)]
-    fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
-        self.read().get_set(py)
+    fn get_set<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PySet>> {
+        self.read()?.get_set(py).pipe(Ok)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.get_set(value.py()).contains(value)
+        self.get_set(value.py())?.contains(value)
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        self.read()
+        self.read()?
             .list
             .get_item_or_slice(index)
             .and_then_left(Bound::try_into_py)
     }
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
-        self.write().del_item_or_slice(index)
+        self.write()?.del_item_or_slice(index)
     }
     fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         self.comp(other, CompareOp::Eq)
@@ -88,9 +82,6 @@ pub(super) trait SortedSetMethods:
     }
     fn __ge__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         self.comp(other, CompareOp::Ge)
-    }
-    fn __len__(&self) -> usize {
-        self.read().len()
     }
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         self.copy(py)
@@ -129,13 +120,13 @@ pub(super) trait SortedSetMethods:
         self.symmetric_difference_update(other)
     }
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write().add(value)
+        self.write()?.add(value)
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write().discard(&value)
+        self.write()?.discard(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read().copy(py)?.conv::<Self>().into_bound(py)
+        self.read()?.copy(py)?.conv::<Self>().into_bound(py)
     }
     fn is_disjoint<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
         self.map_pred(other, SetPred::Disjoint)
@@ -146,15 +137,15 @@ pub(super) trait SortedSetMethods:
     fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
         self.map_pred(other, SetPred::Superset)
     }
-    fn clear(&self, py: Python<'_>) {
-        self.write().clear(py);
+    fn clear(&self, py: Python<'_>) -> PyResult<()> {
+        self.write().map(|mut x| x.clear(py))
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
-        self.read().count(value)
+        self.read()?.count(value)
     }
     #[pyo3(signature = (index = -1))]
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        self.write().pop(py, index)
+        self.write()?.pop(py, index)
     }
     #[pyo3(signature = (*iterables))]
     fn difference<'py>(&self, iterables: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
@@ -173,7 +164,7 @@ pub(super) trait SortedSetMethods:
         self.op_mut(iterables, SetOp::Intersection)
     }
     fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.write().remove(value)
+        self.write()?.remove(value)
     }
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         self.op(other, SetOp::SymmetricDifference)

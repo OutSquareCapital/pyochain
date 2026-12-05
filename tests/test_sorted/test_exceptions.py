@@ -1,10 +1,18 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
-import sortedcontainers as sc
 
 from pyochain import Range
 from pyochain.collections import SortedList
 
 from ._utils import LIST_CLASSES, SORTED_CLS, List
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import sortedcontainers as sc
 
 
 def test_init_err() -> None:
@@ -27,12 +35,45 @@ class _RaisingLt:
     def __init__(self, value: int) -> None:
         self.value: int = value
 
-    def __lt__(self, other: "_RaisingLt") -> bool:
+    def __lt__(self, other: _RaisingLt) -> bool:
         _RaisingLt.calls += 1
         if _RaisingLt.calls > _RaisingLt.limit:
             msg = "lt"
             raise ValueError(msg)
         return self.value < other.value
+
+
+class _MutatingLt:
+    """Appends to `target` from `__lt__`, once, if it was set."""
+
+    target: SortedList[_MutatingLt] | None = None
+
+    def __init__(self, value: int) -> None:
+        self.value: int = value
+
+    def __lt__(self, other: _MutatingLt) -> bool:
+        target, _MutatingLt.target = _MutatingLt.target, None
+        if target is not None:
+            target.append(_MutatingLt(self.value))
+        return self.value < other.value
+
+
+@pytest.mark.parametrize(
+    "op",
+    (
+        pytest.param(SortedList[_MutatingLt].append, id="append"),
+        pytest.param(SortedList[_MutatingLt].bisect_left, id="bisect_left"),
+        pytest.param(SortedList[_MutatingLt].index, id="index"),
+    ),
+)
+def test_mutation_during_op(
+    op: Callable[[SortedList[_MutatingLt], _MutatingLt], object],
+) -> None:
+    """Modifying the list from `__lt__` while an operation on it is running raises a `RuntimeError`."""
+    sl = Range(0, 100).iter().map(_MutatingLt).collect(SortedList)
+    _MutatingLt.target = sl
+    with pytest.raises(RuntimeError):
+        _ = op(sl, _MutatingLt(50))
 
 
 @pytest.mark.parametrize("cls", SORTED_CLS)

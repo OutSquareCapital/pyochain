@@ -1,6 +1,6 @@
 use crate::{chunks::Chunks, list::List, prelude::*};
 use derive_more::{AsMut, AsRef, Constructor, Deref, DerefMut};
-use pyo3::prelude::*;
+use pyo3::{exceptions::PyRuntimeError, prelude::*};
 use pyo3_ext::{prelude::*, types::PyFrozenClass};
 
 use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
@@ -30,11 +30,15 @@ pub trait ListGetter: PyFrozenClass + AsRef<RwLock<Self::T>> + Init {
     type C: Chunks;
     type T: AsRef<List<Self::C>> + AsMut<List<Self::C>> + PyRepr + Send + Sync;
     #[inline(always)]
-    fn read(&self) -> RwLockReadGuard<'_, Self::T> {
-        self.as_ref().try_read().unwrap()
+    fn read(&self) -> PyResult<RwLockReadGuard<'_, Self::T>> {
+        self.as_ref().try_read().ok_or_else(reeantrance_error)
     }
     #[inline(always)]
-    fn write(&self) -> RwLockWriteGuard<'_, Self::T> {
-        self.as_ref().try_write().unwrap()
+    fn write(&self) -> PyResult<RwLockWriteGuard<'_, Self::T>> {
+        self.as_ref().try_write().ok_or_else(reeantrance_error)
     }
+}
+
+fn reeantrance_error() -> PyErr {
+    PyRuntimeError::new_err("Reentrant call to a method that requires exclusive access")
 }

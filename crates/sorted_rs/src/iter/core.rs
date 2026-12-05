@@ -8,6 +8,7 @@ use crate::{
 };
 use derive_more::Constructor;
 use pyo3::prelude::*;
+use tap::Pipe;
 /// Wrapper type to hold pointers to the inner data of a sorted collection.
 /// Allow fast iteration without `RwLock` overhead.\
 /// This is (as of now) the only way to even COMPETE with sortedcontainers iterator.
@@ -24,15 +25,16 @@ impl InnerRef {
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
         Self::new(self.values, self.lengths, self.owner.clone_ref(py))
     }
-    pub fn from_owner<T: ListGetter>(value: &Bound<'_, T>, pyref: &T) -> Self {
+    pub fn from_owner<T: ListGetter>(value: &Bound<'_, T>, pyref: &T) -> PyResult<Self> {
         let owner = value.clone().into_any().unbind();
-        let guard = pyref.read();
+        let guard = pyref.read()?;
         let list = guard.as_ref();
         Self::new(
             ptr::from_ref(list.chunks.values()),
             ptr::from_ref(&list.lengths),
             owner,
         )
+        .pipe(Ok)
     }
     #[inline(always)]
     pub fn values(&self) -> &ChunksByVal {

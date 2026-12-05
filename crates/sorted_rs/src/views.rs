@@ -7,9 +7,8 @@ use crate::{
     types::{Dict, IndexOut, IntoIndex},
 };
 use derive_more::{Deref, From};
-use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
+use parking_lot::{RwLockReadGuard, RwLockWriteGuard};
 use pyo3::{PyTypeInfo, prelude::*};
-use pyo3_ext::types::PyFrozenClass;
 
 #[derive(From, Deref)]
 pub struct OnKeys<M>(Py<M>);
@@ -22,20 +21,20 @@ where
     Dict<Self::C>: PyRepr,
 {
     type C: Chunks;
-    type Mapping: PyFrozenClass + Deref<Target = RwLock<Dict<Self::C>>>;
+    type Mapping: ListGetter<C = Self::C, T = Dict<Self::C>>;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>>;
-    fn mapping(&self) -> RwLockReadGuard<'_, Dict<Self::C>> {
-        self.get().deref().read()
+    fn mapping(&self) -> PyResult<RwLockReadGuard<'_, Dict<Self::C>>> {
+        self.get().read()
     }
-    fn mapping_mut(&self) -> RwLockWriteGuard<'_, Dict<Self::C>> {
-        self.get().deref().write()
+    fn mapping_mut(&self) -> PyResult<RwLockWriteGuard<'_, Dict<Self::C>>> {
+        self.get().write()
     }
-    fn length(&self) -> usize {
-        self.mapping().list.len()
+    fn length(&self) -> PyResult<usize> {
+        self.mapping().map(|mapping| mapping.list.len())
     }
     fn repr_from<Wrapper: PyTypeInfo>(&self, py: Python<'_>) -> PyResult<String> {
         let name = Wrapper::type_object(py).name()?;
-        let values = self.mapping().repr::<Self::Mapping>(py)?;
+        let values = self.mapping()?.repr::<Self::Mapping>(py)?;
         Ok(format!("{name}({values})"))
     }
     fn del_item(&self, index: IntoIndex<'_>) -> PyResult<()> {
@@ -44,18 +43,18 @@ where
 }
 impl<M> ViewMethods for OnKeys<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
+    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
 {
     type C = M::C;
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        self.mapping().list.get_item_or_slice(index)
+        self.mapping()?.list.get_item_or_slice(index)
     }
 }
 
 impl<M> ViewMethods for OnValues<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
+    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
 {
     type C = M::C;
     type Mapping = M;
@@ -66,7 +65,7 @@ where
 
 impl<M> ViewMethods for OnItems<M>
 where
-    M: ListGetter + Deref<Target = RwLock<Dict<M::C>>>,
+    M: ListGetter<T = Dict<<M as ListGetter>::C>>,
 {
     type C = M::C;
     type Mapping = M;

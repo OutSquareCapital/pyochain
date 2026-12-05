@@ -1,12 +1,11 @@
 use derive_more::From;
 use itertools::Itertools;
-use parking_lot::RwLock;
 use pyo3::{prelude::*, types::PyIterator};
-use pyo3_ext::types::PyFrozenClass;
 use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
 use crate::{
+    ListGetter,
     chunks::Chunks,
     item::KeyFunc,
     list::List,
@@ -15,9 +14,8 @@ use crate::{
 };
 
 pub trait PyListsDataRef:
-    PyFrozenClass + AsRef<RwLock<List<Self::C>>> + From<List<Self::C>>
+    ListGetter<T = List<<Self as ListGetter>::C>> + From<List<<Self as ListGetter>::C>>
 {
-    type C: Chunks;
 }
 #[derive(From)]
 pub enum IntoList {
@@ -30,8 +28,7 @@ impl IntoList {
         let py = right.py();
         match right.cast_exact::<R>().ok().map(Bound::get) {
             Some(list) => list
-                .as_ref()
-                .read()
+                .read()?
                 .chunks
                 .values()
                 .iter_owned(py)

@@ -9,6 +9,7 @@ use crate::{
 };
 use derive_more::Constructor;
 use pyo3::{ffi, prelude::*};
+use tap::Pipe;
 pub type Fwd = Iter<true, Cursor>;
 pub type Rev = Iter<false, Cursor>;
 pub type BoundedFwd = Iter<true, BoundedCursor>;
@@ -20,16 +21,20 @@ pub struct Iter<const FWD: bool, T> {
     cursor: T,
 }
 
-impl<T: ListGetter> From<&Bound<'_, T>> for Fwd {
+impl<T: ListGetter> TryFrom<&Bound<'_, T>> for Fwd {
+    type Error = PyErr;
     #[inline]
-    fn from(owner: &Bound<'_, T>) -> Self {
-        InnerRef::from_owner(owner, owner.get()).into_iterator(Cursor::default())
+    fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {
+        InnerRef::from_owner(owner, owner.get())?
+            .into_iterator(Cursor::default())
+            .pipe(Ok)
     }
 }
-impl<T: ListGetter> From<&Bound<'_, T>> for Rev {
+impl<T: ListGetter> TryFrom<&Bound<'_, T>> for Rev {
+    type Error = PyErr;
     #[inline]
-    fn from(owner: &Bound<'_, T>) -> Self {
-        InnerRef::from_owner(owner, owner.get()).into()
+    fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {
+        InnerRef::from_owner(owner, owner.get()).map(Into::into)
     }
 }
 impl From<InnerRef> for Rev {
