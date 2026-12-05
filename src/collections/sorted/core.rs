@@ -91,7 +91,7 @@ pub(super) trait SortedCollectionsMethods: ListGetter {
         inclusive: (bool, bool),
     ) -> IterRes<'py> {
         iter::Builder::new(slf)
-            .irange::<false>((minimum, maximum, inclusive))?
+            .irange::<true>((minimum, maximum, inclusive))?
             .build()
     }
     #[pyo3(signature = (start = None, stop = None))]
@@ -120,7 +120,7 @@ where
         inclusive: (bool, bool),
     ) -> IterRes<'py> {
         iter::Builder::new(slf)
-            .irange::<true>((min_key, max_key, inclusive))?
+            .irange::<false>((min_key, max_key, inclusive))?
             .build()
     }
     fn bisect_key_left(&self, key: &Bound<'_, PyAny>) -> PyResult<usize> {
