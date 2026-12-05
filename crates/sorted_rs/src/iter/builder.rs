@@ -53,9 +53,9 @@ where
     pub fn irange<const BY_KEY: bool>(mut self, specs: RawIrangeSpecs) -> PyResult<Self> {
         let guard = self.inner.read();
         let bounds = if BY_KEY {
-            specs.conv::<IrangeBounds>()
-        } else {
             guard.as_ref().chunks.func().irange(specs)?
+        } else {
+            specs.conv::<IrangeBounds>()
         };
         self.bounds = guard.as_ref().irange_bounds(bounds);
         Ok(self)

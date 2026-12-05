@@ -1,6 +1,5 @@
 use derive_more::Deref;
 use pyo3::{exceptions::PyValueError, prelude::*};
-use tap::Pipe;
 #[derive(Clone, Copy, Debug, Deref)]
 pub(super) struct Load(usize);
 impl Default for Load {
@@ -12,8 +11,9 @@ impl<'py> TryFrom<&Bound<'py, PyAny>> for Load {
     type Error = PyErr;
     fn try_from(value: &Bound<'py, PyAny>) -> Result<Self, Self::Error> {
         value
-            .extract::<usize>()?
-            .pipe(|value| (Self::MIN..=Self::MAX).contains(&value).then_some(value))
+            .extract::<usize>()
+            .ok()
+            .filter(|value| (Self::MIN..=Self::MAX).contains(value))
             .ok_or_else(|| {
                 format!(
                     "Load must be at least {} and at most {}",

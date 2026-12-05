@@ -198,6 +198,7 @@ class SortedCollection[T](ABC):
 
         """
 
+@type_check_only
 class BaseSortedListSet[T](SortedCollection[T], ABC):
     def discard(self, value: T) -> None:
         """Remove `value` from the `SortedCollection` if it is a member.
@@ -272,6 +273,7 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
 
         """
 
+@type_check_only
 class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
     """Common interface for sorted collections whose values are sorted based on a key function."""
     def irange_key(

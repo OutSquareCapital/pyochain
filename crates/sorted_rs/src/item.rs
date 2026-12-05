@@ -168,7 +168,7 @@ impl<'a, 'py> SortKey<'a, 'py> {
 
 impl Item for Py<PyAny> {
     type Func = ();
-    const BY_KEY: bool = true;
+    const BY_KEY: bool = false;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
         let py = unsafe { Python::assume_attached() };
@@ -177,7 +177,7 @@ impl Item for Py<PyAny> {
 }
 impl Item for Pair<Py<PyAny>> {
     type Func = Py<PyAny>;
-    const BY_KEY: bool = false;
+    const BY_KEY: bool = true;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
         let py = unsafe { Python::assume_attached() };
