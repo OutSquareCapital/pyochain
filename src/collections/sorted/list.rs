@@ -96,8 +96,7 @@ pub(super) trait SortedListMethods: ListLocked {
         ListLocked::__setitem__(self, index, value)
     }
     fn __iadd__(&self, other: &Bound<'_, PyAny>) -> PyResult<()> {
-        ListLocked::__add__(self, other)?;
-        Ok(())
+        ListLocked::extend(self, other)
     }
     fn __mul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         ListLocked::__mul__(self, num)
