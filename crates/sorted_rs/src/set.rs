@@ -4,9 +4,9 @@ use std::cmp::Ordering;
 use crate::{
     ChunksByVal,
     chunks::{Chunks, ChunksByKey},
+    extend::IntoList,
     get_item::Getter,
     list::List,
-    list_update::IntoList,
     pyclasses::SetLocked,
     types::{IntoIndex, Set},
 };

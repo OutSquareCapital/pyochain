@@ -13,7 +13,7 @@ use crate::{
     ChunksByVal, List,
     chunks::Chunks,
     errors,
-    list_update::IntoList,
+    extend::IntoList,
     types::{Dict, Pair},
 };
 
