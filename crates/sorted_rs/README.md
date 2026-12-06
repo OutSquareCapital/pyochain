@@ -110,76 +110,30 @@ The set is mutated before the list is rebuilt: see [Known gaps](#known-gaps).
 
 Note: Wrote by Claude clanker, not rechecked toroughly.
 
-The sorted containers rely on the invariants below. Most are **not** encoded in the types: they are maintained by hand across `inner.rs`, `chunks.rs` and `sort/collectors.rs`.
+Only the invariants that are not checked in [`debug.rs`](src/debug.rs), by a `debug_assert!`, or by a `PyResult` are listed.
 
 Notation:
 
 - `values` holds the elements
 - `keys` holds the sort keys (for `List`, `keys` and `values` are the same storage)
 - `maxes` holds the last key of each chunk
-- `load` is the load factor
-
-### Structural
-
-#### 1. Lockstep
-
-- Invariant: `maxes.len() == keys.len() == values.len()`.
-- Used by: `Bisect::new`, `expand`, `Locate::into_loc`, `last_chunk_loc`, `islice_bounds`.
-- Checked in `debug.rs`: yes.
-
-#### 2. Non-empty chunks
-
-- Encoded by `Chunk` ([`chunks.rs`](src/chunks.rs)).
-
-#### 3. Max mirror
-
-- Invariant: `maxes[i] == keys[i].last()` for every `i`.
-- Maintained by hand in: `inner.rs` (`remove_in_chunk`, `drop_chunks`, `refresh_max`), `updates.rs` (`List::split`, `List::expand`), `push_in_chunk`, `push_chunk`, `Bisect::append` and `Batch::extend_into`.
-- Checked in `debug.rs`: yes.
-
-#### 4. Key/value lockstep (KeyList only)
-
-- Invariant: `keys[i].len() == values[i].len()` for every `i`.
-- Maintained by `ChunksByKey`, whose methods always apply the same operation to `keys` and `values`.
-- Checked in `debug.rs`: yes.
-
-#### 5. Length total
-
-- Invariant: `List::len() == Σ values[i].len()`.
-- Equal to the root of the `lengths` tree, so it is maintained by `List::grow` and `List::build_lengths`.
-- Checked in `debug.rs`: through the checks of 7.
-
-#### 6. Chunk size bounds
-
-- Invariant: `len <= max_size` (`2 * load`) for every chunk, and `len >= min_size` (`load / 2`) for every chunk except the last.
-- Enforced by: `List::expand`, called after every change to a chunk (insertions, `shrink`, `DelRange::apply_on`): it splits as many times as needed, or merges with a neighbor, splitting the merged chunk back if needed. `Batch` never needs it: `Chunks::drain_split` builds the chunks directly with the sizes the splits would give when a run would make its chunk too large, and otherwise the chunk stays within bounds, so only `List::grow` repairs `lengths`. `DelStepped` calls `List::reshape`, the same without repairing `lengths`. `Chunked` (used by `Big` and `Repeated`) builds chunks of exactly `load` items, except the last.
-- `load` is validated by `Load` ([`load.rs`](src/load.rs)).
-- Checked in `debug.rs`: yes.
-
-#### 7. Length tree (`lengths`)
-
-- Invariant: `offset == values.len().next_power_of_two() - 1` and `inner.len() == offset + values.len()` (so empty if and only if there is no chunk), each internal node equals the sum of its children, and the nodes without children are 0.
-- Always built, unlike `sortedcontainers`: reads (`index_of`, `pos_at`) take `&self`, so they only need the read lock.
-- Relied on by: `List::grow` (only when the chunk count doesn't change: the leaf still holds the old length), `loc_at`, `pos_at`.
-- When the number of chunks changes, `List::build_lengths` (`Lengths::build`) repairs it from the first changed chunk: once per merge or group of splits in `List::expand`, per `drop_chunks`, once after all the runs in `Batch::apply_on`, and once after all the chunks of `DelStepped::apply_on` (which uses `List::reshape` and `List::remove_chunks`, the variants that don't repair it). It rebuilds the whole tree when the depth changes, and builds it from the first leaf for `Chunked` and the first chunk of `List::append`.
-- Checked in `debug.rs`: yes.
 
 ### Locations
 
-#### 8. `Loc` validity
+#### 1. `Loc` validity
 
 - Invariant: `pos < maxes.len()` and `idx <= keys[pos].len()`.
 - `idx == len` is only valid as an end sentinel (`last_chunk_loc` in `inner.rs`, `islice_bounds` in `iter/builder.rs`) or as an insertion position (`List::next_sorted`), never as an element access.
 - `pos == maxes.len()` (with `idx == 0`) is only valid as the end sentinel of `Groups` in `repeat.rs` (`Loc::next` past the last item, `group_end` of the last group) and of `Chunks::advance` (`stop` of a contiguous `Slice::delete_from`), never as an element access.
 - `Chunks::advance` never returns `idx == len`: a location at the end of a chunk is `(pos + 1, 0)`. `DelRange` relies on it: the chunk of `stop` always keeps an item, and its max never changes.
 
-#### 9. Bisect results
+#### 2. Bisect results
 
 - Invariant: `Bisect::AtLoc(loc)` returns `loc.idx <= chunk.len()`, so `Vec::insert` at that index is in bounds.
 
 ### Preconditions
 
-#### 10. Bounds normalization
+#### 3. Bounds normalization
 
 - Invariant: `Bounds { start, stop }` satisfies `start < stop <= len` before reaching `Placement::new`, `SliceIdxs::into_fwd`, `set_pos_usize`, or `Search::index`.
 - Established by `try_normalize` for `index` and `islice`. For slices, by `From<PySliceIndices> for Bounds` together with the `start >= stop => NoOp` guard of `Slice::try_new`.
@@ -187,35 +141,33 @@ Notation:
 - `del_all` additionally relies on deleting the indices in decreasing order, so the remaining ones stay below the shrinking length.
 - `Bounds` has `pub` fields, so nothing prevents misuse.
 
-#### 11. Non-empty list for index operations
+#### 4. Non-empty list for index operations
 
 - Invariant: `index` operations call `try_normalize` first.
 - Relied on by: `Search::new`, called by `List::index` (`Bisect::Empty` is `unreachable!()` there).
 - `Search::count` in `search.rs` (values as keys) has the same `unreachable!()` on the right bound, but doesn't go through `try_normalize`: it relies on the `Bisect::AtLoc` of the left bound, which implies a non-empty list.
 
-#### 12. Monotonic order
+#### 5. Monotonic order
 
 - Invariant: `bisect_right(v) >= bisect_left(v)` and `min.pos <= max.pos` for every range.
 - Without it, the arithmetic in `count` and `get_slice` underflows.
 
-#### 13. Non-zero step
+#### 6. Non-zero step
 
 - Invariant: `Slice::try_new` never matches `Nb::Zero`. It is UB otherwise (`unreachable_unchecked`).
 - Relies on `slice.indices` rejecting a zero step.
 
 ### Sorted batches
 
-#### 14. Sorted input
+#### 7. Sorted input
 
 - Invariant: the items of a `SortedVec` are in non-decreasing order of their key, and `List::next_sorted` is only called on a non-empty list.
 - Established by: `SortedVec::from_iter` and `SortedVec::from_vec` (sort), and `IntoList::extend_into`, which only picks `Medium` and `Small` when the list isn't empty.
 - Relied on by: `List::next_sorted` (compares from the previous location, never goes back), `LocIdxs::locate`, `Stream::extend_into`.
 
-#### 15. Batch application
+#### 8. Batch application
 
 - Invariant: every location of a `Batch` is computed against the list before any insertion, then applied from the last chunk to the first, so a split never shifts a location that wasn't applied yet. A merge would: `Batch` only calls `List::grow`, which only repairs `lengths`, or `Chunks::drain_split`, which only replaces the chunk of the run.
-- `Chunk::insert_many` (`unsafe`: `ptr::copy`, `ptr::write`, `set_len`) requires one location per item, with sorted indices, each `<= len`. Not covered by Rust unit tests: only exercised through `Batch` by the Python tests.
-
 ### Known gaps
 
 - `pyclasses/collection.rs`: `read` / `write` raise a `RuntimeError` whenever the lock is already held for writing (for `read`) or held at all (for `write`), instead of waiting. This covers re-entrant calls from Python callbacks, but also contention between threads, which should wait instead.
@@ -225,7 +177,7 @@ Notation:
   - `reset`, `Dict::update` and `SetLocked::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Medium` locates every item before mutating anything, and `Big` sorts before `clear`: both are atomic.
 - `iter/core.rs` marks `InnerRef` as `Send` and `Sync`, and releases the read lock before iterating. Mutating the list while an iterator is alive is a data race in Rust terms; only the GIL currently prevents it.
-- The iterator cursor (`iter/cursor.rs`) packs `pos` in the 32 high bits of a `u64`. `idx` is bounded by `Load` (invariant 6), `pos` is not: the number of chunks depends on the total length. It overflows past `2^32` chunks, i.e. about 4 billion elements with `load = 1`, or about 2 trillion with the default load. Two fixes are possible, none applied yet:
+- The iterator cursor (`iter/cursor.rs`) packs `pos` in the 32 high bits of a `u64`. `idx` is bounded by `Load`, `pos` is not: the number of chunks depends on the total length. It overflows past `2^32` chunks, i.e. about 4 billion elements with `load = 1`, or about 2 trillion with the default load. Two fixes are possible, none applied yet:
   - a split of the bits that depends on `load`, at the cost of a variable shift on every `next`;
   - cursors specialized on a constant split, with one pyclass per split (generated with the existing macros). Same cost as today (constant shift), so no perf gain or loss. A strict guarantee for small loads needs about 61 bits for `pos`, so several splits.
 
@@ -330,7 +282,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `inner.rs` (chunk updates): `shrink` (`keys()[pos]`, `count() == len` before removing), `remove_in_chunk` (`end() == len`), `drop_chunks` (`span` removed from chunks and `maxes`).
 - `updates.rs`: `List::expand` (`pos.saturating_sub(1)` and `maxes.remove(pos + 1)` when merging, `pos += 1` after each split, `wrapping_add` of the two's complement difference on `lengths`), `List::split` (inserts at `pos + 1`).
 - `search.rs`: `Search::count` with values as keys (`len() - index_of`, `right.idx - left.idx`, sorted order).
-- `chunks.rs`: `Chunks::get_at`, `insert_in_chunk`, `remove_in_chunk`, `len_of_chunk`, `last_in_chunk`, `drain_from` and `drain_split` (`idxs[0]`, `len() - idxs.len()`); `Chunk::insert_many` (see invariant 15), `remove` and `split_off` (see invariant 2).
+- `chunks.rs`: `Chunks::get_at`, `insert_in_chunk`, `remove_in_chunk`, `len_of_chunk`, `last_in_chunk`, `drain_from` and `drain_split` (`idxs[0]`, `len() - idxs.len()`); `Chunk::insert_many` (see invariant 8), `remove` and `split_off` (non-empty `Chunk`).
 - `bisect.rs`: `Bisect::new` (`keys()[pos]`), `resolve` (`vec[mid]`).
 - `ops.rs`: `Expand::new` (`keys()[pos]`), `Locate::into_loc` (`keys()[pos].len() - 1`, `len + i`).
 - `bounds.rs`: `try_normalize` (`len().cast_signed()`).
@@ -341,7 +293,7 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
 - `slice.rs`: `fwd_extract` (`start_list[min.idx..max.idx]`), `get_slice` (range bounds).
 - `slice.rs` (range deletion): `Bounds::into_del_range` (`start.pos + 1`, `start.idx..start_len`, `0..stop.idx`), `DelRange::extend_into` (cuts before `drop_chunks`, `whole.start` after it, `left.pos + 1`), `Slice::delete_from` (`stop - start`, `len -= count`), `Chunks::advance` (`self.0[from.pos..]`, `rest - chunk.len()`).
 - `slice.rs` (reading with a step): `get_stepped` (`idxs.count` items, each one `step` after the previous: never past the last item), `ChunksByVal::retreat` (`self[..from.pos]`, `len - rest`, `rest - len`).
-- `chunks.rs` (range deletion): `Chunk::remove` with a range (see invariant 2), `join_next` (`remove(pos + 1)`).
+- `chunks.rs` (range deletion): `Chunk::remove` with a range (non-empty `Chunk`), `join_next` (`remove(pos + 1)`).
 - `iter/impls.rs`: `inner_next` (`+ 1`), `inner_next_back` (`at - 1`).
 - `iter/cursor.rs`: `load`, `new_pos`, `From<Loc> for u64` (packing).
 
@@ -378,4 +330,4 @@ Depends on the structure (lockstep, Loc validity, sorted order), not on a type t
   - `SortKey::key_cast`, `long`, `float`, `latin` (`cast_unchecked` and unchecked reads, only valid once `KeysCheck` proved the types of every key);
   - `unsafe_object` (calls `tp_richcompare` directly);
 - `sort/strategy.rs`: `KeysCheck::check_key` (`cast_unchecked`), `Object::from` (`(*ty).tp_richcompare`).
-- `chunks.rs`: `Chunk::insert_many` (`ptr::copy`, `ptr::write`, `set_len`), `Chunk::last` (`unwrap_unchecked`, relies on invariant 2).
+- `chunks.rs`: `Chunk::insert_many` (`ptr::copy`, `ptr::write`, `set_len`), `Chunk::last` (`unwrap_unchecked`, relies on the non-empty `Chunk`).
