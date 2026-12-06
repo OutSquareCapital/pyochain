@@ -4,8 +4,24 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 
-[features]
-build-docs = []
+[workspace]
+members = [
+  ".",
+  "./crates/pyo3_ext",
+  "./crates/pyochain_macros",
+  "./crates/sorted_rs",
+  "./crates/std_tools",
+]
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+inline_always = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+pedantic = { level = "warn", priority = -1 }
+redundant_field_names = "allow"  # Temporary clippy issue
+similar_names = "allow"
+wildcard_imports = "allow"
 
 [lib]
 crate-type = ["cdylib"]
@@ -27,27 +43,11 @@ sorted_rs = { path = "crates/sorted_rs" }
 std_tools = { path = "crates/std_tools" }
 tap = "1.0.1"
 
+[features]
+build-docs = []
+
 [lints]
 workspace = true
-
-[workspace]
-members = [
-  ".",
-  "./crates/pyo3_ext",
-  "./crates/pyochain_macros",
-  "./crates/sorted_rs",
-  "./crates/std_tools",
-]
-
-[workspace.lints.clippy]
-all = { level = "warn", priority = -1 }
-inline_always = "allow"
-missing_errors_doc = "allow"
-missing_panics_doc = "allow"
-pedantic = { level = "warn", priority = -1 }
-redundant_field_names = "allow"  # Temporary clippy issue
-similar_names = "allow"
-wildcard_imports = "allow"
 
 [profile.release]
 opt-level = 3
