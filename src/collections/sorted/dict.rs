@@ -78,10 +78,6 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         DictLocked::__contains__(self, value)
     }
-    #[getter]
-    fn get_dict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
-        DictLocked::get_dict(self, py)
-    }
     fn keys(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::KView>> {
         let py = slf.py();
         slf.unbind().conv::<Self::KView>().into_bound(py)

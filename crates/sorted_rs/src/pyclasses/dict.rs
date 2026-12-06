@@ -10,9 +10,6 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.read()?.contains(value)
     }
-    fn get_dict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
-        self.read()?.data.clone_ref(py).into_bound(py).pipe(Ok)
-    }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         self.read()?.copy(py)?.conv::<Self>().into_bound(py)
     }

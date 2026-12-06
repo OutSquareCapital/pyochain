@@ -7,7 +7,6 @@ from typing import Any, Self, final, overload, override, type_check_only
 
 from _typeshed import SupportsGetItem, SupportsKeysAndGetItem
 
-from pyochain import Dict
 from pyochain._types import SupportsHashableAndRichComparison
 from pyochain.abc import (
     PyoIterator,
@@ -141,9 +140,6 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
             SortedDict[OT, S | Any | None]: new sorted dict
 
         """
-
-    @property
-    def inner(self) -> Dict[K, V]: ...
     def copy(self) -> Self:
         """Return a shallow copy of the sorted dict.
 
@@ -411,9 +407,9 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
 
     """
 
-    def __init__(
-        self, iterable: Iterable[tuple[K, V]] | Mapping[K, V] = (), **kwargs: V
-    ) -> None: ...
+    def __new__(
+        cls, iterable: Iterable[tuple[K, V]] | Mapping[K, V] = (), **kwargs: V
+    ) -> Self: ...
     @override
     def __or__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
     @override
