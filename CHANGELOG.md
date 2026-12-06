@@ -90,6 +90,7 @@ See below for the benchmark results, with the number of `args` in the left colum
 - `SortedDict::{__or__, __ror__, from_keys}` kept duplicate keys in the sorted keys when a key was present more than once (e.g `SortedDict({1: 1}) | {1: 2}`), giving a wrong length and iteration.
 - `SortedDict::update` mutated the `dict` passed as first argument when keyword arguments were also given, on a non-empty `SortedDict`.
 - `Peekable::{next_if, next_if_eq, next_if_map}` ignored the value already peeked (by `peek` or a previous failed `next_if*`): they consumed the next one instead, and the peeked value was lost.
+- `Peekable::__bool__` swallowed the exceptions raised by the underlying iterator and returned `False`. They are now propagated.
 
 ### 🔄 Refactors
 
@@ -97,7 +98,6 @@ See below for the benchmark results, with the number of `args` in the left colum
 
 ### 📦 Build system
 
-- Added `panic="abort"` flag on release builds to reduce binary size and improve performance.
 - Improved caching of CI workflows for performance.
 
 ### 🛠️ Other improvements
