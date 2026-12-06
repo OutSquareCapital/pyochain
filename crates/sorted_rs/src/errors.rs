@@ -1,5 +1,5 @@
 use pyo3::{
-    exceptions::{PyIndexError, PyValueError},
+    exceptions::{PyIndexError, PyRuntimeError, PyValueError},
     prelude::*,
 };
 
@@ -17,4 +17,9 @@ pub fn not_in_list(value: &Bound<'_, PyAny>) -> PyErr {
 pub fn out_of_range() -> PyErr {
     let msg = "list index out of range";
     PyIndexError::new_err(msg)
+}
+#[inline]
+pub fn reentrant_call() -> PyErr {
+    let msg = "Reentrant call to a method that requires exclusive access. You tried to access a sorted container method while said container was already being written to.";
+    PyRuntimeError::new_err(msg)
 }
