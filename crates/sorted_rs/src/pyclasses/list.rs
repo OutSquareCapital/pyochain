@@ -51,21 +51,15 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     fn __radd__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         self.__add__(other)
     }
-    fn __rmul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        self.__mul__(py, num)
-    }
     fn __setitem__(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
         self.write()?.set_item(index, value)
     }
-
-    fn __iadd__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        self.extend(&other)
+    fn __mul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        let py = num.py();
+        self.read()?.mul(num)?.conv::<Self>().into_bound(py)
     }
-    fn __mul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        self.read()?.mul(py, num)?.conv::<Self>().into_bound(py)
-    }
-    fn __imul__(&self, py: Python<'_>, num: usize) -> PyResult<()> {
-        self.write()?.imul(py, num)
+    fn __imul__(&self, num: Bound<'_, PyAny>) -> PyResult<()> {
+        self.write()?.imul(num)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.read()?.contains(value)

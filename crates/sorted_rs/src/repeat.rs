@@ -5,7 +5,7 @@ use itertools::Itertools;
 use pyo3::{exceptions::PyMemoryError, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
 use std_tools::prelude::*;
-use tap::Pipe;
+use tap::prelude::*;
 #[derive(Constructor, Clone, Copy)]
 pub(crate) struct Repeated(usize);
 impl Repeated {
@@ -19,6 +19,18 @@ impl Repeated {
             .into_chunked()
             .try_extend_into::<C>(py, &mut new_inst)
             .map(|()| new_inst)
+    }
+}
+impl TryFrom<Bound<'_, PyAny>> for Repeated {
+    type Error = PyErr;
+    fn try_from(value: Bound<'_, PyAny>) -> Result<Self, Self::Error> {
+        value
+            .extract::<isize>()?
+            .try_conv::<usize>()
+            .ok()
+            .unwrap_or_default()
+            .pipe(Repeated)
+            .pipe(Ok)
     }
 }
 impl<C: Chunks> Iterator for Groups<'_, '_, C> {

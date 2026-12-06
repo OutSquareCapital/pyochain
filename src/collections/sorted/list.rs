@@ -89,21 +89,21 @@ pub(super) trait SortedListMethods: ListLocked {
     fn __radd__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         ListLocked::__radd__(self, other)
     }
-    fn __rmul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        ListLocked::__rmul__(self, py, num)
+    fn __rmul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        ListLocked::__mul__(self, num)
     }
     fn __setitem__(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
         ListLocked::__setitem__(self, index, value)
     }
-
-    fn __iadd__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        ListLocked::__iadd__(self, other)
+    fn __iadd__(&self, other: &Bound<'_, PyAny>) -> PyResult<()> {
+        ListLocked::__add__(self, other)?;
+        Ok(())
     }
-    fn __mul__<'py>(&self, py: Python<'py>, num: usize) -> PyResult<Bound<'py, Self>> {
-        ListLocked::__mul__(self, py, num)
+    fn __mul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        ListLocked::__mul__(self, num)
     }
-    fn __imul__(&self, py: Python<'_>, num: usize) -> PyResult<()> {
-        ListLocked::__imul__(self, py, num)
+    fn __imul__(&self, num: Bound<'_, PyAny>) -> PyResult<()> {
+        ListLocked::__imul__(self, num)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         ListLocked::__contains__(self, value)

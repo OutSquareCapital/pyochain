@@ -210,12 +210,14 @@ impl<C: Chunks> List<C> {
             .ok_or_else(errors::out_of_range)
             .map(|loc| self.shrink(py, loc))
     }
-    pub fn imul(&mut self, py: Python<'_>, num: usize) -> PyResult<()> {
-        *self = Repeated::new(num).extend_into(py, self)?;
+    pub fn imul(&mut self, num: Bound<'_, PyAny>) -> PyResult<()> {
+        let py = num.py();
+        *self = num.try_conv::<Repeated>()?.extend_into(py, self)?;
         Ok(())
     }
-    pub fn mul(&self, py: Python<'_>, num: usize) -> PyResult<Self> {
-        Repeated::new(num).extend_into(py, self)
+    pub fn mul(&self, num: Bound<'_, PyAny>) -> PyResult<Self> {
+        let py = num.py();
+        num.try_conv::<Repeated>()?.extend_into(py, self)
     }
     pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         let loc = Index::try_into_loc(self, index).ok_or_else(errors::out_of_range)?;
