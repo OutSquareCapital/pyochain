@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Self
 
 import pytest
 
@@ -74,6 +75,25 @@ def test_mutation_during_op(
     _MutatingLt.target = sl
     with pytest.raises(RuntimeError):
         _ = op(sl, _MutatingLt(50))
+
+
+def test_recursive_repr() -> None:
+    """The `repr` of an item can call `repr` on the list containing it (issue #119)."""
+
+    @dataclass(slots=True)
+    class Owned:
+        """Holds a reference to the list containing it, like the items of issue #119."""
+
+        value: int
+        owner: SortedList[Owned] | None = None
+
+        def __lt__(self, other: Self) -> bool:
+            return self.value < other.value
+
+    sl = SortedList[Owned]()
+    sl.append(Owned(1))
+    sl.append(Owned(2, sl))
+    assert "..." in repr(sl)
 
 
 @pytest.mark.parametrize("cls", SORTED_CLS)
