@@ -61,9 +61,9 @@ impl PyoKeysView {
     fn new(mapping: Bound<'_, PyAny>) -> PyClassInitializer<Self> {
         Self(mapping.unbind()).init()
     }
-
+    #[pyo3(name = "_from_iterable")]
     #[classmethod]
-    fn _from_iterable<'py>(
+    fn from_iterable<'py>(
         cls: &Bound<'py, PyType>,
         it: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, SetMut>> {
@@ -124,7 +124,8 @@ impl PyoItemsView {
     }
 
     #[classmethod]
-    fn _from_iterable<'py>(
+    #[pyo3(name = "_from_iterable")]
+    fn from_iterable<'py>(
         cls: &Bound<'py, PyType>,
         it: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, SetMut>> {

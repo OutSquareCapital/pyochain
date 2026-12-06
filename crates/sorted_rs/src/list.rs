@@ -95,8 +95,7 @@ impl<C: Chunks> List<C> {
     pub fn bisect_by_key<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         Bisect::try_new::<LEFT>(self, value)
             .transpose()?
-            .map(|x| x.by_key(self))
-            .unwrap_or_default()
+            .map_or_default(|x| x.by_key(self))
             .pipe(Ok)
     }
     #[inline(always)]

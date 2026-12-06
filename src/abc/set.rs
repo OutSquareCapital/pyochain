@@ -267,8 +267,9 @@ pub enum IntoSetComp<'py> {
 pub struct PyoSet;
 #[pymethods]
 impl PyoSet {
+    #[pyo3(name = "_from_iterable")]
     #[classmethod]
-    fn _from_iterable<'py>(
+    fn from_iterable<'py>(
         cls: &Bound<'py, PyType>,
         it: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
