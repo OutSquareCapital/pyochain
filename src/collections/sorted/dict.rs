@@ -107,10 +107,10 @@ pub(super) trait SortedDictMethods: DictLocked {
         DictLocked::__setitem__(self, key, value)
     }
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        DictLocked::__copy__(self, py)
+        DictLocked::copy(self, py)
     }
     fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        DictLocked::__ior__(self, other)
+        DictLocked::update(self, Some(other), None)
     }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         DictLocked::__or__(self, value)

@@ -168,35 +168,42 @@ impl<C: Chunks> List<C> {
         self.maxes.clear();
         self.build_lengths(0);
     }
-    pub fn concat(&self, py: Python<'_>, other: IntoList) -> PyResult<Self> {
-        other.concat_into(py, self)
+    #[inline]
+    pub fn cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
+        let py = other.py();
+        other
+            .map_left(|seq| {
+                let mut it = self
+                    .chunks
+                    .values()
+                    .iter()
+                    .map(|a| a.bind(py))
+                    .zip(seq.iter_py());
+                match (op, self.len() == seq.len()?) {
+                    (CompareOp::Eq, true) => it.try_all(|(a, b)| a.eq(b?)),
+                    (CompareOp::Eq, false) => Ok(false),
+                    (CompareOp::Ne, true) => it.try_any(|(a, b)| a.ne(b?)),
+                    (CompareOp::Ne, false) => Ok(true),
+                    (op, _) => it
+                        .try_find_map(|(a, b)| {
+                            let b = b?;
+                            if a.ne(&b)? {
+                                a.rich_compare_bool(&b, op).map(Some)
+                            } else {
+                                Ok(None)
+                            }
+                        })?
+                        .map_or_else(|| Ok(op.as_fn::<usize>()(&self.len(), &seq.len()?)), Ok),
+                }
+            })
+            .map_right(|_| PyNotImplemented::get(py).into_bound().pipe(Ok))
+            .factor_err()
     }
     pub fn extend(&mut self, py: Python<'_>, values: IntoList) -> PyResult<()> {
         values.extend_into(py, self)
     }
     pub fn get_item_or_slice<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_list(self)
-    }
-    pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
-        Getter::new(index).del_from_list(self)
-    }
-    pub fn eq<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Eq)
-    }
-    pub fn ne<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Ne)
-    }
-    pub fn lt<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Lt)
-    }
-    pub fn gt<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Gt)
-    }
-    pub fn le<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Le)
-    }
-    pub fn ge<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
-        self.inner_cmp(other, CompareOp::Ge)
     }
     pub fn reset(&mut self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = load.py();
@@ -273,36 +280,5 @@ impl<C: Chunks> List<C> {
             .clone_ref(py)
             .into_bound(py)
             .pipe(Some)
-    }
-    #[inline]
-    fn inner_cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
-        let py = other.py();
-        other
-            .map_left(|seq| {
-                let mut it = self
-                    .chunks
-                    .values()
-                    .iter()
-                    .map(|a| a.bind(py))
-                    .zip(seq.iter_py());
-                match (op, self.len() == seq.len()?) {
-                    (CompareOp::Eq, true) => it.try_all(|(a, b)| a.eq(b?)),
-                    (CompareOp::Eq, false) => Ok(false),
-                    (CompareOp::Ne, true) => it.try_any(|(a, b)| a.ne(b?)),
-                    (CompareOp::Ne, false) => Ok(true),
-                    (op, _) => it
-                        .try_find_map(|(a, b)| {
-                            let b = b?;
-                            if a.ne(&b)? {
-                                a.rich_compare_bool(&b, op).map(Some)
-                            } else {
-                                Ok(None)
-                            }
-                        })?
-                        .map_or_else(|| Ok(op.as_fn::<usize>()(&self.len(), &seq.len()?)), Ok),
-                }
-            })
-            .map_right(|_| PyNotImplemented::get(py).into_bound().pipe(Ok))
-            .factor_err()
     }
 }

@@ -25,12 +25,6 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     fn __setitem__(&self, key: Bound<'_, PyAny>, value: Bound<'_, PyAny>) -> PyResult<()> {
         self.write()?.set_item(key, value)
     }
-    fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.copy(py)
-    }
-    fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        self.update(Some(other), None)
-    }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         self.read()?
             .or(value)?

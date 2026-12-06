@@ -1,6 +1,6 @@
 use crate::{abc, collections::sorted::core::ObjOrVec};
 use parking_lot::RwLock;
-use pyo3::prelude::*;
+use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
@@ -53,41 +53,34 @@ pub(super) trait SortedListMethods: ListLocked {
         ListLocked::__add__(self, other)
     }
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        ListLocked::__copy__(self, py)
+        ListLocked::copy(self, py)
     }
-    fn __eq__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__eq__(self, other)
+    fn __eq__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Eq)
     }
-
-    fn __ne__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__ne__(self, other)
+    fn __ne__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Ne)
     }
-
-    fn __lt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__lt__(self, other)
+    fn __lt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Lt)
     }
-
-    fn __gt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__gt__(self, other)
+    fn __gt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Gt)
     }
-
-    fn __le__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__le__(self, other)
+    fn __le__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Le)
     }
-
-    fn __ge__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<bool, 'py> {
-        ListLocked::__ge__(self, other)
+    fn __ge__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+        ListLocked::cmp(self, other, CompareOp::Ge)
     }
-
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
         ListLocked::__delitem__(self, index)
     }
-
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
         ListLocked::__getitem__(self, index).and_then_left(Bound::try_into_py)
     }
     fn __radd__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        ListLocked::__radd__(self, other)
+        ListLocked::__add__(self, other)
     }
     fn __rmul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         ListLocked::__mul__(self, num)
@@ -125,8 +118,9 @@ pub(super) trait SortedListMethods: ListLocked {
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
         ListLocked::extend(self, iterable)
     }
+    #[allow(unused_variables)]
     fn insert(&self, index: Bound<'_, PyAny>, value: Bound<'_, PyAny>) -> PyResult<()> {
-        ListLocked::insert(self, index, value)
+        ListLocked::append(self, value)
     }
     #[pyo3(signature = (index = -1))]
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
