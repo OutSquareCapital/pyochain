@@ -1,42 +1,67 @@
 use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
+use tap::prelude::*;
+
+use crate::{bounds::Loc, chunks::Chunks, list::List};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.
-type BisectRes = PyResult<usize>;
+pub type BisectRes = Option<PyResult<Bisect>>;
 
-/// Trait for bisect functions, adapted from the Python standard library's bisect module.
-pub trait Bisect {
-    fn bisect<const LEFT: bool>(&self, item: &Bound<'_, PyAny>) -> BisectRes;
-    fn bisect_left(&self, item: &Bound<'_, PyAny>) -> BisectRes;
-    fn bisect_right(&self, item: &Bound<'_, PyAny>) -> BisectRes;
+pub enum Bisect {
+    /// hold the last position of the maxes list.
+    MaxesLen(usize),
+    AtLoc(Loc),
 }
-impl Bisect for [Py<PyAny>] {
+impl Bisect {
     #[inline(always)]
-    fn bisect<const LEFT: bool>(&self, item: &Bound<'_, PyAny>) -> BisectRes {
-        if LEFT {
-            resolve(self, item, |item, mid| {
-                mid.rich_compare_bool(item, CompareOp::Lt).map(Not::not)
-            })
+    pub fn try_new<const LEFT: bool>(
+        list: &List<impl Chunks>,
+        value: &Bound<'_, PyAny>,
+    ) -> BisectRes {
+        (!list.is_empty()).then(|| Self::new::<LEFT>(list, value))
+    }
+    #[inline(always)]
+    pub fn right(list: &List<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Self::new::<false>(list, value)
+    }
+    #[inline(always)]
+    fn new<const LEFT: bool>(list: &List<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        let pos = bisect::<LEFT>(&list.maxes, value)?;
+        if pos == list.maxes.len() {
+            Ok(Self::MaxesLen(pos - 1))
         } else {
-            resolve(self, item, |item, mid| {
-                item.rich_compare_bool(mid, CompareOp::Lt)
-            })
+            list.chunks.keys()[pos]
+                .pipe_deref(|v| bisect::<LEFT>(v, value))
+                .map(|idx| Loc::new(pos, idx))
+                .map(Self::AtLoc)
         }
     }
-    #[inline(always)]
-    fn bisect_left(&self, item: &Bound<'_, PyAny>) -> BisectRes {
-        self.bisect::<true>(item)
+    pub fn by_key(self, list: &List<impl Chunks>) -> usize {
+        match self {
+            Self::MaxesLen(_) => list.len(),
+            Self::AtLoc(loc) => list.lengths.index_of(loc),
+        }
     }
-    #[inline(always)]
-    fn bisect_right(&self, item: &Bound<'_, PyAny>) -> BisectRes {
-        self.bisect::<false>(item)
+}
+
+/// bisect function, adapted from the Python standard library's bisect module.
+#[inline(always)]
+pub fn bisect<const LEFT: bool>(list: &[Py<PyAny>], item: &Bound<'_, PyAny>) -> PyResult<usize> {
+    if LEFT {
+        resolve(list, item, |item, mid| {
+            mid.rich_compare_bool(item, CompareOp::Lt).map(Not::not)
+        })
+    } else {
+        resolve(list, item, |item, mid| {
+            item.rich_compare_bool(mid, CompareOp::Lt)
+        })
     }
 }
 
 #[inline(always)]
-fn resolve<F>(vec: &[Py<PyAny>], item: &Bound<'_, PyAny>, mut func: F) -> BisectRes
+fn resolve<F>(vec: &[Py<PyAny>], item: &Bound<'_, PyAny>, mut func: F) -> PyResult<usize>
 where
     F: FnMut(&Bound<'_, PyAny>, &Bound<'_, PyAny>) -> PyResult<bool>,
 {

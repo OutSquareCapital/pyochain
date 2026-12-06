@@ -1,62 +1,140 @@
 use crate::{
-    Bounds, ListGetter,
-    bounds::Loc,
+    chunks::Chunks,
     iter::{
-        core::{InnerIter, InnerIterBounded, InnerRef},
-        cursor::Cursor,
-        traits::{Item, SortedNext},
+        core::InnerRef,
+        cursor::{BoundedCursor, Cursor, CursorMethods},
+        traits::{Item, IterMethods},
     },
+    pyclasses::CollectionLocked,
 };
-use derive_more::Deref;
-use pyo3::prelude::*;
+use derive_more::Constructor;
+use pyo3::{ffi, prelude::*};
+use tap::Pipe;
+pub type Fwd = Iter<true, Cursor>;
+pub type Rev = Iter<false, Cursor>;
+pub type BoundedFwd = Iter<true, BoundedCursor>;
+pub type BoundedRev = Iter<false, BoundedCursor>;
 
-use tap::prelude::*;
-type IntoBounded<'a, 'py, T> = (&'a Bound<'py, T>, Bounds);
-#[derive(Debug, Deref)]
-pub struct Iter<const FWD: bool>(InnerIter);
+#[derive(Debug, Constructor)]
+pub struct Iter<const FWD: bool, T> {
+    pyref: InnerRef,
+    cursor: T,
+}
 
-#[derive(Debug, Deref)]
-pub struct IterBounded<const FWD: bool>(InnerIterBounded);
-
-impl<T: ListGetter> From<&Bound<'_, T>> for Iter<true> {
+impl<T: CollectionLocked> TryFrom<&Bound<'_, T>> for Fwd {
+    type Error = PyErr;
     #[inline]
-    fn from(owner: &Bound<'_, T>) -> Self {
-        Self(InnerIter::new(owner.into(), Cursor::default()))
+    fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {
+        InnerRef::from_owner(owner, owner.get())?
+            .into_iterator(Cursor::default())
+            .pipe(Ok)
     }
 }
-
-impl<T: ListGetter> From<&Bound<'_, T>> for Iter<false> {
+impl<T: CollectionLocked> TryFrom<&Bound<'_, T>> for Rev {
+    type Error = PyErr;
     #[inline]
-    fn from(owner: &Bound<'_, T>) -> Self {
-        let pyref = owner.conv::<InnerRef>();
-        let cursor = pyref.values.len().pipe(Loc::with_pos).into();
-        Self(InnerIter::new(pyref, cursor))
+    fn try_from(owner: &Bound<'_, T>) -> PyResult<Self> {
+        InnerRef::from_owner(owner, owner.get()).map(Into::into)
     }
 }
-
-impl<T: ListGetter> From<IntoBounded<'_, '_, T>> for IterBounded<true> {
-    fn from((owner, bounds): IntoBounded<'_, '_, T>) -> Self {
-        let inner = InnerIter::new(owner.into(), bounds.min.into());
-        Self(InnerIterBounded::new(inner, bounds.max.into()))
-    }
-}
-
-impl<T: ListGetter> From<IntoBounded<'_, '_, T>> for IterBounded<false> {
+impl From<InnerRef> for Rev {
     #[inline]
-    fn from((owner, bounds): IntoBounded<'_, '_, T>) -> Self {
-        let inner = InnerIter::new(owner.into(), bounds.max.into());
-        Self(InnerIterBounded::new(inner, bounds.min.into()))
+    fn from(pyref: InnerRef) -> Self {
+        let cursor = pyref.values().len_to_loc().into();
+        pyref.into_iterator(cursor)
     }
 }
-unsafe impl<const FWD: bool> SortedNext for Iter<FWD> {
+
+impl<const FWD: bool, T: CursorMethods> Iter<FWD, T> {
+    #[inline(always)]
+    pub fn len(&self) -> usize {
+        self.pyref.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.pyref.is_empty()
+    }
+    #[inline(always)]
+    fn inner_next(&self) -> Option<(u64, &Py<PyAny>)> {
+        let values = self.pyref.values();
+        let (at, pos, idx) = self.cursor.load();
+        values
+            .get(pos)?
+            .get(idx)
+            .map(|obj| (at + 1, obj))
+            .or_else(|| {
+                let p = pos + 1;
+                values
+                    .get(p)?
+                    .first()
+                    .map(|obj| (Cursor::new_pos(p) + 1, obj))
+            })
+    }
+    #[inline(always)]
+    fn inner_next_back(&self) -> Option<(u64, &Py<PyAny>)> {
+        let values = self.pyref.values();
+        let (at, pos, idx) = self.cursor.load();
+        values
+            .get(pos)
+            .and_then(|v| v.get(idx.checked_sub(1)?))
+            .map(|obj| (at - 1, obj))
+            .or_else(|| {
+                let p = pos.checked_sub(1)?;
+                let v = values.get(p)?;
+                Some((Cursor::new_pos(p) | (v.len() - 1) as u64, v.last()))
+            })
+    }
+    fn yield_ptr(&self, item: &Py<PyAny>, at: u64) -> *mut ffi::PyObject {
+        self.cursor.store(at);
+        let ptr = item.as_ptr();
+        unsafe { ffi::Py_INCREF(ptr) };
+        ptr
+    }
+}
+
+unsafe impl IterMethods for Fwd {
+    type Reversed = Iter<false, Cursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        unsafe { self.0.next::<FWD>() }
+        self.inner_next().map(|(at, item)| self.yield_ptr(item, at))
+    }
+    fn rev(&self, py: Python<'_>) -> Self::Reversed {
+        self.pyref.clone_ref(py).into()
     }
 }
-unsafe impl<const FWD: bool> SortedNext for IterBounded<FWD> {
+
+unsafe impl IterMethods for Rev {
+    type Reversed = Iter<true, Cursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        unsafe { self.0.next::<FWD>() }
+        self.inner_next_back()
+            .map(|(at, item)| self.yield_ptr(item, at))
+    }
+    fn rev(&self, py: Python<'_>) -> Self::Reversed {
+        self.pyref.clone_ref(py).into_iterator(Cursor::default())
+    }
+}
+
+unsafe impl IterMethods for BoundedFwd {
+    type Reversed = Iter<false, BoundedCursor>;
+    #[inline(always)]
+    unsafe fn next(&self) -> Item {
+        self.inner_next()
+            .filter(|&(at, _)| at <= self.cursor.limit)
+            .map(|(at, item)| self.yield_ptr(item, at))
+    }
+    fn rev(&self, py: Python<'_>) -> Self::Reversed {
+        self.pyref.clone_ref(py).into_iterator(self.cursor.swap())
+    }
+}
+unsafe impl IterMethods for BoundedRev {
+    type Reversed = Iter<true, BoundedCursor>;
+    #[inline(always)]
+    unsafe fn next(&self) -> Item {
+        self.inner_next_back()
+            .filter(|&(at, _)| at >= self.cursor.limit)
+            .map(|(at, item)| self.yield_ptr(item, at))
+    }
+    fn rev(&self, py: Python<'_>) -> Self::Reversed {
+        self.pyref.clone_ref(py).into_iterator(self.cursor.swap())
     }
 }

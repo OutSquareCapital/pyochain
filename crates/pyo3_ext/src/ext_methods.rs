@@ -1,4 +1,5 @@
 //! Traits extending the functionality of various pre-existing Pyo3 types
+
 use pyo3::{
     BoundObject, IntoPyObjectExt, PyTypeCheck, PyTypeInfo,
     basic::CompareOp,

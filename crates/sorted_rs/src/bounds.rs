@@ -1,229 +1,125 @@
-use derive_more::{Constructor, From};
-use pyo3::{prelude::*, types::slice::PySliceIndices};
-use tap::prelude::*;
+use std::range::Range;
 
-use crate::{bisect::Bisect, errors, inner::InnerData, traits::ListsMethods};
+use derive_more::{Constructor, Deref, From};
+use pyo3::prelude::*;
+use tap::{Pipe, TryConv};
+
+use crate::{chunks::Chunks, list::List};
 
 pub type RawIrangeSpecs<'py> = (
-    Python<'py>,
     Option<Bound<'py, PyAny>>,
     Option<Bound<'py, PyAny>>,
     (bool, bool),
 );
 
-pub type RawRangeIdxs = (Option<isize>, Option<isize>);
-#[derive(Debug, Clone)]
-enum RangeBound<'py> {
-    None,
-    Inclusive(Bound<'py, PyAny>),
-    Exclusive(Bound<'py, PyAny>),
-}
-impl<'py> RangeBound<'py> {
-    #[inline]
-    fn new(value: Option<Bound<'py, PyAny>>, inclusive: bool) -> Self {
-        match (value, inclusive) {
-            (None, _) => Self::None,
-            (Some(v), true) => Self::Inclusive(v),
-            (Some(v), false) => Self::Exclusive(v),
-        }
-    }
-    #[inline]
-    fn with_key<'a>(self, key: &'a Bound<'py, PyAny>) -> PyResult<Self> {
-        match self {
-            Self::None => Ok(Self::None),
-            Self::Inclusive(value) => key.call1((value,)).map(Self::Inclusive),
-            Self::Exclusive(value) => key.call1((value,)).map(Self::Exclusive),
-        }
-    }
-}
-#[derive(Constructor)]
-pub(super) struct IrangeSpecs<'py> {
-    pub py: Python<'py>,
-    min: RangeBound<'py>,
-    max: RangeBound<'py>,
-}
-impl<'py> From<RawIrangeSpecs<'py>> for IrangeSpecs<'py> {
-    fn from((py, min, max, (incl_min, incl_max)): RawIrangeSpecs<'py>) -> Self {
-        Self {
-            py,
-            min: RangeBound::new(min, incl_min),
-            max: RangeBound::new(max, incl_max),
-        }
-    }
-}
-impl IrangeSpecs<'_> {
-    pub fn with_keys(values: impl Into<Self>, key: &Py<PyAny>) -> PyResult<Self> {
-        let mut slf = values.into();
-        let func = key.bind(slf.py);
-        slf.min = slf.min.with_key(func)?;
-        slf.max = slf.max.with_key(func)?;
-        Ok(slf)
-    }
-    pub fn into_bounds<T: ListsMethods>(self, data: &T) -> Option<PyResult<Bounds>> {
-        if data.maxes.is_empty() {
-            None
-        } else {
-            let min = match self.min {
-                RangeBound::None => Ok(Loc::default()),
-                RangeBound::Inclusive(m) => min_bound::<_, true>(data, &m)?,
-                RangeBound::Exclusive(m) => min_bound::<_, false>(data, &m)?,
-            };
-            let max = match self.max {
-                RangeBound::None => Ok(Loc::new_inclusive_max(data)),
-                RangeBound::Inclusive(m) => max_bound::<_, false>(data, &m),
-                RangeBound::Exclusive(m) => max_bound::<_, true>(data, &m),
-            };
-            match (min, max) {
-                (_, Err(e)) | (Err(e), _) => Some(Err(e)),
-                (Ok(min), Ok(max))
-                    if min.pos > max.pos || (min.pos == max.pos && min.idx >= max.idx) =>
-                {
-                    None
-                }
-                (Ok(min), Ok(max)) => Some(Ok(Bounds::new(min, max))),
-            }
-        }
-    }
-}
-fn min_bound<T, const LEFT: bool>(data: &T, value: &Bound<'_, PyAny>) -> Option<PyResult<Loc>>
-where
-    T: ListsMethods,
-{
-    match data.maxes.bisect::<LEFT>(value) {
-        Ok(pos) if pos == data.maxes.len() => None,
-        Err(e) => Some(Err(e)),
-        Ok(pos) => data.keys()[pos]
-            .bisect::<LEFT>(value)
-            .map(|idx| Loc::new(pos, idx))
-            .pipe(Some),
-    }
-}
-fn max_bound<T, const LEFT: bool>(data: &T, value: &Bound<'_, PyAny>) -> PyResult<Loc>
-where
-    T: ListsMethods,
-{
-    let mut pos = data.maxes.bisect::<LEFT>(value)?;
-    let idx = if pos == data.maxes.len() {
-        pos -= 1;
-        data.keys()[pos].len()
-    } else {
-        data.keys()[pos].bisect::<LEFT>(value)?
-    };
-    Ok(Loc::new(pos, idx))
-}
 #[derive(PartialEq, Eq, Default, Clone, Copy, Constructor, Debug, From)]
-pub(super) struct RangeIdxs<T> {
+pub struct Bounds<T> {
     pub start: T,
     pub stop: T,
 }
-impl From<PySliceIndices> for RangeIdxs<usize> {
-    fn from(i: PySliceIndices) -> Self {
-        if i.step > 0 {
-            (i.start.cast_unsigned(), i.stop.cast_unsigned())
-        } else {
-            ((i.stop + 1).cast_unsigned(), (i.start + 1).cast_unsigned())
-        }
-        .into()
-    }
-}
-impl IntoIterator for RangeIdxs<usize> {
-    type Item = usize;
-    type IntoIter = std::ops::Range<usize>;
-    fn into_iter(self) -> Self::IntoIter {
-        self.start..self.stop
-    }
-}
-impl RangeIdxs<Option<isize>> {
+impl Bounds<Option<isize>> {
     #[must_use]
-    pub fn into_index(self, length: usize) -> Option<RangeIdxs<usize>> {
-        let length = length.cast_signed();
-        if length == 0 {
+    pub fn try_normalize<C: Chunks>(self, list: &List<C>) -> Option<Range<usize>> {
+        if list.is_empty() {
             None
         } else {
-            let mut start = self.start.unwrap_or(0);
-            let mut stop = self.stop.unwrap_or(length);
-            if start < 0 {
-                start += length;
-            }
-            start = start.max(0);
-            if stop < 0 {
-                stop += length;
-            }
-            stop = stop.min(length);
-            if stop <= start {
+            let length = list.len().cast_signed();
+            let start = match self.start {
+                None => 0,
+                Some(s) if s.is_negative() => (s + length).max(0).cast_unsigned(),
+                Some(s) => s.cast_unsigned(),
+            };
+            let stop = match self.stop {
+                None => length,
+                Some(s) if s.is_negative() => s + length,
+                Some(s) => s.min(length),
+            };
+            if start.cast_signed() >= stop {
                 None
             } else {
-                Some(RangeIdxs::new(start.cast_unsigned(), stop.cast_unsigned()))
-            }
-        }
-    }
-    pub(super) fn into_bounds(self, data: &mut InnerData) -> PyResult<Bounds> {
-        let length = data.len;
-        if length == 0 {
-            Ok(Bounds::default())
-        } else {
-            let normalize_bound = |mut val: isize| {
-                if val < 0 {
-                    val += length.cast_signed();
-                    val.max(0).cast_unsigned()
-                } else {
-                    val.cast_unsigned().min(length)
-                }
-            };
-            let start = self.start.map_or(0, normalize_bound);
-            let stop = self.stop.map_or(length, normalize_bound);
-            if start >= stop {
-                Ok(Bounds::default())
-            } else {
-                let min = data.set_pos_usize(start)?;
-                let max = if stop == length {
-                    let max_pos = data.values.len() - 1;
-                    let max_idx = data.values.last().unwrap().len();
-                    Loc::new(max_pos, max_idx)
-                } else {
-                    data.set_pos_usize(stop)?
-                };
-                Ok(Bounds::new(min, max))
+                Some((start..stop.cast_unsigned()).into())
             }
         }
     }
 }
-#[derive(PartialEq, Eq, Default, Clone, Copy, Constructor, Debug)]
-pub struct Loc {
+#[derive(Constructor, Deref, PartialEq, Eq, Default, Clone, Copy, Debug, PartialOrd, Ord)]
+pub struct At<T = usize> {
     pub pos: usize,
-    pub idx: usize,
+    #[deref]
+    pub idx: T,
 }
-impl Loc {
-    #[must_use]
-    pub const fn with_idx(idx: usize) -> Self {
-        Self::new(0, idx)
+pub type Loc = At<usize>;
+pub type AtRange = At<Range<usize>>;
+impl From<Index> for Loc {
+    fn from(index: Index) -> Self {
+        Self::new(0, index.0)
     }
-    #[must_use]
-    pub const fn with_pos(pos: usize) -> Self {
-        Self::new(pos, 0)
+}
+#[derive(From, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Deref)]
+pub(super) struct Index(usize);
+impl Index {
+    #[inline]
+    pub fn try_into_loc<C: Chunks>(list: &List<C>, index: isize) -> Option<Loc> {
+        (!list.is_empty())
+            .then_some(index)?
+            .try_conv::<usize>()
+            .ok()
+            .pipe(|i| match i {
+                Some(i) if i >= list.len() => None,
+                Some(i) => Some(Self(i).into_loc(list)),
+                // Negative index in the last chunk
+                None if -list.chunks.last_chunk_len().cast_signed() <= index => {
+                    let idx = (list.chunks.last_chunk_len().cast_signed() + index).cast_unsigned();
+                    Some(Loc::new(list.chunks.len() - 1, idx))
+                }
+                // Negative index in the middle chunks, we need the lengths to find the position
+                None => list
+                    .len()
+                    .checked_add_signed(index)
+                    .map(Index)
+                    .map(|index| index.into_loc(list)),
+            })
     }
     #[inline]
-    fn new_inclusive_max<T: ListsMethods>(data: &T) -> Self {
-        let pos = data.maxes.len() - 1;
-        let idx = data.keys()[pos].len();
-        Self::new(pos, idx)
-    }
-    pub fn try_from_index<T>(list: &T, value: &Bound<'_, PyAny>) -> PyResult<Loc>
-    where
-        T: ListsMethods,
-    {
-        let pos = list.maxes.bisect_left(value)?;
-        if pos == list.maxes.len() {
-            Err(errors::not_in_list(value))
+    pub(super) fn into_loc(self, list: &List<impl Chunks>) -> Loc {
+        debug_assert!(self.0 < list.len());
+        if self.0 < list.chunks.first_chunk_len() {
+            self.into()
         } else {
-            let idx = list.keys()[pos].bisect_left(value)?;
-            Ok(Self::new(pos, idx))
+            list.lengths.pos_at(*self)
         }
     }
 }
-
-#[derive(Debug, PartialEq, Eq, Default, Constructor, Clone, Copy)]
-pub struct Bounds {
-    pub(super) min: Loc,
-    pub(super) max: Loc,
+pub trait LocIdx: Copy {
+    fn remove_in<T>(self, vec: &mut Vec<T>);
+    fn count(self) -> usize;
+    fn end(self) -> usize;
+}
+impl LocIdx for usize {
+    #[inline(always)]
+    fn remove_in<T>(self, vec: &mut Vec<T>) {
+        vec.remove(self);
+    }
+    #[inline(always)]
+    fn count(self) -> usize {
+        1
+    }
+    #[inline(always)]
+    fn end(self) -> usize {
+        self + 1
+    }
+}
+impl LocIdx for Range<usize> {
+    #[inline(always)]
+    fn remove_in<T>(self, vec: &mut Vec<T>) {
+        vec.drain(self);
+    }
+    #[inline(always)]
+    fn count(self) -> usize {
+        self.end - self.start
+    }
+    #[inline(always)]
+    fn end(self) -> usize {
+        self.end
+    }
 }

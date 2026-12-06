@@ -1,9 +1,10 @@
 pub mod args;
 mod conversions;
-mod either;
 mod ext_methods;
 mod iter;
+mod numbers;
 pub mod prelude;
 mod pyany;
 pub mod pylibs;
+pub mod pystring;
 pub mod types;

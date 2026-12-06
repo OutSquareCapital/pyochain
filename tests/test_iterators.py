@@ -1,6 +1,27 @@
+from collections.abc import Callable
+
 import pytest
 
-from pyochain import Iter
+from pyochain import Iter, Ok, Option, Peekable, Range, Seq, Some
+
+type NextIf = Callable[[Peekable[int]], Option[int]]
+
+
+@pytest.mark.parametrize(
+    "next_if",
+    Iter[tuple[NextIf, str]](
+        (lambda it: it.next_if(lambda x: x == 0), "next_if"),
+        (lambda it: it.next_if_eq(0), "next_if_eq"),
+        (lambda it: it.next_if_map(Ok[int, int]), "next_if_map"),
+    )
+    .map_star(lambda f, name: pytest.param(f, id=name))
+    .collect(Seq),
+)
+def test_next_if_after_peek(next_if: NextIf) -> None:
+    it = Range(2).iter().peekable()
+    assert it.peek() == Some(0)
+    assert next_if(it) == Some(0)
+    assert it.next() == Some(1)
 
 
 @pytest.mark.parametrize("length", (-1, 0, 1))

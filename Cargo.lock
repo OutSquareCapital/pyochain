@@ -348,7 +348,6 @@ dependencies = [
 name = "pyo3_ext"
 version = "0.1.0"
 dependencies = [
- "derive-new",
  "derive_more",
  "either",
  "pyo3",
@@ -381,6 +380,8 @@ dependencies = [
 name = "pyochain_macros"
 version = "0.1.0"
 dependencies = [
+ "derive_more",
+ "itertools",
  "proc-macro2",
  "quote",
  "syn 3.0.9",

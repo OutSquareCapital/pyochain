@@ -1,0 +1,109 @@
+use either::Either;
+use pyo3::{
+    basic::CompareOp,
+    prelude::*,
+    types::{PyBool, PyNotImplemented, PySet},
+};
+use pyo3_ext::{
+    prelude::*,
+    types::{FromCmp, PyCmpOut},
+};
+use pyochain_macros::try_cast_into;
+use tap::prelude::*;
+
+use crate::{
+    IntoList, SetOp, SetPred,
+    pyclasses::CollectionLocked,
+    set::{Args, IntoArgs},
+    types::{IndexOut, IntoIndex, Set},
+};
+
+pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
+    #[inline(always)]
+    fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
+        let py = value.py();
+        let slf = self.read()?.get_set(py);
+        try_cast_into! {
+            match value {
+                CaseExact::Self(sorted) if std::ptr::eq(sorted.get(), self) => {
+                    op.on_identity().pipe(Either::Left).pipe(Ok)
+                }
+                CaseExact::Self(sorted) => slf
+                    .rich_compare_bool(sorted.get().read()?.data.bind(py), op)
+                    .map(Either::Left),
+                Case::PySet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
+    }
+    #[inline]
+    fn op<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<Bound<'py, Self>>
+    where
+        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
+    {
+        let py = other.py();
+        let other_set = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        let slf = self.read()?;
+        op.call(slf.data.bind(py), other_set)
+            .and_then(|x| slf.wrap(x))?
+            .conv::<Self>()
+            .into_bound(py)
+    }
+    #[inline]
+    fn op_mut<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<()>
+    where
+        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
+    {
+        let py = other.py();
+        let args = IntoArgs::new(self, other).try_conv::<Args<'_>>()?;
+        let mut slf = self.write()?;
+        let set = &slf.data.clone_ref(py).into_bound(py);
+        op.call_mut(set, args)?;
+        slf.list.clear();
+        set.iter_py()
+            .unbind()
+            .conv::<IntoList>()
+            .extend_into(py, &mut slf.list)
+    }
+    #[inline]
+    fn map_pred<'py>(&self, other: Bound<'py, PyAny>, op: SetPred) -> PyResult<Bound<'py, PyBool>> {
+        let py = other.py();
+        let args = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        op.call(self.read()?.data.bind(py), args)
+    }
+    #[inline(always)]
+    fn get_set<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PySet>> {
+        self.read()?.get_set(py).pipe(Ok)
+    }
+    fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
+        self.get_set(value.py())?.contains(value)
+    }
+    fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
+        self.read()?.list.get_item_or_slice(index)
+    }
+    fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
+        self.write()?.del_item_or_slice(index)
+    }
+    fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
+        self.write()?.add(value)
+    }
+    fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
+        self.write()?.discard(&value)
+    }
+    fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
+        self.read()?.copy(py)?.conv::<Self>().into_bound(py)
+    }
+    fn clear(&self, py: Python<'_>) -> PyResult<()> {
+        self.write().map(|mut x| x.clear(py))
+    }
+    fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
+        self.read()?.count(value)
+    }
+    fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
+        self.write()?.pop(py, index)
+    }
+    fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
+        self.write()?.remove(value)
+    }
+}
+impl<T: CollectionLocked<T = Set<<T as CollectionLocked>::C>>> SetLocked for T {}

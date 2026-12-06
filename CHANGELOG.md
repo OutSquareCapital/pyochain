@@ -41,6 +41,7 @@ Because, frankly, why would you create a `SortedKeyList` with an identity functi
 - `SortedKeySet` and `SortedKeyDict` don't expose anymore their `key` attribute, as this is an implementation detail.
 - `{SortedKeyList, SortedList}::{add, update}` methods have been replaced by `append` and `extend`, respectively. Unlike the original `sortedcontainers` library, who raise runtime errors if those two are called. Allow to be more compliant with the `MutableSequence` protocol.
 - `{SortedKeyList, SortedList}::insert` does not raise runtime errors anymore, and simply forward to `append`. Index is ignored. Allow to be more compliant with the `MutableSequence` protocol.
+- `SortedCollection::{irange, islice}` _reverse_ argument have been replaced by a method `rev` on the returned `Iterator`.
 
 ### 🚀 Performance improvements
 
@@ -84,6 +85,12 @@ See below for the benchmark results, with the number of `args` in the left colum
 - **typing**: `Iter::__new__` missed overloads, which caused false positives with type checkers, for example, when providing a single `Iterable` argument. This is now fixed.
 - **typing**: `PyoIterator::{for_each_star, map_star, fold_star}`had various typing issues due to the handling of `*args` and `**kwargs`. As explained in breaking changes section, this is now fixed.
 - **panic**: `PyoIterator::{map_windows, map_windows_star}` panicked when provided with a window size of 0. This is now fixed, and a `ValueError` is raised instead. The `OverFlowError` on `length < 0` is also correctly documented now.
+- **panic**: Objects who's rich comparison method could create exceptions don't panic anymore for sorted collections, and raise an Exception instead.
+- **panic**: Accessing a sorted collection from a Python callback (`__lt__`, `__eq__`, `__hash__`, key function...) of an operation in progress on the same collection panicked, or blocked forever for dict views, set operations and lists concatenation. A `RuntimeError` is now raised instead. Read-only methods (`bisect_*`, `index`, `count`, `__getitem__`, `peekitem`, `islice` and dict views) no longer conflict with each other, so reading the collection from the callbacks of these methods now works.
+- `SortedDict::{__or__, __ror__, from_keys}` kept duplicate keys in the sorted keys when a key was present more than once (e.g `SortedDict({1: 1}) | {1: 2}`), giving a wrong length and iteration.
+- `SortedDict::update` mutated the `dict` passed as first argument when keyword arguments were also given, on a non-empty `SortedDict`.
+- `Peekable::{next_if, next_if_eq, next_if_map}` ignored the value already peeked (by `peek` or a previous failed `next_if*`): they consumed the next one instead, and the peeked value was lost.
+- `Peekable::__bool__` swallowed the exceptions raised by the underlying iterator and returned `False`. They are now propagated.
 
 ### 🔄 Refactors
 
@@ -91,7 +98,6 @@ See below for the benchmark results, with the number of `args` in the left colum
 
 ### 📦 Build system
 
-- Added `panic="abort"` flag on release builds to reduce binary size and improve performance.
 - Improved caching of CI workflows for performance.
 
 ### 🛠️ Other improvements

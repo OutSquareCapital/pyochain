@@ -56,6 +56,15 @@ SEQ_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SEQS)
 COLLECTION_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SEQS + _DICTS)
 
 
+def update(
+    benchmark: BenchFixture, cls: type[List], size: int, values: PyoIterable[int]
+) -> None:
+    if cls is SortedList:
+        run_pedantic(benchmark, SortedList, size, lambda lst: lst.extend(values))
+    else:
+        run_pedantic(benchmark, cls, size, lambda lst: lst.update(values))
+
+
 def run_pedantic[C: SortedCollection](
     bench: BenchFixture,
     cls: type[C],
@@ -84,16 +93,16 @@ def run_pedantic[C: SortedCollection](
     bench.pedantic(target, setup=setup, rounds=rounds, warmup_rounds=warmup_rounds)
 
 
-def _calls_nb(size: int) -> int:
-    return min(size // 4, 1_000)
-
-
 def into_sorted[C: SortedCollection](values: PyoIterable[int], cls: type[C]) -> C:
     if is_dict(cls):
         # pyrefly: ignore [bad-return]
         return cls(values.iter().map(_item_to_pair))  # pyright: ignore[reportReturnType]
     else:
         return cls(values)  # pyright: ignore[reportReturnType]
+
+
+def _calls_nb(size: int) -> int:
+    return min(size // 4, 1_000)
 
 
 def is_dict(cls: type[SortedCollection]) -> TypeIs[type[Dict]]:

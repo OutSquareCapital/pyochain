@@ -5,9 +5,7 @@ from collections.abc import Callable, Iterable, Iterator
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
-from sortedcontainers import SortedDict as SortedDictPy
-from sortedcontainers import SortedList as PySortedList
-from sortedcontainers import SortedSet as SortedSetPy
+import sortedcontainers as sc
 
 from pyochain.collections import SortedDict, SortedList, SortedSet
 
@@ -15,10 +13,12 @@ if TYPE_CHECKING:
     from _pytest.mark import MarkDecorator
     from _pytest.mark.structures import ParameterSet
 
+    from pyochain.abc import DoubleEndedIterator
+
 type IntoIter[T] = Callable[[T], Iterator[object]]
-type List = list[int] | SortedList[int] | PySortedList[int]
-type AnySet = set[int] | SortedSet[int] | SortedSetPy[int]
-type Dict = dict[int, object] | SortedDict[int, object] | SortedDictPy[int, object]
+type List = list[int] | SortedList[int] | sc.SortedList[int]
+type AnySet = set[int] | SortedSet[int] | sc.SortedSet[int]
+type Dict = dict[int, object] | SortedDict[int, object] | sc.SortedDict[int, object]
 type IterStop = type[StopIteration | IndexError]
 
 
@@ -53,26 +53,58 @@ def list_slice(
     return itertools.islice(it, *bounds)
 
 
+def _irange(
+    obj: SortedList[int],
+    minimum: int | None = None,
+    maximum: int | None = None,
+    inclusive: tuple[bool, bool] = (True, True),
+    *,
+    reverse: bool = False,
+) -> DoubleEndedIterator[int]:
+    return _may_rev(obj.irange(minimum, maximum, inclusive), reverse)
+
+
+def _islice(
+    obj: SortedList[int],
+    start: int | None = None,
+    stop: int | None = None,
+    *,
+    reverse: bool = False,
+) -> DoubleEndedIterator[int]:
+    return _may_rev(obj.islice(start, stop), reverse)
+
+
+def _may_rev(it: DoubleEndedIterator[int], reverse: bool) -> DoubleEndedIterator[int]:
+    if reverse:
+        return it.rev()
+    else:
+        return it
+
+
 INTO_ITER_PARAMS = pytest.mark.parametrize("into_iter", (iter, reversed))
 UPDATE_PARAMS = bool_param("update")
 REVERSE_PARAM = bool_param("reverse")
 BOUNDED_PARAMS = pytest.mark.parametrize(
     ("cls", "f"),
     ((
-        method_param(PySortedList, PySortedList[int].irange),
-        method_param(PySortedList, PySortedList[int].islice),
-        method_param(SortedList, SortedList[int].irange),
-        method_param(SortedList, SortedList[int].islice),
+        method_param(sc.SortedList, sc.SortedList[int].irange),
+        method_param(sc.SortedList, sc.SortedList[int].islice),
+        method_param(SortedList, _irange),
+        method_param(SortedList, _islice),
         pytest.param(list, list_slice),
     )),
 )
-
-LIST_CLASSES = pytest.mark.parametrize(
+SORTED_CLS = (
+    pytest.param(sc.SortedList, id="sortedcontainers"),
+    pytest.param(SortedList, id="pyochain"),
+)
+LIST_CLASSES = pytest.mark.parametrize("cls", (*SORTED_CLS, pytest.param(list)))
+DICT_CLASSES = pytest.mark.parametrize(
     "cls",
     (
-        pytest.param(PySortedList, id="sortedcontainers"),
-        pytest.param(list),
-        pytest.param(SortedList, id="pyochain"),
+        pytest.param(dict),
+        pytest.param(SortedDict, id="pyochain"),
+        pytest.param(sc.SortedDict, id="sortedcontainers"),
     ),
 )
 
