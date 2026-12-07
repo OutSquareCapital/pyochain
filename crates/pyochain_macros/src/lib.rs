@@ -14,25 +14,30 @@ use syn::{DeriveInput, ExprMatch, ItemTrait, parse_macro_input};
 ///## Example
 ///
 ///```rust
-///#[derive(BoundFromAny)]
-///enum Container<'py> {
-///    #[cast]
-///    List(Bound<'py, PyList>),
-///    #[cast_exact]
-///    Tuple(Bound<'py, PyTuple>),
-///}
-/// fn process(obj: Bound<'_, PyAny>) -> PyResult<()> {
-///    match obj.extract::<Container>()? {
-///        Container::List(list) => {
-///            println!("got a list");
-///        }
-///        Container::Tuple(tuple) => {
-///            println!("got a tuple");
-///        }
-///    }
+/// use pyo3::{exceptions::PyTypeError,types::{PyDict, PyList, PyTuple},prelude::*};
+/// use pyochain_macros::BoundFromAny;
 ///
-///    Ok(())
-///}
+/// #[derive(BoundFromAny)]
+/// enum Container<'py> {
+///     #[cast]
+///     List(Bound<'py, PyList>),
+///     #[cast_exact]
+///     Tuple(Bound<'py, PyTuple>),
+/// }
+///
+/// fn kind(obj: &Bound<'_, PyAny>) -> PyResult<&'static str> {
+///     match obj.extract::<Container>()? {
+///         Container::List(_) => Ok("list"),
+///         Container::Tuple(_) => Ok("tuple"),
+///     }
+/// }
+///
+/// Python::attach(|py| {
+///     assert_eq!(kind(PyList::empty(py).as_any()).unwrap(), "list");
+///     assert_eq!(kind(PyTuple::empty(py).as_any()).unwrap(), "tuple");
+///     let err = kind(PyDict::new(py).as_any()).unwrap_err();
+///     assert!(err.is_instance_of::<PyTypeError>(py));
+/// });
 ///```
 #[proc_macro_derive(BoundFromAny, attributes(cast, cast_exact, extract))]
 pub fn derive_bound_from_any(input: TokenStream) -> TokenStream {
@@ -48,18 +53,34 @@ pub fn derive_bound_from_any(input: TokenStream) -> TokenStream {
 /// The attribute arguments are the concrete `#[pyclass]` types which implement the trait.\
 /// Use `#[skip]` on Rust-only helper methods.\
 /// `PyO3` method attributes such as `#[new]` and `#[pyo3(signature = (...))]` are forwarded.\
-/// A generated Rust method is named `py_<trait method>` while its Python name remains the original trait method name.
+/// A generated Rust method is named `py_<trait method>` while its Python name remains the original trait method name.\
+/// If every method of the trait has a default body, `impl Trait for Type {}` is generated for each type.
 /// ## Example
 /// ```rust
-/// #[py_abc(HeapMin, HeapMax)]
-/// trait HeapType: PyWrapper<PyList> {
-///   #[new]
-/// fn new(data: Bound<'_, PyList>) -> PyResult<PyClassInitializer<Self>>;
-/// #[skip]
-/// fn foo<'py>(data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>>;
-/// #[pyo3(signature = (item))]
-/// fn bar<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
+/// use pyo3::{PyTypeInfo, prelude::*};
+/// use pyochain_macros::py_abc;
+///
+/// #[pyclass(frozen)]
+/// struct Cat;
+///
+/// #[pyclass(frozen)]
+/// struct Dog;
+///
+/// #[py_abc(Cat, Dog)]
+/// trait Animal: PyTypeInfo {
+///     fn eat(&self, py: Python<'_>) -> String {
+///         let name = Self::type_object(py).name().unwrap();
+///         format!("a {} eats", name)
+///     }
 /// }
+///
+/// Python::attach(|py| {
+///     let cat = Bound::new(py, Cat).unwrap();
+///     let dog = Bound::new(py, Dog).unwrap();
+///     let eat_py = cat.call_method0("eat").unwrap().extract::<String>().unwrap();
+///     assert_eq!(eat_py, Cat.eat(py));
+///     assert_eq!(Dog.eat(py), "a Dog eats");
+/// });
 /// ```
 ///
 #[proc_macro_attribute]
@@ -83,18 +104,26 @@ pub fn py_abc(attr: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// ## Example
 /// ```rust
-/// use pyo3::prelude::*;
-/// use pyo3::types::{PyDict, PyList, PyTuple};
-/// use pyo3_ext::try_cast;
-/// use pyo3::exceptions::PyTypeError;
+/// use pyo3::{types::{PyDict, PyList, PyTuple},exceptions::PyTypeError, prelude::*};
+/// use pyochain_macros::try_cast;
 ///
-/// fn foo(value: Bound<'_, PyAny>) -> PyResult<isize> {
-///   try_cast! {match value {
-///     Case::PyList(_) | CaseExact::PyTuple(_) => { Ok(0) }
-///     Case::PyDict(x) => Ok(x.len()),
-///     _ => Err(PyTypeError::new_err("Invalid type")),
-///    }}
-///  }
+/// fn foo(value: Bound<'_, PyAny>) -> PyResult<usize> {
+///     try_cast! {match value {
+///         Case::PyList(_) | CaseExact::PyTuple(_) => Ok(0),
+///         Case::PyDict(x) => Ok(x.len()),
+///         _ => Err(PyTypeError::new_err("Invalid type")),
+///     }}
+/// }
+///
+/// Python::attach(|py| {
+///     assert_eq!(foo(PyList::empty(py).into_any()).unwrap(), 0);
+///     assert_eq!(foo(PyTuple::empty(py).into_any()).unwrap(), 0);
+///     let dict = PyDict::new(py);
+///     dict.set_item("a", 1).unwrap();
+///     assert_eq!(foo(dict.into_any()).unwrap(), 1);
+///     let err = foo(py.None().into_bound(py)).unwrap_err();
+///     assert!(err.is_instance_of::<PyTypeError>(py));
+/// });
 /// ```
 #[proc_macro]
 pub fn try_cast(input: TokenStream) -> TokenStream {

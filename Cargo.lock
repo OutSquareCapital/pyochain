@@ -383,6 +383,7 @@ dependencies = [
  "derive_more",
  "itertools",
  "proc-macro2",
+ "pyo3",
  "quote",
  "syn 3.0.9",
  "tap",

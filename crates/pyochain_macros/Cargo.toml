@@ -14,5 +14,8 @@ quote = "1.0.47"
 syn = { version = "3.0.1", features = ["full", "visit-mut"] }
 tap = "1.0.1"
 
+[dev-dependencies]
+pyo3 = { version = ">=0.29", features = ["auto-initialize", "multiple-pymethods"] }
+
 [lints]
 workspace = true

@@ -172,12 +172,7 @@ fn get_quote(
     Ok(quote)
 }
 /// Clean-up `mut` and `ref` from wrapper callers.\
-/// The generated wrapper only forwards its arguments to the trait method:
-///
-///     fn py_loc(..., mut pos: usize) {
-///         <Self as Trait>::loc(..., pos)
-///     }
-///
+/// The generated wrapper only forwards its arguments to the trait method, e.g `py_loc(mut pos: usize)` calls `<Self as Trait>::loc(pos)`.\
 /// Since the wrapper never mutates its parameters,\
 /// keeping `mut` (or `ref`) from the original trait signature triggers `unused_mut` warnings after macro expansion.\
 /// Strip these qualifiers from the generated signature only.
@@ -335,5 +330,27 @@ impl VisitMut for QualifySelfAssocType<'_> {
             }),
             path: qualified_path,
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::drop_mut_and_ref_from_pattern;
+    use quote::ToTokens;
+    use syn::{ItemFn, parse_quote};
+
+    #[test]
+    fn mut_and_ref_are_dropped_from_arguments_patterns() {
+        let mut item: ItemFn = parse_quote!(
+            fn py_loc(&self, mut pos: usize, ref other: u8) {}
+        );
+        let expected: ItemFn = parse_quote!(
+            fn py_loc(&self, pos: usize, other: u8) {}
+        );
+        drop_mut_and_ref_from_pattern(&mut item.sig.inputs);
+        assert_eq!(
+            item.sig.inputs.to_token_stream().to_string(),
+            expected.sig.inputs.to_token_stream().to_string()
+        );
     }
 }
