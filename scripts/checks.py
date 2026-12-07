@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from pathlib import Path
@@ -21,6 +23,13 @@ REPO = "pyochain"
 CACHE: Final[Path] = Path(".cache", f"{REPO}-check")
 CONSOLE: Final[Console] = Console()
 STUBS_PATH: Final[Path] = Path(REPO)
+ENV: Final[dict[str, str]] = os.environ | {
+    "PATH": os.pathsep.join((os.environ["PATH"], sys.base_prefix))
+}
+"""Subprocesses environment.
+
+The directory of the base python is appended to `PATH`, because Rust tests link the python shared library (e.g `python313.dll`), which venvs managed by `uv` don't expose.
+"""
 
 
 def run(*, fix: bool, slow: bool) -> int:
@@ -75,7 +84,7 @@ def _run_tool(args: tuple[int, PyoSequence[str]]) -> Option[Result[None, str]]:
     index, command = args
     msg = command.iter().join(" ")
     CONSOLE.rule(Text(msg, style="bold green"), style="bold yellow")
-    match subprocess.run(command, check=False).returncode:
+    match subprocess.run(command, check=False, env=ENV).returncode:
         case 0:
             return Null()
         case _:
@@ -98,6 +107,7 @@ def _fast_commands() -> Vec[_CommandBuilder]:
         _Tools.PYDOCLINT.do(REPO),
         _Tools.TOMBI.do("format").check_args("--check"),
         _Tools.TOMBI.do("lint"),
+        _Tools.TEST.do("--workspace"),
     )
 
 
@@ -142,10 +152,11 @@ class _Tools(StrEnum):
     BASEDPYRIGHT = auto()
     FMT = auto()
     CLIPPY = auto()
+    TEST = auto()
 
     def do(self, *args: str) -> _CommandBuilder:
         match self:
-            case self.FMT | self.CLIPPY:
+            case self.FMT | self.CLIPPY | self.TEST:
                 return _CommandBuilder(Vec("cargo", self, *args))
             case py_tool:
                 return _CommandBuilder(Vec("uv", "run", py_tool, *args))
