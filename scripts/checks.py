@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Final, Self
 from rich.console import Console
 from rich.text import Text
 
-from pyochain import Err, Null, Ok, Option, Result, Some, Vec
+from pyochain import Err, Iter, Null, Ok, Option, Result, Some, Vec
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -23,12 +23,25 @@ REPO = "pyochain"
 CACHE: Final[Path] = Path(".cache", f"{REPO}-check")
 CONSOLE: Final[Console] = Console()
 STUBS_PATH: Final[Path] = Path(REPO)
-ENV: Final[dict[str, str]] = os.environ | {
-    "PATH": os.pathsep.join((os.environ["PATH"], sys.base_prefix))
-}
+ENV: Final[dict[str, str]] = os.environ | (
+    Iter("PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
+    .map(
+        lambda var: (
+            var,
+            Iter(
+                os.environ.get(var),
+                sys.base_prefix,
+                str(Path(sys.base_prefix, "lib")),
+            )
+            .filter()
+            .join(os.pathsep),
+        )
+    )
+    .collect(dict)
+)
 """Subprocesses environment.
 
-The directory of the base python is appended to `PATH`, because Rust tests link the python shared library (e.g `python313.dll`), which venvs managed by `uv` don't expose.
+The directories of the base python are appended to the dynamic libraries search paths of each OS (`PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS), because Rust tests link the python shared library (e.g `python313.dll`, `libpython3.13.so`), which venvs managed by `uv` don't expose.
 """
 
 
