@@ -1,0 +1,141 @@
+# `pyochain.collections._sorted._keylist`
+
+Classes:
+
+| Name | Description |
+| --- | --- |
+| `SortedKeyList` | a `MutableSequence` that maintains its values in sorted order based on a key function. |
+
+## `SortedKeyList`
+
+Bases: `BaseSortedList[T]`, `KeyedCollection[T, OT]`
+
+```
+
+              flowchart TD
+              pyochain.collections._sorted._keylist.SortedKeyList[SortedKeyList]
+              pyochain.collections._sorted._list.BaseSortedList[BaseSortedList]
+              pyochain.collections._sorted._core.BaseSortedListSet[BaseSortedListSet]
+              pyochain.collections._sorted._core.KeyedCollection[KeyedCollection]
+              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
+              pyochain.abc._sequences.PyoMutableSequence[PyoMutableSequence]
+              pyochain.abc._sequences.PyoSequence[PyoSequence]
+              pyochain.abc._sequences.PyoReversible[PyoReversible]
+              pyochain.abc._collection.PyoCollection[PyoCollection]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.abc._collection.PyoContainer[PyoContainer]
+              pyochain.abc._collection.PyoSized[PyoSized]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+
+                              pyochain.collections._sorted._list.BaseSortedList --> pyochain.collections._sorted._keylist.SortedKeyList
+                                pyochain.collections._sorted._core.BaseSortedListSet --> pyochain.collections._sorted._list.BaseSortedList
+                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.BaseSortedListSet
+                
+
+                pyochain.abc._sequences.PyoMutableSequence --> pyochain.collections._sorted._list.BaseSortedList
+                                pyochain.abc._sequences.PyoSequence --> pyochain.abc._sequences.PyoMutableSequence
+                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
+                
+
+                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
+                
+
+
+
+
+
+                pyochain.collections._sorted._core.KeyedCollection --> pyochain.collections._sorted._keylist.SortedKeyList
+                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.KeyedCollection
+                
+
+
+
+              click pyochain.collections._sorted._keylist.SortedKeyList href "" "pyochain.collections._sorted._keylist.SortedKeyList"
+              click pyochain.collections._sorted._list.BaseSortedList href "" "pyochain.collections._sorted._list.BaseSortedList"
+              click pyochain.collections._sorted._core.BaseSortedListSet href "" "pyochain.collections._sorted._core.BaseSortedListSet"
+              click pyochain.collections._sorted._core.KeyedCollection href "" "pyochain.collections._sorted._core.KeyedCollection"
+              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
+              click pyochain.abc._sequences.PyoMutableSequence href "" "pyochain.abc._sequences.PyoMutableSequence"
+              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
+              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
+              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
+              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+            
+```
+
+a `MutableSequence` that maintains its values in sorted order based on a key function.
+
+The sorted-key list maintains values in comparison order based on the result of a key function applied to every value.
+
+Optional `iterable` argument provides an initial iterable of values to initialize the sorted-key list.
+
+`key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+
+Runtime complexity: `O(n*log(n))`
+
+```
+from pyochain.collections import SortedKeyList
+from operator import neg
+
+skl = SortedKeyList(neg)
+assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
+skl = SortedKeyList(neg, [3, 1, 2])
+assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
+```
+
+Methods:
+
+| Name | Description |
+| --- | --- |
+| `__new__` | Create a new sorted-key list. |
+
+### `__new__(key: KeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
+
+Create a new sorted-key list.
+
+Parameters:
+
+| Name | Type | Description | Default |
+| --- | --- | --- | --- |
+| `key` | `KeyFunc[T, OT]` | function used to extract comparison key. | *required* |
+| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+
+Returns:
+
+| Type | Description |
+| --- | --- |
+| `Self` | new sorted-key list |

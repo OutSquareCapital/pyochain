@@ -1,0 +1,2929 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A fast, memory-efficient Python library for fluent iterators, monadic result and option types, and data structures.">
+      
+      
+        <meta name="author" content="Thibaud Wilson Stettler">
+      
+      
+        <link rel="canonical" href="https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/">
+      
+      
+        <link rel="describedby" href="../../../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../_dict/">
+      
+      
+        <link rel="next" href="../_option/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.73">
+    
+    
+      
+        <title>_iterators - pyochain</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="pyochain" class="md-header__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pyochain
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="pyochain" class="md-nav__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    pyochain
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../abc/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abc
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Abc
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_collection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_iterable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_iterator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_mappings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_mutable_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mutable_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_sequences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sequences
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abc/_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../collections/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Collections
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Collections
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_counter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_counter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_deque/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_deque
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_heap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_heap
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_stableset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_stableset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../collections/_sorted/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+   sorted
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_6" id="__nav_2_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+   sorted
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_dict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_keylist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keylist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_keyset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keyset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collections/_sorted/_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../constructors/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constructors
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Core
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_dict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Iter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Iter
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Iter.__new__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__new__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Peekable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.peek" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peek
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if_eq" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_eq
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_option/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_range/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_seq
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_sliceview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sliceview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_vec
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../mixins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mixins
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../sortedcontainers-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sortedcontainers migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Iter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Iter
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Iter.__new__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__new__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Peekable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.peek" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peek
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if_eq" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_eq
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.core._iterators.Peekable.next_if_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="pyochain.core._iterators" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>pyochain.core._iterators</code>
+
+
+</h1>
+
+    <div class="doc doc-contents first">
+
+          
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Iter (pyochain.core._iterators.Iter)" href="./#pyochain.core._iterators.Iter">Iter</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Concrete implementation for <code>abc::PyoIterator</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Peekable (pyochain.core._iterators.Peekable)" href="./#pyochain.core._iterators.Peekable">Peekable</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.core._iterators.Iter" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Iter</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            PyoIterator (pyochain.abc.PyoIterator)" href="../../abc/#pyochain.abc.PyoIterator">PyoIterator</a>[<span title="pyochain.core._iterators.Iter[T]">T</span>]</code>, <code><span title="pyochain.constructors.ArgsWrapper">ArgsWrapper</span>[<span title="pyochain.core._iterators.Iter[T]">T</span>]</code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            Iter (pyochain.core._iterators.Iter)" href="./#pyochain.core._iterators.Iter" id="mermaid-link-pyochain.core._iterators.Iter"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterator (pyochain.abc._iterator.PyoIterator)" href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator" id="mermaid-link-pyochain.abc._iterator.PyoIterator"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc._iterable.PyoIterable)" href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable" id="mermaid-link-pyochain.abc._iterable.PyoIterable"></a>
+                  <a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../../mixins/#pyochain.mixins.Checkable" id="mermaid-link-pyochain.mixins.Checkable"></a>
+                  <a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../../mixins/#pyochain.mixins.Fluent" id="mermaid-link-pyochain.mixins.Fluent"></a>
+                  <a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../../mixins/#pyochain.mixins.Pipe" id="mermaid-link-pyochain.mixins.Pipe"></a>
+                  <a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../../mixins/#pyochain.mixins.Tap" id="mermaid-link-pyochain.mixins.Tap"></a>
+                  <span title="pyochain.constructors.ArgsWrapper"></span>
+                  <a class="autorefs autorefs-internal" title="            FromArgs (pyochain.constructors.FromArgs)" href="../../constructors/#pyochain.constructors.FromArgs" id="mermaid-link-pyochain.constructors.FromArgs"></a>
+                  <a class="autorefs autorefs-internal" title="            FromIter (pyochain.constructors.FromIter)" href="../../constructors/#pyochain.constructors.FromIter" id="mermaid-link-pyochain.constructors.FromIter"></a>
+                  <a class="autorefs autorefs-internal" title="            Wrapper (pyochain.constructors.Wrapper)" href="../../constructors/#pyochain.constructors.Wrapper" id="mermaid-link-pyochain.constructors.Wrapper"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.core._iterators.Iter">
+              flowchart TD
+              pyochain.core._iterators.Iter[Iter]
+              pyochain.abc._iterator.PyoIterator[PyoIterator]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+              pyochain.constructors.ArgsWrapper[ArgsWrapper]
+              pyochain.constructors.FromArgs[FromArgs]
+              pyochain.constructors.FromIter[FromIter]
+              pyochain.constructors.Wrapper[Wrapper]
+
+                              pyochain.abc._iterator.PyoIterator --> pyochain.core._iterators.Iter
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._iterator.PyoIterator
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+                pyochain.constructors.ArgsWrapper --> pyochain.core._iterators.Iter
+                                pyochain.constructors.FromArgs --> pyochain.constructors.ArgsWrapper
+                                pyochain.constructors.FromIter --> pyochain.constructors.FromArgs
+                
+
+                pyochain.constructors.Wrapper --> pyochain.constructors.ArgsWrapper
+                
+
+
+
+              click pyochain.core._iterators.Iter href "" "pyochain.core._iterators.Iter"
+              click pyochain.abc._iterator.PyoIterator href "" "pyochain.abc._iterator.PyoIterator"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+              click pyochain.constructors.ArgsWrapper href "" "pyochain.constructors.ArgsWrapper"
+              click pyochain.constructors.FromArgs href "" "pyochain.constructors.FromArgs"
+              click pyochain.constructors.FromIter href "" "pyochain.constructors.FromIter"
+              click pyochain.constructors.Wrapper href "" "pyochain.constructors.Wrapper"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.core._iterators.Iter');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+        <p>Concrete implementation for <code>abc::PyoIterator</code>.</p>
+<p>Can be instantiated from any <code>Iterable</code> (like lists, sets, generators, etc.) efficiently (it only calls the builtin <code>iter()</code> on the input).</p>
+<p>As such, creating an <code>Iter</code> from an <code>Iterator</code> is virtually free.</p>
+
+
+<details class="tip" open>
+  <summary>Tip</summary>
+  <p><code>Iter::__iter__()</code> returns the underlying wrapped <code>Iterator</code>, hence native speed is kept.</p>
+<p>i.e <code>Iter(...).map(f).collect(list)</code> is as fast as <code>list(map(f, [...]))</code>.</p>
+</details>
+
+<details class="see-also" open>
+  <summary>See Also</summary>
+  <p><a class="autorefs autorefs-internal" title="            PyoIterator" href="../../abc/#pyochain.abc.PyoIterator"><code>abc::PyoIterator</code></a>: The abstract base class that <code>Iter</code> implements.</p>
+</details>
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iter</span><span class="p">,</span> <span class="n">Seq</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">Iter</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="n">Seq</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="n">iterator</span> <span class="o">=</span> <span class="n">Iter</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="c1"># First we have a tuple iterator</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="fm">__iter__</span><span class="p">()</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"tuple_iterator"</span>
+
+<span class="c1"># Now we have a map object</span>
+<span class="n">mapped</span> <span class="o">=</span> <span class="n">iterator</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">mapped</span><span class="o">.</span><span class="fm">__iter__</span><span class="p">()</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"map"</span>
+
+<span class="c1"># We collect it, by default into a Seq</span>
+<span class="k">assert</span> <span class="n">mapped</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="n">Seq</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+
+<span class="c1"># iterator is now exhausted</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="n">Seq</span><span class="p">()</span>
+</code></pre></div>
+</details>
+          
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API reference</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterable.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterable/#pyochain.abc._iterable"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Seq"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Seq</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_seq/#pyochain.core._seq"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_seq</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_seq/#pyochain.core._seq.Seq"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Seq</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/#concrete-types">Concrete types</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../api/#iterators">Iterators</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            __new__(data: Iterable[T] | T = (), /, *more: T) -&gt; Self (pyochain.core._iterators.Iter.__new__)" href="./#pyochain.core._iterators.Iter.__new__">__new__</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Create a new <code>Iter</code> instance.</p>
+                </div>
+              </td>
+            </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.core._iterators.Iter.__new__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__new__</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="n">T</span> <span class="o">=</span> <span class="p">(),</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="n">more</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
+
+</h3>
+          <div class="doc-overloads">
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">__new__</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="n">more</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">__new__</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="n">more</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">__new__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Self</span>
+</code></pre></div>          </div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Create a new <code>Iter</code> instance.</p>
+<p>If no arguments are provided, an empty <code>Iterator</code> is created.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="pyochain.core._iterators.Iter[T]">T</span>] | <span title="pyochain.core._iterators.Iter[T]">T</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Input data to create the <code>Iter</code> instance from.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>*more</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.core._iterators.Iter[T]">T</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Additional elements to yield from the iterator.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="typing.Self">Self</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A new <code>Iter</code> instance.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <p><div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iter</span><span class="p">,</span> <span class="n">Range</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># Create an `Iter` from an iterable</span>
+<span class="k">assert</span> <span class="n">Iter</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span> <span class="o">==</span> <span class="n">Iter</span><span class="p">(</span><span class="n">Range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span> <span class="o">==</span> <span class="n">data</span>
+
+<span class="c1"># Create an `Iter` from individual elements</span>
+<span class="k">assert</span> <span class="n">Iter</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span> <span class="o">==</span> <span class="n">Iter</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span> <span class="o">==</span> <span class="n">data</span>
+
+<span class="c1"># Create an empty `Iter`</span>
+<span class="k">assert</span> <span class="mi">0</span> <span class="o">==</span> <span class="n">Iter</span><span class="p">()</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">==</span> <span class="n">Iter</span><span class="p">(())</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">==</span> <span class="n">Iter</span><span class="p">([])</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+</code></pre></div>
+You can also easily create an <code>Iter</code> from a generator expression:
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iter</span><span class="p">,</span> <span class="n">Seq</span>
+
+<span class="n">gen_expr</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">Iter</span><span class="p">(</span><span class="n">gen_expr</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="n">Seq</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+</code></pre></div>
+Or from a generator function:
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gen_func</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
+
+<span class="k">assert</span> <span class="n">Iter</span><span class="p">(</span><span class="n">gen_func</span><span class="p">())</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="n">Seq</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+</code></pre></div></p>
+</details>
+          
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.core._iterators.Peekable" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Peekable</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            PyoIterator (pyochain.abc.PyoIterator)" href="../../abc/#pyochain.abc.PyoIterator">PyoIterator</a>[<span title="pyochain.core._iterators.Peekable[T]">T</span>]</code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            Peekable (pyochain.core._iterators.Peekable)" href="./#pyochain.core._iterators.Peekable" id="mermaid-link-pyochain.core._iterators.Peekable"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterator (pyochain.abc._iterator.PyoIterator)" href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator" id="mermaid-link-pyochain.abc._iterator.PyoIterator"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc._iterable.PyoIterable)" href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable" id="mermaid-link-pyochain.abc._iterable.PyoIterable"></a>
+                  <a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../../mixins/#pyochain.mixins.Checkable" id="mermaid-link-pyochain.mixins.Checkable"></a>
+                  <a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../../mixins/#pyochain.mixins.Fluent" id="mermaid-link-pyochain.mixins.Fluent"></a>
+                  <a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../../mixins/#pyochain.mixins.Pipe" id="mermaid-link-pyochain.mixins.Pipe"></a>
+                  <a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../../mixins/#pyochain.mixins.Tap" id="mermaid-link-pyochain.mixins.Tap"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.core._iterators.Peekable">
+              flowchart TD
+              pyochain.core._iterators.Peekable[Peekable]
+              pyochain.abc._iterator.PyoIterator[PyoIterator]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+
+                              pyochain.abc._iterator.PyoIterator --> pyochain.core._iterators.Peekable
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._iterator.PyoIterator
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+
+
+              click pyochain.core._iterators.Peekable href "" "pyochain.core._iterators.Peekable"
+              click pyochain.abc._iterator.PyoIterator href "" "pyochain.abc._iterator.PyoIterator"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.core._iterators.Peekable');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+          
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API reference</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/#concrete-types">Concrete types</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../api/#iterators">Iterators</a>
+  </span>
+
+      </li>
+  </ul>
+
+        <b class="doc doc-backlink-type">Returned by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API reference</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekable</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekable</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            peek() -&gt; Option[T] (pyochain.core._iterators.Peekable.peek)" href="./#pyochain.core._iterators.Peekable.peek">peek</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Returns the <code>next()</code> value without advancing the <code>Iterator</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            next_if(func: Callable[[T], bool]) -&gt; Option[T] (pyochain.core._iterators.Peekable.next_if)" href="./#pyochain.core._iterators.Peekable.next_if">next_if</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Consume and return the next value of this iterator if a condition is <code>True</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            next_if_eq(expected: object) -&gt; Option[T] (pyochain.core._iterators.Peekable.next_if_eq)" href="./#pyochain.core._iterators.Peekable.next_if_eq">next_if_eq</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return the next item if it is equal to expected.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            next_if_map[S, R](f: Callable[[S], Result[R, S]]) -&gt; Option[R] (pyochain.core._iterators.Peekable.next_if_map)" href="./#pyochain.core._iterators.Peekable.next_if_map">next_if_map</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <code>Ok</code>.</p>
+                </div>
+              </td>
+            </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.core._iterators.Peekable.peek" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">peek</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Option</span><span class="p">[</span><span class="n">T</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the <code>next()</code> value without advancing the <code>Iterator</code>.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T] (pyochain.Option)" href="../#pyochain.core.Option">Option</a>[<span title="pyochain.core._iterators.Peekable[T]">T</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The next value wrapped in <code>Some(T)</code> if available, or <code>NONE</code> if the iteration is over.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <p>Peek at the next value of an iterator without consuming it.
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Range</span><span class="p">,</span> <span class="n">Some</span>
+
+<span class="n">iterator</span> <span class="o">=</span> <span class="n">Range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">iter</span><span class="p">()</span><span class="o">.</span><span class="n">peekable</span><span class="p">()</span>
+
+<span class="c1"># Peek at the first item of the iterator without consuming it.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">peek</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># The next item returned is still 0, as we haven't consumed it yet.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># Now the next item returned is 1, as we have consumed the first item.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.core._iterators.Peekable.next_if" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">next_if</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">T</span><span class="p">],</span> <span class="nb">bool</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Option</span><span class="p">[</span><span class="n">T</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Consume and return the next value of this iterator if a condition is <code>True</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>func</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[[<span title="pyochain.core._iterators.Peekable[T]">T</span>], <span title="bool">bool</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A function that takes the next value and returns a boolean.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T] (pyochain.Option)" href="../#pyochain.core.Option">Option</a>[<span title="pyochain.core._iterators.Peekable[T]">T</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The next value wrapped in <code>Some(T)</code> if the condition is true, or <code>NONE</code> if the condition is false or the iteration is over.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <p>Consume a number if it's equal to 0.
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Range</span><span class="p">,</span> <span class="n">Some</span>
+
+<span class="n">iterator</span> <span class="o">=</span> <span class="n">Range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">iter</span><span class="p">()</span><span class="o">.</span><span class="n">peekable</span><span class="p">()</span>
+
+<span class="c1"># The first item of the iterator is 0; consume it.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># The next item returned is now 1, so `next_if` will return `None`.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">is_none</span><span class="p">()</span>
+
+<span class="c1"># `next_if` retains the next item if the predicate evaluates to `false` for it.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+Consume any number less than 10.
+<div class="highlight"><pre><span></span><code><span class="n">iterator</span> <span class="o">=</span> <span class="n">Range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">iter</span><span class="p">()</span><span class="o">.</span><span class="n">peekable</span><span class="p">()</span>
+
+<span class="c1"># Consume all numbers less than 10</span>
+<span class="k">while</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">is_some</span><span class="p">():</span>
+    <span class="k">pass</span>
+
+<span class="c1"># The next value returned will be 10</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</code></pre></div></p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.core._iterators.Peekable.next_if_eq" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">next_if_eq</span><span class="p">(</span><span class="n">expected</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Option</span><span class="p">[</span><span class="n">T</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the next item if it is equal to expected.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>expected</code>
+            </td>
+            <td>
+                  <code><span title="object">object</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The value to compare the next item against.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T] (pyochain.Option)" href="../#pyochain.core.Option">Option</a>[<span title="pyochain.core._iterators.Peekable[T]">T</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The next value wrapped in <code>Some(T)</code> if it is equal to expected, or <code>NONE</code> if it is not equal or the iteration is over.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <p>Consume a number if it's equal to 0.
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Range</span><span class="p">,</span> <span class="n">Some</span>
+
+<span class="n">iterator</span> <span class="o">=</span> <span class="n">Range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">iter</span><span class="p">()</span><span class="o">.</span><span class="n">peekable</span><span class="p">()</span>
+
+<span class="c1"># The first item of the iterator is 0; consume it.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if_eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># The next item returned is now 1, so `next_if_eq` will return `None`.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if_eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">is_none</span><span class="p">()</span>
+
+<span class="c1"># `next_if_eq` retains the next item if it was not equal to `expected`.</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">==</span> <span class="n">Some</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></p>
+</details>
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.core._iterators.Peekable.next_if_map" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">next_if_map</span><span class="p">[</span><span class="n">S</span><span class="p">,</span> <span class="n">R</span><span class="p">](</span><span class="n">f</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">S</span><span class="p">],</span> <span class="n">Result</span><span class="p">[</span><span class="n">R</span><span class="p">,</span> <span class="n">S</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Option</span><span class="p">[</span><span class="n">R</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <code>Ok</code>.</p>
+<p>Otherwise if the closure returns <code>Err</code> the value is put back for the next iteration.</p>
+<p>The content of the <code>Err</code> variant is typically the original value of the closure, but this is not required.</p>
+<p>If a different value is returned, the next <code>peek()</code> or <code>next()</code> call will result in this new value.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>f</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[[<span title="pyochain.core._iterators.Peekable.next_if_map[S]">S</span>], <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E] (pyochain.Result)" href="../#pyochain.core.Result">Result</a>[<span title="pyochain.core._iterators.Peekable.next_if_map[R]">R</span>, <span title="pyochain.core._iterators.Peekable.next_if_map[S]">S</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A function that takes the next value and returns a Result.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T] (pyochain.Option)" href="../#pyochain.core.Option">Option</a>[<span title="pyochain.core._iterators.Peekable.next_if_map[R]">R</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The result of the function wrapped in <code>Some(R)</code> if the function returns <code>Ok(R)</code>, or <code>NONE</code> if the function returns <code>Err(S)</code> or the iteration is over.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <p>Parse the leading decimal number from an iterator of characters.
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iter</span><span class="p">,</span> <span class="n">Option</span><span class="p">,</span> <span class="n">Some</span><span class="p">,</span> <span class="n">NONE</span><span class="p">,</span> <span class="n">Result</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
+
+<span class="n">iterator</span> <span class="o">=</span> <span class="n">Iter</span><span class="p">(</span><span class="s2">"125 GOTO 10"</span><span class="p">)</span><span class="o">.</span><span class="n">peekable</span><span class="p">()</span>
+<span class="n">line_num</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">try_parse_digit</span><span class="p">(</span><span class="n">c</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Result</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">Some</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">digit</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">NONE</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">ok_or</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+<span class="n">digit</span> <span class="o">=</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if_map</span><span class="p">(</span><span class="n">try_parse_digit</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">digit</span><span class="o">.</span><span class="n">is_some</span><span class="p">():</span>
+    <span class="n">line_num</span> <span class="o">=</span> <span class="n">line_num</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">digit</span><span class="o">.</span><span class="n">unwrap</span><span class="p">()</span>
+    <span class="n">digit</span> <span class="o">=</span> <span class="n">iterator</span><span class="o">.</span><span class="n">next_if_map</span><span class="p">(</span><span class="n">try_parse_digit</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">line_num</span> <span class="o">==</span> <span class="mi">125</span>
+<span class="k">assert</span> <span class="n">iterator</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="s2">" GOTO 10"</span>
+</code></pre></div></p>
+
+          
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.77dd0ce9.min.js"></script>
+      
+        <script src="../../../../javascripts/mermaid.mjs" type="module"></script>
+      
+    
+  </body>
+</html>

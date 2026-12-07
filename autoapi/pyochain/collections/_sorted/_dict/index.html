@@ -1,0 +1,3909 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A fast, memory-efficient Python library for fluent iterators, monadic result and option types, and data structures.">
+      
+      
+        <meta name="author" content="Thibaud Wilson Stettler">
+      
+      
+        <link rel="canonical" href="https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/">
+      
+      
+        <link rel="describedby" href="../../../../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../_core/">
+      
+      
+        <link rel="next" href="../_keylist/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.73">
+    
+    
+      
+        <title>_dict - pyochain</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="pyochain" class="md-header__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pyochain
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="pyochain" class="md-nav__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    pyochain
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../abc/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abc
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Abc
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_collection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_iterable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_iterator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_mappings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_mutable_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mutable_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_sequences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sequences
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../abc/_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Collections
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Collections
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../_counter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_counter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../_deque/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_deque
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../_heap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_heap
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../_stableset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_stableset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+   sorted
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_6" id="__nav_2_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+   sorted
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BaseSortedDict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__delitem__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__delitem__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__iter__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__iter__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__reversed__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__reversed__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__setitem__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__setitem__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.from_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;copy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.pop" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;pop
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.popitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;popitem
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.peekitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekitem
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.setdefault" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;setdefault
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;update
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.SortedDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.SortedKeyDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeyDict
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_keylist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keylist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_keyset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keyset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../constructors/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constructors
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../core/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Core
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_dict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_iterators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_option/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_range/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_seq
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_sliceview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sliceview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/_vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_vec
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../mixins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mixins
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../sortedcontainers-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sortedcontainers migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="BaseSortedDict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__delitem__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__delitem__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__iter__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__iter__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__reversed__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__reversed__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.__setitem__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__setitem__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.from_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;copy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.pop" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;pop
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.popitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;popitem
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.peekitem" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekitem
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.setdefault" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;setdefault
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.BaseSortedDict.update" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;update
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.SortedDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.collections._sorted._dict.SortedKeyDict" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeyDict
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="pyochain.collections._sorted._dict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>pyochain.collections._sorted._dict</code>
+
+
+</h1>
+
+    <div class="doc doc-contents first">
+
+          
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict">BaseSortedDict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedDict (pyochain.collections._sorted._dict.SortedDict)" href="./#pyochain.collections._sorted._dict.SortedDict">SortedDict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sorted dict is a <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedKeyDict (pyochain.collections._sorted._dict.SortedKeyDict)" href="./#pyochain.collections._sorted._dict.SortedKeyDict">SortedKeyDict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sorted dict with key-function for sorting keys.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.collections._sorted._dict.BaseSortedDict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>BaseSortedDict</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            PyoMutableMapping (pyochain.abc.PyoMutableMapping)" href="../../../abc/#pyochain.abc.PyoMutableMapping">PyoMutableMapping</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]</code>, <code><a class="autorefs autorefs-internal" title="            SortedCollection (pyochain.collections._sorted._core.SortedCollection)" href="../_core/#pyochain.collections._sorted._core.SortedCollection">SortedCollection</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>]</code>, <code><a class="autorefs autorefs-internal" title="            PyoReversible (pyochain.abc.PyoReversible)" href="../../../abc/#pyochain.abc.PyoReversible">PyoReversible</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>]</code>, <code><span title="abc.ABC">ABC</span></code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict" id="mermaid-link-pyochain.collections._sorted._dict.BaseSortedDict"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMutableMapping (pyochain.abc._mappings.PyoMutableMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping" id="mermaid-link-pyochain.abc._mappings.PyoMutableMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMapping (pyochain.abc._mappings.PyoMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMapping" id="mermaid-link-pyochain.abc._mappings.PyoMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoCollection (pyochain.abc._collection.PyoCollection)" href="../../../abc/_collection/#pyochain.abc._collection.PyoCollection" id="mermaid-link-pyochain.abc._collection.PyoCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            SortedCollection (pyochain.collections._sorted._core.SortedCollection)" href="../_core/#pyochain.collections._sorted._core.SortedCollection" id="mermaid-link-pyochain.collections._sorted._core.SortedCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoReversible (pyochain.abc._sequences.PyoReversible)" href="../../../abc/_sequences/#pyochain.abc._sequences.PyoReversible" id="mermaid-link-pyochain.abc._sequences.PyoReversible"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc._iterable.PyoIterable)" href="../../../abc/_iterable/#pyochain.abc._iterable.PyoIterable" id="mermaid-link-pyochain.abc._iterable.PyoIterable"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoContainer (pyochain.abc._collection.PyoContainer)" href="../../../abc/_collection/#pyochain.abc._collection.PyoContainer" id="mermaid-link-pyochain.abc._collection.PyoContainer"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoSized (pyochain.abc._collection.PyoSized)" href="../../../abc/_collection/#pyochain.abc._collection.PyoSized" id="mermaid-link-pyochain.abc._collection.PyoSized"></a>
+                  <a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../../../mixins/#pyochain.mixins.Checkable" id="mermaid-link-pyochain.mixins.Checkable"></a>
+                  <a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../../../mixins/#pyochain.mixins.Fluent" id="mermaid-link-pyochain.mixins.Fluent"></a>
+                  <a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../../../mixins/#pyochain.mixins.Pipe" id="mermaid-link-pyochain.mixins.Pipe"></a>
+                  <a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../../../mixins/#pyochain.mixins.Tap" id="mermaid-link-pyochain.mixins.Tap"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.collections._sorted._dict.BaseSortedDict">
+              flowchart TD
+              pyochain.collections._sorted._dict.BaseSortedDict[BaseSortedDict]
+              pyochain.abc._mappings.PyoMutableMapping[PyoMutableMapping]
+              pyochain.abc._mappings.PyoMapping[PyoMapping]
+              pyochain.abc._collection.PyoCollection[PyoCollection]
+              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
+              pyochain.abc._sequences.PyoReversible[PyoReversible]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.abc._collection.PyoContainer[PyoContainer]
+              pyochain.abc._collection.PyoSized[PyoSized]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+
+                              pyochain.abc._mappings.PyoMutableMapping --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._mappings.PyoMapping --> pyochain.abc._mappings.PyoMutableMapping
+                                pyochain.abc._collection.PyoCollection --> pyochain.abc._mappings.PyoMapping
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
+                
+
+                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
+                
+
+
+
+
+                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._dict.BaseSortedDict
+                
+                pyochain.abc._sequences.PyoReversible --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+
+
+              click pyochain.collections._sorted._dict.BaseSortedDict href "" "pyochain.collections._sorted._dict.BaseSortedDict"
+              click pyochain.abc._mappings.PyoMutableMapping href "" "pyochain.abc._mappings.PyoMutableMapping"
+              click pyochain.abc._mappings.PyoMapping href "" "pyochain.abc._mappings.PyoMapping"
+              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
+              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
+              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
+              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.collections._sorted._dict.BaseSortedDict');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+          
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Subclassed by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API reference</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedKeyDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeyDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedKeyDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeyDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._dict.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._dict.SortedKeyDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeyDict</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            __delitem__(key: K) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.__delitem__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__delitem__">__delitem__</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Remove item from sorted dict identified by <code>key</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            __iter__() -&gt; PyoIterator[K] (pyochain.collections._sorted._dict.BaseSortedDict.__iter__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__iter__">__iter__</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return an iterator over the keys of the sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            __reversed__() -&gt; PyoIterator[K] (pyochain.collections._sorted._dict.BaseSortedDict.__reversed__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__reversed__">__reversed__</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return a reverse iterator over the keys of the sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            __setitem__(key: K, value: V) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.__setitem__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__setitem__">__setitem__</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Store item in sorted dict with <code>key</code> and corresponding <code>value</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            from_keys[OT: SupportsHashableAndRichComparison, S](iterable: Iterable[OT], value: S | None = None) -&gt; SortedDict[OT, S | Any | None]
+
+  
+      classmethod
+   (pyochain.collections._sorted._dict.BaseSortedDict.from_keys)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.from_keys">from_keys</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return a new <code>SortedDict</code> initialized from <em>iterable</em> and <em>value</em>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            copy() -&gt; Self (pyochain.collections._sorted._dict.BaseSortedDict.copy)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.copy">copy</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return a shallow copy of the sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            clear() -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.clear)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.clear">clear</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Remove all items from sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            keys() -&gt; SortedKeysView[K] (pyochain.collections._sorted._dict.BaseSortedDict.keys)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.keys">keys</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return new sorted keys view of the sorted dict's keys.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            items() -&gt; SortedItemsView[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.items)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.items">items</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return new sorted items view of the sorted dict's items.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            values() -&gt; SortedValuesView[V] (pyochain.collections._sorted._dict.BaseSortedDict.values)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.values">values</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return new sorted values view of the sorted dict's values.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            pop[T](key: K, default: T = ...) -&gt; V | T (pyochain.collections._sorted._dict.BaseSortedDict.pop)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.pop">pop</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Remove and return value for item identified by <code>key</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            popitem(index: int = -1) -&gt; tuple[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.popitem)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.popitem">popitem</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Remove and return <code>(key, value)</code> pair at <code>index</code> from sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            peekitem(index: int = -1) -&gt; tuple[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.peekitem)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.peekitem">peekitem</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return <code>(key, value)</code> pair at <code>index</code> in sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            setdefault[T](key: K, default: V | T | None = None) -&gt; V | T | None (pyochain.collections._sorted._dict.BaseSortedDict.setdefault)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.setdefault">setdefault</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Return value for item identified by <code>key</code> in sorted dict.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            update(m: SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]] = (), /, **kwargs: V) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.update)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.update">update</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>In-place update sorted dict with items from <code>args</code> and <code>kwargs</code>.</p>
+                </div>
+              </td>
+            </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.__delitem__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__delitem__</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Remove item from sorted dict identified by <code>key</code>.</p>
+<p><code>sd.__delitem__(key)</code> &lt;==&gt; <code>del sd[key]</code></p>
+<p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>key</code> for item lookup</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">del</span> <span class="n">sd</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
+    <span class="k">del</span> <span class="n">sd</span><span class="p">[</span><span class="s2">"z"</span><span class="p">]</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.__iter__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__iter__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">PyoIterator</span><span class="p">[</span><span class="n">K</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return an iterator over the keys of the sorted dict.</p>
+<p><code>sd.__iter__()</code> &lt;==&gt; <code>iter(sd)</code></p>
+<p>Iterating the sorted dict while adding or deleting items may raise a
+:exc:<code>RuntimeError</code> or fail to iterate over all keys.</p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.__reversed__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__reversed__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">PyoIterator</span><span class="p">[</span><span class="n">K</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return a reverse iterator over the keys of the sorted dict.</p>
+<p><code>sd.__reversed__()</code> &lt;==&gt; <code>reversed(sd)</code></p>
+<p>Iterating the sorted dict while adding or deleting items may raise a
+:exc:<code>RuntimeError</code> or fail to iterate over all keys.</p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.__setitem__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__setitem__</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Store item in sorted dict with <code>key</code> and corresponding <code>value</code>.</p>
+<p><code>sd.__setitem__(key, value)</code> &lt;==&gt; <code>sd[key] = value</code></p>
+<p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>key for item</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>value for item</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">()</span>
+<span class="n">sd</span><span class="p">[</span><span class="s2">"c"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">sd</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">sd</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.from_keys" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">from_keys</span><span class="p">[</span><span class="n">OT</span><span class="p">:</span> <span class="n">SupportsHashableAndRichComparison</span><span class="p">,</span> <span class="n">S</span><span class="p">](</span><span class="n">iterable</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">OT</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="n">S</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SortedDict</span><span class="p">[</span><span class="n">OT</span><span class="p">,</span> <span class="n">S</span> <span class="o">|</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h3>
+          <div class="doc-overloads">
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_keys</span><span class="p">[</span><span class="n">OT</span><span class="p">:</span> <span class="n">SupportsHashableAndRichComparison</span><span class="p">](</span>
+    <span class="n">iterable</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">OT</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SortedDict</span><span class="p">[</span><span class="n">OT</span><span class="p">,</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_keys</span><span class="p">[</span><span class="n">OT</span><span class="p">:</span> <span class="n">SupportsHashableAndRichComparison</span><span class="p">,</span> <span class="n">S</span><span class="p">](</span>
+    <span class="n">iterable</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">OT</span><span class="p">],</span> <span class="n">value</span><span class="p">:</span> <span class="n">S</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SortedDict</span><span class="p">[</span><span class="n">OT</span><span class="p">,</span> <span class="n">S</span><span class="p">]</span>
+</code></pre></div>          </div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return a new <code>SortedDict</code> initialized from <em>iterable</em> and <em>value</em>.</p>
+<p>Items in the sorted dict have keys from <em>iterable</em> and values equal to <em>value</em>.</p>
+<p>Runtime complexity: <code>O(n*log(n))</code></p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>iterable</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="pyochain.collections._sorted._dict.BaseSortedDict.from_keys[OT]">OT</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>keys for items</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>value</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict.from_keys[S]">S</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>value for items (default None)</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            SortedDict (pyochain.collections._sorted._dict.SortedDict)" href="./#pyochain.collections._sorted._dict.SortedDict">SortedDict</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict.from_keys[OT]">OT</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict.from_keys[S]">S</span> | <span title="typing.Any">Any</span> | None]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>new sorted dict</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.copy" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">copy</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return a shallow copy of the sorted dict.</p>
+<p>Runtime complexity: <code>O(n)</code></p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="typing.Self">Self</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>new sorted dict</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.clear" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">clear</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Remove all items from sorted dict.</p>
+<p>Runtime complexity: <code>O(n)</code></p>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.keys" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">keys</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SortedKeysView</span><span class="p">[</span><span class="n">K</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return new sorted keys view of the sorted dict's keys.</p>
+<p>See :class:<code>SortedKeysView</code> for details.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            SortedKeysView (pyochain.collections.SortedKeysView)" href="../../#pyochain.collections.SortedKeysView">SortedKeysView</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>new sorted keys view</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.items" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">items</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SortedItemsView</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return new sorted items view of the sorted dict's items.</p>
+<p>See :class:<code>SortedItemsView</code> for details.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            SortedItemsView (pyochain.collections.SortedItemsView)" href="../../#pyochain.collections.SortedItemsView">SortedItemsView</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>new sorted items view</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.values" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">values</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SortedValuesView</span><span class="p">[</span><span class="n">V</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return new sorted values view of the sorted dict's values.</p>
+<p>Note that the values view is sorted by key.</p>
+<p>See :class:<code>SortedValuesView</code> for details.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            SortedValuesView (pyochain.collections.SortedValuesView)" href="../../#pyochain.collections.SortedValuesView">SortedValuesView</a>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>new sorted values view</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.pop" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">pop</span><span class="p">[</span><span class="n">T</span><span class="p">](</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">T</span> <span class="o">=</span> <span class="o">...</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span> <span class="o">|</span> <span class="n">T</span></code>
+
+</h3>
+          <div class="doc-overloads">
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">pop</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">pop</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">pop</span><span class="p">[</span><span class="n">T</span><span class="p">](</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">T</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span> <span class="o">|</span> <span class="n">T</span>
+</code></pre></div>          </div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Remove and return value for item identified by <code>key</code>.</p>
+<p>If the <code>key</code> is not found then return <code>default</code> if given. If <code>default</code>
+is not given then raise :exc:<code>KeyError</code>.</p>
+<p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>key</code> for item</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>default</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict.pop[T]">T</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>default</code> value if key not found (optional)</p>
+              </div>
+            </td>
+            <td>
+                  <code>...</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span> | <span title="pyochain.collections._sorted._dict.BaseSortedDict.pop[T]">T</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>value for item</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"c"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="mi">26</span><span class="p">)</span> <span class="o">==</span> <span class="mi">26</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
+    <span class="n">sd</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.popitem" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">popitem</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Remove and return <code>(key, value)</code> pair at <code>index</code> from sorted dict.</p>
+<p>Optional argument <code>index</code> defaults to -1, the last item in the sorted dict.</p>
+<p>Specify <code>index=0</code> for the first item in the sorted dict.</p>
+<p>If the sorted dict is empty, raises :exc:<code>KeyError</code>.</p>
+<p>If the <code>index</code> is out of range, raises :exc:<code>IndexError</code>.</p>
+<p>Runtime complexity: <code>O(log(n))</code></p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>index</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>index</code> of item (default -1)</p>
+              </div>
+            </td>
+            <td>
+                  <code>-1</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>key and value pair</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">popitem</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"c"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
+    <span class="n">sd</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.peekitem" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">peekitem</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return <code>(key, value)</code> pair at <code>index</code> in sorted dict.</p>
+<p>Optional argument <code>index</code> defaults to -1, the last item in the sorted
+dict. Specify <code>index=0</code> for the first item in the sorted dict.</p>
+<p>Unlike :func:<code>SortedDict.popitem</code>, the sorted dict is not modified.</p>
+<p>If the <code>index</code> is out of range, raises :exc:<code>IndexError</code>.</p>
+<p>Runtime complexity: <code>O(log(n))</code>
+Args:
+    index (int): index of item (default -1)</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>key and value pair</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">peekitem</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"c"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">peekitem</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
+    <span class="n">sd</span><span class="o">.</span><span class="n">peekitem</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.setdefault" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">setdefault</span><span class="p">[</span><span class="n">T</span><span class="p">](</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">V</span> <span class="o">|</span> <span class="n">T</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span> <span class="o">|</span> <span class="n">T</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+</h3>
+          <div class="doc-overloads">
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">setdefault</span><span class="p">[</span><span class="n">T</span><span class="p">](</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">K</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">V</span>
+</code></pre></div>          </div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return value for item identified by <code>key</code> in sorted dict.</p>
+<p>If <code>key</code> is in the sorted dict then return its value.</p>
+<p>If <code>key</code> is not in the sorted dict then insert <code>key</code> with value <code>default</code> and return <code>default</code>.</p>
+<p>Optional argument <code>default</code> defaults to none.</p>
+<p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>key</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>key for item</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>default</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span> | <span title="pyochain.collections._sorted._dict.BaseSortedDict.setdefault[T]">T</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>value for item (default None)</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span> | <span title="pyochain.collections._sorted._dict.BaseSortedDict.setdefault[T]">T</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>value for item identified by <code>key</code></p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+
+          
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="pyochain.collections._sorted._dict.BaseSortedDict.update" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">update</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="n">SupportsKeysAndGetItem</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(),</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+</h3>
+          <div class="doc-overloads">
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="n">SupportsKeysAndGetItem</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span>
+    <span class="n">m</span><span class="p">:</span> <span class="n">SupportsKeysAndGetItem</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">],</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">V</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span><span class="n">m</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">]],</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">update</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">V</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>          </div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>In-place update sorted dict with items from <code>args</code> and <code>kwargs</code>.</p>
+<p>Overwrites existing items.</p>
+<p>Optional arguments <code>args</code> and <code>kwargs</code> may be:</p>
+<ul>
+<li>a <code>Mapping</code> object</li>
+<li>an <code>Iterable</code> of pairs</li>
+<li>keyword arguments of value <code>V</code>, converting to a <code>dict[str, V]</code>.</li>
+</ul>
+<p>See :func:<code>SortedDict.__init__</code> for details.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>m</code>
+            </td>
+            <td>
+                  <code><span title="_typeshed.SupportsKeysAndGetItem">SupportsKeysAndGetItem</span>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>] | <span title="collections.abc.Iterable">Iterable</span>[<span title="tuple">tuple</span>[<span title="pyochain.collections._sorted._dict.BaseSortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>mapping or iterable of pairs</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**kwargs</code>
+            </td>
+            <td>
+                  <code><span title="pyochain.collections._sorted._dict.BaseSortedDict[V]">V</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>keyword arguments mapping</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+          
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.collections._sorted._dict.SortedDict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SortedDict</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict">BaseSortedDict</a>[<span title="pyochain.collections._sorted._dict.SortedDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.SortedDict[V]">V</span>]</code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            SortedDict (pyochain.collections._sorted._dict.SortedDict)" href="./#pyochain.collections._sorted._dict.SortedDict" id="mermaid-link-pyochain.collections._sorted._dict.SortedDict"></a>
+                  <a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict" id="mermaid-link-pyochain.collections._sorted._dict.BaseSortedDict"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMutableMapping (pyochain.abc._mappings.PyoMutableMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping" id="mermaid-link-pyochain.abc._mappings.PyoMutableMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMapping (pyochain.abc._mappings.PyoMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMapping" id="mermaid-link-pyochain.abc._mappings.PyoMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoCollection (pyochain.abc._collection.PyoCollection)" href="../../../abc/_collection/#pyochain.abc._collection.PyoCollection" id="mermaid-link-pyochain.abc._collection.PyoCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            SortedCollection (pyochain.collections._sorted._core.SortedCollection)" href="../_core/#pyochain.collections._sorted._core.SortedCollection" id="mermaid-link-pyochain.collections._sorted._core.SortedCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoReversible (pyochain.abc._sequences.PyoReversible)" href="../../../abc/_sequences/#pyochain.abc._sequences.PyoReversible" id="mermaid-link-pyochain.abc._sequences.PyoReversible"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc._iterable.PyoIterable)" href="../../../abc/_iterable/#pyochain.abc._iterable.PyoIterable" id="mermaid-link-pyochain.abc._iterable.PyoIterable"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoContainer (pyochain.abc._collection.PyoContainer)" href="../../../abc/_collection/#pyochain.abc._collection.PyoContainer" id="mermaid-link-pyochain.abc._collection.PyoContainer"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoSized (pyochain.abc._collection.PyoSized)" href="../../../abc/_collection/#pyochain.abc._collection.PyoSized" id="mermaid-link-pyochain.abc._collection.PyoSized"></a>
+                  <a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../../../mixins/#pyochain.mixins.Checkable" id="mermaid-link-pyochain.mixins.Checkable"></a>
+                  <a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../../../mixins/#pyochain.mixins.Fluent" id="mermaid-link-pyochain.mixins.Fluent"></a>
+                  <a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../../../mixins/#pyochain.mixins.Pipe" id="mermaid-link-pyochain.mixins.Pipe"></a>
+                  <a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../../../mixins/#pyochain.mixins.Tap" id="mermaid-link-pyochain.mixins.Tap"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.collections._sorted._dict.SortedDict">
+              flowchart TD
+              pyochain.collections._sorted._dict.SortedDict[SortedDict]
+              pyochain.collections._sorted._dict.BaseSortedDict[BaseSortedDict]
+              pyochain.abc._mappings.PyoMutableMapping[PyoMutableMapping]
+              pyochain.abc._mappings.PyoMapping[PyoMapping]
+              pyochain.abc._collection.PyoCollection[PyoCollection]
+              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
+              pyochain.abc._sequences.PyoReversible[PyoReversible]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.abc._collection.PyoContainer[PyoContainer]
+              pyochain.abc._collection.PyoSized[PyoSized]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+
+                              pyochain.collections._sorted._dict.BaseSortedDict --> pyochain.collections._sorted._dict.SortedDict
+                                pyochain.abc._mappings.PyoMutableMapping --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._mappings.PyoMapping --> pyochain.abc._mappings.PyoMutableMapping
+                                pyochain.abc._collection.PyoCollection --> pyochain.abc._mappings.PyoMapping
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
+                
+
+                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
+                
+
+
+
+
+                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._dict.BaseSortedDict
+                
+                pyochain.abc._sequences.PyoReversible --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+
+
+
+              click pyochain.collections._sorted._dict.SortedDict href "" "pyochain.collections._sorted._dict.SortedDict"
+              click pyochain.collections._sorted._dict.BaseSortedDict href "" "pyochain.collections._sorted._dict.BaseSortedDict"
+              click pyochain.abc._mappings.PyoMutableMapping href "" "pyochain.abc._mappings.PyoMutableMapping"
+              click pyochain.abc._mappings.PyoMapping href "" "pyochain.abc._mappings.PyoMapping"
+              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
+              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
+              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
+              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.collections._sorted._dict.SortedDict');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+        <p>Sorted dict is a <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
+<p>The design of sorted dict is simple: a <code>SortedDict</code> uses an internal <code>dict</code> to store items and maintains a sorted list of keys.</p>
+<p>Sorted dict keys must be hashable and comparable.</p>
+<p>The hash and total ordering of keys must not change while they are stored in the sorted dict.</p>
+<p>Sorted dicts may only be compared for equality and inequality.</p>
+<p>Optional iterable argument provides an initial sequence of pairs to initialize the sorted dict.</p>
+<p>Each pair in the sequence defines the key and corresponding value.</p>
+<p>If a key is seen more than once, the last value associated with it is stored in the new sorted dict.</p>
+<p>Optional mapping argument provides an initial mapping of items to initialize the sorted dict.</p>
+<p>If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.</p>
+<p>If a key is specified both in the positional argument and as a keyword argument,
+the value associated with the keyword is stored in the <code>SortedDict</code>.</p>
+<p>Sorted dict keys must be hashable, per the requirement for Python's <code>dict</code>.</p>
+<p>Keys must also be comparable, per the requirement for sorted lists.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">([(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">d</span>
+</code></pre></div>
+
+          
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Returned by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API reference</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.from_keys"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_keys</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict.from_keys"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_keys</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.collections._sorted._dict.SortedKeyDict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SortedKeyDict</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict">BaseSortedDict</a>[<span title="pyochain.collections._sorted._dict.SortedKeyDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.SortedKeyDict[V]">V</span>]</code>, <code><a class="autorefs autorefs-internal" title="            KeyedCollection (pyochain.collections._sorted._core.KeyedCollection)" href="../_core/#pyochain.collections._sorted._core.KeyedCollection">KeyedCollection</a>[<span title="pyochain.collections._sorted._dict.SortedKeyDict[K]">K</span>, <span title="pyochain.collections._sorted._dict.SortedKeyDict[OT]">OT</span>]</code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            SortedKeyDict (pyochain.collections._sorted._dict.SortedKeyDict)" href="./#pyochain.collections._sorted._dict.SortedKeyDict" id="mermaid-link-pyochain.collections._sorted._dict.SortedKeyDict"></a>
+                  <a class="autorefs autorefs-internal" title="            BaseSortedDict (pyochain.collections._sorted._dict.BaseSortedDict)" href="./#pyochain.collections._sorted._dict.BaseSortedDict" id="mermaid-link-pyochain.collections._sorted._dict.BaseSortedDict"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMutableMapping (pyochain.abc._mappings.PyoMutableMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping" id="mermaid-link-pyochain.abc._mappings.PyoMutableMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoMapping (pyochain.abc._mappings.PyoMapping)" href="../../../abc/_mappings/#pyochain.abc._mappings.PyoMapping" id="mermaid-link-pyochain.abc._mappings.PyoMapping"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoCollection (pyochain.abc._collection.PyoCollection)" href="../../../abc/_collection/#pyochain.abc._collection.PyoCollection" id="mermaid-link-pyochain.abc._collection.PyoCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            KeyedCollection (pyochain.collections._sorted._core.KeyedCollection)" href="../_core/#pyochain.collections._sorted._core.KeyedCollection" id="mermaid-link-pyochain.collections._sorted._core.KeyedCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            SortedCollection (pyochain.collections._sorted._core.SortedCollection)" href="../_core/#pyochain.collections._sorted._core.SortedCollection" id="mermaid-link-pyochain.collections._sorted._core.SortedCollection"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoReversible (pyochain.abc._sequences.PyoReversible)" href="../../../abc/_sequences/#pyochain.abc._sequences.PyoReversible" id="mermaid-link-pyochain.abc._sequences.PyoReversible"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc._iterable.PyoIterable)" href="../../../abc/_iterable/#pyochain.abc._iterable.PyoIterable" id="mermaid-link-pyochain.abc._iterable.PyoIterable"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoContainer (pyochain.abc._collection.PyoContainer)" href="../../../abc/_collection/#pyochain.abc._collection.PyoContainer" id="mermaid-link-pyochain.abc._collection.PyoContainer"></a>
+                  <a class="autorefs autorefs-internal" title="            PyoSized (pyochain.abc._collection.PyoSized)" href="../../../abc/_collection/#pyochain.abc._collection.PyoSized" id="mermaid-link-pyochain.abc._collection.PyoSized"></a>
+                  <a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../../../mixins/#pyochain.mixins.Checkable" id="mermaid-link-pyochain.mixins.Checkable"></a>
+                  <a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../../../mixins/#pyochain.mixins.Fluent" id="mermaid-link-pyochain.mixins.Fluent"></a>
+                  <a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../../../mixins/#pyochain.mixins.Pipe" id="mermaid-link-pyochain.mixins.Pipe"></a>
+                  <a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../../../mixins/#pyochain.mixins.Tap" id="mermaid-link-pyochain.mixins.Tap"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.collections._sorted._dict.SortedKeyDict">
+              flowchart TD
+              pyochain.collections._sorted._dict.SortedKeyDict[SortedKeyDict]
+              pyochain.collections._sorted._dict.BaseSortedDict[BaseSortedDict]
+              pyochain.abc._mappings.PyoMutableMapping[PyoMutableMapping]
+              pyochain.abc._mappings.PyoMapping[PyoMapping]
+              pyochain.abc._collection.PyoCollection[PyoCollection]
+              pyochain.collections._sorted._core.KeyedCollection[KeyedCollection]
+              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
+              pyochain.abc._sequences.PyoReversible[PyoReversible]
+              pyochain.abc._iterable.PyoIterable[PyoIterable]
+              pyochain.abc._collection.PyoContainer[PyoContainer]
+              pyochain.abc._collection.PyoSized[PyoSized]
+              pyochain.mixins.Checkable[Checkable]
+              pyochain.mixins.Fluent[Fluent]
+              pyochain.mixins.Pipe[Pipe]
+              pyochain.mixins.Tap[Tap]
+
+                              pyochain.collections._sorted._dict.BaseSortedDict --> pyochain.collections._sorted._dict.SortedKeyDict
+                                pyochain.abc._mappings.PyoMutableMapping --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._mappings.PyoMapping --> pyochain.abc._mappings.PyoMutableMapping
+                                pyochain.abc._collection.PyoCollection --> pyochain.abc._mappings.PyoMapping
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
+                
+
+                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
+                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
+                
+
+
+
+
+                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._dict.BaseSortedDict
+                
+                pyochain.abc._sequences.PyoReversible --> pyochain.collections._sorted._dict.BaseSortedDict
+                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
+                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
+                
+                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
+                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
+                
+                pyochain.mixins.Tap --> pyochain.mixins.Fluent
+                
+
+
+
+
+                pyochain.collections._sorted._core.KeyedCollection --> pyochain.collections._sorted._dict.SortedKeyDict
+                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.KeyedCollection
+                
+
+
+
+              click pyochain.collections._sorted._dict.SortedKeyDict href "" "pyochain.collections._sorted._dict.SortedKeyDict"
+              click pyochain.collections._sorted._dict.BaseSortedDict href "" "pyochain.collections._sorted._dict.BaseSortedDict"
+              click pyochain.abc._mappings.PyoMutableMapping href "" "pyochain.abc._mappings.PyoMutableMapping"
+              click pyochain.abc._mappings.PyoMapping href "" "pyochain.abc._mappings.PyoMapping"
+              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
+              click pyochain.collections._sorted._core.KeyedCollection href "" "pyochain.collections._sorted._core.KeyedCollection"
+              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
+              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
+              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
+              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
+              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
+              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
+              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
+              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
+              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.collections._sorted._dict.SortedKeyDict');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+        <p>Sorted dict with key-function for sorting keys.</p>
+<p><em>key</em> argument defines a <code>Callable</code> that, like the <code>key</code>
+argument to the built-in <code>sorted</code> function, extracts a comparison key from each dictionary key.</p>
+<p>The key-function argument must be provided as a positional argument and must come before all other arguments.</p>
+<p>Optional <em>iterable</em> argument provides an initial <code>Iterable</code> of pairs to initialize the sorted dict.</p>
+<p>Each pair in the <code>Iterable</code> defines the key and corresponding value.</p>
+<p>If a key is seen more than once, the last value associated with it is stored in the new sorted dict.</p>
+<p>Optional mapping argument provides an initial mapping of items to initialize the sorted dict.</p>
+<p>If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.</p>
+<p>If a key is specified both in the positional argument and as a keyword argument,
+the value associated with the keyword is stored in the sorted dict.</p>
+<p>Sorted dict keys must be hashable, per the requirement for Python's dictionaries.</p>
+<p>The result of the key-function must also be comparable, per the requirement for sorted lists.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">([(</span><span class="s2">"alpha"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"beta"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">({</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">d</span>
+</code></pre></div>
+
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.77dd0ce9.min.js"></script>
+      
+        <script src="../../../../../javascripts/mermaid.mjs" type="module"></script>
+      
+    
+  </body>
+</html>
