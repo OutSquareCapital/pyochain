@@ -163,9 +163,9 @@ where
                 .into_iter()
                 .map(|other| match other.cast_exact::<C>().map(Bound::get).ok() {
                     Some(other) if std::ptr::eq(other, args.pyref) => {
-                        Ok(args.pyref.read()?.get_set(py).into_any())
+                        Ok(args.pyref.read(py).get_set(py).into_any())
                     }
-                    Some(other) => Ok(other.read()?.get_set(py).into_any()),
+                    Some(other) => Ok(other.read(py).get_set(py).into_any()),
                     None => Ok(other),
                 })
                 .try_collect_bound(py)
@@ -184,7 +184,7 @@ where
         let py = args.obj.py();
         match args.obj.cast_exact::<C>().map(Bound::get).ok() {
             Some(other) if std::ptr::eq(other, args.pyref) => Ok(Self::Slf),
-            Some(other) => Ok(Self::Any(other.read()?.get_set(py).into_any())),
+            Some(other) => Ok(Self::Any(other.read(py).get_set(py).into_any())),
             None => Ok(Self::Any(args.obj)),
         }
     }

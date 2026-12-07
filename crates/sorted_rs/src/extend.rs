@@ -24,7 +24,7 @@ impl IntoList {
         let py = right.py();
         match right.cast_exact::<R>().ok().map(Bound::get) {
             Some(list) => list
-                .read()?
+                .read(py)
                 .chunks
                 .values()
                 .iter_owned(py)

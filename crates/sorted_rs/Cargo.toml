@@ -11,8 +11,8 @@ derive_more = { version = "2.1.1", features = ["as_ref", "constructor", "deref",
 derive-new = "0.7.0"
 either = "1.16.0"
 itertools = "0.15.0"
-parking_lot = "0.12.5"
-pyo3 = { version = ">=0.29", features = ["either", "multiple-pymethods", "smallvec"] }
+parking_lot = { version = "0.12.5", features = ["send_guard"] }
+pyo3 = { version = ">=0.29", features = ["either", "multiple-pymethods", "parking_lot", "smallvec"] }
 pyo3_ext = { path = "../pyo3_ext" }
 pyochain_macros = { path = "../pyochain_macros" }
 std_tools = { path = "../std_tools" }

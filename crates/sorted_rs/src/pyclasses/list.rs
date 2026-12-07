@@ -1,5 +1,5 @@
 use pyo3::{basic::CompareOp, exceptions::PyNotImplementedError, prelude::*};
-use pyo3_ext::types::PyCmpOut;
+use pyo3_ext::{prelude::*, types::PyCmpOut};
 use tap::prelude::*;
 
 use crate::{
@@ -13,57 +13,58 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     fn __add__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
         IntoList::try_new::<Self>(other)?
-            .concat_into(py, &*self.read()?)?
+            .concat_into(py, &*self.read(py))?
             .conv::<Self>()
             .into_bound(py)
     }
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
-        Getter::new(index).del_from_list(&mut *self.write()?)
+        let py = index.py();
+        Getter::new(index).del_from_list(&mut *self.write(py))
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        self.read()?.get_item_or_slice(index)
+        self.read(index.py()).get_item_or_slice(index)
     }
     fn __setitem__(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.set_item(index, value)
+        self.write(value.py()).set_item(index, value)
     }
     fn __mul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = num.py();
-        self.read()?.mul(num)?.conv::<Self>().into_bound(py)
+        self.read(py).mul(num)?.conv::<Self>().into_bound(py)
     }
     fn __imul__(&self, num: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.imul(num)
+        self.write(num.py()).imul(num)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.read()?.contains(value)
+        self.read(value.py()).contains(value)
     }
     fn append(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.append(value)
+        self.write(value.py()).append(value)
     }
     fn cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
-        self.read()?.cmp(other, op)
+        self.read(other.py()).cmp(other, op)
     }
-    fn clear(&self) -> PyResult<()> {
-        self.write().map(|mut x| x.clear())
+    fn clear(&self, py: Python<'_>) {
+        self.write(py).clear();
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<usize> {
-        self.read()?.count(&value)
+        self.read(value.py()).count(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read()?.clone_ref(py).conv::<Self>().into_bound(py)
+        self.read(py).clone_ref(py).conv::<Self>().into_bound(py)
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.discard(&value)
+        self.write(value.py()).discard(&value)
     }
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = iterable.py();
         let out = IntoList::try_new::<Self>(iterable)?;
-        self.write()?.extend(py, out)
+        self.write(py).extend(py, out)
     }
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        self.write()?.pop(py, index)
+        self.write(py).pop(py, index)
     }
     fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.write()?.remove(value)
+        self.write(value.py()).remove(value)
     }
     fn reverse(&self) -> PyResult<()> {
         let msg = "use ``sl.rev()`` instead";

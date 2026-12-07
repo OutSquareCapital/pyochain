@@ -114,8 +114,8 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn __ror__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         DictLocked::__ror__(self, value)
     }
-    fn clear(&self, py: Python<'_>) -> PyResult<()> {
-        DictLocked::clear(self, py)
+    fn clear(&self, py: Python<'_>) {
+        DictLocked::clear(self, py);
     }
     #[staticmethod]
     #[pyo3(signature = (iterable, value = None, /))]

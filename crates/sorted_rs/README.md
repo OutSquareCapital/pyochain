@@ -175,8 +175,8 @@ Notation:
 
 ### Known gaps
 
-- `pyclasses/collection.rs`: `read` / `write` raise a `RuntimeError` whenever the lock is already held for writing (for `read`) or held at all (for `write`), instead of waiting. This covers re-entrant calls from Python callbacks, but also contention between threads, which should wait instead.
-- `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held.
+- `pyclasses/collection.rs`: `read` / `write` wait for other threads, detached from the interpreter, and `read` is recursive (it never queues behind a waiting writer). Nothing detects re-entrancy: a Python callback that accesses the container while it's being written to, or writes to it while it's being read, deadlocks. A read nested in a read is fine. Two containers whose callbacks access each other from two threads deadlock as well, and so do `a.update(b)` / `b.update(a)` from two threads for dicts and in-place set operations when `a` and `b` have different types: only an argument of the exact `Self` type is read before the write lock (`DictLocked::update`, `IntoArgs`). Under free-threading, a steady flow of overlapping reads can starve a writer.
+- `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held: an iterable that reads the container it's extending deadlocks.
 - Some updates aren't atomic:
   - `reset`, `Dict::update` and `SetLocked::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Small` locates every item before mutating anything (`Batch::find_in`), and `Big` sorts before `clear`: both are atomic.

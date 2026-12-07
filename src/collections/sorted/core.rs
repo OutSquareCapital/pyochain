@@ -57,19 +57,19 @@ impl_getters! {
     sorted::SortedKeyDict
 )]
 pub(super) trait SortedCollectionsMethods: CollectionLocked {
-    fn __len__(&self) -> PyResult<usize> {
-        CollectionLocked::__len__(self)
+    fn __len__(&self, py: Python<'_>) -> usize {
+        CollectionLocked::__len__(self, py)
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         CollectionLocked::__repr__(self, py)
     }
     fn __iter__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIter>> {
         let py = slf.py();
-        iter::Fwd::try_from(slf)?.into_py(py)
+        iter::Fwd::from(slf).into_py(py)
     }
     fn __reversed__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIterRev>> {
         let py = slf.py();
-        iter::Rev::try_from(slf)?.into_py(py)
+        iter::Rev::from(slf).into_py(py)
     }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         CollectionLocked::bisect_left(self, value)
@@ -103,7 +103,7 @@ pub(super) trait SortedCollectionsMethods: CollectionLocked {
         start: Option<isize>,
         stop: Option<isize>,
     ) -> IterRes<'py> {
-        iter::Builder::new(slf).islice((start, stop))?.build()
+        iter::Builder::new(slf).islice((start, stop)).build()
     }
     fn reset(&self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         CollectionLocked::reset(self, load)

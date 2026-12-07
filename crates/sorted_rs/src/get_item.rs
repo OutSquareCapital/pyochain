@@ -33,7 +33,7 @@ impl<'py> Getter<'py> {
     #[inline]
     pub fn get_from_values_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
-        let mapping = view.get().read()?;
+        let mapping = view.get().read(py);
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
@@ -55,7 +55,7 @@ impl<'py> Getter<'py> {
     #[inline]
     pub fn get_from_items_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
-        let mapping = view.get().read()?;
+        let mapping = view.get().read(py);
         let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
@@ -113,7 +113,7 @@ impl<'py> Getter<'py> {
     #[inline]
     pub fn del_from_view<T: ViewMethods>(self, view: &T) -> PyResult<()> {
         let py = self.0.py();
-        let mut mapping = view.get().write()?;
+        let mut mapping = view.get().write(py);
         let dict = mapping.data.clone_ref(py).into_bound(py);
         match self.0 {
             Either::Left(pyslice) => {

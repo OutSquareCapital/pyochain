@@ -49,7 +49,7 @@ impl SortedKeySet {
 pub(super) trait SortedSetMethods: SetLocked {
     #[getter]
     #[inline(always)]
-    fn get_set<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PySet>> {
+    fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
         SetLocked::get_set(self, py)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
@@ -133,8 +133,8 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
         SetLocked::map_pred(self, other, SetPred::Superset)
     }
-    fn clear(&self, py: Python<'_>) -> PyResult<()> {
-        SetLocked::clear(self, py)
+    fn clear(&self, py: Python<'_>) {
+        SetLocked::clear(self, py);
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
         SetLocked::count(self, value)

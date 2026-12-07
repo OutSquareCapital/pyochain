@@ -103,8 +103,8 @@ pub(super) trait SortedListMethods: ListLocked {
     fn append(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         ListLocked::append(self, value)
     }
-    fn clear(&self) -> PyResult<()> {
-        ListLocked::clear(self)
+    fn clear(&self, py: Python<'_>) {
+        ListLocked::clear(self, py);
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<usize> {
         ListLocked::count(self, value)

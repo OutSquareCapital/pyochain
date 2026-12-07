@@ -59,8 +59,8 @@ pub trait PySortedViewMethods:
     fn __getitem__<'py>(&self, index: types::IntoIndex<'py>) -> ObjOrVec<'py> {
         self.get_item(index).and_then_left(TryIntoPy::try_into_py)
     }
-    fn __len__(&self) -> PyResult<usize> {
-        self.deref().get().__len__()
+    fn __len__(&self, py: Python<'_>) -> usize {
+        self.deref().get().__len__(py)
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.deref().repr_from::<Self>(py)
