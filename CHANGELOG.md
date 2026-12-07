@@ -2,10 +2,7 @@
 
 ## [Unreleased]
 
-### 🏆 Highlights
-
-- **Performance**: global improvements to `SortedList` and `SortedKeyList`, and by extension sorted sets/dicts/views who use them internally. Detailed benchmarks will be provided in the near future.
-- **Documentation**: Overhaul of the website navigation and structure, to improve readability, reduce redundant informations, and ensure that all classes is present. Concretely, replaced a manual handling of it by mkdocs plugins that handle almost everything automatically.
+## [0.29.0] - 2026-12-07
 
 ### 🆕 New features
 
@@ -109,6 +106,8 @@ See below for the benchmark results, with the number of `args` in the left colum
 
 ### 🛠️ Other improvements
 
+- **Website**: Overhaul of the website navigation and structure, to improve readability, reduce redundant informations, and ensure that all classes is present. Concretely, replaced a manual handling of it by mkdocs plugins that handle almost everything automatically.
+-
 - **Website**: The return sections of the functions/methods docstrings is now correctly rendered thanks to @tecnolgd contribution in [#95](https://github.com/OutSquareCapital/pyochain/pull/95)
 
 - **Website**: Added `llms.txt` support, with relative links, and a draft of a `sortedcontainers` migration guide.
