@@ -36,9 +36,9 @@ Because, frankly, why would you create a `SortedKeyList` with an identity functi
 #### Other breaking changes
 
 - `abc::{constructors, _mixins}` are moved to the top-level of the package, and the latter renamed to `mixins`, and the imports of it's classes removed from `abc` module. Replace `from pyochain.abc import <Foo>` by `from pyochain.{mixins, constructors} import <Foo>` to migrate your code. Align the `abc` module with python stdlib.
-- Same for `abc::`.
 - `SortedCollection::index` argument are now positionnal only. Minor perf improvement, more robust to API changes, and aligned with `collections::abc::Sequence` and `builtins::list` signatures.
 - `SortedKeySet` and `SortedKeyDict` don't expose anymore their `key` attribute, as this is an implementation detail.
+- `SortedDict` and `SortedKeyDict` don't expose their internal `dict` anymore.
 - `{SortedKeyList, SortedList}::{add, update}` methods have been replaced by `append` and `extend`, respectively. Unlike the original `sortedcontainers` library, who raise runtime errors if those two are called. Allow to be more compliant with the `MutableSequence` protocol.
 - `{SortedKeyList, SortedList}::insert` does not raise runtime errors anymore, and simply forward to `append`. Index is ignored. Allow to be more compliant with the `MutableSequence` protocol.
 - `SortedCollection::{irange, islice}` _reverse_ argument have been replaced by a method `rev` on the returned `Iterator`.
@@ -74,7 +74,10 @@ See below for the benchmark results, with the number of `args` in the left colum
 ### ✨ Enhancements
 
 - **typing**: Relaxed the _collector_ input type of `PyoIterator::collect`. The constraint on the return type `R: Collection[Any]` was artificial, and was preventing to use `collect` on functions or types who indeed consume the `Iterator`, but weren't strictly speaking a `Collection` (e.g polars DataFrames). In python, the `FromIterator` equivalent is simply `Callable[[Iterator[T]], Any]`, and this is now reflected in the typing of `collect`.
-- **typing**: `Option::{is_some, is_none, unwrap, unwrap_or, unwrap_or_none}` now have overloads to statically return the narrowed type when the variant is already known.
+- **typing**: `Option` and `Result` methods now have per-variant overloads (`Some`/`Null`, `Ok`/`Err`) to statically return the narrowed type when the variant is already known. Thanks to [@mittalabhi2123](https://github.com/mittalabhi2123) for their contribution in [#111](https://github.com/OutSquareCapital/pyochain/pull/111).
+- **typing**: `PyoIterator::zip_longest` now correctly returns a `PyoIterator[ZippedLongest[T]]`, instead of the bare `ZippedLongest[T]`.
+- **typing**: `PyoIterator::product` has overloads returning precise tuple types for `repeat` from 2 to 5.
+- **typing**: `SortedSet::{update, difference_update, intersection_update, symmetric_difference_update}` are now typed as returning `None`, which is what they do at runtime. `SortedList::__setitem__` with a slice is typed as returning `Never`.
 - **typing**: `Result::and_then` handles a change of Error type in the closure, and returns the correct `Result` type. i.e `Result[T, E].and_then(f: Callable[[T], Result[U, F]]) -> Result[U, E | F]`.
 - **typing**: Ensured that all sorted containers classes are marked with `typing::{type_check_only, final}` when appropriate.
 - **typing**: `PyoIterator::{map_star, filter_star, filter_map_star}` and `{Result, Option}::{map_star, and_then_star}` use tuple unpacking instead of overloads, meaning that the signature can now be statically checked, regardless of the number of arguments in the function (it was stopping a 10 before, and having for example a function taking 11 pos args wouldn't have been flagged as incorrect on an `Iterator` yielding tuples of 10 elements.) It also allow to avoid using `Any` in the signatures, improving type safety.
@@ -91,6 +94,10 @@ See below for the benchmark results, with the number of `args` in the left colum
 - `SortedDict::update` mutated the `dict` passed as first argument when keyword arguments were also given, on a non-empty `SortedDict`.
 - `Peekable::{next_if, next_if_eq, next_if_map}` ignored the value already peeked (by `peek` or a previous failed `next_if*`): they consumed the next one instead, and the peeked value was lost.
 - `Peekable::__bool__` swallowed the exceptions raised by the underlying iterator and returned `False`. They are now propagated.
+- `SortedList::{__mul__, __rmul__, __imul__}` raised a `TypeError` when provided with a negative integer. An empty list is now returned, like `list` does.
+- `SortedList::__delitem__` with an index on an empty collection panicked. An `IndexError` is now raised instead.
+- `SortedSet::symmetric_difference_update` panicked when called with the set itself as argument.
+- `SortedSet::add` with a value not comparable to the existing ones raised a `TypeError`, but left the set with a length inconsistent with its content.
 
 ### 🔄 Refactors
 
@@ -104,6 +111,9 @@ See below for the benchmark results, with the number of `args` in the left colum
 
 - **Website**: The return sections of the functions/methods docstrings is now correctly rendered thanks to @tecnolgd contribution in [#95](https://github.com/OutSquareCapital/pyochain/pull/95)
 
+- **Website**: Added `llms.txt` support, with relative links, and a draft of a `sortedcontainers` migration guide.
+- **Package docstring**: `pyochain` now has a complete module-level docstring with a usage example, and `mixins` is exported in `pyochain.__all__`.
+- **Python 3.15**: added to the CI and publish workflows.
 - **Profiler scripts**: Added a dedicated typer app to handle, analyze and plot benchmark results. Currently focused on `sortedcontainers` comparison, but can be extended to more in the future.
 - **Dev check scripts**: Centralised the linting/formatting/etc... commands in a single entry point.
 
