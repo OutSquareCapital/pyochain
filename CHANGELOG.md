@@ -107,9 +107,7 @@ See below for the benchmark results, with the number of `args` in the left colum
 ### 🛠️ Other improvements
 
 - **Website**: Overhaul of the website navigation and structure, to improve readability, reduce redundant informations, and ensure that all classes is present. Concretely, replaced a manual handling of it by mkdocs plugins that handle almost everything automatically.
--
 - **Website**: The return sections of the functions/methods docstrings is now correctly rendered thanks to @tecnolgd contribution in [#95](https://github.com/OutSquareCapital/pyochain/pull/95)
-
 - **Website**: Added `llms.txt` support, with relative links, and a draft of a `sortedcontainers` migration guide.
 - **Package docstring**: `pyochain` now has a complete module-level docstring with a usage example, and `mixins` is exported in `pyochain.__all__`.
 - **Python 3.15**: added to the CI and publish workflows.
