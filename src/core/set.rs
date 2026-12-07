@@ -1,5 +1,5 @@
 use crate::{abc, traits::PyWrapper};
-use derive_more::{Deref, From};
+use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
@@ -51,10 +51,10 @@ trait SetCmpMethods<
     #[inline]
     fn cmp_eq(&self, right: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = right.py();
-        let inner = self.bind(py);
+        let inner = self.as_ref().bind(py);
         try_cast! {
             match right {
-                CaseExact::Set(set) | CaseExact::SetMut(set) => inner.eq(set.get().bind(py)).map(Either::Left),
+                CaseExact::Set(set) | CaseExact::SetMut(set) => inner.eq(set.get().as_ref().bind(py)).map(Either::Left),
                 Case::PySet(pyset) | Case::PyFrozenSet(pyset) => inner.eq(pyset).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
@@ -65,22 +65,26 @@ trait SetCmpMethods<
     fn cmp_and(&self, other: SetCmp<'py>) -> PyResult<Bound<'py, T>> {
         match &other {
             SetCmp::Set(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitand(x.get().bind(x.py()))
+                .bitand(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::SetMut(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitand(x.get().bind(x.py()))
+                .bitand(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PySet(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitand(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PyFrozen(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitand(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
-            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitand(&**self)?),
+            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitand(self.as_ref())?),
         }
     }
 
@@ -88,22 +92,26 @@ trait SetCmpMethods<
     fn cmp_or(&self, other: SetCmp<'py>) -> PyResult<Bound<'py, T>> {
         match &other {
             SetCmp::Set(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitor(x.get().bind(x.py()))
+                .bitor(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::SetMut(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitor(x.get().bind(x.py()))
+                .bitor(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PySet(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitor(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PyFrozen(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitor(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
-            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitor(&**self)?),
+            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitor(self.as_ref())?),
         }
     }
 
@@ -111,22 +119,26 @@ trait SetCmpMethods<
     fn cmp_xor(&self, other: SetCmp<'py>) -> PyResult<Bound<'py, T>> {
         match &other {
             SetCmp::Set(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitxor(x.get().bind(x.py()))
+                .bitxor(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::SetMut(x) => self
+                .as_ref()
                 .bind(x.py())
-                .bitxor(x.get().bind(x.py()))
+                .bitxor(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PySet(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitxor(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PyFrozen(x) => self
+                .as_ref()
                 .bind(x.py())
                 .bitxor(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
-            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitxor(&**self)?),
+            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(x.bitxor(self.as_ref())?),
         }
     }
 
@@ -134,34 +146,41 @@ trait SetCmpMethods<
     fn cmp_sub(&self, other: SetCmp<'py>) -> PyResult<Bound<'py, T>> {
         match &other {
             SetCmp::Set(x) => self
+                .as_ref()
                 .bind(x.py())
-                .sub(x.get().bind(x.py()))
+                .sub(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::SetMut(x) => self
+                .as_ref()
                 .bind(x.py())
-                .sub(x.get().bind(x.py()))
+                .sub(x.get().as_ref().bind(x.py()))
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PySet(x) => self
+                .as_ref()
                 .bind(x.py())
                 .sub(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
             SetCmp::PyFrozen(x) => self
+                .as_ref()
                 .bind(x.py())
                 .sub(x)
                 .map(|x| unsafe { x.cast_into_unchecked::<T>() }),
-            SetCmp::PyAbstract(x) => Self::handle_pyabstract_set(self.bind(x.py()).sub(x)?),
+            SetCmp::PyAbstract(x) => {
+                Self::handle_pyabstract_set(self.as_ref().bind(x.py()).sub(x)?)
+            }
         }
     }
 }
 impl SetCmpMethods<'_, PyFrozenSet> for Set {}
 impl SetCmpMethods<'_, PySet> for SetMut {}
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoSet)]
 pub struct Set(pub Py<PyFrozenSet>);
 #[pymethods]
 impl Set {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .into_iter()
             .collect_pytuple(py)?
             .as_any()
@@ -169,15 +188,15 @@ impl Set {
     }
 
     fn __contains__(&self, item: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(item.py()).contains(item)
+        self.as_ref().bind(item.py()).contains(item)
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).iter_py()
+        self.as_ref().bind(py).iter_py()
     }
 
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.bind(py).len()
+        self.as_ref().bind(py).len()
     }
 
     fn __and__<'py>(&self, value: SetCmp<'py>) -> PyResult<Bound<'py, Self>> {
@@ -196,19 +215,19 @@ impl Set {
     }
 
     fn __le__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).le(value)
+        self.as_ref().bind(value.py()).le(value)
     }
 
     fn __lt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).lt(value)
+        self.as_ref().bind(value.py()).lt(value)
     }
 
     fn __ge__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).ge(value)
+        self.as_ref().bind(value.py()).ge(value)
     }
 
     fn __gt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).gt(value)
+        self.as_ref().bind(value.py()).gt(value)
     }
 
     fn __eq__<'py>(&self, value: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
@@ -216,7 +235,7 @@ impl Set {
     }
 
     fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
-        self.bind(py).hash()
+        self.as_ref().bind(py).hash()
     }
 
     fn __rand__<'py>(&self, value: SetCmp<'py>) -> PyResult<Bound<'py, Self>> {
@@ -233,62 +252,66 @@ impl Set {
     }
 
     fn isdisjoint<'py>(&self, s: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(s.py()).isdisjoint(s)
+        self.as_ref().bind(s.py()).isdisjoint(s)
     }
 
     fn is_subset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(other.py()).issubset(other)
+        self.as_ref().bind(other.py()).issubset(other)
     }
 
     fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(other.py()).issuperset(other)
+        self.as_ref().bind(other.py()).issuperset(other)
     }
     #[pyo3(signature = (*others))]
     fn intersection<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .intersection(others)
             .and_then(Bound::try_into_py)
     }
 
     #[pyo3(signature = (*others))]
     fn union<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .union(others)
             .and_then(Bound::try_into_py)
     }
 
     #[pyo3(signature = (*others))]
     fn difference<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .difference(others)
             .and_then(Bound::try_into_py)
     }
 
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        self.bind(other.py())
+        self.as_ref()
+            .bind(other.py())
             .symmetric_difference(other)
             .and_then(Bound::try_into_py)
     }
 }
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoMutableSet)]
 pub struct SetMut(Py<PySet>);
 #[pymethods]
 impl SetMut {
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).iter_py()
+        self.as_ref().bind(py).iter_py()
     }
 
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.bind(py).len()
+        self.as_ref().bind(py).len()
     }
 
     fn __contains__(&self, item: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(item.py()).contains(item)
+        self.as_ref().bind(item.py()).contains(item)
     }
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        self.bind(py).as_any().pipe(Self::get_repr)
+        self.as_ref().bind(py).as_any().pipe(Self::get_repr)
     }
 
     fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
@@ -307,16 +330,18 @@ impl SetMut {
     /// As such, it fallback to `SetMut::__ror__` which will call `SetMut::__or__` and return a new `PySet` instead of updating the current one in-place.\
     /// Which then just doesn't work since we don't return anything, so we end up creating a new set AND then discarding it.
     fn __iand__(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).intersection_update((value,))
+        self.as_ref().bind(value.py()).intersection_update((value,))
     }
     fn __ior__(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).update((value,))
+        self.as_ref().bind(value.py()).update((value,))
     }
     fn __isub__(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).difference_update((value,))
+        self.as_ref().bind(value.py()).difference_update((value,))
     }
     fn __ixor__(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).symmetric_difference_update(value)
+        self.as_ref()
+            .bind(value.py())
+            .symmetric_difference_update(value)
     }
 
     fn __sub__<'py>(&self, value: SetCmp<'py>) -> PyResult<Bound<'py, Self>> {
@@ -340,85 +365,89 @@ impl SetMut {
         self.__xor__(value)
     }
     fn __le__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).le(value)
+        self.as_ref().bind(value.py()).le(value)
     }
 
     fn __lt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).lt(value)
+        self.as_ref().bind(value.py()).lt(value)
     }
 
     fn __ge__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).ge(value)
+        self.as_ref().bind(value.py()).ge(value)
     }
 
     fn __gt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).gt(value)
+        self.as_ref().bind(value.py()).gt(value)
     }
 
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).add(value)
+        self.as_ref().bind(value.py()).add(value)
     }
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.bind(py).copy().and_then(Bound::try_into_py)
+        self.as_ref().bind(py).copy().and_then(Bound::try_into_py)
     }
 
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).discard(value)?;
+        self.as_ref().bind(value.py()).discard(value)?;
         Ok(())
     }
     #[pyo3(signature = (*s))]
     fn intersection_update(&self, s: Bound<'_, PyTuple>) -> PyResult<()> {
-        self.bind(s.py()).intersection_update(s)
+        self.as_ref().bind(s.py()).intersection_update(s)
     }
     fn isdisjoint<'py>(&self, s: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(s.py()).isdisjoint(s)
+        self.as_ref().bind(s.py()).isdisjoint(s)
     }
 
     fn is_subset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(other.py()).issubset(other)
+        self.as_ref().bind(other.py()).issubset(other)
     }
     fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        self.bind(other.py()).issuperset(other)
+        self.as_ref().bind(other.py()).issuperset(other)
     }
 
     fn remove(&self, element: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(element.py()).remove(element)
+        self.as_ref().bind(element.py()).remove(element)
     }
 
     fn symmetric_difference_update(&self, s: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(s.py()).symmetric_difference_update(s)
+        self.as_ref().bind(s.py()).symmetric_difference_update(s)
     }
     #[pyo3(signature = (*others))]
     fn intersection<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .intersection(others)
             .and_then(Bound::try_into_py)
     }
 
     #[pyo3(signature = (*others))]
     fn union<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .union(others)
             .and_then(Bound::try_into_py)
     }
     #[pyo3(signature = (*s))]
     fn update(&self, s: Bound<'_, PyTuple>) -> PyResult<()> {
-        self.bind(s.py()).update(s)
+        self.as_ref().bind(s.py()).update(s)
     }
 
     #[pyo3(signature = (*others))]
     fn difference<'py>(&self, others: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        self.bind(others.py())
+        self.as_ref()
+            .bind(others.py())
             .difference(others)
             .and_then(Bound::try_into_py)
     }
     #[pyo3(signature = (*s))]
     fn difference_update(&self, s: Bound<'_, PyTuple>) -> PyResult<()> {
-        self.bind(s.py()).difference_update(s)
+        self.as_ref().bind(s.py()).difference_update(s)
     }
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        self.bind(other.py())
+        self.as_ref()
+            .bind(other.py())
             .symmetric_difference(other)
             .and_then(Bound::try_into_py)
     }

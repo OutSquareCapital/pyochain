@@ -3,7 +3,7 @@ use crate::{
     core::SetMut,
     traits::{FlexWrapper, PyWrapper},
 };
-use derive_more::{Deref, From};
+use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     prelude::*,
@@ -15,30 +15,33 @@ use pyo3_ext::{
 };
 use pyochain_macros::try_cast;
 use tap::prelude::*;
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.collections",frozen, generic, extends=abc::PyoMutableSet)]
 pub struct StableSet(Py<PyDict>);
 #[pymethods]
 impl StableSet {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        self.bind(py).keys().pipe(|repr| Self::get_repr(&repr))
+        self.as_ref()
+            .bind(py)
+            .keys()
+            .pipe(|repr| Self::get_repr(&repr))
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).iter_py()
+        self.as_ref().bind(py).iter_py()
     }
 
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.bind(py).len()
+        self.as_ref().bind(py).len()
     }
 
     fn __contains__(&self, item: Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(item.py()).contains(item)
+        self.as_ref().bind(item.py()).contains(item)
     }
 
     fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        let inner = self.bind(py);
+        let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
                 Case::PyAbstractSet(abc_set) => inner.keys_view().eq(abc_set).map(Either::Left),
@@ -49,20 +52,21 @@ impl StableSet {
 
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = value.py();
-        self.bind(py).set_item(value, PyNone::get(py))
+        self.as_ref().bind(py).set_item(value, PyNone::get(py))
     }
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.bind(py).copy().and_then(Self::wrap)
+        self.as_ref().bind(py).copy().and_then(Self::wrap)
     }
 
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.bind(value.py()).del_item(value)
+        self.as_ref().bind(value.py()).del_item(value)
     }
 
     fn intersection<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .bitand(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
             .try_into_py()
@@ -70,7 +74,8 @@ impl StableSet {
 
     fn union<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .keys_view()
             .bitor(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
@@ -79,7 +84,8 @@ impl StableSet {
 
     fn difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .keys_view()
             .sub(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
@@ -88,7 +94,8 @@ impl StableSet {
 
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .keys_view()
             .bitxor(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?

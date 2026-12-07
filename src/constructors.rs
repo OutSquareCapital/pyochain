@@ -118,7 +118,7 @@ impl FromPyArgs for iterators::Iter {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Value(elem) => tuple!(elem)?.iter_py(),
-            Args::Same(slf) => slf.get().clone_ref(py).into_bound(py),
+            Args::Same(slf) => slf.get().as_ref().clone_ref(py).into_bound(py),
             Args::Iterable(it) => it.try_iter()?,
             Args::Empty(tuple) | Args::Multiple(tuple) => tuple.iter_py(),
         }
@@ -134,7 +134,7 @@ impl FromPyArgs for Seq {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Value(elem) => tuple!(elem),
-            Args::Same(slf) => slf.get().clone_ref(py).into_bound(py).pipe(Ok),
+            Args::Same(slf) => slf.get().as_ref().clone_ref(py).into_bound(py).pipe(Ok),
             Args::Iterable(it) => it.try_into_py(),
             Args::Empty(tuple) | Args::Multiple(tuple) => Ok(tuple),
         }
@@ -149,7 +149,7 @@ impl FromPyArgs for PyoVec {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Empty(_) => Ok(PyList::empty(py)),
-            Args::Same(slf) => slf.get().bind(py).copy(),
+            Args::Same(slf) => slf.get().as_ref().bind(py).copy(),
             Args::Iterable(it) => it.try_into_py(),
             Args::Value(elem) => list![elem],
             Args::Multiple(tuple) => tuple.to_list().pipe(Ok),
@@ -165,7 +165,7 @@ impl FromPyArgs for collections::StableSet {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Empty(_) => Ok(PyDict::new(py)),
-            Args::Same(slf) => slf.get().bind(py).copy(),
+            Args::Same(slf) => slf.get().as_ref().bind(py).copy(),
             Args::Iterable(iterable) => PyDict::from_keys(&iterable),
             Args::Value(elem) => {
                 let dict = PyDict::new(py);
@@ -189,7 +189,7 @@ impl FromPyArgs for Set {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Empty(_) => PyFrozenSet::empty(py),
-            Args::Same(inner) => inner.get().clone_ref(py).into_bound(py).pipe(Ok),
+            Args::Same(inner) => inner.get().as_ref().clone_ref(py).into_bound(py).pipe(Ok),
             Args::Iterable(iterable) => iterable.try_into_py(),
             Args::Value(elem) => [elem].into_iter().collect_bound(py),
             Args::Multiple(tuple) => tuple.into_iter().collect_bound(py),
@@ -209,7 +209,7 @@ impl FromPyArgs for SetMut {
         let py = elements.py();
         match Args::<Self>::new(elements) {
             Args::Empty(_) => PySet::empty(py),
-            Args::Same(inner) => inner.get().bind(py).copy(),
+            Args::Same(inner) => inner.get().as_ref().bind(py).copy(),
             Args::Iterable(it) => it.try_into_py(),
             Args::Value(elem) => PySet::new(py, [elem]),
             Args::Multiple(tuple) => tuple.into_iter().collect_bound(py),

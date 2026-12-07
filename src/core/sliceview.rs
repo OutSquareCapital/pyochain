@@ -1,7 +1,7 @@
 use std::sync::{Mutex, MutexGuard};
 
 use crate::abc;
-use derive_more::{Constructor, Deref};
+use derive_more::{AsRef, Constructor};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
@@ -49,10 +49,10 @@ impl<'py> PyInit<'py, PySlice, SliceArgs<'py>> for PySlice {
     }
 }
 
-#[derive(Constructor, Deref)]
+#[derive(Constructor, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, sequence, extends=abc::PyoSequence)]
 pub struct SliceView {
-    #[deref]
+    #[as_ref]
     #[pyo3(get)]
     inner: Py<PySequence>,
     range: Mutex<Either<Py<PyRange>, OpenRange>>,
@@ -71,7 +71,16 @@ impl SliceView {
     fn current_range<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyRange>> {
         self.get_range()
             .as_ref()
-            .map_right(|r| r.resolve(py, self.clone_ref(py).into_bound(py).len()?.cast_signed()))
+            .map_right(|r| {
+                r.resolve(
+                    py,
+                    self.as_ref()
+                        .clone_ref(py)
+                        .into_bound(py)
+                        .len()?
+                        .cast_signed(),
+                )
+            })
             .map_left(|r| Ok(r.clone_ref(py).into_bound(py)))
             .into_inner()
     }
@@ -106,19 +115,19 @@ impl SliceView {
         Self::new(base.unbind(), Mutex::new(range)).init().pipe(Ok)
     }
     fn __iter__(&self, py: Python<'_>) -> PyResult<SliceViewIterator> {
-        SliceViewIterator::py_new(self.current_range(py)?, self.clone_ref(py))
+        SliceViewIterator::py_new(self.current_range(py)?, self.as_ref().clone_ref(py))
     }
     fn __contains__(slf: &Bound<'_, Self>, item: &Bound<'_, PyAny>) -> PyResult<bool> {
         slf.try_iter().unwrap().try_any(|el| item.eq(el?))
     }
 
     fn __reversed__(&self, py: Python<'_>) -> PyResult<SliceViewReverseIterator> {
-        SliceViewReverseIterator::py_new(self.current_range(py)?, self.clone_ref(py))
+        SliceViewReverseIterator::py_new(self.current_range(py)?, self.as_ref().clone_ref(py))
     }
 
     fn __eq__(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
         let py = other.py();
-        let seq = self.bind(py);
+        let seq = self.as_ref().bind(py);
         other.cast_into::<PySequence>().map_or(Ok(false), |o| {
             let elem_eq = self
                 .current_range(py)?
@@ -132,7 +141,7 @@ impl SliceView {
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let name = Self::type_object(py).name()?;
-        let repr = self.bind(py).repr()?;
+        let repr = self.as_ref().bind(py).repr()?;
         let cr = self.current_range(py)?;
         Ok(format!(
             "{}({})[{}:{}:{}]",
@@ -153,7 +162,7 @@ impl SliceView {
         index: &Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, Self>, Bound<'py, PyAny>>> {
         let py = index.py();
-        let inner = self.clone_ref(py);
+        let inner = self.as_ref().clone_ref(py);
         let current_range = self.current_range(py)?;
         if let Ok(slice) = index.cast_exact::<PySlice>() {
             // Compose slices using Python's range slicing — O(1), exact.
@@ -185,7 +194,7 @@ impl SliceView {
     fn __setitem__(&self, index: Bound<'_, PyAny>, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = index.py();
 
-        let inner = self.bind(py);
+        let inner = self.as_ref().bind(py);
         let cr = self.current_range(py)?;
         try_cast! {
             match (inner, index) {
@@ -244,7 +253,7 @@ impl SliceView {
     fn advance(slf: Bound<'_, Self>, n: isize) -> PyResult<Bound<'_, Self>> {
         let py = slf.py();
         let slf_get = slf.get();
-        let b_len = slf_get.bind(py).len()?.cast_signed();
+        let b_len = slf_get.as_ref().bind(py).len()?.cast_signed();
         let cr = slf_get.current_range(py)?;
         let new_start = (cr.start()? + n).clamp(0, b_len);
         let delta = new_start - cr.start()?;

@@ -1,5 +1,5 @@
 use crate::abc;
-use derive_more::{Deref, From};
+use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
@@ -11,7 +11,7 @@ use pyo3::{
 use pyo3_ext::{prelude::*, pylibs};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, sequence, extends=abc::PyoSequence)]
 pub struct Range(Py<PyRange>);
 impl Range {
@@ -45,11 +45,11 @@ impl Range {
         inner.unbind().conv::<Self>().init().pipe(Ok)
     }
     pub fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).iter_py()
+        self.as_ref().bind(py).iter_py()
     }
 
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.bind(py).as_sequence().len().unwrap()
+        self.as_ref().bind(py).as_sequence().len().unwrap()
     }
 
     fn __getitem__<'py>(
@@ -57,7 +57,7 @@ impl Range {
         index: &Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, Self>, Bound<'py, PyAny>>> {
         let py = index.py();
-        let range = self.bind(py);
+        let range = self.as_ref().bind(py);
         try_cast! {
             match index {
                 Case::PySlice(slice) => range
@@ -72,29 +72,31 @@ impl Range {
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let name = Self::type_object(py).name()?;
-        let inner = self.bind(py);
+        let inner = self.as_ref().bind(py);
 
         let params = format!("{}, {}, {}", inner.start()?, inner.stop()?, inner.step()?);
         Ok(format!("{name}({params})"))
     }
 
     fn __eq__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).eq(value)
+        self.as_ref().bind(value.py()).eq(value)
     }
     fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
-        self.bind(py).hash()
+        self.as_ref().bind(py).hash()
     }
     fn __contains__(&self, key: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(key.py()).as_sequence().contains(key)
+        self.as_ref().bind(key.py()).as_sequence().contains(key)
     }
     pub fn __reversed__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).pipe_as_ref(pylibs::builtins::reversed)
+        self.as_ref()
+            .bind(py)
+            .pipe_as_ref(pylibs::builtins::reversed)
     }
     #[pyo3(signature = (value, /))]
     fn count<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyInt>> {
-        self.bind(value.py()).count(value)
+        self.as_ref().bind(value.py()).count(value)
     }
     fn index<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyInt>> {
-        self.bind(value.py()).index(value)
+        self.as_ref().bind(value.py()).index(value)
     }
 }
