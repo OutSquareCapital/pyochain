@@ -736,7 +736,6 @@ class OptionType[T](Pipe, Protocol):
 
             assert Some(42).iter().next() == Some(42)
             assert NONE.iter().next().is_none()
-            assert Iter(42).next() == Some(42).iter().next()
             ```
         """
 

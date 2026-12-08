@@ -230,9 +230,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     ) -> PyoIterator[R]:
         """Create an `Iterator`  that lazily generates a value exactly once by invoking the provided closure.
 
-        If you have a function which works on iterators, but you only need to process one value, you can use this method rather than doing something like `Iter([value])`.
-
-        This can be considered the lazy counterpart of [`once`][].
+        This is the lazy equivalent of [`once`][], and can be useful if the value is expensive to compute and you want to defer its computation until the `Iterator` is consumed.
 
         Args:
             func (Callable[P, R]): The single value to yield.
@@ -1195,25 +1193,25 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq, Some
+            from pyochain import Seq, Some
 
-            data = (1, 2, 3)
-            assert Iter(data).filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
+            data = Seq(1, 2, 3)
+            assert data.iter().filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
             # See the equivalence of next and find:
-            assert Iter(data).filter(lambda x: x > 1).next() == Some(2)
-            assert Iter(data).find(lambda x: x > 1) == Some(2)
+            assert data.iter().filter(lambda x: x > 1).next() == Some(2)
+            assert data.iter().find(lambda x: x > 1) == Some(2)
             # Using TypeIs to narrow type:
             from typing import TypeIs
 
             def _is_str(x: object) -> TypeIs[str]:
                 return isinstance(x, str)
 
-            mixed_data = (1, "two", 3.0, "four")
-            assert Iter(mixed_data).filter(_is_str).collect(Seq) == Seq("two", "four")
+            mixed_data = Seq(1, "two", 3.0, "four")
+            assert mixed_data.iter().filter(_is_str).collect(Seq) == ("two", "four")
             maybe_none = (1, None, 3, None)
-            assert Iter(maybe_none).filter().collect(Seq) == Seq(1, 3)
-            maybe_false = (0, 1, False, 2, "", 3, None)
-            assert Iter(maybe_false).filter().collect(Seq) == Seq(1, 2, 3)
+            assert maybe_none.iter().filter().collect(Seq) == (1, 3)
+            maybe_false = Seq(0, 1, False, 2, "", 3, None)
+            assert maybe_false.iter().filter().collect(Seq) == (1, 2, 3)
             ```
         """
 
