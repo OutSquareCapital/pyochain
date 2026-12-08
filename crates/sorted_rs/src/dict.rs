@@ -12,7 +12,7 @@ use crate::{
     ChunksByVal, List,
     chunks::Chunks,
     errors,
-    extend::IntoList,
+    extend::{self, IntoList},
     types::{Dict, Pair},
 };
 
@@ -162,5 +162,12 @@ impl<C: Chunks> Dict<C> {
         } else {
             default.ok_or_else(|| PyKeyError::new_err(key.to_string()))
         }
+    }
+    pub fn update(
+        &mut self,
+        m: Option<Bound<'_, PyAny>>,
+        kwargs: Option<Bound<'_, PyDict>>,
+    ) -> PyResult<()> {
+        extend::dict_update(self, m, kwargs)
     }
 }
