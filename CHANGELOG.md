@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### 🏆 Highlights
+
+- Added free-threaded builds for Python 3.14 and 3.15 to PyPI wheels.
+
 ## [0.29.0] - 2026-12-07
 
 ### 🆕 New features
