@@ -42,7 +42,7 @@ impl<C: Chunks> Set<C> {
         let set = PySet::empty(py)?;
         if let Some(it) = iterable {
             it.try_iter()?
-                .try_for_each(|value| try_add(&mut list, &set, value?))?;
+                .try_for_each(|value| list.try_add(&set, value?))?;
         }
         Ok(Self::new(list, set.unbind()))
     }
@@ -64,7 +64,7 @@ impl<C: Chunks> Set<C> {
         self.data.bind(py).clear();
     }
     pub fn add(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        try_add(&mut self.list, self.data.bind(value.py()), value)
+        self.list.try_add(self.data.bind(value.py()), value)
     }
     pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
         Getter::new(index).del_from_set(self)
@@ -241,18 +241,16 @@ impl SetOp {
         }
     }
 }
-#[inline(always)]
-fn try_add(
-    list: &mut List<impl Chunks>,
-    set: &Bound<'_, PySet>,
-    value: Bound<'_, PyAny>,
-) -> PyResult<()> {
-    match set.contains(&value) {
-        Ok(true) => Ok(()),
-        Ok(false) => {
-            set.add(&value)?;
-            list.append(value)
+impl<C: Chunks> List<C> {
+    #[inline(always)]
+    fn try_add(&mut self, set: &Bound<'_, PySet>, value: Bound<'_, PyAny>) -> PyResult<()> {
+        match set.contains(&value) {
+            Ok(true) => Ok(()),
+            Ok(false) => {
+                set.add(&value)?;
+                self.append(value)
+            }
+            Err(e) => Err(e),
         }
-        Err(e) => Err(e),
     }
 }
