@@ -1,6 +1,11 @@
 use derive_more::From;
 use itertools::Itertools;
-use pyo3::{prelude::*, types::PyIterator};
+use pyo3::{
+    prelude::*,
+    types::{PyDict, PyIterator, PyMapping},
+};
+use pyo3_ext::prelude::*;
+use pyochain_macros::{try_cast, try_cast_into};
 use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
@@ -10,7 +15,7 @@ use crate::{
     item::KeyFunc,
     list::List,
     sort::{ExtendKind, SortedVec},
-    types::VecPy,
+    types::{Dict, VecPy},
 };
 
 #[derive(From)]
@@ -113,4 +118,65 @@ impl Strategy {
             }
         }
     }
+}
+#[inline]
+pub fn dict_update(
+    slf: &mut Dict<impl Chunks>,
+    m: Option<Bound<'_, PyAny>>,
+    kwargs: Option<Bound<'_, PyDict>>,
+) -> PyResult<()> {
+    let py = m.py();
+    let inner = slf.data.bind(py);
+    if inner.is_empty() {
+        try_cast! {
+                match m {
+                    Some(CaseExact::PyDict(d)) => inner.update(d.as_mapping())?,
+                    Some(Case::PyMapping(m)) => inner.update(m)?,
+                    Some(iterable) => inner.update_from_sequence(&iterable)?,
+                    None => {}
+            }
+        }
+        if let Some(kw) = kwargs {
+            inner.update(kw.as_mapping())?;
+        }
+        dict_to_list(inner).extend_into(py, &mut slf.list)
+    } else {
+        let pairs = try_cast_into! {
+            match (m, kwargs) {
+                (Some(CaseExact::PyDict(d)), None) => d,
+                (Some(CaseExact::PyDict(d)), Some(kw)) => {
+                    let d = d.copy()?;
+                    d.update(kw.as_mapping())?;
+                    d
+                }
+                (Some(Case::PyMapping(m)), None) => PyDict::from_mapping(m)?,
+                (Some(Case::PyMapping(m)), Some(kw)) => {
+                    let d = PyDict::from_mapping(m)?;
+                    d.update(kw.as_mapping())?;
+                    d
+                }
+                (Some(iterable), Some(kw)) => {
+                    let d = PyDict::from_sequence(&iterable)?;
+                    d.update(kw.as_mapping())?;
+                    d
+                }
+                (Some(iterable), None) => PyDict::from_sequence(&iterable)?,
+                (None, Some(kw)) => kw,
+                (None, None) => PyDict::new(py),
+            }
+        };
+        if (10 * pairs.len()) > inner.len() {
+            inner.update(pairs.as_mapping())?;
+            slf.list.clear();
+            dict_to_list(inner).extend_into(py, slf)
+        } else {
+            pairs.iter().map(|(k, _)| k).try_for_each(|key| {
+                let new = pairs.as_any().get_item(&key)?;
+                slf.set_item(key, new)
+            })
+        }
+    }
+}
+fn dict_to_list(inner: &Bound<'_, PyDict>) -> IntoList {
+    inner.keys().iter_py().unbind().conv::<IntoList>()
 }

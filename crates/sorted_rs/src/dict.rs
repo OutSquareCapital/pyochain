@@ -6,7 +6,6 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use pyo3_ext::types::DictItem;
-use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;
 
 use crate::{
@@ -162,75 +161,6 @@ impl<C: Chunks> Dict<C> {
             dict.pop_or_err(key).into_pyresult()
         } else {
             default.ok_or_else(|| PyKeyError::new_err(key.to_string()))
-        }
-    }
-    #[inline]
-    pub fn update(
-        &mut self,
-        m: Option<Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
-    ) -> PyResult<()> {
-        let py = m.py();
-        let inner = self.data.bind(py);
-        if inner.is_empty() {
-            try_cast! {
-                    match m {
-                        Some(CaseExact::PyDict(d)) => inner.update(d.as_mapping())?,
-                        Some(Case::PyMapping(m)) => inner.update(m)?,
-                        Some(iterable) => inner.update_from_sequence(&iterable)?,
-                        None => {}
-                }
-            }
-            if let Some(kw) = kwargs {
-                inner.update(kw.as_mapping())?;
-            }
-            inner
-                .keys()
-                .iter_py()
-                .unbind()
-                .conv::<IntoList>()
-                .extend_into(py, &mut self.list)
-        } else {
-            let pairs = try_cast_into! {
-                match (m, kwargs) {
-                    (Some(CaseExact::PyDict(d)), None) => d,
-                    (Some(CaseExact::PyDict(d)), Some(kw)) => {
-                        let d = d.copy()?;
-                        d.update(kw.as_mapping())?;
-                        d
-                    }
-                    (Some(Case::PyMapping(m)), None) => PyDict::from_mapping(m)?,
-                    (Some(Case::PyMapping(m)), Some(kw)) => {
-                        let d = PyDict::from_mapping(m)?;
-                        d.update(kw.as_mapping())?;
-                        d
-                    }
-                    (Some(iterable), Some(kw)) => {
-                        let d = PyDict::from_sequence(&iterable)?;
-                        d.update(kw.as_mapping())?;
-                        d
-                    }
-                    (Some(iterable), None) => PyDict::from_sequence(&iterable)?,
-                    (None, Some(kw)) => kw,
-                    (None, None) => PyDict::new(py),
-                }
-            };
-            if (10 * pairs.len()) > inner.len() {
-                inner.update(pairs.as_mapping())?;
-                self.list.clear();
-                inner
-                    .keys()
-                    .iter_py()
-                    .unbind()
-                    .conv::<IntoList>()
-                    .extend_into(py, &mut self.list)
-            } else {
-                pairs.keys_view().iter_py().try_for_each(|key| {
-                    let k = key?;
-                    let new = pairs.as_any().get_item(&k)?;
-                    self.set_item(k, new)
-                })
-            }
         }
     }
 }

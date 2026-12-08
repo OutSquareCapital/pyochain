@@ -5,7 +5,7 @@ use pyo3::{
 use pyo3_ext::prelude::*;
 use tap::prelude::*;
 
-use crate::{pyclasses::CollectionLocked, types::Dict};
+use crate::{extend, pyclasses::CollectionLocked, types::Dict};
 
 pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> {
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
@@ -67,7 +67,7 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
         m: Option<Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<()> {
-        self.write(m.py()).update(m, kwargs)
+        extend::dict_update(&mut self.write(m.py()), m, kwargs)
     }
 }
 impl<T: CollectionLocked<T = Dict<<T as CollectionLocked>::C>>> DictLocked for T {}
