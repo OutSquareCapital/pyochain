@@ -18,5 +18,8 @@ pyochain_macros = { path = "../pyochain_macros" }
 std_tools = { path = "../std_tools" }
 tap = "1.0.1"
 
+[build-dependencies]
+pyo3-build-config = ">=0.29"
+
 [lints]
 workspace = true

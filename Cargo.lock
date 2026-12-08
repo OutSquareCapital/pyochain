@@ -473,6 +473,7 @@ dependencies = [
  "itertools",
  "parking_lot",
  "pyo3",
+ "pyo3-build-config",
  "pyo3_ext",
  "pyochain_macros",
  "std_tools",

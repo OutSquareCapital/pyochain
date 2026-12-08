@@ -180,7 +180,6 @@ Notation:
 - Some updates aren't atomic:
   - `reset`, `Dict::update` and `SetLocked::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Small` locates every item before mutating anything (`Batch::find_in`), and `Big` sorts before `clear`: both are atomic.
-- `iter/core.rs` marks `InnerRef` as `Send` and `Sync`, and releases the read lock before iterating. Mutating the list while an iterator is alive is a data race in Rust terms; only the GIL currently prevents it.
 - The iterator cursor (`iter/cursor.rs`) packs `pos` in the 32 high bits of a `u64`. `idx` is bounded by `Load`, `pos` is not: the number of chunks depends on the total length. It overflows past `2^32` chunks, i.e. about 4 billion elements with `load = 1`, or about 2 trillion with the default load. Two fixes are possible, none applied yet:
   - a split of the bits that depends on `load`, at the cost of a variable shift on every `next`;
   - cursors specialized on a constant split, with one pyclass per split (generated with the existing macros). Same cost as today (constant shift), so no perf gain or loss. A strict guarantee for small loads needs about 61 bits for `pos`, so several splits.

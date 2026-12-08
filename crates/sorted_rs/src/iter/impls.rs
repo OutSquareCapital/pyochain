@@ -35,7 +35,7 @@ impl<T: CollectionLocked> From<&Bound<'_, T>> for Rev {
 impl From<InnerRef> for Rev {
     #[inline]
     fn from(pyref: InnerRef) -> Self {
-        let cursor = pyref.values().len_to_loc().into();
+        let cursor = pyref.locked(|| pyref.values().len_to_loc()).into();
         pyref.into_iterator(cursor)
     }
 }
@@ -90,7 +90,8 @@ unsafe impl IterMethods for Fwd {
     type Reversed = Iter<false, Cursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        self.inner_next().map(|(at, item)| self.yield_ptr(item, at))
+        self.pyref
+            .locked(|| self.inner_next().map(|(at, item)| self.yield_ptr(item, at)))
     }
     fn rev(&self, py: Python<'_>) -> Self::Reversed {
         self.pyref.clone_ref(py).into()
@@ -101,8 +102,10 @@ unsafe impl IterMethods for Rev {
     type Reversed = Iter<true, Cursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        self.inner_next_back()
-            .map(|(at, item)| self.yield_ptr(item, at))
+        self.pyref.locked(|| {
+            self.inner_next_back()
+                .map(|(at, item)| self.yield_ptr(item, at))
+        })
     }
     fn rev(&self, py: Python<'_>) -> Self::Reversed {
         self.pyref.clone_ref(py).into_iterator(Cursor::default())
@@ -113,9 +116,11 @@ unsafe impl IterMethods for BoundedFwd {
     type Reversed = Iter<false, BoundedCursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        self.inner_next()
-            .filter(|&(at, _)| at <= self.cursor.limit)
-            .map(|(at, item)| self.yield_ptr(item, at))
+        self.pyref.locked(|| {
+            self.inner_next()
+                .filter(|&(at, _)| at <= self.cursor.limit)
+                .map(|(at, item)| self.yield_ptr(item, at))
+        })
     }
     fn rev(&self, py: Python<'_>) -> Self::Reversed {
         self.pyref.clone_ref(py).into_iterator(self.cursor.swap())
@@ -125,9 +130,11 @@ unsafe impl IterMethods for BoundedRev {
     type Reversed = Iter<true, BoundedCursor>;
     #[inline(always)]
     unsafe fn next(&self) -> Item {
-        self.inner_next_back()
-            .filter(|&(at, _)| at >= self.cursor.limit)
-            .map(|(at, item)| self.yield_ptr(item, at))
+        self.pyref.locked(|| {
+            self.inner_next_back()
+                .filter(|&(at, _)| at >= self.cursor.limit)
+                .map(|(at, item)| self.yield_ptr(item, at))
+        })
     }
     fn rev(&self, py: Python<'_>) -> Self::Reversed {
         self.pyref.clone_ref(py).into_iterator(self.cursor.swap())
