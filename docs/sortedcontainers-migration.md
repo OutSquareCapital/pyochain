@@ -49,5 +49,8 @@ The main takeaways are:
 
 ### Index of SortedList
 
-`SortedList::_index` is always updated, instead of being lazily constructed when necessary. This means that read-only operations like `__getitem__` don't implicitly mutate the collection.
+`SortedList::_index` is always updated, instead of being lazily constructed when necessary.
+
+This means that read-only operations like `__getitem__` don't implicitly mutate the collection.
+
 It also means that `SortedList::len` doesn't exist anymore as a manually maintained attribute, but is instead simply the value of the first element of the `_index` tree.
