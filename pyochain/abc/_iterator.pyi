@@ -1208,7 +1208,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             mixed_data = Seq(1, "two", 3.0, "four")
             assert mixed_data.iter().filter(_is_str).collect(Seq) == ("two", "four")
-            maybe_none = (1, None, 3, None)
+            maybe_none = Seq(1, None, 3, None)
             assert maybe_none.iter().filter().collect(Seq) == (1, 3)
             maybe_false = Seq(0, 1, False, 2, "", 3, None)
             assert maybe_false.iter().filter().collect(Seq) == (1, 2, 3)
