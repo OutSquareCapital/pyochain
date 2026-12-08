@@ -14,8 +14,7 @@ use sorted_rs::{
     pyclasses::SetLocked,
     types::{self, IntoIndex},
 };
-use std_tools::prelude::ResultExt;
-use tap::prelude::*;
+use std_tools::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
 pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
 #[pymethods]
@@ -23,10 +22,7 @@ impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
     pub fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByVal>::build(iterable)?
-            .conv::<Self>()
-            .init()
-            .pipe(Ok)
+        types::Set::<ChunksByVal>::try_new::<Self>(iterable)
     }
 }
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
@@ -39,10 +35,7 @@ impl SortedKeySet {
         key: Bound<'_, PyAny>,
         iterable: Option<Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByKey>::build(key, iterable)?
-            .conv::<Self>()
-            .init()
-            .pipe(Ok)
+        types::Set::<ChunksByKey>::try_new::<Self>(key, iterable)
     }
 }
 #[py_abc(SortedSet, SortedKeySet)]

@@ -57,8 +57,7 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     }
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = iterable.py();
-        let out = IntoList::try_new::<Self>(iterable)?;
-        self.write(py).extend(py, out)
+        IntoList::try_new::<Self>(iterable)?.extend_into(py, &mut self.write(py))
     }
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         self.write(py).pop(py, index)

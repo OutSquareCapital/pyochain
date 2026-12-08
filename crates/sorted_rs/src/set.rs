@@ -2,8 +2,7 @@ use derive_more::Constructor;
 use std::cmp::Ordering;
 
 use crate::{
-    ChunksByVal,
-    chunks::{Chunks, ChunksByKey},
+    chunks::Chunks,
     extend::IntoList,
     get_item::Getter,
     list::List,
@@ -16,36 +15,7 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use tap::prelude::*;
-impl Set<ChunksByVal> {
-    pub fn build(iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        Self::build_inner(List::default(), iterable)
-    }
-}
-impl TryFrom<Bound<'_, PyAny>> for Set<ChunksByVal> {
-    type Error = PyErr;
-    fn try_from(iterable: Bound<'_, PyAny>) -> PyResult<Self> {
-        Self::build_inner(List::default(), Some(iterable))
-    }
-}
-impl Set<ChunksByKey> {
-    pub fn build(key: Bound<'_, PyAny>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        key.unbind()
-            .pipe(ChunksByKey::new)
-            .pipe(List::new)
-            .pipe(|list| Self::build_inner(list, iterable))
-    }
-}
 impl<C: Chunks> Set<C> {
-    #[inline(always)]
-    fn build_inner(mut list: List<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        let py = iterable.py();
-        let set = PySet::empty(py)?;
-        if let Some(it) = iterable {
-            it.try_iter()?
-                .try_for_each(|value| list.try_add(&set, value?))?;
-        }
-        Ok(Self::new(list, set.unbind()))
-    }
     pub fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
         self.data.clone_ref(py).into_bound(py)
     }
@@ -243,7 +213,11 @@ impl SetOp {
 }
 impl<C: Chunks> List<C> {
     #[inline(always)]
-    fn try_add(&mut self, set: &Bound<'_, PySet>, value: Bound<'_, PyAny>) -> PyResult<()> {
+    pub(super) fn try_add(
+        &mut self,
+        set: &Bound<'_, PySet>,
+        value: Bound<'_, PyAny>,
+    ) -> PyResult<()> {
         match set.contains(&value) {
             Ok(true) => Ok(()),
             Ok(false) => {

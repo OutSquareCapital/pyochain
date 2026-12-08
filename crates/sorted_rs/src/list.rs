@@ -198,9 +198,6 @@ impl<C: Chunks> List<C> {
             .map_right(|_| PyNotImplemented::get(py).into_bound().pipe(Ok))
             .factor_err()
     }
-    pub fn extend(&mut self, py: Python<'_>, values: IntoList) -> PyResult<()> {
-        values.extend_into(py, self)
-    }
     pub fn get_item_or_slice<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_list(self)
     }

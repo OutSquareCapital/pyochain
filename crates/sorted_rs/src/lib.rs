@@ -1,6 +1,7 @@
 mod bisect;
 mod bounds;
 mod chunks;
+pub mod constructors;
 mod core;
 pub mod debug;
 mod dict;

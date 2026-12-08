@@ -4,11 +4,10 @@ use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ChunksByKey, ListLocked,
+    ListLocked,
     types::{self, IntoIndex, SeqOrAny},
 };
 use std_tools::prelude::*;
-use tap::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
 pub struct SortedList(pub(super) RwLock<types::ListOfVals>);
 
@@ -17,11 +16,7 @@ impl SortedList {
     #[new]
     #[pyo3(signature = (iterable = None))]
     fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        let data = Self::from(types::ListOfVals::default());
-        if let Some(values) = iterable {
-            ListLocked::extend(&data, &values)?;
-        }
-        data.init().pipe(Ok)
+        types::ListOfVals::try_new::<Self>(iterable)
     }
 }
 
@@ -36,15 +31,7 @@ impl SortedKeyList {
         key: Bound<'_, PyAny>,
         iterable: Option<Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let slf = key
-            .unbind()
-            .pipe(ChunksByKey::new)
-            .pipe(types::ListOfKeys::new)
-            .conv::<Self>();
-        if let Some(iterable) = iterable {
-            ListLocked::extend(&slf, &iterable)?;
-        }
-        slf.init().pipe(Ok)
+        types::ListOfKeys::try_new::<Self>(key, iterable)
     }
 }
 #[py_abc(SortedList, SortedKeyList)]
