@@ -12,9 +12,9 @@ use tap::prelude::*;
 use crate::{
     ListLocked,
     chunks::Chunks,
-    item::KeyFunc,
+    item::{Item, KeyFunc},
     list::List,
-    sort::{ExtendKind, SortedVec},
+    sort::{Batch, IntoChunked, SortedVec},
     types::{Dict, VecPy},
 };
 
@@ -117,6 +117,24 @@ impl Strategy {
                 list.chunks.func().sort_vec(py, vec).map(ExtendKind::Small)
             }
         }
+    }
+}
+pub(crate) enum ExtendKind<T> {
+    Small(T),
+    Big(T),
+}
+impl<T: Item> ExtendKind<SortedVec<T>> {
+    #[inline]
+    pub fn extend_into<C: Chunks<Item = T>>(
+        self,
+        py: Python<'_>,
+        list: &mut List<C>,
+    ) -> PyResult<()> {
+        match self {
+            Self::Big(vec) => vec.into_iter().into_chunked().extend_into::<C>(py, list),
+            Self::Small(vec) => Batch::find_in(list, vec)?.extend_into(py, list),
+        }
+        Ok(())
     }
 }
 #[inline]

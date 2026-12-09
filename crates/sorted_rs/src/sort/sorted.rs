@@ -1,36 +1,7 @@
-use crate::{
-    chunks::Chunks,
-    item::Item,
-    list::List,
-    sort::{
-        collectors::{Batch, IntoChunked},
-        strategy::KeysCheck,
-    },
-};
+use crate::{item::Item, sort::strategy::KeysCheck};
 use derive_more::{Deref, IntoIterator};
 use pyo3::prelude::*;
 
-pub(crate) enum ExtendKind<T> {
-    Small(T),
-    Big(T),
-}
-impl<T: Item> ExtendKind<SortedVec<T>> {
-    #[inline]
-    pub fn extend_into<C: Chunks<Item = T>>(
-        self,
-        py: Python<'_>,
-        list: &mut List<C>,
-    ) -> PyResult<()> {
-        match self {
-            Self::Big(vec) => {
-                list.clear();
-                vec.into_iter().into_chunked().extend_into::<C>(py, list);
-                Ok(())
-            }
-            Self::Small(vec) => Batch::find_in(list, vec).map(|batch| batch.apply_on(py, list)),
-        }
-    }
-}
 /// A sorted vec, ready to be added to a sorted list.
 #[derive(Deref, IntoIterator)]
 pub struct SortedVec<T>(Vec<T>);

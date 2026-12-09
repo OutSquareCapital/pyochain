@@ -21,6 +21,7 @@ impl<T, I: ExactSizeIterator<Item = T>> IntoChunked<T> for I {}
 pub(crate) struct Chunked<I>(I);
 impl<I: ExactSizeIterator> Chunked<I> {
     pub fn extend_into<C: Chunks<Item = I::Item>>(mut self, py: Python<'_>, list: &mut List<C>) {
+        list.clear();
         self.chunk_lens(list)
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
@@ -57,12 +58,12 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
 /// Computed without modifying the list, then applied from the last sublist to the first,
 /// so splitting a sublist never shifts the ones left to fill.\
 /// The lengths index is repaired once, from the first sublist that was split.
-pub(super) struct Batch<C: Chunks> {
+pub(crate) struct Batch<C: Chunks> {
     chunk: C::IntoChunk,
     idxs: Vec<Loc>,
 }
 impl<C: Chunks> Batch<C> {
-    pub(super) fn find_in(list: &List<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
+    pub(crate) fn find_in(list: &List<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
         let capacity = items.len();
         let mut idxs = Vec::<Loc>::with_capacity(capacity);
         let chunk = items
@@ -86,7 +87,7 @@ impl<C: Chunks> Batch<C> {
             .try_collect_with_capacity::<PyResult<C::IntoChunk>>(capacity)?;
         Ok(Self { chunk, idxs })
     }
-    pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut List<C>) {
+    pub(crate) fn extend_into(mut self, py: Python<'_>, list: &mut List<C>) {
         let first_split =
             self.idxs
                 .chunk_by(|a, b| a.pos == b.pos)
