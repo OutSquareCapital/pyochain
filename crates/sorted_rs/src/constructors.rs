@@ -97,13 +97,20 @@ impl TryFrom<Bound<'_, PyAny>> for Set<ChunksByVal> {
 }
 impl<C: Chunks> Set<C> {
     #[inline(always)]
-    fn build(mut list: List<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        let py = iterable.py();
-        let set = PySet::empty(py)?;
+    fn build(list: List<C>, iterable: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        let mut slf = Self::new(list, PySet::new_empty(iterable.py()));
         if let Some(it) = iterable {
-            it.try_iter()?
-                .try_for_each(|value| list.try_add(&set, value?))?;
+            it.try_iter()?.try_for_each(|value| slf.add(value?))?;
         }
-        Ok(Self::new(list, set.unbind()))
+        Ok(slf)
+    }
+}
+impl<C: Chunks> List<C> {
+    #[inline(always)]
+    fn build<T: ListLocked>(mut self, iterable: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        if let Some(data) = iterable {
+            IntoList::try_new::<T>(data)?.extend_into(iterable.py(), &mut self)?;
+        }
+        Ok(self)
     }
 }

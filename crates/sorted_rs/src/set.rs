@@ -5,7 +5,6 @@ use crate::{
     chunks::Chunks,
     extend::IntoList,
     get_item::Getter,
-    list::List,
     pyclasses::SetLocked,
     types::{IntoIndex, Set},
 };
@@ -34,7 +33,15 @@ impl<C: Chunks> Set<C> {
         self.data.bind(py).clear();
     }
     pub fn add(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.list.try_add(self.data.bind(value.py()), value)
+        let set = self.data.bind(value.py());
+        match set.contains(&value) {
+            Ok(true) => Ok(()),
+            Ok(false) => {
+                set.add(&value)?;
+                self.append(value)
+            }
+            Err(e) => Err(e),
+        }
     }
     pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
         Getter::new(index).del_from_set(self)
@@ -208,23 +215,6 @@ impl SetOp {
             (Self::SymmetricDifference, Args::Tuple(tuple)) => {
                 set.symmetric_difference_update(tuple)
             }
-        }
-    }
-}
-impl<C: Chunks> List<C> {
-    #[inline(always)]
-    pub(super) fn try_add(
-        &mut self,
-        set: &Bound<'_, PySet>,
-        value: Bound<'_, PyAny>,
-    ) -> PyResult<()> {
-        match set.contains(&value) {
-            Ok(true) => Ok(()),
-            Ok(false) => {
-                set.add(&value)?;
-                self.append(value)
-            }
-            Err(e) => Err(e),
         }
     }
 }
