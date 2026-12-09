@@ -165,7 +165,7 @@ impl<C: Chunks> Dict<C> {
     }
     pub fn update(
         &mut self,
-        m: Option<Bound<'_, PyAny>>,
+        m: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<()> {
         extend::dict_update(self, m, kwargs)

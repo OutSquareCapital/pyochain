@@ -27,7 +27,7 @@ impl SortedDict {
     #[new]
     #[pyo3(signature = (iterable=None, **kwargs))]
     fn py_new(
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::Dict::<ChunksByVal>::try_new::<Self>(iterable, kwargs)
@@ -49,7 +49,7 @@ impl SortedKeyDict {
     #[pyo3(signature = (key, iterable=None, / , **kwargs))]
     fn py_new(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::Dict::<ChunksByKey>::try_new::<Self>(key, iterable, kwargs)
@@ -96,7 +96,7 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         DictLocked::copy(self, py)
     }
-    fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
+    fn __ior__(&self, other: &Bound<'_, PyAny>) -> PyResult<()> {
         DictLocked::update(self, Some(other), None)
     }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
@@ -153,7 +153,7 @@ pub(super) trait SortedDictMethods: DictLocked {
     #[pyo3(signature = (m = None, /, **kwargs))]
     fn update(
         &self,
-        m: Option<Bound<'_, PyAny>>,
+        m: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<()> {
         DictLocked::update(self, m, kwargs)

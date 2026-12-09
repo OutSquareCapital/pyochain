@@ -315,7 +315,7 @@ pub trait PyDictExtConstructors: PyTypeInfo {
         keys: &Bound<'py, T>,
         value: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>>;
-    fn from_mapping(mapping: Bound<'_, PyMapping>) -> PyResult<Bound<'_, Self>>;
+    fn from_mapping<'py>(mapping: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>>;
 }
 impl PyDictExtConstructors for PyDict {
     fn from_keys<'py, T: PyTypeInfo>(keys: &Bound<'py, T>) -> PyResult<Bound<'py, Self>> {
@@ -327,9 +327,9 @@ impl PyDictExtConstructors for PyDict {
     ) -> PyResult<Bound<'py, Self>> {
         fromkeys(keys.py(), (keys, value))
     }
-    fn from_mapping(mapping: Bound<'_, PyMapping>) -> PyResult<Bound<'_, Self>> {
+    fn from_mapping<'py>(mapping: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         let dict = PyDict::new(mapping.py());
-        dict.update(&mapping).map(|()| dict)
+        dict.update(mapping).map(|()| dict)
     }
 }
 fn fromkeys<'py, A: PyCallArgs<'py>>(py: Python<'py>, args: A) -> PyResult<Bound<'py, PyDict>> {

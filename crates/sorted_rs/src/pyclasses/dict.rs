@@ -64,7 +64,7 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     }
     fn update(
         &self,
-        m: Option<Bound<'_, PyAny>>,
+        m: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<()> {
         self.write(m.py()).update(m, kwargs)

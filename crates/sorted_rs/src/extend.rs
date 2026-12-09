@@ -5,7 +5,7 @@ use pyo3::{
     types::{PyDict, PyIterator, PyMapping},
 };
 use pyo3_ext::prelude::*;
-use pyochain_macros::{try_cast, try_cast_into};
+use pyochain_macros::try_cast;
 use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
@@ -122,7 +122,7 @@ impl Strategy {
 #[inline]
 pub fn dict_update(
     slf: &mut Dict<impl Chunks>,
-    m: Option<Bound<'_, PyAny>>,
+    m: Option<&Bound<'_, PyAny>>,
     kwargs: Option<Bound<'_, PyDict>>,
 ) -> PyResult<()> {
     let py = m.py();
@@ -132,7 +132,7 @@ pub fn dict_update(
                 match m {
                     Some(CaseExact::PyDict(d)) => inner.update(d.as_mapping())?,
                     Some(Case::PyMapping(m)) => inner.update(m)?,
-                    Some(iterable) => inner.update_from_sequence(&iterable)?,
+                    Some(iterable) => inner.update_from_sequence(iterable)?,
                     None => {}
             }
         }
@@ -141,9 +141,9 @@ pub fn dict_update(
         }
         dict_to_list(inner).extend_into(py, &mut slf.list)
     } else {
-        let pairs = try_cast_into! {
+        let pairs = try_cast! {
             match (m, kwargs) {
-                (Some(CaseExact::PyDict(d)), None) => d,
+                (Some(CaseExact::PyDict(d)), None) => d.clone(),
                 (Some(CaseExact::PyDict(d)), Some(kw)) => {
                     let d = d.copy()?;
                     d.update(kw.as_mapping())?;
@@ -156,11 +156,11 @@ pub fn dict_update(
                     d
                 }
                 (Some(iterable), Some(kw)) => {
-                    let d = PyDict::from_sequence(&iterable)?;
+                    let d = PyDict::from_sequence(iterable)?;
                     d.update(kw.as_mapping())?;
                     d
                 }
-                (Some(iterable), None) => PyDict::from_sequence(&iterable)?,
+                (Some(iterable), None) => PyDict::from_sequence(iterable)?,
                 (None, Some(kw)) => kw,
                 (None, None) => PyDict::new(py),
             }
