@@ -44,7 +44,30 @@ pub trait ABCMethods<'py>: PyTypeInfo {
         Ok(())
     }
 }
-
+pub trait NewEmpty: Sized {
+    /// Create a new, empty Python collection.\
+    /// The only possible error is a `MemoryError`, which is where it's fair to panic instead of returning a Result.
+    /// This trait exist because "empty" constructors assume the panic for builtins collections, except for `PySet` and `PyFrozenSet`.\
+    ///
+    /// Can be deleted or factorized in a macro once the following issue is resolved:
+    /// <https://github.com/PyO3/pyo3/issues/6074>
+    fn new_empty(py: Python<'_>) -> Py<Self>;
+}
+impl NewEmpty for PyList {
+    fn new_empty(py: Python<'_>) -> Py<Self> {
+        Self::empty(py).unbind()
+    }
+}
+impl NewEmpty for PyTuple {
+    fn new_empty(py: Python<'_>) -> Py<Self> {
+        Self::empty(py).unbind()
+    }
+}
+impl NewEmpty for PyDict {
+    fn new_empty(py: Python<'_>) -> Py<Self> {
+        Self::new(py).unbind()
+    }
+}
 impl ABCMethods<'_> for types::PyMutableSequence {}
 impl ABCMethods<'_> for types::PyAbstractSet {}
 impl ABCMethods<'_> for types::PyIterable {}
@@ -183,6 +206,11 @@ impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
 macro_rules! impl_set_ext_methods {
     ($($t:ty),*) => {
         $(
+            impl NewEmpty for $t {
+                fn new_empty(py: Python<'_>) -> Py<$t> {
+                    <$t>::empty(py).unwrap().unbind()
+                }
+            }
             impl<'py> PySetExtMethods<'py> for Bound<'py, $t> {
                 fn copy(&self) -> PyResult<Self> {
                     copy_method(self)
