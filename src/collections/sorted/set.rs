@@ -22,7 +22,7 @@ impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
     pub fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByVal>::try_new::<Self>(iterable)
+        types::Set::<ChunksByVal>::try_new::<Self>((), iterable)
     }
 }
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
@@ -35,7 +35,7 @@ impl SortedKeySet {
         key: Bound<'_, PyAny>,
         iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByKey>::try_new::<Self>(key, iterable)
+        types::Set::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable)
     }
 }
 #[py_abc(SortedSet, SortedKeySet)]

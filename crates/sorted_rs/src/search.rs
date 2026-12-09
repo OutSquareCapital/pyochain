@@ -15,7 +15,7 @@ use crate::{
 #[derive(Constructor)]
 pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
     loc: Loc,
-    key: <<C::Item as Item>::Func as KeyFunc>::Key<'a, 'py>,
+    key: <C::Func as KeyFunc>::Key<'a, 'py>,
     value: &'a Bound<'py, PyAny>,
 }
 impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {

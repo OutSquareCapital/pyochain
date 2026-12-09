@@ -24,19 +24,18 @@ use crate::{
 /// or `(key, value)` for a list sorted by key.\
 /// The sort moves whole items: for pairs, the value follows its key.
 pub trait Item: Sized {
-    type Func: KeyFunc<Item = Self>;
     /// Whether the item is associated with a key function.
     const BY_KEY: bool;
     /// The key of the item, used for comparisons.
     fn as_key<'py>(&self) -> SortKey<'_, 'py>;
 }
 
-/// The key function of a sorted list: `()` when there is none, `Py<PyAny>` otherwise.\
-/// Builds the items and computes the keys of values: the items don't store it, the chunks do.
+/// The key function of a sorted list: `()` when there is none, `Py<PyAny>` otherwise.
 pub trait KeyFunc {
     type Item: Item;
     /// The key of a value: borrowed when the values are their own keys.
     type Key<'a, 'py: 'a>: Borrow<Bound<'py, PyAny>>;
+    fn clone_ref(&self, py: Python<'_>) -> Self;
     /// The item stored for `value`: itself, or its key and itself.
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item>;
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>>;
@@ -167,7 +166,6 @@ impl<'a, 'py> SortKey<'a, 'py> {
 }
 
 impl Item for Py<PyAny> {
-    type Func = ();
     const BY_KEY: bool = false;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
@@ -176,7 +174,6 @@ impl Item for Py<PyAny> {
     }
 }
 impl Item for Pair<Py<PyAny>> {
-    type Func = Py<PyAny>;
     const BY_KEY: bool = true;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
@@ -188,6 +185,8 @@ impl Item for Pair<Py<PyAny>> {
 impl KeyFunc for () {
     type Item = Py<PyAny>;
     type Key<'a, 'py: 'a> = &'a Bound<'py, PyAny>;
+    #[inline(always)]
+    fn clone_ref(&self, _: Python<'_>) -> Self {}
     #[inline(always)]
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
         Ok(value.unbind())
@@ -210,6 +209,10 @@ impl KeyFunc for () {
 impl KeyFunc for Py<PyAny> {
     type Item = Pair<Py<PyAny>>;
     type Key<'a, 'py: 'a> = Bound<'py, PyAny>;
+    #[inline(always)]
+    fn clone_ref(&self, py: Python<'_>) -> Self {
+        self.clone_ref(py)
+    }
     #[inline(always)]
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
         Ok((self.call_on(&value)?.unbind(), value.unbind()))

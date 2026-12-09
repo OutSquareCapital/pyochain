@@ -16,7 +16,7 @@ impl SortedList {
     #[new]
     #[pyo3(signature = (iterable = None))]
     fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::ListOfVals::try_new::<Self>(iterable)
+        types::ListOfVals::try_new::<Self>((), iterable)
     }
 }
 
@@ -31,7 +31,7 @@ impl SortedKeyList {
         key: Bound<'_, PyAny>,
         iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::ListOfKeys::try_new::<Self>(key, iterable)
+        types::ListOfKeys::try_new::<Self>(key.unbind(), iterable)
     }
 }
 #[py_abc(SortedList, SortedKeyList)]

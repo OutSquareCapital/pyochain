@@ -1,20 +1,16 @@
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
-use derive_new::new;
 use pyo3::prelude::*;
 use std_tools::collections::WithCapacity;
 
 use crate::{
     bounds::{At, AtRange, Loc, LocIdx},
-    item::Item,
+    item::{Item, KeyFunc},
     types::{Pair, VecPy},
 };
-pub trait Chunks: Sized {
+pub trait Chunks: Default {
     type Item: Item;
+    type Func: KeyFunc<Item = Self::Item>;
     type IntoChunk: WithCapacity<Self::Item>;
-    #[must_use]
-    fn new_empty(&self, py: Python<'_>) -> Self;
-    /// The key function of the items.
-    fn func(&self) -> &<Self::Item as Item>::Func;
     /// Returns a reference to the "keys" of the collection.\
     /// For collections sorted by *values*, this is equivalent to `InnerData::values`.\
     /// For collections sorted by *key*, this is equivalent to `KeysListsData::1`.
@@ -82,24 +78,15 @@ pub trait Chunks: Sized {
 #[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
 pub struct ChunksByVal(Vec<Chunk>);
 
-#[derive(new)]
+#[derive(Default)]
 pub struct ChunksByKey {
-    #[new(default)]
     keys: ChunksByVal,
-    #[new(default)]
     values: ChunksByVal,
-    #[new(into)]
-    func: Py<PyAny>,
 }
 impl Chunks for ChunksByVal {
     type Item = Py<PyAny>;
+    type Func = ();
     type IntoChunk = VecPy;
-    fn new_empty(&self, _py: Python<'_>) -> Self {
-        Self::default()
-    }
-    fn func(&self) -> &() {
-        &()
-    }
     #[inline(always)]
     fn values(&self) -> &ChunksByVal {
         self
@@ -221,13 +208,8 @@ impl Chunks for ChunksByVal {
 }
 impl Chunks for ChunksByKey {
     type Item = Pair<Py<PyAny>>;
+    type Func = Py<PyAny>;
     type IntoChunk = ChunkKey;
-    fn new_empty(&self, py: Python<'_>) -> Self {
-        Self::new(self.func.clone_ref(py))
-    }
-    fn func(&self) -> &Py<PyAny> {
-        &self.func
-    }
     #[inline(always)]
     fn keys(&self) -> &ChunksByVal {
         &self.keys
@@ -244,7 +226,6 @@ impl Chunks for ChunksByKey {
         Self {
             keys: self.keys.clone_ref(py),
             values: self.values.clone_ref(py),
-            func: self.func.clone_ref(py),
         }
     }
     fn item_at(&self, py: Python<'_>, loc: Loc) -> Self::Item {

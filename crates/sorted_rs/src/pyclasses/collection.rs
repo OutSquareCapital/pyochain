@@ -5,7 +5,7 @@ use pyo3_ext::{prelude::*, types::PyFrozenClass};
 use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 pub trait CollectionLocked: PyFrozenClass + AsRef<RwLock<Self::T>> + From<Self::T> + Init {
     type C: Chunks;
-    type T: AsRef<List<Self::C>> + AsMut<List<Self::C>> + PyRepr + Send + Sync;
+    type T: AsMut<List<Self::C>> + PyRepr<Self::C> + Send + Sync;
     /// Waits, detached from the interpreter, while another thread writes.\
     /// Recursive: never queues behind a waiting writer, so a read nested in another read of the same thread can't deadlock.
     #[inline(always)]
@@ -37,9 +37,7 @@ pub trait CollectionLocked: PyFrozenClass + AsRef<RwLock<Self::T>> + From<Self::
         start: Option<isize>,
         stop: Option<isize>,
     ) -> PyResult<usize> {
-        self.read(value.py())
-            .as_ref()
-            .index(&value, (start, stop))
+        self.read(value.py()).as_ref().index(&value, (start, stop))
     }
     fn reset(&self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         self.write(load.py()).as_mut().reset(load)

@@ -11,7 +11,6 @@ use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
 use sorted_rs::{ChunksByVal, prelude::*, types, views};
 use std_tools::prelude::*;
-use tap::prelude::*;
 macro_rules! impl_base_sorted_view {
     ($($inner:ty => $pycls:ident),* $(,)?) => {
         $(
@@ -40,9 +39,7 @@ trait FromIterable {
     #[staticmethod]
     #[pyo3(name = "_from_iterable")]
     fn from_iterable<'py>(it: &Bound<'py, PyAny>) -> PyResult<Bound<'py, SortedSet>> {
-        Some(it)
-            .pipe(types::Set::<ChunksByVal>::try_new::<SortedSet>)?
-            .into_bound(it.py())
+        types::Set::<ChunksByVal>::try_new::<SortedSet>((), Some(it))?.into_bound(it.py())
     }
 }
 

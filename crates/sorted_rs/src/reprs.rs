@@ -6,48 +6,32 @@ use crate::{
     list::List,
     types::{Dict, Set},
 };
-use pyo3::{
-    PyTypeInfo,
-    prelude::*,
-    types::{PyList, PyString},
-};
+use pyo3::{PyTypeInfo, prelude::*, types::PyList};
 use pyo3_ext::prelude::CollectBoundIterator;
 
-pub trait PyRepr {
+pub trait PyRepr<C: Chunks>: AsRef<List<C>> {
     fn repr<T: PyTypeInfo>(&self, py: Python<'_>) -> PyResult<String> {
         let name = T::type_object(py).name()?;
         let values = self.items_repr(py)?;
-        match self.key_repr(py) {
+        match self.as_ref().func.key_repr(py) {
             Ok(Some(key)) => Ok(format!("{name}({key}, {values})")),
             Ok(None) => Ok(format!("{name}({values})")),
             Err(e) => Err(e),
         }
     }
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display>;
-    fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
-}
-
-impl<C: Chunks> PyRepr for List<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        self.chunks
+        self.as_ref()
+            .chunks
             .values()
             .iter()
             .collect_bound::<PyList>(py)?
             .repr()
     }
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.chunks.func().key_repr(py)
-    }
 }
-impl<C: Chunks> PyRepr for Set<C> {
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        self.list.items_repr(py)
-    }
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.list.key_repr(py)
-    }
-}
-impl<C: Chunks> PyRepr for Dict<C> {
+
+impl<C: Chunks> PyRepr<C> for List<C> {}
+impl<C: Chunks> PyRepr<C> for Set<C> {}
+impl<C: Chunks> PyRepr<C> for Dict<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         let dict = self.data.bind(py).as_any();
         self.chunks
@@ -62,8 +46,5 @@ impl<C: Chunks> PyRepr for Dict<C> {
             .collect::<PyResult<Vec<_>>>()
             .map(|v| v.join(", "))
             .map(|s| format!("{{{s}}}"))
-    }
-    fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
-        self.list.key_repr(py)
     }
 }

@@ -10,7 +10,7 @@ use tap::prelude::*;
 pub(crate) struct Repeated(usize);
 impl Repeated {
     pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
-        let mut new_inst = list.chunks.new_empty(py).pipe(List::new);
+        let mut new_inst = list.new_empty(py);
         new_inst.load = list.load;
         list.len()
             .checked_mul(self.0)

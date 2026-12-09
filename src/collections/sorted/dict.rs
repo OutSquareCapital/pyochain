@@ -30,7 +30,7 @@ impl SortedDict {
         iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Dict::<ChunksByVal>::try_new::<Self>(iterable, kwargs)
+        types::Dict::<ChunksByVal>::try_new::<Self>((), iterable, kwargs)
     }
 }
 impl SortedDictMethods for SortedDict {
@@ -52,7 +52,7 @@ impl SortedKeyDict {
         iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Dict::<ChunksByKey>::try_new::<Self>(key, iterable, kwargs)
+        types::Dict::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable, kwargs)
     }
 }
 impl SortedDictMethods for SortedKeyDict {
