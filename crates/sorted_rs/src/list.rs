@@ -32,11 +32,6 @@ pub struct List<C: Chunks> {
     #[new(default)]
     pub(super) load: Load,
 }
-impl<C: Chunks + Default> Default for List<C> {
-    fn default() -> Self {
-        Self::new(C::default())
-    }
-}
 impl<C: Chunks> AsRef<Self> for List<C> {
     #[inline(always)]
     fn as_ref(&self) -> &Self {

@@ -18,7 +18,8 @@ type Kwargs<'py> = Option<Bound<'py, PyDict>>;
 impl ListOfVals {
     #[inline]
     pub fn try_new<T: ListLocked + From<Self>>(iterable: Iterable<'_>) -> NewCls<T> {
-        Self::default()
+        ChunksByVal::default()
+            .pipe(List::new)
             .extend_with::<T>(iterable)?
             .conv::<T>()
             .init()
@@ -38,7 +39,8 @@ impl ListOfKeys {
 }
 impl Set<ChunksByVal> {
     pub fn try_new<T: SetLocked + From<Self>>(iterable: Iterable<'_>) -> NewCls<T> {
-        List::<ChunksByVal>::default()
+        ChunksByVal::default()
+            .pipe(List::new)
             .into_collection::<PySet>(iterable.py())
             .extend_with(iterable)?
             .conv::<T>()
@@ -63,7 +65,8 @@ impl Dict<ChunksByVal> {
         kwargs: Kwargs<'_>,
     ) -> NewCls<T> {
         let py = iterable.py();
-        List::<ChunksByVal>::default()
+        ChunksByVal::default()
+            .pipe(List::new)
             .into_collection::<PyDict>(py)
             .extend_with(iterable, kwargs)?
             .conv::<T>()
@@ -76,10 +79,11 @@ impl Dict<ChunksByVal> {
     ) -> PyResult<Self> {
         let py = iterable.py();
         let value = value.unwrap_or_else(|| py.None().into_bound(py));
-        iterable
-            .try_iter()?
-            .map(|key| Ok((key?, value.clone())))
-            .pipe(|v| Self::new(List::default(), PyDict::new_empty(py)).copy_from_iter(py, v))
+        let it = iterable.try_iter()?.map(|key| Ok((key?, value.clone())));
+        ChunksByVal::default()
+            .pipe(List::new)
+            .into_collection::<PyDict>(py)
+            .copy_from_iter(py, it)
     }
 }
 impl Dict<ChunksByKey> {
