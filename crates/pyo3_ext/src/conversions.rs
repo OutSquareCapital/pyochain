@@ -119,14 +119,18 @@ pub trait Abc:
 
 pub trait Init: PyTypeInfo + PyClass {
     fn init(self) -> PyClassInitializer<Self>;
-    #[inline]
-    fn into_bound(self, py: Python<'_>) -> PyResult<Bound<'_, Self>> {
-        Bound::new(py, self.init())
-    }
 }
 impl<T: PyClass<BaseType = I>, I: Abc> Init for T {
-    #[inline]
+    #[inline(always)]
     fn init(self) -> PyClassInitializer<Self> {
         I::build_init().add_subclass(self)
     }
 }
+
+pub trait InitializerExt<T: PyClass>: Into<PyClassInitializer<T>> {
+    #[inline(always)]
+    fn into_bound(self, py: Python<'_>) -> PyResult<Bound<'_, T>> {
+        Bound::new(py, self)
+    }
+}
+impl<O, T: PyClass> InitializerExt<T> for O where O: Into<PyClassInitializer<T>> {}

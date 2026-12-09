@@ -85,6 +85,7 @@ impl FromPyIter for collections::StableSet {
         PyDict::from_keys(&iterable)?
             .unbind()
             .conv::<Self>()
+            .init()
             .into_bound(iterable.py())
     }
 }
@@ -181,6 +182,7 @@ impl FromPyArgs for collections::StableSet {
             .pipe_ref(PyDict::from_keys)?
             .unbind()
             .conv::<Self>()
+            .init()
             .into_bound(elements.py())
     }
 }

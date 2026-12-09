@@ -12,7 +12,7 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
         self.read(value.py()).contains(value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read(py).copy(py)?.conv::<Self>().into_bound(py)
+        self.read(py).copy(py)?.conv::<Self>().init().into_bound(py)
     }
     fn __getitem__<'py>(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         self.read(key.py()).get_item(key)
@@ -25,11 +25,19 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         let py = value.py();
-        self.read(py).or(value)?.conv::<Self>().into_bound(py)
+        self.read(py)
+            .or(value)?
+            .conv::<Self>()
+            .init()
+            .into_bound(py)
     }
     fn __ror__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         let py = value.py();
-        self.read(py).ror(value)?.conv::<Self>().into_bound(py)
+        self.read(py)
+            .ror(value)?
+            .conv::<Self>()
+            .init()
+            .into_bound(py)
     }
     fn clear(&self, py: Python<'_>) {
         self.write(py).clear(py);

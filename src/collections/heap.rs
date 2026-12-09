@@ -58,7 +58,6 @@ impl IntoHeap<'_> {
 trait HeapType: PyWrapper<Wrapped = PyList> {
     #[new]
     fn new(data: IntoHeap<'_>) -> PyResult<PyClassInitializer<Self>>;
-
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let name = Self::type_object(py).name()?;
         let repr = self.as_ref().bind(py).repr()?;
@@ -184,7 +183,7 @@ impl HeapType for HeapMin {
             .map(Init::init)
     }
     fn from_ref<'py>(py: Python<'py>, data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>> {
-        Self(data.unbind()).into_bound(py)
+        data.unbind().pipe(Self).init().into_bound(py)
     }
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()> {
         pylibs::heapq::heappush(self.as_ref().bind(item.py()), item)
@@ -214,7 +213,7 @@ impl HeapType for HeapMax {
             .map(Init::init)
     }
     fn from_ref<'py>(py: Python<'py>, data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>> {
-        Self(data.unbind()).into_bound(py)
+        data.unbind().pipe(Self).init().into_bound(py)
     }
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()> {
         let py = item.py();

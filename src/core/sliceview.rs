@@ -172,6 +172,7 @@ impl SliceView {
                 .unbind()
                 .pipe(Either::Left);
             Self::new(inner, Mutex::new(range))
+                .init()
                 .into_bound(py)
                 .map(Either::Left)
         } else {

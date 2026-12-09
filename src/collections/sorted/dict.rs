@@ -71,15 +71,15 @@ pub(super) trait SortedDictMethods: DictLocked {
     }
     fn keys(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::KView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::KView>().into_bound(py)
+        slf.unbind().conv::<Self::KView>().init().into_bound(py)
     }
     fn items(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::IView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::IView>().into_bound(py)
+        slf.unbind().conv::<Self::IView>().init().into_bound(py)
     }
     fn values(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::VView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::VView>().into_bound(py)
+        slf.unbind().conv::<Self::VView>().init().into_bound(py)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         DictLocked::copy(self, py)
@@ -116,6 +116,7 @@ pub(super) trait SortedDictMethods: DictLocked {
     ) -> PyResult<Bound<'py, SortedDict>> {
         types::Dict::<ChunksByVal>::from_keys(iterable, value)?
             .conv::<SortedDict>()
+            .init()
             .into_bound(iterable.py())
     }
     #[pyo3(signature = (key, default=None))]

@@ -16,13 +16,6 @@ pub unsafe trait IterMethods: Sized {
     /// The caller must ensure that the Iterator is wrapped in a pyclass.
     unsafe fn next(&self) -> Item;
     fn rev(&self, py: Python<'_>) -> Self::Reversed;
-    #[inline(always)]
-    fn into_py<T>(self, py: Python<'_>) -> PyResult<Bound<'_, T>>
-    where
-        T: PySortedIter<Inner = Self>,
-    {
-        self.conv::<T>().into_bound(py)
-    }
 }
 
 /// Trait for the Pyclasses that effectively wrap implementors of `SortedNext`.\
@@ -51,6 +44,7 @@ pub trait PySortedIter:
         slf.get()
             .rev(slf.py())
             .conv::<Self::InnerRev>()
+            .init()
             .into_bound(slf.py())
     }
 }

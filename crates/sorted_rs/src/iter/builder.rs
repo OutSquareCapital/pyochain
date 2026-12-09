@@ -3,12 +3,13 @@ use crate::{
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     item::KeyFunc,
-    iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
+    iter::{BoundedFwd, PySortedIter, core::InnerRef, cursor::Cursor},
     list::List,
     pyclasses::CollectionLocked,
     types::Pair,
 };
 use pyo3::prelude::*;
+use pyo3_ext::prelude::*;
 use tap::prelude::*;
 
 pub type RawRangeIdxs = Pair<Option<isize>>;
@@ -39,7 +40,9 @@ where
         let (min, max) = self.bounds.transpose()?.unwrap_or_default();
         InnerRef::from_owner(self.pyref, self.inner)
             .into_iterator(min.conv::<Cursor>().into_bounded(max.into()))
-            .into_py(self.pyref.py())
+            .conv::<I>()
+            .init()
+            .into_bound(self.pyref.py())
     }
     #[must_use]
     pub fn islice(mut self, specs: RawRangeIdxs) -> Self {

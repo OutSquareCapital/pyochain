@@ -47,6 +47,7 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         op.call(slf.data.bind(py), other_set)
             .and_then(|x| slf.wrap(x))?
             .conv::<Self>()
+            .init()
             .into_bound(py)
     }
     #[inline]
@@ -91,7 +92,7 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         self.write(value.py()).discard(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read(py).copy(py)?.conv::<Self>().into_bound(py)
+        self.read(py).copy(py)?.conv::<Self>().init().into_bound(py)
     }
     fn clear(&self, py: Python<'_>) {
         self.write(py).clear(py);

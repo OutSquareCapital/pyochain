@@ -16,6 +16,7 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
             .pipe(IntoList::try_new::<Self>)?
             .concat_into(py, &*self.read(py))?
             .conv::<Self>()
+            .init()
             .into_bound(py)
     }
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
@@ -30,7 +31,7 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     }
     fn __mul__<'py>(&self, num: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = num.py();
-        self.read(py).mul(num)?.conv::<Self>().into_bound(py)
+        self.read(py).mul(num)?.conv::<Self>().init().into_bound(py)
     }
     fn __imul__(&self, num: Bound<'_, PyAny>) -> PyResult<()> {
         self.write(num.py()).imul(num)
@@ -51,7 +52,11 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
         self.read(value.py()).count(&value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.read(py).clone_ref(py).conv::<Self>().into_bound(py)
+        self.read(py)
+            .clone_ref(py)
+            .conv::<Self>()
+            .init()
+            .into_bound(py)
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         self.write(value.py()).discard(&value)

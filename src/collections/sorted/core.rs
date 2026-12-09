@@ -8,13 +8,10 @@ use crate::{
 use either::Either;
 use parking_lot::RwLock;
 use pyo3::prelude::*;
+use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{
-    ChunksByKey, ChunksByVal,
-    iter::{self, IterMethods},
-    prelude::*,
-    types,
-};
+use sorted_rs::{ChunksByKey, ChunksByVal, iter, prelude::*, types};
+use tap::prelude::*;
 
 pub(crate) type ObjOrVec<'py> = PyResult<Either<Bound<'py, PyoVec>, Bound<'py, PyAny>>>;
 pub(super) type IterRes<'py> = PyResult<Bound<'py, SortedIterBounded>>;
@@ -65,11 +62,17 @@ pub(super) trait SortedCollectionsMethods: CollectionLocked {
     }
     fn __iter__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIter>> {
         let py = slf.py();
-        iter::Fwd::from(slf).into_py(py)
+        slf.conv::<iter::Fwd>()
+            .conv::<SortedIter>()
+            .init()
+            .into_bound(py)
     }
     fn __reversed__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIterRev>> {
         let py = slf.py();
-        iter::Rev::from(slf).into_py(py)
+        slf.conv::<iter::Rev>()
+            .conv::<SortedIterRev>()
+            .init()
+            .into_bound(py)
     }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         CollectionLocked::bisect_left(self, value)

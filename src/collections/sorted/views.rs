@@ -9,7 +9,7 @@ use derive_more::{Deref, From};
 use pyo3::{PyClass, prelude::*};
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{prelude::*, types, views};
+use sorted_rs::{ChunksByVal, prelude::*, types, views};
 use std_tools::prelude::*;
 use tap::prelude::*;
 macro_rules! impl_base_sorted_view {
@@ -40,8 +40,9 @@ trait FromIterable {
     #[staticmethod]
     #[pyo3(name = "_from_iterable")]
     fn from_iterable<'py>(it: &Bound<'py, PyAny>) -> PyResult<Bound<'py, SortedSet>> {
-        let py = it.py();
-        types::Set::try_from(it)?.conv::<SortedSet>().into_bound(py)
+        Some(it)
+            .pipe(types::Set::<ChunksByVal>::try_new::<SortedSet>)?
+            .into_bound(it.py())
     }
 }
 

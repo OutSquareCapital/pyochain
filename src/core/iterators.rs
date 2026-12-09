@@ -209,14 +209,17 @@ pub mod window {
             }
             (false, _) => inner_window()
                 .map(MapWindow)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
             (true, _) if length > 8 && length < 64 => inner_window()
                 .map(MapWindowStarMedium)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
             (true, _) => inner_window()
                 .map(MapWindowStar)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
         }
