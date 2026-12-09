@@ -88,6 +88,7 @@ pub struct ChunksByKey {
     keys: ChunksByVal,
     #[new(default)]
     values: ChunksByVal,
+    #[new(into)]
     func: Py<PyAny>,
 }
 impl Chunks for ChunksByVal {

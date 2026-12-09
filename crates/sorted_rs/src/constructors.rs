@@ -1,5 +1,5 @@
 use crate::{
-    ChunksByKey, ChunksByVal, IntoList, List, ListLocked,
+    ChunksByKey, ChunksByVal, Collection, IntoList, List, ListLocked,
     chunks::Chunks,
     pyclasses::{DictLocked, SetLocked},
     types::{Dict, ListOfKeys, ListOfVals, Set},
@@ -19,7 +19,7 @@ impl ListOfVals {
     #[inline]
     pub fn try_new<T: ListLocked + From<Self>>(iterable: Iterable<'_>) -> NewCls<T> {
         Self::default()
-            .build::<T>(iterable)?
+            .extend_with::<T>(iterable)?
             .conv::<T>()
             .init()
             .pipe(Ok)
@@ -28,10 +28,9 @@ impl ListOfVals {
 impl ListOfKeys {
     #[inline]
     pub fn try_new<T: ListLocked + From<Self>>(key: Key<'_>, iterable: Iterable<'_>) -> NewCls<T> {
-        key.unbind()
-            .pipe(ChunksByKey::new)
+        key.pipe(ChunksByKey::new)
             .pipe(Self::new)
-            .build::<T>(iterable)?
+            .extend_with::<T>(iterable)?
             .conv::<T>()
             .init()
             .pipe(Ok)
@@ -39,7 +38,9 @@ impl ListOfKeys {
 }
 impl Set<ChunksByVal> {
     pub fn try_new<T: SetLocked + From<Self>>(iterable: Iterable<'_>) -> NewCls<T> {
-        Self::build(List::default(), iterable)?
+        List::<ChunksByVal>::default()
+            .into_collection::<PySet>(iterable.py())
+            .extend_with(iterable)?
             .conv::<T>()
             .init()
             .pipe(Ok)
@@ -47,10 +48,10 @@ impl Set<ChunksByVal> {
 }
 impl Set<ChunksByKey> {
     pub fn try_new<T: SetLocked + From<Self>>(key: Key<'_>, iterable: Iterable<'_>) -> NewCls<T> {
-        key.unbind()
-            .pipe(ChunksByKey::new)
+        key.pipe(ChunksByKey::new)
             .pipe(List::new)
-            .pipe(|list| Self::build(list, iterable))?
+            .into_collection::<PySet>(iterable.py())
+            .extend_with(iterable)?
             .conv::<T>()
             .init()
             .pipe(Ok)
@@ -62,8 +63,9 @@ impl Dict<ChunksByVal> {
         kwargs: Kwargs<'_>,
     ) -> NewCls<T> {
         let py = iterable.py();
-        Self::new(List::default(), PyDict::new_empty(py))
-            .build(iterable, kwargs)?
+        List::<ChunksByVal>::default()
+            .into_collection::<PyDict>(py)
+            .extend_with(iterable, kwargs)?
             .conv::<T>()
             .init()
             .pipe(Ok)
@@ -87,36 +89,30 @@ impl Dict<ChunksByKey> {
         kwargs: Kwargs<'_>,
     ) -> NewCls<T> {
         let py = key.py();
-        key.unbind()
-            .pipe(ChunksByKey::new)
+        key.pipe(ChunksByKey::new)
             .pipe(ListOfKeys::new)
-            .pipe(|list| Self::new(list, PyDict::new_empty(py)))
-            .build(iterable, kwargs)?
+            .into_collection::<PyDict>(py)
+            .extend_with(iterable, kwargs)?
             .conv::<T>()
             .init()
             .pipe(Ok)
     }
 }
-
-impl TryFrom<&Bound<'_, PyAny>> for Set<ChunksByVal> {
-    type Error = PyErr;
-    fn try_from(iterable: &Bound<'_, PyAny>) -> PyResult<Self> {
-        Self::build(List::default(), Some(iterable))
-    }
-}
 impl<C: Chunks> Set<C> {
     #[inline(always)]
-    fn build(list: List<C>, iterable: Iterable<'_>) -> PyResult<Self> {
-        let mut slf = Self::new(list, PySet::new_empty(iterable.py()));
+    pub fn extend_with(mut self, iterable: Iterable<'_>) -> PyResult<Self> {
         if let Some(it) = iterable {
-            it.try_iter()?.try_for_each(|value| slf.add(value?))?;
+            it.try_iter()?.try_for_each(|value| self.add(value?))?;
         }
-        Ok(slf)
+        Ok(self)
     }
 }
 impl<C: Chunks> List<C> {
+    fn into_collection<T: NewEmpty>(self, py: Python<'_>) -> Collection<C, T> {
+        Collection::new(self, T::new_empty(py))
+    }
     #[inline(always)]
-    fn build<T: ListLocked>(mut self, iterable: Iterable<'_>) -> PyResult<Self> {
+    fn extend_with<T: ListLocked>(mut self, iterable: Iterable<'_>) -> PyResult<Self> {
         if let Some(data) = iterable {
             IntoList::try_new::<T>(data)?.extend_into(iterable.py(), &mut self)?;
         }
@@ -125,7 +121,7 @@ impl<C: Chunks> List<C> {
 }
 impl<C: Chunks> Dict<C> {
     #[inline(always)]
-    fn build(mut self, iterable: Iterable<'_>, kwargs: Kwargs<'_>) -> PyResult<Self> {
+    fn extend_with(mut self, iterable: Iterable<'_>, kwargs: Kwargs<'_>) -> PyResult<Self> {
         self.update(iterable, kwargs)?;
         Ok(self)
     }
