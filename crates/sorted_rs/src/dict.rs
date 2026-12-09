@@ -9,30 +9,11 @@ use pyo3_ext::types::DictItem;
 use tap::prelude::*;
 
 use crate::{
-    ChunksByVal, List,
     chunks::Chunks,
     errors,
     extend::{self, IntoList},
     types::{Dict, Pair},
 };
-
-impl Dict<ChunksByVal> {
-    #[must_use]
-    pub fn empty(py: Python<'_>) -> Self {
-        Self::new(List::default(), PyDict::new(py).unbind())
-    }
-    pub fn from_keys<'py>(
-        iterable: &Bound<'py, PyAny>,
-        value: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Self> {
-        let py = iterable.py();
-        let value = value.unwrap_or_else(|| py.None().into_bound(py));
-        iterable
-            .try_iter()?
-            .map(|key| Ok((key?, value.clone())))
-            .pipe(|v| Self::empty(py).copy_from_iter(py, v))
-    }
-}
 impl<C: Chunks> Dict<C> {
     pub fn or(&self, value: &Bound<'_, PyMapping>) -> PyResult<Self> {
         let py = value.py();

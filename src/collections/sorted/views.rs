@@ -39,7 +39,7 @@ impl_base_sorted_view!(
 trait FromIterable {
     #[staticmethod]
     #[pyo3(name = "_from_iterable")]
-    fn from_iterable(it: Bound<'_, PyAny>) -> PyResult<Bound<'_, SortedSet>> {
+    fn from_iterable<'py>(it: &Bound<'py, PyAny>) -> PyResult<Bound<'py, SortedSet>> {
         let py = it.py();
         types::Set::try_from(it)?.conv::<SortedSet>().into_bound(py)
     }

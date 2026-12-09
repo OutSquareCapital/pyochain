@@ -21,7 +21,7 @@ pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
 impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
-    pub fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
+    pub fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
         types::Set::<ChunksByVal>::try_new::<Self>(iterable)
     }
 }
@@ -33,7 +33,7 @@ impl SortedKeySet {
     #[pyo3(signature = (key, iterable = None, /))]
     fn py_new(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::Set::<ChunksByKey>::try_new::<Self>(key, iterable)
     }

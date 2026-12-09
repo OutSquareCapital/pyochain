@@ -79,6 +79,9 @@ pub trait Chunks: Sized {
         self.keys()[self.len() - 1].len()
     }
 }
+#[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
+pub struct ChunksByVal(Vec<Chunk>);
+
 #[derive(new)]
 pub struct ChunksByKey {
     #[new(default)]
@@ -87,9 +90,6 @@ pub struct ChunksByKey {
     values: ChunksByVal,
     func: Py<PyAny>,
 }
-#[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
-pub struct ChunksByVal(Vec<Chunk>);
-
 impl Chunks for ChunksByVal {
     type Item = Py<PyAny>;
     type IntoChunk = VecPy;

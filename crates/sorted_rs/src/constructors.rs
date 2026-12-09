@@ -8,7 +8,7 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PySet},
 };
-use pyo3_ext::args::BoundedEnum;
+use pyo3_ext::{args::BoundedEnum, prelude::NewEmpty};
 use tap::prelude::*;
 type NewCls<T> = PyResult<PyClassInitializer<T>>;
 
@@ -18,12 +18,11 @@ impl ListOfVals {
     where
         T: ListLocked + From<Self>,
     {
-        let py = iterable.py();
-        let mut out = Self::default();
-        if let Some(data) = iterable {
-            IntoList::try_new::<T>(data)?.extend_into(py, &mut out)?;
-        }
-        out.conv::<T>().init().pipe(Ok)
+        Self::default()
+            .build::<T>(iterable)?
+            .conv::<T>()
+            .init()
+            .pipe(Ok)
     }
 }
 impl ListOfKeys {
@@ -32,16 +31,17 @@ impl ListOfKeys {
     where
         T: ListLocked + From<Self>,
     {
-        let py = key.py();
-        let mut slf = key.unbind().pipe(ChunksByKey::new).pipe(Self::new);
-        if let Some(data) = iterable {
-            IntoList::try_new::<T>(data)?.extend_into(py, &mut slf)?;
-        }
-        slf.conv::<T>().init().pipe(Ok)
+        key.unbind()
+            .pipe(ChunksByKey::new)
+            .pipe(Self::new)
+            .build::<T>(iterable)?
+            .conv::<T>()
+            .init()
+            .pipe(Ok)
     }
 }
 impl Set<ChunksByVal> {
-    pub fn try_new<T: SetLocked + From<Self>>(iterable: Option<Bound<'_, PyAny>>) -> NewCls<T> {
+    pub fn try_new<T: SetLocked + From<Self>>(iterable: Option<&Bound<'_, PyAny>>) -> NewCls<T> {
         Self::build(List::default(), iterable)?
             .conv::<T>()
             .init()
@@ -51,7 +51,7 @@ impl Set<ChunksByVal> {
 impl Set<ChunksByKey> {
     pub fn try_new<T: SetLocked + From<Self>>(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
     ) -> NewCls<T> {
         key.unbind()
             .pipe(ChunksByKey::new)
@@ -64,34 +64,49 @@ impl Set<ChunksByKey> {
 }
 impl Dict<ChunksByVal> {
     pub fn try_new<T: DictLocked + From<Self>>(
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> NewCls<T> {
-        let mut dict = Self::empty(iterable.py());
-        dict.update(iterable, kwargs)?;
-        dict.conv::<T>().init().pipe(Ok)
+        let py = iterable.py();
+        Self::new(List::default(), PyDict::new_empty(py))
+            .build(iterable, kwargs)?
+            .conv::<T>()
+            .init()
+            .pipe(Ok)
+    }
+    pub fn from_keys<'py>(
+        iterable: &Bound<'py, PyAny>,
+        value: Option<Bound<'py, PyAny>>,
+    ) -> PyResult<Self> {
+        let py = iterable.py();
+        let value = value.unwrap_or_else(|| py.None().into_bound(py));
+        iterable
+            .try_iter()?
+            .map(|key| Ok((key?, value.clone())))
+            .pipe(|v| Self::new(List::default(), PyDict::new_empty(py)).copy_from_iter(py, v))
     }
 }
 impl Dict<ChunksByKey> {
     pub fn try_new<T: DictLocked + From<Self>>(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
     ) -> NewCls<T> {
         let py = key.py();
-        let mut dict = key
-            .unbind()
+        key.unbind()
             .pipe(ChunksByKey::new)
             .pipe(ListOfKeys::new)
-            .pipe(|list| Self::new(list, PyDict::new(py).unbind()));
-        dict.update(iterable, kwargs)?;
-        dict.conv::<T>().init().pipe(Ok)
+            .pipe(|list| Self::new(list, PyDict::new_empty(py)))
+            .build(iterable, kwargs)?
+            .conv::<T>()
+            .init()
+            .pipe(Ok)
     }
 }
 
-impl TryFrom<Bound<'_, PyAny>> for Set<ChunksByVal> {
+impl TryFrom<&Bound<'_, PyAny>> for Set<ChunksByVal> {
     type Error = PyErr;
-    fn try_from(iterable: Bound<'_, PyAny>) -> PyResult<Self> {
+    fn try_from(iterable: &Bound<'_, PyAny>) -> PyResult<Self> {
         Self::build(List::default(), Some(iterable))
     }
 }
@@ -111,6 +126,17 @@ impl<C: Chunks> List<C> {
         if let Some(data) = iterable {
             IntoList::try_new::<T>(data)?.extend_into(iterable.py(), &mut self)?;
         }
+        Ok(self)
+    }
+}
+impl<C: Chunks> Dict<C> {
+    #[inline(always)]
+    fn build(
+        mut self,
+        iterable: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<Bound<'_, PyDict>>,
+    ) -> PyResult<Self> {
+        self.update(iterable, kwargs)?;
         Ok(self)
     }
 }
