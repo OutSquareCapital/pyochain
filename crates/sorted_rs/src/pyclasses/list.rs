@@ -12,7 +12,8 @@ use crate::{
 pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> {
     fn __add__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
-        IntoList::try_new::<Self>(other)?
+        other
+            .pipe(IntoList::try_new::<Self>)?
             .concat_into(py, &*self.read(py))?
             .conv::<Self>()
             .into_bound(py)
@@ -57,7 +58,9 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     }
     fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = iterable.py();
-        IntoList::try_new::<Self>(iterable)?.extend_into(py, &mut self.write(py))
+        iterable
+            .pipe(IntoList::try_new::<Self>)?
+            .extend_into(py, &mut self.write(py))
     }
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         self.write(py).pop(py, index)

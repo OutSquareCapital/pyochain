@@ -21,6 +21,7 @@ pub unsafe trait BoundedEnum<'py> {
     }
 }
 unsafe impl<'py, T> BoundedEnum<'py> for Option<Bound<'py, T>> {}
+unsafe impl<'py, T> BoundedEnum<'py> for Option<&Bound<'py, T>> {}
 unsafe impl<'py, T, E> BoundedEnum<'py> for Result<Bound<'py, T>, E> {}
 unsafe impl<'py, T, U> BoundedEnum<'py> for Either<Bound<'py, T>, U> {}
 pub trait CallConcat<'py> {

@@ -15,7 +15,7 @@ pub struct SortedList(pub(super) RwLock<types::ListOfVals>);
 impl SortedList {
     #[new]
     #[pyo3(signature = (iterable = None))]
-    fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
+    fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
         types::ListOfVals::try_new::<Self>(iterable)
     }
 }
@@ -29,7 +29,7 @@ impl SortedKeyList {
     #[pyo3(signature = (key, iterable = None, /))]
     fn py_new(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::ListOfKeys::try_new::<Self>(key, iterable)
     }

@@ -14,28 +14,28 @@ type NewCls<T> = PyResult<PyClassInitializer<T>>;
 
 impl ListOfVals {
     #[inline]
-    pub fn try_new<T>(iterable: Option<Bound<'_, PyAny>>) -> NewCls<T>
+    pub fn try_new<T>(iterable: Option<&Bound<'_, PyAny>>) -> NewCls<T>
     where
         T: ListLocked + From<Self>,
     {
         let py = iterable.py();
         let mut out = Self::default();
         if let Some(data) = iterable {
-            IntoList::try_new::<T>(&data)?.extend_into(py, &mut out)?;
+            IntoList::try_new::<T>(data)?.extend_into(py, &mut out)?;
         }
         out.conv::<T>().init().pipe(Ok)
     }
 }
 impl ListOfKeys {
     #[inline]
-    pub fn try_new<T>(key: Bound<'_, PyAny>, iterable: Option<Bound<'_, PyAny>>) -> NewCls<T>
+    pub fn try_new<T>(key: Bound<'_, PyAny>, iterable: Option<&Bound<'_, PyAny>>) -> NewCls<T>
     where
         T: ListLocked + From<Self>,
     {
         let py = key.py();
         let mut slf = key.unbind().pipe(ChunksByKey::new).pipe(Self::new);
         if let Some(data) = iterable {
-            IntoList::try_new::<T>(&data)?.extend_into(py, &mut slf)?;
+            IntoList::try_new::<T>(data)?.extend_into(py, &mut slf)?;
         }
         slf.conv::<T>().init().pipe(Ok)
     }
