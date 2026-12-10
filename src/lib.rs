@@ -20,18 +20,16 @@ use pyo3_ext::{
 };
 use sorted_rs::iter::PySortedIter;
 
-const PACKAGE: &str = "pyochain";
-
 #[pymodule]
 fn pyochain(m: &Bound<'_, PyModule>) -> PyResult<()> {
     debug_backtrace();
-    pylibs::sys::add_module(PACKAGE, m)?;
-    Mod::init_all(m)?;
+    pylibs::sys::add_module(Package::NAME, m)?;
+    Package::init_all(m)?;
     register_all(m.py())
 }
 /// All the submodules of `pyochain` that need to be initialized and added to the package.
 #[derive(Debug, Clone, Copy)]
-enum Mod {
+enum Package {
     Core,
     Abc,
     Collections,
@@ -39,7 +37,8 @@ enum Mod {
     Mixins,
     Sorted,
 }
-impl Mod {
+impl Package {
+    const NAME: &str = "pyochain";
     fn init_all(m: &Bound<'_, PyModule>) -> PyResult<()> {
         // NOTE: We need to init `core` twice to handle both relative imports, e.g `from pyochain import Vec` and direct import paths, e.g `import pyochain.core.Vec`
         Self::Core.init(m)?;
@@ -49,7 +48,7 @@ impl Mod {
         Self::Constructors.add_to(m)?;
         Self::Collections
             .add_to(m)
-            .and_then(|collections| Mod::Sorted.add_to(&collections))?;
+            .and_then(|collections| Self::Sorted.add_to(&collections))?;
         Ok(())
     }
     const fn in_submodule(self) -> bool {
@@ -160,9 +159,9 @@ impl Mod {
     fn add_to<'py>(self, parent: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyModule>> {
         let name = self.name();
         let full_name = if self.in_submodule() {
-            format!("{PACKAGE}.{name}")
+            format!("{}.{name}", Self::NAME)
         } else {
-            format!("{PACKAGE}.{}.{name}", parent.name()?)
+            format!("{}.{}.{name}", Self::NAME, parent.name()?)
         };
         let module = PyModule::new(parent.py(), name)?;
         parent.add_submodule(&module)?;
