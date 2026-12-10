@@ -71,12 +71,10 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                     })
                 })
         } else {
-            let placement = self
-                .matches(&list.chunks)
+            self.matches(&list.chunks)
                 .map(|found| found.map(|loc| Placement::new(indices, list.lengths.index_of(loc))))
                 .next()
-                .transpose()?;
-            placement
+                .transpose()?
                 .and_then(|placement| match placement {
                     Placement::Within(index) => Some(Ok(index)),
                     Placement::Before => list
