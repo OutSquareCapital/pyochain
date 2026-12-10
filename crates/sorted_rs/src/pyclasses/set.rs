@@ -2,7 +2,7 @@ use either::Either;
 use pyo3::{
     basic::CompareOp,
     prelude::*,
-    types::{PyBool, PyNotImplemented, PySet},
+    types::{PyBool, PyFrozenSet, PyNotImplemented, PySet},
 };
 use pyo3_ext::{
     prelude::*,
@@ -31,7 +31,7 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
                 CaseExact::Self(sorted) => slf
                     .rich_compare_bool(sorted.get().read(py).data.bind(py), op)
                     .map(Either::Left),
-                Case::PySet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
+                Case::PySet(pyset) | Case::PyFrozenSet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }

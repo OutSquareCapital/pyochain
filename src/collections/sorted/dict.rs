@@ -119,7 +119,7 @@ pub(super) trait SortedDictMethods: DictLocked {
             .init()
             .into_bound(iterable.py())
     }
-    #[pyo3(signature = (key, default=None))]
+    #[pyo3(signature = (key, default=None, /))]
     fn pop<'py>(
         &self,
         key: &Bound<'py, PyAny>,

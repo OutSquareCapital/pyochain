@@ -141,7 +141,7 @@ impl<C: Chunks> Dict<C> {
             self.list.remove(key)?;
             dict.pop_or_err(key).into_pyresult()
         } else {
-            default.ok_or_else(|| PyKeyError::new_err(key.to_string()))
+            default.ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
         }
     }
     pub fn update(
