@@ -2,13 +2,20 @@ from __future__ import annotations
 
 import multiprocessing
 
+import pytest
+import sortedcontainers as sc
+
 from pyochain import Iter, Range, Seq
-from pyochain.collections import SortedList
+from pyochain.collections import SortedDict, SortedList, SortedSet
 
 from ._utils import (
+    DICT_CLS,
     INTO_ITER_PARAMS,
     LIST_CLASSES,
     LOAD,
+    SET_CLS,
+    AnySet,
+    Dict,
     IntoIter,
     List,
     assert_stop_iter,
@@ -63,6 +70,32 @@ def test_remove_consumed_in_chunk[T: List](cls: type[T]) -> None:
     _ = Iter(it).take(LOAD - 1).last()
     sl.remove(0)
     assert tuple(it) == tuple(range(LOAD, stop))
+
+
+@pytest.mark.parametrize("cls", (*DICT_CLS, *SET_CLS))
+def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
+    """`sortedcontainers` issues # 36 and # 141.
+
+    https://github.com/grantjenks/python-sortedcontainers/issues/36
+    https://github.com/grantjenks/python-sortedcontainers/issues/141"""
+    c = cls()
+    update_list(c, Range(1, 7))
+    match c:
+        case SortedDict() | sc.SortedDict() | SortedSet() | sc.SortedSet():
+            _iter_remove(c)
+            assert tuple(c) == (2, 4, 6)
+        case _:
+            with pytest.raises(RuntimeError):
+                _iter_remove(c)
+
+
+def _iter_remove(c: Dict | AnySet) -> None:
+    for x in c:
+        match c:
+            case set() | SortedSet() | sc.SortedSet():
+                c.remove(x)  # ruff: ignore[loop-iterator-mutation]
+            case _:
+                del c[x]  # ruff: ignore[loop-iterator-mutation]
 
 
 @LIST_CLASSES

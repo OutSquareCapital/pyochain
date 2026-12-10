@@ -3,11 +3,22 @@ from __future__ import annotations
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Range
+from pyochain import Iter, Range
 from pyochain.collections import SortedKeyList, SortedList
 from pyochain.collections._sorted import check_sorted_key_list, check_sorted_list  # ruff: ignore[import-private-name]
 
-from ._utils import LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
+from ._utils import (
+    DICT_CLS,
+    LIST_CLASSES,
+    LIST_CLS,
+    SET_CLS,
+    SORTED_CLS,
+    AnySet,
+    Dict,
+    List,
+    reset_list,
+    update_list,
+)
 
 
 @LIST_CLASSES
@@ -72,6 +83,22 @@ def test_extend_self(cls: type[List]) -> None:
             return
         case _:
             assert x == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+
+
+@pytest.mark.skip("currently deadlock")
+@pytest.mark.parametrize("cls", (*LIST_CLS, *DICT_CLS, *SET_CLS))
+@pytest.mark.parametrize(
+    ("data", "expected"), (((), (3, 4)), ((1, 2, 3), (1, 2, 3, 4)))
+)
+def test_update_reads_self(
+    cls: type[List | Dict | AnySet],
+    data: tuple[int, ...],
+    expected: tuple[int, ...],
+) -> None:
+    c = cls()
+    update_list(c, data)
+    update_list(c, Iter((3, 4)).filter(lambda x: x not in c))
+    assert tuple(c) == expected
 
 
 @pytest.mark.parametrize("cls", SORTED_CLS)

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Protocol
 import pytest
 import sortedcontainers as sc
 
+from pyochain import Iter
 from pyochain.collections import SortedDict, SortedList, SortedSet
 
 if TYPE_CHECKING:
@@ -21,6 +22,32 @@ type List = list[int] | SortedList[int] | sc.SortedList[int]
 type AnySet = set[int] | SortedSet[int] | sc.SortedSet[int]
 type Dict = dict[int, object] | SortedDict[int, object] | sc.SortedDict[int, object]
 type IterStop = type[StopIteration | IndexError]
+
+
+class ClsSrc(StrEnum):
+    Builtins = auto()
+    Pyochain = auto()
+    SortedContainers = auto()
+
+
+SORTED_CLS = (
+    pytest.param(sc.SortedList, id=ClsSrc.SortedContainers),
+    pytest.param(SortedList, id=ClsSrc.Pyochain),
+)
+SORTED_SET_CLS = (
+    pytest.param(SortedSet, id=ClsSrc.Pyochain),
+    pytest.param(sc.SortedSet, id=ClsSrc.SortedContainers),
+)
+LIST_CLS = (*SORTED_CLS, pytest.param(list))
+DICT_CLS = (
+    pytest.param(dict, id=ClsSrc.Builtins),
+    pytest.param(SortedDict, id=ClsSrc.Pyochain),
+    pytest.param(sc.SortedDict, id=ClsSrc.SortedContainers),
+)
+SET_CLS = (pytest.param(set, id=ClsSrc.Builtins), *SORTED_SET_CLS)
+LIST_CLASSES = pytest.mark.parametrize("cls", LIST_CLS)
+DICT_CLASSES = pytest.mark.parametrize("cls", DICT_CLS)
+SET_CLASSES = pytest.mark.parametrize("cls", SET_CLS)
 
 
 class SliceFn[T](Protocol):
@@ -97,46 +124,19 @@ BOUNDED_PARAMS = pytest.mark.parametrize(
 )
 
 
-class ClsSrc(StrEnum):
-    Builtins = auto()
-    Pyochain = auto()
-    SortedContainers = auto()
-
-
-SORTED_CLS = (
-    pytest.param(sc.SortedList, id=ClsSrc.SortedContainers),
-    pytest.param(SortedList, id=ClsSrc.Pyochain),
-)
-LIST_CLASSES = pytest.mark.parametrize("cls", (*SORTED_CLS, pytest.param(list)))
-DICT_CLASSES = pytest.mark.parametrize(
-    "cls",
-    (
-        pytest.param(dict, id=ClsSrc.Builtins),
-        pytest.param(SortedDict, id=ClsSrc.Pyochain),
-        pytest.param(sc.SortedDict, id=ClsSrc.SortedContainers),
-    ),
-)
-SET_CLASSES = pytest.mark.parametrize(
-    "cls",
-    (
-        pytest.param(set, id=ClsSrc.Builtins),
-        pytest.param(SortedSet, id=ClsSrc.Pyochain),
-        pytest.param(sc.SortedSet, id=ClsSrc.SortedContainers),
-    ),
-)
-
-
 def assert_stop_iter(it: Iterator[object], err: IterStop = StopIteration) -> None:
     with pytest.raises(err):
         _ = next(it)
 
 
-def update_list(sl: List, values: Iterable[int]) -> None:
+def update_list(sl: List | Dict | AnySet, values: Iterable[int]) -> None:
     match sl:
         case list() | SortedList():
             sl.extend(values)
+        case dict() | SortedDict() | sc.SortedDict():
+            sl.update(Iter(values).map(lambda v: (v, v)))
         case _:
-            sl.update(values)
+            _ = sl.update(values)
 
 
 def reset_list(sl: List) -> None:

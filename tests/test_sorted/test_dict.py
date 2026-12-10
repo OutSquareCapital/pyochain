@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 import pytest
 from sortedcontainers import SortedDict as PySorteDict
 
-from pyochain import Iter
 from pyochain.collections import SortedDict
 
 from ._utils import DICT_CLASSES
@@ -14,21 +13,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
     from ._utils import Dict
-type DictOfInt = dict[int, int]
-
-
-@DICT_CLASSES
-def test_del_and_iter(cls: type[Dict]) -> None:
-    """`sortedcontainers` issue # 141.
-
-    https://github.com/grantjenks/python-sortedcontainers/issues/141"""
-    match Iter.from_count(1).map(lambda i: (i, 0)).take(4).collect(cls):
-        case SortedDict() | PySorteDict() as sortedict:
-            _iter_del(sortedict)
-            assert tuple(sortedict) == (2, 4)
-        case pydict:
-            with pytest.raises(RuntimeError):
-                _iter_del(pydict)
 
 
 @DICT_CLASSES
@@ -61,22 +45,8 @@ def test_update_keeps_argument(
     assert arg == {"b": 2}
 
 
-@pytest.mark.skip("currently deadlock")
 @DICT_CLASSES
-@pytest.mark.parametrize(
-    ("data", "expected"),
-    (({}, {1: 1, 2: 1, 3: 1}), ({1: 1, 2: 2}, {1: 2, 2: 3, 3: 1})),
-)
-def test_update_reads_self(
-    cls: type[DictOfInt | SortedDict[int, int] | PySorteDict[int, int]],
-    data: DictOfInt,
-    expected: DictOfInt,
-) -> None:
-    d = cls(data)
-    d.update(Iter((1, 2, 3)).map(lambda k: (k, d.get(k, 0) + 1)))
-    assert d == expected
-
-
-def _iter_del(d: Dict) -> None:
-    for k in d:
-        del d[k]  # ruff: ignore[loop-iterator-mutation]
+def test_pop_key_error_args(cls: type[Dict]) -> None:
+    with pytest.raises(KeyError) as exc:
+        _ = cls({1: 1}).pop(2)
+    assert exc.value.args == (2,)
