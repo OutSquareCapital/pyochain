@@ -6,6 +6,10 @@
 
 - Added free-threaded builds for Python 3.14 and 3.15 to PyPI wheels.
 
+### 🚀 Performance improvements
+
+- Replaced internal `object` -> builtin conversions with C API calls instead of opaque VectorCalls on the type object pointer (see `pyo3_ext::TryFromPy` ). Should improve performance in hot loop were a lot of small `Vec` or `Seq`, for example, are created.
+
 ### 🐞 Bug fixes
 
 - `SortedDict::pop` was converting the `key` to a `str` in case of error, and the `default` argument was not positionnal-only, inconsistent with typeshed stubs on `Mapping` protocols.

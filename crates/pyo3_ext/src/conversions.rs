@@ -1,4 +1,4 @@
-use pyo3::{PyClass, PyTypeInfo, prelude::*, types};
+use pyo3::{PyClass, PyTypeInfo, ffi, prelude::*, types};
 use tap::Pipe;
 
 use crate::{
@@ -80,14 +80,28 @@ macro_rules! impl_default_try_from_py {
     };
 }
 
-impl_default_try_from_py!(
-    types::PyTuple,
-    types::PyList,
-    types::PySet,
-    types::PyFrozenSet,
-    PyDeque,
-    types::PyDict,
-    types::PyString,
+impl_default_try_from_py!(PyDeque, types::PyDict, types::PyString);
+macro_rules! impl_ffi_try_from_py {
+    ($($target:ty => $ffi_fn:path),* $(,)?) => {
+        $(
+            impl<T: PyTypeInfo> TryFromPy<T> for $target {
+                #[inline(always)]
+                fn try_from_py(obj: Bound<'_, T>) -> PyResult<Bound<'_, Self>> {
+                    unsafe {
+                        $ffi_fn(obj.as_ptr())
+                            .pipe(|ptr| Bound::from_owned_ptr_or_err(obj.py(), ptr))
+                            .map(|x| x.cast_into_unchecked::<Self>())
+                    }
+                }
+            }
+        )*
+    };
+}
+impl_ffi_try_from_py!(
+    types::PyTuple => ffi::PySequence_Tuple,
+    types::PyList => ffi::PySequence_List,
+    types::PySet => ffi::PySet_New,
+    types::PyFrozenSet => ffi::PyFrozenSet_New,
 );
 
 pub trait IntoSequence<'py> {
