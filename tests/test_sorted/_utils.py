@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Callable, Iterable, Iterator
+from enum import StrEnum, auto
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
@@ -94,17 +95,33 @@ BOUNDED_PARAMS = pytest.mark.parametrize(
         pytest.param(list, list_slice),
     )),
 )
+
+
+class ClsSrc(StrEnum):
+    Builtins = auto()
+    Pyochain = auto()
+    SortedContainers = auto()
+
+
 SORTED_CLS = (
-    pytest.param(sc.SortedList, id="sortedcontainers"),
-    pytest.param(SortedList, id="pyochain"),
+    pytest.param(sc.SortedList, id=ClsSrc.SortedContainers),
+    pytest.param(SortedList, id=ClsSrc.Pyochain),
 )
 LIST_CLASSES = pytest.mark.parametrize("cls", (*SORTED_CLS, pytest.param(list)))
 DICT_CLASSES = pytest.mark.parametrize(
     "cls",
     (
-        pytest.param(dict),
-        pytest.param(SortedDict, id="pyochain"),
-        pytest.param(sc.SortedDict, id="sortedcontainers"),
+        pytest.param(dict, id=ClsSrc.Builtins),
+        pytest.param(SortedDict, id=ClsSrc.Pyochain),
+        pytest.param(sc.SortedDict, id=ClsSrc.SortedContainers),
+    ),
+)
+SET_CLASSES = pytest.mark.parametrize(
+    "cls",
+    (
+        pytest.param(set, id=ClsSrc.Builtins),
+        pytest.param(SortedSet, id=ClsSrc.Pyochain),
+        pytest.param(sc.SortedSet, id=ClsSrc.SortedContainers),
     ),
 )
 
