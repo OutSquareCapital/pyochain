@@ -13,7 +13,7 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PyMapping},
 };
-use pyo3_ext::prelude::*;
+use pyo3_ext::{args::Sentinel, prelude::*};
 use pyochain_macros::py_abc;
 use sorted_rs::{ChunksByKey, ChunksByVal, pyclasses::DictLocked, types};
 use tap::prelude::*;
@@ -119,13 +119,13 @@ pub(super) trait SortedDictMethods: DictLocked {
             .init()
             .into_bound(iterable.py())
     }
-    #[pyo3(signature = (key, default=None, /))]
+    #[pyo3(signature = (key, default = Sentinel::default(), /))]
     fn pop<'py>(
         &self,
         key: &Bound<'py, PyAny>,
-        default: Option<Bound<'py, PyAny>>,
+        default: Sentinel<'py>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        DictLocked::pop(self, key, default)
+        DictLocked::pop(self, key, default.into())
     }
     #[pyo3(signature = (index = -1))]
     fn popitem<'py>(

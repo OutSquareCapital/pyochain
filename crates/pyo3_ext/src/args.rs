@@ -1,3 +1,4 @@
+use derive_more::{From, Into};
 use either::Either;
 use pyo3::{
     ffi,
@@ -5,10 +6,22 @@ use pyo3::{
     types::{PyDict, PyTuple},
 };
 use smallvec::{Array, SmallVec};
-use std::mem::MaybeUninit;
 use std::ptr;
+use std::{convert::Infallible, mem::MaybeUninit};
+use tap::prelude::*;
 type Kwargs<'a, 'py> = Option<&'a Bound<'py, PyDict>>;
 type CallResult<'py> = PyResult<Bound<'py, PyAny>>;
+/// Sentinel type for default arguments in python functions.\
+/// Allow to avoid issues with `f(default=None)`, which will be converted to an `Option<T>` in rust.\
+/// That conversion implicitely handle `f()` and `f(default=None)` the same way, which is not always what we want.
+#[derive(Default, From, Into)]
+pub struct Sentinel<'py>(Option<Bound<'py, PyAny>>);
+impl<'a, 'py> FromPyObject<'a, 'py> for Sentinel<'py> {
+    type Error = Infallible;
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> Result<Self, Self::Error> {
+        obj.to_owned().pipe(Some).conv::<Self>().pipe(Ok)
+    }
+}
 /// Convenience trait for enums with a lifetime bounded to the python interpreter.
 ///
 /// # Safety

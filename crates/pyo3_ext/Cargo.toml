@@ -7,7 +7,7 @@ edition = "2024"
 name = "pyo3_ext"
 
 [dependencies]
-derive_more = { version = "2.1.1", features = ["as_ref", "constructor", "deref", "deref_mut", "from", "into_iterator"] }
+derive_more = { version = "2.1.1", features = ["as_ref", "constructor", "deref", "deref_mut", "from", "into", "into_iterator"] }
 either = "1.17.0"
 pyo3 = { version = ">=0.29", features = ["either", "multiple-pymethods", "smallvec"] }
 seq-macro = "0.3.6"

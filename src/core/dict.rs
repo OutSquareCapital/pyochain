@@ -1,5 +1,6 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
+    collections,
     core::iterators,
     traits::PyWrapper,
 };
@@ -10,8 +11,27 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PyIterator, PyTuple, PyType},
 };
-use pyo3_ext::{prelude::*, pylibs, types::PopResult};
+use pyo3_ext::{args::Sentinel, prelude::*, pylibs};
+use pyochain_macros::py_abc;
 use tap::prelude::*;
+
+#[py_abc(Dict, collections::PyoCounter)]
+trait DictPop: AsRef<Py<PyDict>> {
+    #[pyo3(signature = (key, default = Sentinel::default(), /))]
+    fn pop<'py>(
+        &self,
+        key: &Bound<'py, PyAny>,
+        default: Sentinel<'py>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let py = key.py();
+        self.as_ref()
+            .bind(py)
+            .try_pop(key)?
+            .or_else(|| Option::from(default))
+            .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
+    }
+}
+
 #[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoMutableMapping)]
 pub struct Dict(Py<PyDict>);
@@ -92,20 +112,6 @@ impl Dict {
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         self.as_ref().bind(py).copy().and_then(Bound::try_into_py)
-    }
-
-    #[pyo3(signature = (key, default=None, /))]
-    fn pop<'py>(
-        &self,
-        key: &Bound<'py, PyAny>,
-        default: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        let py = key.py();
-        match self.as_ref().bind(py).pop_or_err(key) {
-            PopResult::Ok(v) => Ok(v),
-            PopResult::Err(e) => Err(e),
-            PopResult::KeyMissing => default.ok_or_else(|| PyKeyError::new_err(key.to_string())),
-        }
     }
 
     fn union<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {

@@ -1,10 +1,12 @@
 //! Traits extending the functionality of various pre-existing Pyo3 types
 
+use std::hint::unreachable_unchecked;
+
 use pyo3::{
     BoundObject, IntoPyObjectExt, PyTypeCheck, PyTypeInfo,
     basic::CompareOp,
     call::PyCallArgs,
-    exceptions::PyTypeError,
+    exceptions::{PyKeyError, PyTypeError},
     ffi, intern,
     prelude::*,
     types::{
@@ -332,6 +334,7 @@ impl PyDictExtConstructors for PyDict {
         dict.update(mapping).map(|()| dict)
     }
 }
+#[inline(always)]
 fn fromkeys<'py, A: PyCallArgs<'py>>(py: Python<'py>, args: A) -> PyResult<Bound<'py, PyDict>> {
     PyDict::type_object(py)
         .call_method1(intern!(py, "fromkeys"), args)
@@ -345,8 +348,18 @@ pub trait PyDictExtMethods<'py>: Sized {
     fn keys_view(&self) -> Bound<'py, PyDictKeys>;
     /// Return a view of the dictionnary values, just like calling `dict.values()` in Python
     fn values_view(&self) -> Bound<'py, PyDictValues>;
-    fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>>;
-    fn pop_or_err(&self, key: &Bound<'py, PyAny>) -> types::PopResult<'py>;
+    /// Remove *key* from the dictionary, and optionally return the removed value.\
+    /// Do not raise `KeyError` if the *key* is missing (unlike calling `.call_method1("pop", key)`).\
+    /// If the *key* is present, set *result to a new reference to the removed value if result is not NULL, and return `Some(value)`.\
+    /// If the *key* is missing, return `None`.
+    fn try_pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>>;
+    /// Remove *key* from the dictionary, and return the removed value.\
+    /// Raise `KeyError` if the *key* is missing, just like python's `dict.pop(key)` method.\
+    #[inline]
+    fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        self.try_pop(key)?
+            .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
+    }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
     fn update_from_sequence(&self, seq: &Bound<'py, PyAny>) -> PyResult<()>;
 }
@@ -372,28 +385,14 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
                 .cast_into_unchecked::<PyDictValues>()
         }
     }
-    /// Remove *key* from the dictionary, and optionally return the removed value.\
-    /// Do not raise `KeyError` if the *key* is missing (unlike calling `.call_method1("pop", key)`).\
-    /// If the *key* is present, set *result to a new reference to the removed value if result is not NULL, and return `Some(value)`.\
-    /// If the *key* is missing, return `None`.
-    fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>> {
+    #[inline]
+    fn try_pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>> {
         let mut result = core::ptr::null_mut();
         match unsafe { ffi::PyDict_Pop(self.as_ptr(), key.as_ptr(), &raw mut result) } {
             1 => Ok(Some(unsafe { Bound::from_owned_ptr(self.py(), result) })),
             0 => Ok(None),
-            // Return code is -1 here, hence error
-            _ => Err(PyErr::fetch(self.py())),
-        }
-    }
-    /// Remove *key* from the dictionary, and return the removed value.\
-    /// Raise `KeyError` if the *key* is missing, just like python's `dict.pop(key)` method.\
-    fn pop_or_err(&self, key: &Bound<'py, PyAny>) -> types::PopResult<'py> {
-        let mut result = core::ptr::null_mut();
-        match unsafe { ffi::PyDict_Pop(self.as_ptr(), key.as_ptr(), &raw mut result) } {
-            1 => types::PopResult::Ok(unsafe { Bound::from_owned_ptr(self.py(), result) }),
-            0 => types::PopResult::KeyMissing,
-            // Return code is -1 here, hence error
-            _ => types::PopResult::Err(PyErr::fetch(self.py())),
+            -1 => Err(PyErr::fetch(self.py())),
+            _ => unsafe { unreachable_unchecked() },
         }
     }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>> {

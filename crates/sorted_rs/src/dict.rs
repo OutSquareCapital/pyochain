@@ -126,7 +126,7 @@ impl<C: Chunks> Dict<C> {
             Err(PyKeyError::new_err(msg))
         } else {
             let key = self.list.pop(py, index)?;
-            let value = dict.pop_or_err(&key).into_pyresult()?;
+            let value = dict.pop(&key)?;
             Ok((key, value))
         }
     }
@@ -139,7 +139,7 @@ impl<C: Chunks> Dict<C> {
         let dict = self.data.bind(py);
         if dict.contains(key)? {
             self.list.remove(key)?;
-            dict.pop_or_err(key).into_pyresult()
+            dict.pop(key)
         } else {
             default.ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
         }

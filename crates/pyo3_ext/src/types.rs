@@ -1,9 +1,7 @@
 use crate::{pylibs::registery, pyobject_native_type_named};
 use either::Either;
 use pyo3::{
-    BoundObject, PyClass, PyTypeCheck, PyTypeInfo,
-    exceptions::PyKeyError,
-    ffi, intern,
+    BoundObject, PyClass, PyTypeCheck, PyTypeInfo, ffi, intern,
     prelude::*,
     pyclass::boolean_struct,
     types::{
@@ -23,26 +21,6 @@ pub trait FromCmp<'py, T> {
 impl<'py, T> FromCmp<'py, T> for PyNotImplemented {
     fn from_cmp(py: Python<'py>) -> PyCmpOut<'py, T> {
         Ok(PyNotImplemented::get(py).into_bound().pipe(Either::Right))
-    }
-}
-/// Output of a `pop` operation on a mutable data structure, e.g a `set` or a `dict`.
-pub enum PopResult<'py> {
-    /// Succes, code `1`.
-    Ok(Bound<'py, PyAny>),
-    /// Key missing, code `0`.
-    KeyMissing,
-    /// Error, code `-1`.
-    Err(PyErr),
-}
-impl<'py> PopResult<'py> {
-    /// Converts a `PopResult` into a `PyResult`.\
-    /// `Ok` => `Ok`, `KeyMissing` => `Err(PyKeyError(""))`, `Err` => `Err`.
-    pub fn into_pyresult(self) -> PyResult<Bound<'py, PyAny>> {
-        match self {
-            PopResult::Ok(v) => Ok(v),
-            PopResult::Err(e) => Err(e),
-            PopResult::KeyMissing => Err(PyKeyError::new_err("")),
-        }
     }
 }
 
@@ -346,7 +324,7 @@ unsafe impl PyTypeInfo for PyMutableSet {
                 .unwrap_or_else(|err| false_and_write(err, object))
     }
 }
-
+/// Methods that are supposed to be implemented by subclasses of `collections.abc.MutableSet`.
 pub trait PyMutableSetMethods<'py> {
     fn add(&self, value: &Bound<'_, PyAny>) -> PyResult<()>;
     fn discard(&self, value: &Bound<'_, PyAny>) -> PyResult<()>;
