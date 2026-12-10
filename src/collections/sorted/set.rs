@@ -78,6 +78,9 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn __sub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         SetLocked::op(self, other, SetOp::Difference)
     }
+    fn __rsub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, other, SetOp::ReverseDifference)
+    }
     fn __isub__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::op_mut(self, other, SetOp::Difference)
     }

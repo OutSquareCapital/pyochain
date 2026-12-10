@@ -10,6 +10,7 @@
 
 - `SortedDict::pop` was converting the `key` to a `str` in case of error, and the `default` argument was not positionnal-only, inconsistent with typeshed stubs on `Mapping` protocols.
 - `SortedSet` comparisons were not handling `frozenset` objects.
+- `SortedSet::__rsub__` was missing.
 
 ## [0.29.0] - 2026-12-07
 

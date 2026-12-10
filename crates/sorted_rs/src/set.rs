@@ -172,6 +172,7 @@ pub enum SetOp {
     Intersection,
     Union,
     SymmetricDifference,
+    ReverseDifference,
 }
 impl SetOp {
     #[inline(always)]
@@ -183,9 +184,15 @@ impl SetOp {
         match (self, other) {
             (Self::Union | Self::Intersection | Self::Difference, Args::None)
             | (Self::Union | Self::Intersection, Args::Slf) => set.copy(),
-            (Self::Difference | Self::SymmetricDifference, Args::Slf)
-            | (Self::SymmetricDifference, Args::None) => PySet::empty(set.py()),
+            (Self::Difference | Self::SymmetricDifference | Self::ReverseDifference, Args::Slf)
+            | (Self::SymmetricDifference | Self::ReverseDifference, Args::None) => {
+                PySet::empty(set.py())
+            }
             (Self::Difference, Args::Any(any)) => set.difference((any,)),
+            (Self::ReverseDifference, Args::Any(any)) => {
+                any.try_into_py::<PySet>()?.difference((set,))
+            }
+            (Self::ReverseDifference, Args::Tuple(_)) => unreachable!(),
             (Self::Intersection, Args::Any(any)) => set.intersection((any,)),
             (Self::Union, Args::Any(any)) => set.union((any,)),
             (Self::SymmetricDifference, Args::Any(any)) => set.symmetric_difference(any),
@@ -215,6 +222,7 @@ impl SetOp {
             (Self::SymmetricDifference, Args::Tuple(tuple)) => {
                 set.symmetric_difference_update(tuple)
             }
+            (Self::ReverseDifference, _) => unreachable!(),
         }
     }
 }
