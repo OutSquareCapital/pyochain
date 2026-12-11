@@ -16,6 +16,7 @@
 - `{Dict, SortedDict}::pop` were converting the `key` to a `str` in case of error, and the `default` argument was not positionnal-only, inconsistent with typeshed stubs on `Mapping` protocols.
 - `SortedSet` comparisons were not handling `frozenset` objects.
 - `SortedSet::__rsub__` was missing.
+- `abc::PyoValuesView` wrongly herited from `abc::PyoSet`. This was not indicated in the stubs, so it _should not_ have been an issue anyway, unless on edge cases were code was checking functionality with `getattr` instead of subclassing.
 
 ## [0.29.0] - 2026-12-07
 
