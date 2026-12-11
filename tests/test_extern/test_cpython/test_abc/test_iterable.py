@@ -8,7 +8,12 @@ import pytest
 from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoIterable
 
-from ._utils import validate_abstract_methods, validate_isinstance
+from ._utils import (
+    NO_ABSTRACT_METHODS,
+    NO_SUBCLASSHOOK,
+    validate_abstract_methods,
+    validate_isinstance,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -52,17 +57,17 @@ def test_subclassing() -> None:
     assert not issubclass(str, ItSubclass)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoIterable, "__iter__")
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_SUBCLASSHOOK
 def test_isinstance() -> None:
     validate_isinstance(PyoIterable, "__iter__")
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_SUBCLASSHOOK
 def test_none_blocking() -> None:
     # Check None blocking
     class It:

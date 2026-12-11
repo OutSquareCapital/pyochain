@@ -3,9 +3,9 @@ pub use super::conversions::{
     Abc, Init, InitializerExt, IntoPyIterator, IntoSequence, TryFromPy, TryIntoPy,
 };
 pub use super::ext_methods::{
-    ABCMethods, CompareOpExtMethods, NewEmpty, PyDictExtConstructors, PyDictExtMethods,
-    PyIteratorExtMethods, PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods,
-    PySequenceExtMethods, PySetExtMethods, PySetExtMethodsMut,
+    CompareOpExtMethods, NewEmpty, PyDictExtConstructors, PyDictExtMethods, PyIteratorExtMethods,
+    PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods, PySequenceExtMethods,
+    PySetExtMethods, PySetExtMethodsMut,
 };
 pub use super::iter::{
     CollectBoundIterator, CollectPyTuple, FromBoundIterator, TryFromBoundIterator,
@@ -17,4 +17,5 @@ pub use super::types::{
 };
 pub use crate::numbers::{PyFloatExtMethods, PyIntExtMethods};
 pub use crate::pystring::PyStringExtMethods;
+pub use crate::virtual_subclass::{ABCMethods, VirtualSubclass};
 pub use crate::{list, tuple};

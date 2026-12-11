@@ -7,7 +7,7 @@ import pytest
 from pyochain import Range, Seq, Set, Vec
 from pyochain.abc import PyoSequence
 
-from ._utils import validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -21,7 +21,7 @@ def test_sequence_ok() -> None:
     assert issubclass(Range, PyoSequence)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_sequence_abstract_methods() -> None:
     validate_abstract_methods(PyoSequence, "__len__", "__getitem__")
 

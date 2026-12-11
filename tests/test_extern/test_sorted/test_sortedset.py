@@ -17,7 +17,7 @@ import pytest
 from pyochain import Range, Seq
 from pyochain.collections import SortedKeySet, SortedSet
 from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    check_sorted_set,
+    check_set,
 )
 
 _neg_set = partial(SortedKeySet[int, int], operator.neg)
@@ -30,7 +30,7 @@ def modulo(value: int) -> int:
 def test_init() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    check_sorted_set(temp)
+    check_set(temp)
     assert all(val == temp[val] for val in temp)
 
 
@@ -279,7 +279,7 @@ def test_add() -> None:
     temp.reset(7)
     temp.add(100)
     temp.add(90)
-    check_sorted_set(temp)
+    check_set(temp)
     assert Range(101).iter().all(lambda val: val == temp[val])
 
 
@@ -303,7 +303,7 @@ def test_clear() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
     temp.clear()
-    check_sorted_set(temp)
+    check_set(temp)
     assert temp.len() == 0
 
 
@@ -335,7 +335,7 @@ def test_count() -> None:
     assert temp.count(0) == 1
     temp.add(0)
     assert temp.count(0) == 1
-    check_sorted_set(temp)
+    check_set(temp)
 
 
 def test_sub() -> None:
@@ -374,7 +374,7 @@ def test_discard() -> None:
     temp.reset(7)
     for v in (0, 99, 50, 1000):
         temp.discard(v)
-    check_sorted_set(temp)
+    check_set(temp)
     assert len(temp) == 97
 
 

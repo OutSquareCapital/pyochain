@@ -9,7 +9,7 @@ from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoMapping, PyoMutableMapping, PyoReversible, PyoSequence
 from pyochain.collections import PyoCounter, SortedDict
 
-from ._utils import validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, NO_SUBCLASSHOOK, validate_abstract_methods
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -52,7 +52,9 @@ REVERSIBLES: Reversibles = Seq((  # pyright: ignore[reportAssignmentType]
 ))  # ty: ignore[invalid-assignment]
 
 
-@pytest.mark.skip(reason="TODO: Correctly handle reversible for subclassing")
+@pytest.mark.skip(
+    reason="pyochain mapping views (`PyoKeysView`, ...) don't implement `__reversed__`"
+)
 @pytest.mark.parametrize(
     "x", REVERSIBLES, ids=REVERSIBLES.iter().map(lambda x: x.__class__.__name__)
 )
@@ -62,7 +64,6 @@ def test_reversible_iterable(x: PyoReversible[object]) -> None:
     assert issubclass(type(x), PyoReversible)
 
 
-@pytest.mark.skip(reason="Same as test above")
 def test_is_reversible_abc() -> None:
     # Check also PyoMapping, PyoMutableMapping, and PyoSequence
     assert issubclass(PyoSequence, PyoReversible)
@@ -89,7 +90,7 @@ def test_direct_subclassing() -> None:
     assert not issubclass(float, R)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoReversible, "__reversed__", "__iter__")
 
@@ -104,7 +105,7 @@ class RevPlusIter(RevNoIter):
         return iter([])
 
 
-@pytest.mark.skip(reason="Same as abc and direct subclassing tests")
+@NO_SUBCLASSHOOK
 def test_is_reversible_non_iterable() -> None:
     # Check reversible non-iterable (which is not PyoReversible)
 
@@ -135,7 +136,7 @@ class RevRevBlocked(Rev):
     __reversed__ = None  # pyright: ignore[reportUnannotatedClassAttribute, reportAssignmentType]
 
 
-@pytest.mark.skip(reason="Same as abc and direct subclassing tests")
+@NO_SUBCLASSHOOK
 def test_is_reversible_blocked() -> None:
     # Check None blocking
     assert issubclass(Rev, PyoReversible)

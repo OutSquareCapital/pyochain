@@ -4,28 +4,18 @@ mod constructors;
 mod core;
 mod mixins;
 mod traits;
-use crate::collections::sorted::debug;
+use crate::collections::sorted::{self, debug};
 use pyo3::{
     prelude::*,
     types::{PyIterator, PyMapping, PySequence},
 };
-use pyo3_ext::{
-    prelude::*,
-    pylibs,
-    types::{
-        PyAbstractSet, PyCollection, PyContainer, PyItemsView, PyIterable, PyKeysView,
-        PyMappingView, PyMutableMapping, PyMutableSequence, PyMutableSet, PyReversible, PySized,
-        PyValuesView,
-    },
-};
+use pyo3_ext::{prelude::*, pylibs, types};
 use sorted_rs::iter::PySortedIter;
 
 #[pymodule]
 fn pyochain(m: &Bound<'_, PyModule>) -> PyResult<()> {
     debug_backtrace();
-    pylibs::sys::add_module(Package::NAME, m)?;
-    Package::init_all(m)?;
-    register_all(m.py())
+    Package::init_all(m)
 }
 /// All the submodules of `pyochain` that need to be initialized and added to the package.
 #[derive(Debug, Clone, Copy)]
@@ -40,6 +30,14 @@ enum Package {
 impl Package {
     const NAME: &str = "pyochain";
     fn init_all(m: &Bound<'_, PyModule>) -> PyResult<()> {
+        let py = m.py();
+        pylibs::sys::add_module(Self::NAME, m)?;
+        Self::build_modules(m)?;
+        create_abcs(py)?;
+        register_all(py)?;
+        Ok(())
+    }
+    fn build_modules(m: &Bound<'_, PyModule>) -> PyResult<()> {
         // NOTE: We need to init `core` twice to handle both relative imports, e.g `from pyochain import Vec` and direct import paths, e.g `import pyochain.core.Vec`
         Self::Core.init(m)?;
         Self::Core.add_to(m)?;
@@ -92,6 +90,9 @@ impl Package {
                 m.add_class::<core::Dict>()?;
                 m.add_class::<core::iterators::Iter>()?;
                 m.add_class::<core::iterators::Peekable>()?;
+                m.add_class::<core::iterators::window::MapWindow>()?;
+                m.add_class::<core::iterators::window::MapWindowStar>()?;
+                m.add_class::<core::iterators::window::MapWindowStarMedium>()?;
                 m.add_class::<core::SliceView>()
             }
             Self::Abc => {
@@ -127,10 +128,10 @@ impl Package {
                 m.add_class::<constructors::FromIter>()
             }
             Self::Collections => {
-                collections::sorted::iter::SortedIter::install(py);
-                collections::sorted::iter::SortedIterRev::install(py);
-                collections::sorted::iter::SortedIterBounded::install(py);
-                collections::sorted::iter::SortedIterBoundedRev::install(py);
+                sorted::iter::SortedIter::install(py);
+                sorted::iter::SortedIterRev::install(py);
+                sorted::iter::SortedIterBounded::install(py);
+                sorted::iter::SortedIterBoundedRev::install(py);
                 m.add_class::<collections::StableSet>()?;
                 m.add_class::<collections::Deque>()?;
                 m.add_class::<collections::PyoCounter>()?;
@@ -143,16 +144,19 @@ impl Package {
                 m.add_class::<collections::SortedKeySet>()?;
                 m.add_class::<collections::SortedDict>()?;
                 m.add_class::<collections::SortedKeyDict>()?;
-                m.add_class::<collections::sorted::SortedKeysView>()?;
-                m.add_class::<collections::sorted::SortedValuesView>()?;
-                m.add_class::<collections::sorted::SortedItemsView>()
+                m.add_class::<sorted::SortedKeysView>()?;
+                m.add_class::<sorted::SortedValuesView>()?;
+                m.add_class::<sorted::SortedItemsView>()
             }
             Self::Sorted => {
-                m.add_function(wrap_pyfunction!(debug::check_sorted_list, m)?)?;
-                m.add_function(wrap_pyfunction!(debug::check_sorted_key_list, m)?)?;
-                m.add_function(wrap_pyfunction!(debug::assert_sorted_list_empty, m)?)?;
-                m.add_function(wrap_pyfunction!(debug::check_sorted_set, m)?)?;
-                m.add_function(wrap_pyfunction!(debug::check_sorted_dict, m)?)
+                m.add_class::<sorted::SortedByKeyKeysView>()?;
+                m.add_class::<sorted::SortedByKeyValuesView>()?;
+                m.add_class::<sorted::SortedByKeyItemsView>()?;
+                m.add_function(wrap_pyfunction!(debug::check_list, m)?)?;
+                m.add_function(wrap_pyfunction!(debug::check_key_list, m)?)?;
+                m.add_function(wrap_pyfunction!(debug::assert_list_empty, m)?)?;
+                m.add_function(wrap_pyfunction!(debug::check_set, m)?)?;
+                m.add_function(wrap_pyfunction!(debug::check_dict, m)?)
             }
         }
     }
@@ -170,34 +174,70 @@ impl Package {
         Ok(module)
     }
 }
-/// Register all the pertinent pyochain classes with the corresponding Python ABCs.
-fn register_all(py: Python<'_>) -> PyResult<()> {
-    PyIterable::register::<abc::PyoIterable>(py)?;
-    PyIterator::register::<abc::PyoIterator>(py)?;
-    PyContainer::register::<abc::PyoContainer>(py)?;
-    PySized::register::<abc::PyoSized>(py)?;
-    PyContainer::register::<abc::PyoCollection>(py)?;
-    PySized::register::<abc::PyoCollection>(py)?;
-    PyCollection::register::<abc::PyoCollection>(py)?;
-    PyReversible::register::<abc::PyoReversible>(py)?;
-    PyReversible::register::<abc::PyoSequence>(py)?;
-    PyMappingView::register::<abc::PyoMappingView>(py)?;
-    PyMutableSequence::register::<abc::PyoMutableSequence>(py)?;
-    PyAbstractSet::register::<abc::PyoSet>(py)?;
-    PyMutableSet::register::<abc::PyoMutableSet>(py)?;
-    PySequence::register::<abc::PyoSequence>(py)?;
-    PyKeysView::register::<abc::PyoKeysView>(py)?;
-    PyValuesView::register::<abc::PyoValuesView>(py)?;
-    PyItemsView::register::<abc::PyoItemsView>(py)?;
-    PyMapping::register::<abc::PyoMapping>(py)?;
-    PyMutableMapping::register::<abc::PyoMutableMapping>(py)?;
-    PyKeysView::register::<collections::sorted::SortedKeysView>(py)?;
-    PyValuesView::register::<collections::sorted::SortedValuesView>(py)?;
-    PyItemsView::register::<collections::sorted::SortedItemsView>(py)?;
-    PyKeysView::register::<collections::sorted::SortedByKeyKeysView>(py)?;
-    PyValuesView::register::<collections::sorted::SortedByKeyValuesView>(py)?;
-    PyItemsView::register::<collections::sorted::SortedByKeyItemsView>(py)
+
+macro_rules! impl_abc {
+    ($($builtin:ty => $pyochain:ty),* $(,)?) => {
+        $(
+            impl VirtualSubclass for $pyochain {}
+            impl ABCMethods<'_> for $pyochain {}
+        )*
+        /// Switch every pyochain ABC to the `ABCMeta` metaclass,\
+        /// and register it as a virtual subclass of its `collections.abc` counterpart.
+        /// # Warning
+        /// Must run **after** `init_all`.\
+        /// Every pyclass extending a pyochain ABC has to exist before its metaclass is switched.
+        fn create_abcs(py: Python<'_>) -> PyResult<()> {
+            $(
+                <$pyochain>::into_abc(py)?;
+                <$builtin>::register::<$pyochain>(py)?;
+            )*
+            Ok(())
+        }
+    };
 }
+macro_rules! register {
+    ($($parent:ty => [$($child:ty),+ $(,)?]),+ $(,)?) => {
+        /// Register pyochain classes as virtual subclasses of the pyochain ABCs they can't inherit from, since pyclasses only have one base class.
+        fn register_all(py: Python<'_>) -> PyResult<()> {
+            $($(<$parent>::register::<$child>(py)?;)+)+
+            Ok(())
+        }
+    };
+}
+impl_abc!(
+    types::PyIterable => abc::PyoIterable,
+    PyIterator => abc::PyoIterator,
+    types::PySized => abc::PyoSized,
+    types::PyContainer => abc::PyoContainer,
+    types::PyCollection => abc::PyoCollection,
+    types::PyReversible => abc::PyoReversible,
+    PySequence => abc::PyoSequence,
+    types::PyMutableSequence => abc::PyoMutableSequence,
+    types::PyAbstractSet => abc::PyoSet,
+    types::PyMutableSet => abc::PyoMutableSet,
+    PyMapping => abc::PyoMapping,
+    types::PyMutableMapping => abc::PyoMutableMapping,
+    types::PyMappingView => abc::PyoMappingView,
+    types::PyKeysView => abc::PyoKeysView,
+    types::PyItemsView => abc::PyoItemsView,
+    types::PyValuesView => abc::PyoValuesView,
+);
+register!(
+    abc::PyoSized => [abc::PyoCollection],
+    abc::PyoContainer => [abc::PyoCollection],
+    abc::PyoReversible => [
+        abc::PyoSequence,
+        core::Dict,
+        collections::PyoCounter,
+        sorted::SortedDict,
+        sorted::SortedKeyDict
+    ],
+    abc::PyoSequence => [sorted::SortedSet, sorted::SortedKeySet],
+    abc::PyoMappingView => [abc::PyoKeysView, abc::PyoItemsView, abc::PyoValuesView],
+    abc::PyoKeysView => [sorted::SortedKeysView, sorted::SortedByKeyKeysView],
+    abc::PyoItemsView => [sorted::SortedItemsView, sorted::SortedByKeyItemsView],
+    abc::PyoValuesView => [sorted::SortedValuesView, sorted::SortedByKeyValuesView],
+);
 #[cfg(debug_assertions)]
 fn debug_backtrace() {
     unsafe {

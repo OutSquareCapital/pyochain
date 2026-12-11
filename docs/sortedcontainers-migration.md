@@ -23,27 +23,84 @@ The main takeaways are:
 - All classes are explicit: There's no implicit dynamic dispatch from a `SortedList` to a `SortedKeyList` if a `key` is provided. `SortedKeySet` and `SortedKeyDict` are also not "hidden".
 - Method aliases, such as `bisect` for `bisect_left`, are not provided.
 - Mutability and iteration edge cases are a bit different. Expect `pyochain::SortedList` to be closer to python `list` than `sortedcontainers::SortedList` in some cases. Tests at [tests\test_sorted] demonstrate the differences.
-- `irange` and `islice` _reverse_ argument does not exist anymore. Instead, call the `rev` method on the returned `DoubleEndedIterator` to reverse the iteration order. Calling it again will restore the original order.
+- `SortedKeyList` and `SortedKeySet` constructor arguments order is flipped: They take the `key` argument first, and the `iterable` second. The `key` must be provided explicitly as a _positional-only_ argument, instead of defaulting to an identity function (`SortedKeyList`) or to `None` (`SortedKeySet`).
+- `SortedKeyList`, `SortedKeySet` and `SortedKeyDict` do not expose their `key` attribute anymore, as this is an implementation detail.
+- Instances can not be pickled (hence not deep-copied with `copy.deepcopy`), nor weakly referenced.
+- `irange`, `irange_key`, and `islice` _reverse_ argument does not exist anymore. Instead, call the `rev` method on the returned `DoubleEndedIterator` to reverse the iteration order. Calling it again will restore the original order.
 
-## SortedList/SortedKeyList
+## By classes
 
-- `SortedKeyList` constructor arguments order is flipped: It takes the `key` argument first, and the `iterable` second. The `key` must be provided explicitly, instead of defaulting to an identity function.
-- `add` is replaced by `append`, which does not raise an error at runtime.
-- `insert` ignores the `index`, and forward the `value` to `append`.
-- `update` is replaced by `extend`, which does not raise an error at runtime.
-- `SortedKeyList` does not expose its `key` attribute anymore, as this is an implementation detail.
+The following subsections provide a comparison of the `sortedcontainers`, `pyochain`, `builtins` and `ABCs` protocols APIs for each of the main sorted collection classes.
+
+### SortedList/SortedKeyList
+
 - `DEFAULT_LOAD_FACTOR` is not exposed anymore.
 
-## SortedSet/SortedKeySet
+| Method                  | ABC                  | builtin              | sortedcontainers                                | pyochain                                      |
+| ----------------------- | -------------------- | -------------------- | ----------------------------------------------- | --------------------------------------------- |
+| `add`                   | —                    | —                    | inserts in sorted order                         | `AttributeError` → `append`                   |
+| `append`                | appends at the end   | appends at the end   | `NotImplementedError` → `add`                   | inserts in sorted order                       |
+| `insert`                | inserts at `index`   | inserts at `index`   | `NotImplementedError` → `add`                   | ignores `index`, forwards `value` to `append` |
+| `update`                | —                    | —                    | inserts in sorted order                         | `AttributeError` → `extend`                   |
+| `extend`                | appends at the end   | appends at the end   | `NotImplementedError` → `update`                | inserts in sorted order                       |
+| `__getitem__` (slicing) | `Sequence`           | `list`               | `list`                                          | `Vec`                                         |
+| `__setitem__`           | replaces element `i` | replaces element `i` | `NotImplementedError` → `__delitem__` and `add` | removes `i`, then inserts `v` in sorted order |
+| `__setitem__` (slicing) | replaces the slice   | replaces the slice   | `NotImplementedError` → `__delitem__` and `add` | `TypeError`                                   |
+| `reverse`               | reverses in place    | reverses in place    | `NotImplementedError` → `__reversed__`          | `NotImplementedError` → `rev`/`__reversed__`  |
+| `index`                 | positional-only[^1]  | positional-only      | accepts keywords                                | positional-only                               |
 
-- `issubset` and `issuperset` are replaced by `is_subset` and `is_superset`.
-- `SortedKeySet` does not expose its `key` attribute anymore.
+### SortedSet/SortedKeySet
 
-## SortedDict/SortedKeyDict
+| Method                  | ABC         | builtin      | sortedcontainers | pyochain                         |
+| ----------------------- | ----------- | ------------ | ---------------- | -------------------------------- |
+| `issubset`              | —           | `issubset`   | `issubset`       | `AttributeError` → `is_subset`   |
+| `issuperset`            | —           | `issuperset` | `issuperset`     | `AttributeError` → `is_superset` |
+| `__getitem__` (slicing) | —           | —            | `list`           | `Vec`                            |
+| `__setitem__`           | `TypeError` | `TypeError`  | `AttributeError` | `NotImplementedError`            |
+| `index`                 | —           | —            | accepts keywords | positional-only                  |
 
-- `fromkeys` is replaced by `from_keys`.
-- `iloc`, already deprecated in `sortedcontainers`, is not provided. Use `keys()` instead, which returns an indexable sorted view.
-- `SortedKeyDict` does not expose its `key` attribute anymore.
+### SortedDict/SortedKeyDict
+
+| Method                                          | ABC                 | builtin         | sortedcontainers | pyochain                       |
+| ----------------------------------------------- | ------------------- | --------------- | ---------------- | ------------------------------ |
+| `fromkeys`                                      | —                   | `fromkeys`      | `fromkeys`       | `AttributeError` → `from_keys` |
+| `iloc`                                          | —                   | —               | deprecated       | `AttributeError` → `keys`      |
+| `index`                                         | —                   | —               | accepts keywords | positional-only                |
+| `pop`                                           | positional-only[^1] | positional-only | accepts keywords | positional-only                |
+| `setdefault`                                    | positional-only[^1] | positional-only | accepts keywords | positional-only                |
+| `keys`/`values`/`items` `__getitem__` (slicing) | —                   | —               | `list`           | `Vec`                          |
+
+[^1]: As declared by the `typeshed` stubs. At runtime, the `collections.abc` implementations also accept these arguments as keywords.
+
+## Thread safety
+
+Every collection is guarded by a read-write lock: reads run concurrently, writes are exclusive.
+
+They can be shared between threads without external locking.
+
+Free-threaded builds (`3.14t` and later) are supported, and wheels are provided for them.
+
+Iterators take the read lock on each step, so iterating while another thread writes is safe.
+
+In-place updates (`extend`, `update`, `|=`, ...) hold the write lock while consuming their argument.
+
+If that argument reads the same collection, the call hangs forever, where `sortedcontainers` and equivalents `builtins` accept it.
+
+Collect the argument into a new collection first, then pass it to the update method.
+
+```python
+from pyochain import Seq
+from pyochain.collections import SortedDict, SortedList
+
+new = Seq(3, 4)
+sl = SortedList((1, 2, 3))
+sd = SortedDict({1: 1, 2: 2})
+# Without the `collect` calls, this code would hang forever.
+sl.extend(new.iter().filter(lambda x: x not in sl).collect(Seq))
+assert sl == (1, 2, 3, 4)
+sd.update(sd.items().iter().map_star(lambda k, v: (k, v * 2)).collect(Seq))
+assert sd == {1: 2, 2: 4}
+```
 
 ## Implementation details
 

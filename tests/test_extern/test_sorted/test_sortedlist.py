@@ -16,8 +16,8 @@ import pytest
 from pyochain import Range
 from pyochain.collections import SortedList
 from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    assert_sorted_list_empty,
-    check_sorted_list,
+    assert_list_empty,
+    check_list,
 )
 
 if TYPE_CHECKING:
@@ -26,19 +26,19 @@ if TYPE_CHECKING:
 
 def test_init() -> None:
     slt = SortedList[int]()
-    check_sorted_list(slt)
+    check_list(slt)
 
     slt = SortedList[int]()
     slt.reset(10000)
     # assert slt.load == 10000  # ruff: ignore[commented-out-code]
-    check_sorted_list(slt)
+    check_list(slt)
 
     slt = SortedList(range(100))
     assert all(tup[0] == tup[1] for tup in zip(slt, range(100), strict=False))
 
     slt.clear()
-    assert_sorted_list_empty(slt)
-    check_sorted_list(slt)
+    assert_list_empty(slt)
+    check_list(slt)
 
 
 def test_add() -> None:
@@ -47,17 +47,17 @@ def test_add() -> None:
     nb = 100
     for val in range(nb):
         slt.append(val)
-        check_sorted_list(slt)
+        check_list(slt)
 
     slt = SortedList[int]()
     for val in range(nb, 0, -1):
         slt.append(val)
-        check_sorted_list(slt)
+        check_list(slt)
 
     slt = SortedList[float]()
     for _ in range(nb):
         slt.append(random.random())
-        check_sorted_list(slt)
+        check_list(slt)
 
 
 def test_update() -> None:
@@ -65,7 +65,7 @@ def test_update() -> None:
     def _update_check(mul: int) -> None:
         slt.extend(r)
         assert slt.len() == r.len() * mul
-        check_sorted_list(slt)
+        check_list(slt)
 
     slt = SortedList[int]()
     r = Range(10)
@@ -86,7 +86,7 @@ def test_contains() -> None:
     for val in range(nb):
         assert val in slt
     assert nb + 1 not in slt
-    check_sorted_list(slt)
+    check_list(slt)
 
 
 def test_discard() -> None:
@@ -94,17 +94,17 @@ def test_discard() -> None:
 
     assert slt.discard(0) is None
     assert slt.len() == 0
-    check_sorted_list(slt)
+    check_list(slt)
 
     slt = SortedList([1, 2, 2, 2, 3, 3, 5])
     slt.reset(4)
 
     slt.discard(6)
-    check_sorted_list(slt)
+    check_list(slt)
     slt.discard(4)
-    check_sorted_list(slt)
+    check_list(slt)
     slt.discard(2)
-    check_sorted_list(slt)
+    check_list(slt)
 
     assert all(tup[0] == tup[1] for tup in zip(slt, [1, 2, 2, 3, 3, 5], strict=False))
 
@@ -114,13 +114,13 @@ def test_remove() -> None:
 
     assert slt.discard(0) is None
     assert len(slt) == 0
-    check_sorted_list(slt)
+    check_list(slt)
 
     slt = SortedList([1, 2, 2, 2, 3, 3, 5])
     slt.reset(4)
 
     slt.remove(2)
-    check_sorted_list(slt)
+    check_list(slt)
 
     assert all(tup[0] == tup[1] for tup in zip(slt, [1, 2, 2, 3, 3, 5], strict=False))
 
@@ -147,11 +147,11 @@ def test_remove_valueerror3() -> None:
 def test_delete() -> None:
     slt = SortedList(range(20))
     slt.reset(4)
-    check_sorted_list(slt)
+    check_list(slt)
     for val in range(20):
         slt.remove(val)
-        check_sorted_list(slt)
-    assert_sorted_list_empty(slt)
+        check_list(slt)
+    assert_list_empty(slt)
 
 
 def test_getitem() -> None:
@@ -266,13 +266,13 @@ def test_delitem() -> None:
     while len(slt) > 0:
         pos = random.randrange(len(slt))
         del slt[pos]
-        check_sorted_list(slt)
+        check_list(slt)
 
     slt = SortedList(range(100))
     slt.reset(17)
     del slt[:]
     assert len(slt) == 0
-    check_sorted_list(slt)
+    check_list(slt)
 
 
 def test_delitem_slice() -> None:
@@ -390,7 +390,7 @@ def test_bisect_left() -> None:
     slt = SortedList(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.bisect_left(50) == 100
     assert slt.bisect_left(200) == 200
 
@@ -401,7 +401,7 @@ def test_bisect_right() -> None:
     slt = SortedList(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.bisect_right(10) == 22
     assert slt.bisect_right(200) == 200
 
@@ -435,7 +435,7 @@ def test_count() -> None:
     for iii in range(100):
         for _jjj in range(iii):
             slt.append(iii)
-        check_sorted_list(slt)
+        check_list(slt)
 
     for iii in range(100):
         assert slt.count(iii) == iii
@@ -446,15 +446,15 @@ def test_count() -> None:
 def test_pop() -> None:
     slt = SortedList(range(10))
     slt.reset(4)
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.pop() == 9
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.pop(0) == 0
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.pop(-2) == 7
-    check_sorted_list(slt)
+    check_list(slt)
     assert slt.pop(4) == 5
-    check_sorted_list(slt)
+    check_list(slt)
 
 
 def test_pop_indexerror1() -> None:
@@ -551,8 +551,8 @@ def test_mul() -> None:
     this = SortedList(range(10))
     this.reset(4)
     that = this * 5
-    check_sorted_list(this)
-    check_sorted_list(that)
+    check_list(this)
+    check_list(that)
     assert this == list(range(10))
     assert that == sorted(list(range(10)) * 5)
     assert this != that
@@ -562,7 +562,7 @@ def test_imul() -> None:
     this = SortedList(range(10))
     this.reset(4)
     this *= 5
-    check_sorted_list(this)
+    check_list(this)
     assert this == sorted(list(range(10)) * 5)
 
 
@@ -674,4 +674,4 @@ def test_build_index() -> None:
     slt = SortedList([0])
     slt.reset(4)
     # slt.inner.build_index()  # ruff: ignore[commented-out-code]
-    check_sorted_list(slt)
+    check_list(slt)

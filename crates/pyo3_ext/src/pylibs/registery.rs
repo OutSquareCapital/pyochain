@@ -56,6 +56,14 @@ mod modules {
     pub const COLLECTIONS: PyStdMod = PyStdMod::new("collections");
     pub const COLLECTIONS_ABC: PyStdMod = PyStdMod::new("collections.abc");
     pub const TYPING: PyStdMod = PyStdMod::new("typing");
+    pub const ABC: PyStdMod = PyStdMod::new("abc");
+}
+
+pub(super) mod abc {
+    use super::*;
+    pub static ABC_META: Class = modules::ABC.register("ABCMeta");
+    pub static ABC_INIT: Builtin = modules::ABC.register("_abc_init");
+    pub static ABC_REGISTER: Builtin = modules::ABC.register("_abc_register");
 }
 
 pub(crate) mod typing {

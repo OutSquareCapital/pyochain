@@ -5,7 +5,7 @@ import sortedcontainers as sc
 
 from pyochain import Iter, Range
 from pyochain.collections import SortedKeyList, SortedList
-from pyochain.collections._sorted import check_sorted_key_list, check_sorted_list  # ruff: ignore[import-private-name]
+from pyochain.collections._sorted import check_key_list, check_list  # ruff: ignore[import-private-name]
 
 from ._utils import (
     DICT_CLS,
@@ -52,7 +52,7 @@ def test_delitem_slice_big(start: int, stop: int, step: int) -> None:
     r = range(10)
     slt = SortedList(r)
     _check_lst(slt, list(r), slice(start, stop, step))
-    check_sorted_list(slt)
+    check_list(slt)
 
 
 @pytest.mark.parametrize("start", _SLICE_VALS)
@@ -62,7 +62,7 @@ def test_delitem_slice_big_key(start: int, stop: int, step: int) -> None:
     r = range(10)
     slt = SortedKeyList(lambda x: x, r)
     _check_lst(slt, list(r), slice(start, stop, step))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def _check_lst(
@@ -114,7 +114,7 @@ def test_extend_after_merge(cls: type[SortedList[int] | sc.SortedList[int]]) -> 
     assert x == base.iter().chain(r, small).sort()
     match x:
         case SortedList():
-            check_sorted_list(x)
+            check_list(x)
         case _:
             return
 

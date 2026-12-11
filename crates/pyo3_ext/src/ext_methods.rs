@@ -36,16 +36,6 @@ macro_rules! tuple {
     }};
 }
 
-/// All ABCs have a `register` method that can be used to register a type as a virtual subclass of the ABC.\
-/// This trait factorize the implementation for all ABCs.\
-/// The code is strictly identical from what's already available for `pyo3::types::PySequence` for example.
-pub trait ABCMethods<'py>: PyTypeInfo {
-    fn register<T: PyTypeInfo>(py: Python<'_>) -> PyResult<()> {
-        let ty = T::type_object(py);
-        Self::type_object(py).call_method1(intern!(py, "register"), (ty,))?;
-        Ok(())
-    }
-}
 pub trait NewEmpty: Sized {
     /// Create a new, empty Python collection.\
     /// The only possible error is a `MemoryError`, which is where it's fair to panic instead of returning a Result.
@@ -70,20 +60,6 @@ impl NewEmpty for PyDict {
         Self::new(py).unbind()
     }
 }
-impl ABCMethods<'_> for types::PyMutableSequence {}
-impl ABCMethods<'_> for types::PyAbstractSet {}
-impl ABCMethods<'_> for types::PyIterable {}
-impl ABCMethods<'_> for types::PyMutableSet {}
-impl ABCMethods<'_> for PyIterator {}
-impl ABCMethods<'_> for types::PyMappingView {}
-impl ABCMethods<'_> for types::PySized {}
-impl ABCMethods<'_> for types::PyContainer {}
-impl ABCMethods<'_> for types::PyCollection {}
-impl ABCMethods<'_> for types::PyReversible {}
-impl ABCMethods<'_> for types::PyMutableMapping {}
-impl ABCMethods<'_> for types::PyKeysView {}
-impl ABCMethods<'_> for types::PyValuesView {}
-impl ABCMethods<'_> for types::PyItemsView {}
 pub trait PyIteratorExtMethods<'py> {
     fn into_native(self) -> NativeIter<Bound<'py, PyIterator>>;
     fn as_native(&self) -> NativeIter<&Bound<'py, PyIterator>>;

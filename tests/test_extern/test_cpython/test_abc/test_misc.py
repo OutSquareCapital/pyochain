@@ -26,9 +26,6 @@ def test_direct_subclassing(cls: type) -> None:
     assert not issubclass(int, C)
 
 
-@pytest.mark.skip(
-    reason="We don't support registering yet, as metaclasses aren't yet available with pyo3"
-)
 @pytest.mark.parametrize("cls", REGISTERABLES)
 def test_registration(cls: type) -> None:
     class C:
@@ -46,9 +43,6 @@ def test_registration(cls: type) -> None:
 # as real base classes or mix-in classes.
 
 
-@pytest.mark.skip(
-    reason="__abc_tpflags__ is only processed by abc.ABCMeta, which we don't support yet"
-)
 def test_illegal_patma_flags() -> None:
     with pytest.raises(TypeError):
         # pyrefly: ignore [implicit-abstract-class]

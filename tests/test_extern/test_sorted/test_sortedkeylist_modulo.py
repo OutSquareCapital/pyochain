@@ -18,8 +18,8 @@ from pyochain import Range, Vec
 from pyochain.abc import PyoMutableSequence
 from pyochain.collections import SortedKeyList, SortedList
 from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    assert_sorted_list_empty,
-    check_sorted_key_list,
+    assert_list_empty,
+    check_key_list,
 )
 
 if TYPE_CHECKING:
@@ -35,12 +35,12 @@ _modulo_list = partial(SortedKeyList[float, float], modulo)
 
 def test_init() -> None:
     slt = _modulo_list()
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list()
     slt.reset(10000)
     # assert slt.load == 10000  # ruff: ignore[commented-out-code]
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list(range(100))
     assert (
@@ -51,18 +51,18 @@ def test_init() -> None:
     )
 
     slt.clear()
-    assert_sorted_list_empty(slt)
+    assert_list_empty(slt)
     assert isinstance(slt, PyoMutableSequence)
     assert not isinstance(slt, SortedList)
     assert isinstance(slt, SortedKeyList)
 
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def test_new() -> None:
     slt = _modulo_list(iter(range(1000)))
     assert slt == Range(1000).iter().sort_by(modulo)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert isinstance(slt, PyoMutableSequence)
     # NOTE: We diverge from original sortedcontainers behavior here. SortedList is NOT a parent class of SortedKeyList anymore.
     assert not isinstance(slt, SortedList)
@@ -72,7 +72,7 @@ def test_new() -> None:
 
 def test_key() -> None:
     slt = SortedKeyList(lambda val: val % 10, range(100))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     values = sorted(range(100), key=lambda val: (val % 10, val))
     assert slt == values
@@ -97,17 +97,17 @@ def test_add() -> None:
     nb = 1000
     for val in range(nb):
         slt.append(val)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list()
     for val in range(nb, 0, -1):
         slt.append(val)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list()
     for _ in range(nb):
         slt.append(random.random())
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def test_update() -> None:
@@ -123,11 +123,11 @@ def test_update() -> None:
         .all(lambda tup: tup[0] == tup[1])
     )
     assert slt.len() == r.len()
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt.extend(r)
     assert slt.len() == r.len() * 2
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def test_update_order_consistency() -> None:
@@ -154,7 +154,7 @@ def test_contains() -> None:
 
     assert 100 not in slt
 
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list(range(100))
     slt.reset(4)
@@ -166,17 +166,17 @@ def test_discard() -> None:
 
     assert slt.discard(0) is None
     assert len(slt) == 0
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list([1, 2, 2, 2, 3, 3, 5])
     slt.reset(4)
 
     slt.discard(6)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     slt.discard(4)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     slt.discard(2)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     slt.discard(11)
     slt.discard(12)
     slt.discard(13)
@@ -190,13 +190,13 @@ def test_remove() -> None:
 
     assert slt.discard(0) is None
     assert len(slt) == 0
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     slt = _modulo_list([1, 2, 2, 2, 3, 3, 5])
     slt.reset(4)
 
     slt.remove(2)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     assert all(tup[0] == tup[1] for tup in zip(slt, [1, 2, 2, 3, 3, 5], strict=False))
 
@@ -235,12 +235,12 @@ def test_remove_valueerror5() -> None:
 def test_delete() -> None:
     slt = _modulo_list(range(20))
     slt.reset(4)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     for val in range(20):
         slt.remove(val)
-        check_sorted_key_list(slt)
+        check_key_list(slt)
 
-    assert_sorted_list_empty(slt)
+    assert_list_empty(slt)
 
 
 def test_getitem() -> None:
@@ -251,7 +251,7 @@ def test_getitem() -> None:
     slt.append(5)
     # Same story as `test_build_index`. In any case, it doesn't seem to change the outcome of the test.
     # slt.build_index()  # ruff: ignore[commented-out-code]
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     slt.clear()
     r = Range(100)
 
@@ -351,13 +351,13 @@ def test_delitem() -> None:
     slt.reset(17)
     while len(slt) > 0:
         del slt[random.randrange(len(slt))]
-        check_sorted_key_list(slt)
+        check_key_list(slt)
 
     slt = _modulo_list(range(100))
     slt.reset(17)
     del slt[:]
     assert len(slt) == 0
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def test_delitem_slice() -> None:
@@ -520,7 +520,7 @@ def test_bisect_left() -> None:
     slt = _modulo_list(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.bisect_left(50) == 0
     assert slt.bisect_left(0) == 0
 
@@ -531,7 +531,7 @@ def test_bisect_right() -> None:
     slt = _modulo_list(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.bisect_right(10) == 20
     assert slt.bisect_right(0) == 20
 
@@ -542,7 +542,7 @@ def test_bisect_key_left() -> None:
     slt = _modulo_list(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.bisect_key_left(0) == 0
     assert slt.bisect_key_left(5) == 100
     assert slt.bisect_key_left(10) == 200
@@ -554,7 +554,7 @@ def test_bisect_key_right() -> None:
     slt = _modulo_list(range(100))
     slt.reset(17)
     slt.extend(range(100))
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.bisect_key_right(0) == 20
     assert slt.bisect_key_right(5) == 120
     assert slt.bisect_key_right(10) == 200
@@ -589,7 +589,7 @@ def test_count() -> None:
     for iii in range(100):
         for _jjj in range(iii):
             slt.append(iii)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
     for iii in range(100):
         assert slt.count(iii) == iii
@@ -601,15 +601,15 @@ def test_count() -> None:
 def test_pop() -> None:
     slt = _modulo_list(range(10))
     slt.reset(4)
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.pop() == 9
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.pop(0) == 0
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.pop(-2) == 7
-    check_sorted_key_list(slt)
+    check_key_list(slt)
     assert slt.pop(4) == 5
-    check_sorted_key_list(slt)
+    check_key_list(slt)
 
 
 def test_pop_indexerror1() -> None:
@@ -723,8 +723,8 @@ def test_mul() -> None:
     this = _modulo_list(range(10))
     this.reset(4)
     that = this * 5
-    check_sorted_key_list(this)
-    check_sorted_key_list(that)
+    check_key_list(this)
+    check_key_list(that)
     assert this == Range(10).iter().sort_by(modulo)
     assert that == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
     assert this != that
@@ -734,7 +734,7 @@ def test_imul() -> None:
     this = _modulo_list(range(10))
     this.reset(4)
     this *= 5
-    check_sorted_key_list(this)
+    check_key_list(this)
     assert this == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
 
 

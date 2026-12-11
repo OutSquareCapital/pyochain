@@ -18,7 +18,7 @@ from pyochain.abc import (
 )
 from pyochain.collections import SortedDict
 
-from ._utils import validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
 
 def name(cls: type) -> str:
@@ -56,7 +56,7 @@ def test_mutable_mapping(cls: type) -> None:
     assert issubclass(cls, PyoMutableMapping)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(
         PyoMutableMapping,

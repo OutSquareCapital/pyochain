@@ -2,12 +2,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Self, override
 
-import pytest
-
 from pyochain import Set, SetMut
 from pyochain.abc import PyoMutableSet
 
-from ._utils import WithSet, validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, WithSet, validate_abstract_methods
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -20,7 +18,7 @@ def test_mutable_set() -> None:
     assert not issubclass(Set, PyoMutableSet)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(
         PyoMutableSet, "__contains__", "__iter__", "__len__", "add", "discard"

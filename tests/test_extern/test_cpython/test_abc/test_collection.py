@@ -15,7 +15,7 @@ from pyochain.abc import (
     PyoSet,
 )
 
-from ._utils import validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -104,7 +104,7 @@ def test_direct_subclassing() -> None:
     assert not issubclass(float, DerCol)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoCollection, "__len__", "__iter__", "__contains__")
 

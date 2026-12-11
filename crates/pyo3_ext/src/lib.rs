@@ -8,3 +8,4 @@ mod pyany;
 pub mod pylibs;
 pub mod pystring;
 pub mod types;
+mod virtual_subclass;

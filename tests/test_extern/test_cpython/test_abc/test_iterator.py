@@ -7,7 +7,7 @@ import pytest
 from pyochain import Dict, Iter, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoIterator
 
-from ._utils import validate_abstract_methods
+from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
 ERRS: list[object] = [None, 42, math.pi, 1j, b"", "", (), [], {}, set()]
 
@@ -37,7 +37,7 @@ def test_iterators_ok(x: PyoIterator[object]) -> None:
     assert issubclass(type(x), PyoIterator)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoIterator, "__next__")
 

@@ -10,6 +10,13 @@ from pyochain.abc import PyoMutableSet
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
+NO_ABSTRACT_METHODS = pytest.mark.skip(
+    reason="pyochain ABCs don't declare abstract methods"
+)
+NO_SUBCLASSHOOK = pytest.mark.skip(
+    reason="pyochain ABCs don't implement `__subclasshook__`"
+)
+
 
 def fn(_s: object, *_args: object) -> int:
     return 0
