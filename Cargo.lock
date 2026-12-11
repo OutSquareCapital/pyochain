@@ -386,6 +386,7 @@ dependencies = [
  "itertools",
  "proc-macro2",
  "pyo3",
+ "pyo3_ext",
  "quote",
  "syn 3.0.10",
  "tap",

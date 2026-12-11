@@ -7,12 +7,18 @@ use syn::{
 };
 pub(crate) fn generate_from_input(input: DeriveInput) -> TokenStream {
     match &input.data {
-        Data::Enum(data_enum) => data_enum
-            .variants
-            .iter()
-            .map(get_arm_and_name)
-            .collect::<SynResult<(TokensVec, Vec<String>)>>()
-            .map(|(arms, names)| gen_impl(input, &arms, &names)),
+        Data::Enum(data_enum) => {
+            let bounded = data_enum
+                .variants
+                .iter()
+                .all(|v| !matches!(Mode::new(&v.attrs), Mode::Extract));
+            data_enum
+                .variants
+                .iter()
+                .map(get_arm_and_name)
+                .collect::<SynResult<(TokensVec, Vec<String>)>>()
+                .map(|(arms, names)| gen_impl(input, &arms, &names, bounded))
+        }
         _ => Err(syn::Error::new_spanned(
             &input.ident,
             "BoundFromAny only supports enums",
@@ -22,7 +28,12 @@ pub(crate) fn generate_from_input(input: DeriveInput) -> TokenStream {
     .into()
 }
 
-fn gen_impl(input: DeriveInput, arms: &TokensVec, names: &[String]) -> proc_macro2::TokenStream {
+fn gen_impl(
+    input: DeriveInput,
+    arms: &TokensVec,
+    names: &[String],
+    bounded: bool,
+) -> proc_macro2::TokenStream {
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
     let ident = input.ident;
 
@@ -30,8 +41,18 @@ fn gen_impl(input: DeriveInput, arms: &TokensVec, names: &[String]) -> proc_macr
         &format!("expected one of: {}", names.join(" | ")),
         proc_macro2::Span::call_site(),
     );
+    let bounded_impl = bounded.then(|| {
+        quote! {
+            unsafe impl #impl_generics ::pyo3_ext::prelude::BoundedEnum<'py>
+                for #ident #ty_generics
+            #where_clause
+            {}
+        }
+    });
 
     quote! {
+        #bounded_impl
+
         impl #impl_generics ::pyo3::conversion::FromPyObject<'_, 'py>
             for #ident #ty_generics
         #where_clause
