@@ -82,3 +82,16 @@ There's a LOT of different ways to convert a ``Bound<`_, PyAny>`` to a Rust type
 | `Bound::cast_into::<T>(...)`           | `Result<Bound<'_, T>, CastError>`  |                                  |                                                                      |                                                                                                                                               |                                                                     |
 | `Bound::cast_into_exact::<T>(...)`     | `Result<Bound<'_, T>, CastError>`  |                                  |                                                                      |                                                                                                                                               |                                                                     |
 | `Bound::extract::<T>(...)`             | `Result<T, CastError>`             | Directly extract to Rust structs | Slower than `cast`, need to manually be converted to a `PyErr`       | You need to convert Python to rust struct that aren't pyclasses, e.g `usize`, `String`, or custom Rust types.                                 | Use `Bound::{cast, cast_into}.get()` instead on PyClass instances.  |
+
+##### Iterable (rust or python) to a Python collection
+
+This is a special case, since there's a few different way to handle the conversion from an `Iterable` to things like `Bound<'_, PyList>` or `Bound<'_, PyTuple>`.
+
+From `Bound<'_, PyAny>`, the best approach is to use `pyo3_ext::TryFromPy` trait, who will call C-API constructors directly. If the object is an `Iterable`, it will work, and be faster than the second solution.
+
+From an `Iterator`(rust), use `pyo3_ext::FromBoundIterator` trait, which is used the same as `FromIterator::from_iter(...)`. The only difference is that it takes a `Python` token, and return a `PyResult`. Most of the time, it's simply a convenience to defer to the Pyo3 default constructor. E.g instead of `iter.pipe(|it|PyList::new(py, it))`, you can use `iter.collect_bound(py)`.
+`try_collect_bound` is available for iterators of `PyResult<T>`.
+
+Finally, there's specific constructors, for example `PyDict::from_mapping`.
+
+All of these traits are available via `pyo3_ext::prelude::*`.
