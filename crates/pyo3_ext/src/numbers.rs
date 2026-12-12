@@ -52,6 +52,6 @@ pub trait PyFloatExtMethods {
 }
 impl PyFloatExtMethods for Bound<'_, PyFloat> {
     fn as_double(&self) -> f64 {
-        unsafe { pyo3::ffi::PyFloat_AS_DOUBLE(self.as_ptr()) }
+        unsafe { ffi::PyFloat_AS_DOUBLE(self.as_ptr()) }
     }
 }
