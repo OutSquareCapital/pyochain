@@ -69,7 +69,7 @@ style = "google"
 [tool.pytest.ini_options]
 addopts = "--docflex --benchmark-skip"
 faulthandler_exit_on_timeout = true
-faulthandler_timeout = 20
+faulthandler_timeout = 2
 testpaths = ["README.md", "docs", "pyochain", "tests"]
 
 [tool.sdsort]
