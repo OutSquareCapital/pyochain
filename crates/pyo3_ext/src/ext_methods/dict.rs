@@ -59,7 +59,7 @@ pub trait PyDictExtMethods<'py>: Sized {
             .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
     }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
-    fn update_from_sequence(&self, seq: &Bound<'py, PyAny>) -> PyResult<()>;
+    fn update_from_sequence<T>(&self, seq: &Bound<'py, T>) -> PyResult<()>;
 }
 impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     fn items_view(&self) -> Bound<'py, PyDictItems> {
@@ -98,7 +98,7 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
             .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
     }
 
-    fn update_from_sequence(&self, seq: &Bound<'py, PyAny>) -> PyResult<()> {
+    fn update_from_sequence<T>(&self, seq: &Bound<'py, T>) -> PyResult<()> {
         match unsafe { ffi::PyDict_MergeFromSeq2(self.as_ptr(), seq.as_ptr(), 1) } {
             0 => Ok(()),
             // Return code is -1 here, hence error
