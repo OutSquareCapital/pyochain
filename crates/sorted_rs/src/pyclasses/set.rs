@@ -4,10 +4,7 @@ use pyo3::{
     prelude::*,
     types::{PyBool, PyFrozenSet, PyNotImplemented, PySet},
 };
-use pyo3_ext::{
-    prelude::*,
-    types::{FromCmp, PyCmpOut},
-};
+use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::try_cast_into;
 use tap::prelude::*;
 

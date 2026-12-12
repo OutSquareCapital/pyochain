@@ -7,11 +7,7 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PyInt, PyIterator, PyList, PyNotImplemented, PySlice},
 };
-use pyo3_ext::{
-    prelude::*,
-    pylibs,
-    types::{FromCmp, PyCmpOut},
-};
+use pyo3_ext::{prelude::*, pylibs, types::PyCmpOut};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]

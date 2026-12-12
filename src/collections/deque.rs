@@ -10,7 +10,7 @@ use pyo3::{
 };
 use pyo3_ext::{
     prelude::*,
-    types::{FromCmp, PyCmpOut, PyDeque, PyIterable, PySupportsIndex},
+    types::{PyCmpOut, PyDeque, PyIterable, PySupportsIndex},
 };
 use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;

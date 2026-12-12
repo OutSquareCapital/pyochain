@@ -11,7 +11,7 @@ use pyo3::{
 };
 use pyo3_ext::{
     prelude::*,
-    types::{FromCmp, PyAbstractSet, PyCmpOut},
+    types::{PyAbstractSet, PyCmpOut},
 };
 use pyochain_macros::try_cast;
 use tap::prelude::*;

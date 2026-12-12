@@ -15,7 +15,7 @@ use pyo3::{
 use pyo3_ext::{
     prelude::*,
     pylibs,
-    types::{FromCmp, PyCmpOut, PySupportsItems, pyitertools},
+    types::{PyCmpOut, PySupportsItems, pyitertools},
 };
 use pyochain_macros::{BoundFromAny, try_cast};
 use tap::prelude::*;

@@ -7,7 +7,7 @@ use pyo3::{
 };
 use pyo3_ext::{
     prelude::*,
-    types::{FromCmp, PyCmpOut, PyIterable},
+    types::{PyCmpOut, PyIterable},
 };
 use pyochain_macros::{BoundFromAny, py_abc, try_cast};
 use tap::prelude::*;

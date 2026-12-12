@@ -9,7 +9,7 @@ use pyo3::{
 };
 use pyo3_ext::{
     prelude::*,
-    types::{FromCmp, PyAbstractSet, PyCmpOut, PyIterable},
+    types::{PyAbstractSet, PyCmpOut, PyIterable},
 };
 use pyochain_macros::{BoundFromAny, py_abc};
 use std_tools::prelude::*;

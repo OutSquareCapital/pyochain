@@ -10,11 +10,7 @@ use pyo3::{
     prelude::*,
     types::{PyList, PyNotImplemented, PySlice, PyTuple},
 };
-use pyo3_ext::{
-    prelude::*,
-    pylibs,
-    types::{FromCmp, PyIterable},
-};
+use pyo3_ext::{prelude::*, pylibs, types::PyIterable};
 use pyochain_macros::{BoundFromAny, py_abc, try_cast};
 use tap::prelude::*;
 /// Enum used to convert various types into a `PyList` for heap operations.

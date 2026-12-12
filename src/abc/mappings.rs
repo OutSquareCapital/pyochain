@@ -12,11 +12,7 @@ use crate::{
     abc::{PyoCollection, PyoItemsView, PyoKeysView, PyoValuesView},
     core::{PyNull, PySome, PyoErr, PyoOk},
 };
-use pyo3_ext::{
-    args::Sentinel,
-    prelude::*,
-    types::{FromCmp, PyCmpOut},
-};
+use pyo3_ext::{args::Sentinel, prelude::*, types::PyCmpOut};
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, mapping, extends=PyoCollection)]
 pub struct PyoMapping;
 #[pymethods]
