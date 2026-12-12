@@ -19,16 +19,16 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     #[inline(always)]
     fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
-        let slf = self.read(py).get_set(py);
+        let set = self.read(py).data.clone_ref(py).into_bound(py);
         try_cast_into! {
             match value {
                 CaseExact::Self(sorted) if std::ptr::eq(sorted.get(), self) => {
                     op.on_identity().pipe(Either::Left).pipe(Ok)
                 }
-                CaseExact::Self(sorted) => slf
+                CaseExact::Self(sorted) => set
                     .rich_compare_bool(sorted.get().read(py).data.bind(py), op)
                     .map(Either::Left),
-                Case::PySet(pyset) | Case::PyFrozenSet(pyset) => slf.rich_compare_bool(pyset, op).map(Either::Left),
+                Case::PySet(pyset) | Case::PyFrozenSet(pyset) => set.rich_compare_bool(pyset, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
@@ -39,7 +39,15 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         let other_set = Args::new(self, other);
         let slf = self.read(py);
         op.call(slf.data.bind(py), other_set)
-            .and_then(|x| slf.wrap(x))?
+            .and_then(|values| {
+                values
+                    .iter()
+                    .map(Bound::unbind)
+                    .collect::<Vec<_>>()
+                    .conv::<IntoList>()
+                    .into_new_list(py, &slf.list)
+                    .map(|list| Set::<Self::C>::new(list, values.unbind()))
+            })?
             .conv::<Self>()
             .init()
             .into_bound(py)
@@ -63,12 +71,9 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         let args = Args::new(self, other);
         op.call(self.read(py).data.bind(py), args)
     }
-    #[inline(always)]
-    fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
-        self.read(py).get_set(py)
-    }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.get_set(value.py()).contains(value)
+        let py = value.py();
+        self.read(py).data.bind(py).contains(value)
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         self.read(index.py()).list.get_item_or_slice(index)

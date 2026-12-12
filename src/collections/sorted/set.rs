@@ -1,8 +1,4 @@
-use pyo3::{
-    basic::CompareOp,
-    prelude::*,
-    types::{PyBool, PySet},
-};
+use pyo3::{basic::CompareOp, prelude::*, types::PyBool};
 
 use super::core::ObjOrVec;
 use crate::abc;
@@ -40,11 +36,6 @@ impl SortedKeySet {
 }
 #[py_abc(SortedSet, SortedKeySet)]
 pub(super) trait SortedSetMethods: SetLocked {
-    #[getter]
-    #[inline(always)]
-    fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
-        SetLocked::get_set(self, py)
-    }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         SetLocked::__contains__(self, value)
     }

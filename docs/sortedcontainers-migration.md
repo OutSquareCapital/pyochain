@@ -51,6 +51,8 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 
 ### SortedSet/SortedKeySet
 
+- The underlying `set` is not exposed. Compare, test membership or apply set operations on the sorted set directly.
+
 | Method                                                                                 | ABC         | builtin              | sortedcontainers     | pyochain                         |
 | -------------------------------------------------------------------------------------- | ----------- | -------------------- | -------------------- | -------------------------------- |
 | `issubset`                                                                             | —           | `issubset`           | `issubset`           | `AttributeError` → `is_subset`   |

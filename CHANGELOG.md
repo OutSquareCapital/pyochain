@@ -25,6 +25,10 @@ Since `pyochain` had to handle 3 different "kinds" of sets (abstract, builtin, s
 | set methods and their corresponding operators                                            | `abc::{PyoSet, PyoMutableSet}`                            | **typing**: accept any `Iterable`, as they already did at runtime.                                                                                                        | No       |
 | most methods                                                                             | `Set`, `SetMut`                                           | **performance**: borrow their argument instead of taking ownership of it, avoiding a `PyIncRef` on each call.                                                             | No       |
 
+## 💥 Breaking changes
+
+- `collections::{SortedSet, SortedKeySet}::set` attribute is removed. Compare, test membership or apply set operations on the sorted set directly.
+
 ## ✨ Enhancements
 
 - Added free-threaded builds for Python 3.14 and 3.15 to PyPI wheels.

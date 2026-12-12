@@ -98,7 +98,7 @@ def test_eq() -> None:
     beta = SortedSet(range(100))
     beta.reset(17)
     assert alpha == beta
-    assert alpha == beta.set
+    assert alpha == beta
     beta.add(101)
     assert alpha != beta
 
@@ -111,7 +111,7 @@ def test_ne() -> None:
     assert alpha != beta
     beta.add(100)
     assert alpha != beta
-    assert alpha != beta.set
+    assert alpha != beta
     assert alpha != list(range(101))
 
 
@@ -122,10 +122,10 @@ def test_lt_gt() -> None:
     that.reset(9)
     assert that < temp
     assert not (temp < that)
-    assert that < temp.set
+    assert that < temp
     assert temp > that
     assert not (that > temp)
-    assert temp > that.set
+    assert temp > that
 
 
 def test_le_ge() -> None:
@@ -135,10 +135,10 @@ def test_le_ge() -> None:
     beta.reset(17)
     assert alpha <= beta
     assert not (beta <= alpha)
-    assert alpha <= beta.set
+    assert alpha <= beta
     assert beta >= alpha
     assert not (alpha >= beta)
-    assert beta >= alpha.set
+    assert beta >= alpha
 
 
 def test_iter() -> None:

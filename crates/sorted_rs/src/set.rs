@@ -1,6 +1,5 @@
 use crate::{
     chunks::Chunks,
-    extend::IntoList,
     get_item::Getter,
     pyclasses::SetLocked,
     types::{IntoIndex, Set},
@@ -10,21 +9,7 @@ use pyo3::{
     types::{PyBool, PySet},
 };
 use pyo3_ext::prelude::*;
-use tap::prelude::*;
 impl<C: Chunks> Set<C> {
-    pub fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
-        self.data.clone_ref(py).into_bound(py)
-    }
-    pub(super) fn wrap(&self, values: Bound<'_, PySet>) -> PyResult<Self> {
-        let py = values.py();
-        let list = values
-            .iter()
-            .map(Bound::unbind)
-            .collect::<Vec<_>>()
-            .conv::<IntoList>()
-            .into_new_list(py, &self.list)?;
-        Self::new(list, values.unbind()).pipe(Ok)
-    }
     pub fn clear(&mut self, py: Python<'_>) {
         self.list.clear();
         self.data.bind(py).clear();
@@ -115,7 +100,7 @@ impl<'py> Args<'py> {
         let py = obj.py();
         match obj.cast_exact::<C>().ok().map(Bound::get) {
             Some(other) if std::ptr::eq(other, pyref) => Self::Slf,
-            Some(other) => Self::Any(other.read(py).get_set(py).into_any()),
+            Some(other) => Self::Any(other.read(py).data.clone_ref(py).into_bound(py).into_any()),
             None => Self::Any(obj),
         }
     }

@@ -3,9 +3,9 @@
 
 from abc import ABC
 from collections.abc import Iterable
-from typing import Any, Final, Self, final, overload, override, type_check_only
+from typing import Any, Self, final, overload, override, type_check_only
 
-from pyochain import SetMut, Vec
+from pyochain import Vec
 from pyochain._types import SupportsHashableAndRichComparison
 from pyochain.abc import PyoIterator, PyoMutableSet, PyoSequence
 
@@ -15,8 +15,6 @@ from ._core import BaseSortedListSet
 class BaseSortedSet[T: SupportsHashableAndRichComparison](
     PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], ABC
 ):
-    set: Final[SetMut[T]]
-
     @override
     def __contains__(self, value: object) -> bool:
         """Return true if `value` is an element of the sorted set.
