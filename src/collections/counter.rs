@@ -472,7 +472,7 @@ fn update_counter(
                     // fast path when counter is empty
                     inner.update(&mapping)?;
                 } else {
-                    for tup in mapping.items()?.try_iter()?.map(extract_tup_from_item) {
+                    for tup in mapping.items_view()?.iter() {
                         let (elem, count) = tup?;
                         let new_item =
                             count.add(inner.get_item(&elem)?.unwrap_or_else(|| zero.clone()))?;
@@ -528,7 +528,7 @@ fn subtract_counter(
         .map(|it| match it {
             IntoUpdate::Dict(dict) => subtract_dict(inner, &dict, &zero),
             IntoUpdate::Mapping(mapping) => {
-                for tup in mapping.items()?.try_iter()?.map(extract_tup_from_item) {
+                for tup in mapping.items_view()?.iter() {
                     let (elem, count) = tup?;
                     let new_item = inner
                         .get_item(&elem)?
