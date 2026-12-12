@@ -76,40 +76,40 @@ pub(super) trait SortedSetMethods: SetLocked {
         SetLocked::copy(self, py)
     }
     fn __sub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Difference)
+        self.difference(other)
     }
     fn __rsub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         SetLocked::op(self, other, SetOp::ReverseDifference)
     }
     fn __isub__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Difference)
+        self.difference_update(other)
     }
     fn __and__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Intersection)
+        self.intersection(other)
     }
     fn __rand__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Intersection)
+        self.intersection(other)
     }
     fn __iand__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Intersection)
+        self.intersection_update(other)
     }
     fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Union)
+        self.update(other)
     }
     fn __or__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Union)
+        self.union(other)
     }
     fn __ror__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Union)
+        self.union(other)
     }
     fn __xor__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference(other)
     }
     fn __rxor__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference(other)
     }
     fn __ixor__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference_update(other)
     }
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::add(self, value)
