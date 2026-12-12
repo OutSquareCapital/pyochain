@@ -175,10 +175,7 @@ impl PyoMutableMapping {
             }
         }
         if let Some(kwds) = kwds {
-            kwds.items()
-                .iter()
-                .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
-                .map(|x| unsafe { (x.get_item_unchecked(0), x.get_item_unchecked(1)) })
+            kwds.iter()
                 .try_for_each(|(key, value)| slf.set_item(&key, &value))?;
         }
         Ok(())
