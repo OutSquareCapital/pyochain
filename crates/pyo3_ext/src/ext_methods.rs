@@ -151,7 +151,9 @@ pub trait PySetExtMethods<'py>: Sized {
     fn difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
     fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>>;
     fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
+    fn issubset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool>;
     fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
+    fn issuperset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool>;
     fn intersection<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Self>;
     fn intersection_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
     fn symmetric_difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self>;
@@ -213,6 +215,12 @@ impl<'py, U: BuiltinSet> PySetExtMethods<'py> for Bound<'py, U> {
     fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
         self.call_method1(intern!(self.py(), "issuperset"), (other,))
             .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn issubset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool> {
+        self.le(other)
+    }
+    fn issuperset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool> {
+        self.ge(other)
     }
     fn intersection<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Self> {
         self.call_method1(intern!(self.py(), "intersection"), (s,))
