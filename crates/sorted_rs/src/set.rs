@@ -1,6 +1,3 @@
-use derive_more::Constructor;
-use std::cmp::Ordering;
-
 use crate::{
     chunks::Chunks,
     extend::IntoList,
@@ -10,7 +7,7 @@ use crate::{
 };
 use pyo3::{
     prelude::*,
-    types::{PyBool, PySet, PyTuple},
+    types::{PyBool, PySet},
 };
 use pyo3_ext::prelude::*;
 use tap::prelude::*;
@@ -95,74 +92,31 @@ impl SetPred {
         other: Args<'py>,
     ) -> PyResult<Bound<'py, PyBool>> {
         match (self, other) {
-            (_, Args::Tuple(_)) => unreachable!(),
-            (Self::Subset | Self::Superset, Args::None | Args::Slf) => {
+            (Self::Subset | Self::Superset, Args::Slf) => {
                 Ok(PyBool::new(set.py(), true).to_owned())
             }
-            (Self::Disjoint, Args::None | Args::Slf) => {
-                Ok(PyBool::new(set.py(), set.is_empty()).to_owned())
-            }
+            (Self::Disjoint, Args::Slf) => Ok(PyBool::new(set.py(), set.is_empty()).to_owned()),
             (Self::Subset, Args::Any(other)) => set.issubset(other),
             (Self::Superset, Args::Any(other)) => set.issuperset(other),
             (Self::Disjoint, Args::Any(other)) => set.isdisjoint(other),
         }
     }
 }
-#[derive(Constructor)]
-pub struct IntoArgs<'a, 'py, C, T> {
-    pyref: &'a C,
-    obj: Bound<'py, T>,
-}
 pub enum Args<'py> {
-    /// An empty tuple.
-    None,
     /// An identity reference between the two sets used as operands
     Slf,
-    /// A tuple of arguments with length greater than 1.
-    Tuple(Bound<'py, PyTuple>),
     /// Any other type of argument.
     Any(Bound<'py, PyAny>),
 }
-impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyTuple>> for Args<'py>
-where
-    C: SetLocked,
-{
-    type Error = PyErr;
-    #[inline(always)]
-    fn try_from(args: IntoArgs<'_, 'py, C, PyTuple>) -> PyResult<Self> {
-        let py = args.obj.py();
-        let slice = args.obj.as_slice();
-        match slice.len().cmp(&1) {
-            Ordering::Less => Ok(Self::None),
-            Ordering::Equal => IntoArgs::new(args.pyref, slice[0].clone()).try_into(),
-            Ordering::Greater => args
-                .obj
-                .into_iter()
-                .map(|other| match other.cast_exact::<C>().map(Bound::get).ok() {
-                    Some(other) if std::ptr::eq(other, args.pyref) => {
-                        Ok(args.pyref.read(py).get_set(py).into_any())
-                    }
-                    Some(other) => Ok(other.read(py).get_set(py).into_any()),
-                    None => Ok(other),
-                })
-                .try_collect_bound(py)
-                .map(Self::Tuple),
-        }
-    }
-}
 
-impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyAny>> for Args<'py>
-where
-    C: SetLocked,
-{
-    type Error = PyErr;
+impl<'py> Args<'py> {
     #[inline(always)]
-    fn try_from(args: IntoArgs<'_, 'py, C, PyAny>) -> PyResult<Self> {
-        let py = args.obj.py();
-        match args.obj.cast_exact::<C>().map(Bound::get).ok() {
-            Some(other) if std::ptr::eq(other, args.pyref) => Ok(Self::Slf),
-            Some(other) => Ok(Self::Any(other.read(py).get_set(py).into_any())),
-            None => Ok(Self::Any(args.obj)),
+    pub fn new<C: SetLocked>(pyref: &C, obj: Bound<'py, PyAny>) -> Self {
+        let py = obj.py();
+        match obj.cast_exact::<C>().ok().map(Bound::get) {
+            Some(other) if std::ptr::eq(other, pyref) => Self::Slf,
+            Some(other) => Self::Any(other.read(py).get_set(py).into_any()),
+            None => Self::Any(obj),
         }
     }
 }
@@ -182,46 +136,31 @@ impl SetOp {
         other: Args<'py>,
     ) -> PyResult<Bound<'py, PySet>> {
         match (self, other) {
-            (Self::Union | Self::Intersection | Self::Difference, Args::None)
-            | (Self::Union | Self::Intersection, Args::Slf) => set.copy(),
-            (Self::Difference | Self::SymmetricDifference | Self::ReverseDifference, Args::Slf)
-            | (Self::SymmetricDifference | Self::ReverseDifference, Args::None) => {
+            (Self::Union | Self::Intersection, Args::Slf) => set.copy(),
+            (Self::Difference | Self::SymmetricDifference | Self::ReverseDifference, Args::Slf) => {
                 PySet::empty(set.py())
             }
-            (Self::Difference, Args::Any(any)) => set.difference((any,)),
+            (Self::Difference, Args::Any(any)) => set.difference(any),
             (Self::ReverseDifference, Args::Any(any)) => {
-                any.try_into_py::<PySet>()?.difference((set,))
+                any.try_into_py::<PySet>()?.difference(set)
             }
-            (Self::ReverseDifference, Args::Tuple(_)) => unreachable!(),
-            (Self::Intersection, Args::Any(any)) => set.intersection((any,)),
-            (Self::Union, Args::Any(any)) => set.union((any,)),
+            (Self::Intersection, Args::Any(any)) => set.intersection(any),
+            (Self::Union, Args::Any(any)) => set.union(any),
             (Self::SymmetricDifference, Args::Any(any)) => set.symmetric_difference(any),
-            (Self::Difference, Args::Tuple(tuple)) => set.difference(tuple),
-            (Self::Intersection, Args::Tuple(tuple)) => set.intersection(tuple),
-            (Self::Union, Args::Tuple(tuple)) => set.union(tuple),
-            (Self::SymmetricDifference, Args::Tuple(tuple)) => set.symmetric_difference(tuple),
         }
     }
     #[inline(always)]
     pub fn call_mut<'py>(self, set: &Bound<'py, PySet>, other: Args<'py>) -> PyResult<()> {
         match (self, other) {
-            (Self::Union | Self::Intersection | Self::Difference, Args::None)
-            | (Self::Union | Self::Intersection, Args::Slf) => Ok(()),
-            (Self::SymmetricDifference, Args::None)
-            | (Self::Difference | Self::SymmetricDifference, Args::Slf) => {
+            (Self::Union | Self::Intersection, Args::Slf) => Ok(()),
+            (Self::Difference | Self::SymmetricDifference, Args::Slf) => {
                 set.clear();
                 Ok(())
             }
-            (Self::Difference, Args::Any(any)) => set.difference_update((any,)),
-            (Self::Intersection, Args::Any(any)) => set.intersection_update((any,)),
-            (Self::Union, Args::Any(any)) => set.update((any,)),
+            (Self::Difference, Args::Any(any)) => set.difference_update(any),
+            (Self::Intersection, Args::Any(any)) => set.intersection_update(any),
+            (Self::Union, Args::Any(any)) => set.update(any),
             (Self::SymmetricDifference, Args::Any(any)) => set.symmetric_difference_update(any),
-            (Self::Difference, Args::Tuple(tuple)) => set.difference_update(tuple),
-            (Self::Intersection, Args::Tuple(tuple)) => set.intersection_update(tuple),
-            (Self::Union, Args::Tuple(tuple)) => set.update(tuple),
-            (Self::SymmetricDifference, Args::Tuple(tuple)) => {
-                set.symmetric_difference_update(tuple)
-            }
             (Self::ReverseDifference, _) => unreachable!(),
         }
     }

@@ -3,9 +3,9 @@ pub use super::conversions::{
     Abc, Init, InitializerExt, IntoPyIterator, IntoSequence, TryFromPy, TryIntoPy,
 };
 pub use super::ext_methods::{
-    CompareOpExtMethods, NewEmpty, PyDictExtConstructors, PyDictExtMethods, PyIteratorExtMethods,
-    PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods, PySequenceExtMethods,
-    PySetExtMethods, PySetExtMethodsMut,
+    BuiltinSet, CompareOpExtMethods, NewEmpty, PyDictExtConstructors, PyDictExtMethods,
+    PyIteratorExtMethods, PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods,
+    PySequenceExtMethods, PySetExtMethods, PySetExtMethodsMut,
 };
 pub use super::iter::{
     CollectBoundIterator, CollectPyTuple, FromBoundIterator, TryFromBoundIterator,

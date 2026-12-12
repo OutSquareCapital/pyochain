@@ -96,7 +96,7 @@ impl<'py> Getter<'py> {
                     .extract_from(py, &set.list)
                     .into_iter()
                     .collect_bound::<PySet>(py)?;
-                set.data.bind(py).difference_update((values,))?;
+                set.data.bind(py).difference_update(values)?;
                 slice.delete_from(py, &mut set.list);
                 Ok(())
             }

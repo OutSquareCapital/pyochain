@@ -1,9 +1,8 @@
 # Adapted from python-sortedcontainers (https://github.com/grantjenks/python-sortedcontainers)
 # Copyright 2014-2024 Grant Jenks — Licensed under the Apache License 2.0
 
-from abc import ABC, abstractmethod
+from abc import ABC
 from collections.abc import Iterable
-from collections.abc import Set as AbstractSet
 from typing import Any, Final, Self, final, overload, override, type_check_only
 
 from pyochain import SetMut, Vec
@@ -103,18 +102,6 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         """
 
     @override
-    def __eq__(self, other: object) -> bool: ...
-    @override
-    def __ne__(self, other: object) -> bool: ...
-    @override
-    def __lt__(self, other: AbstractSet[object] | Self | object) -> bool: ...
-    @override
-    def __gt__(self, other: AbstractSet[object] | Self | object) -> bool: ...
-    @override
-    def __le__(self, other: AbstractSet[object] | Self | object) -> bool: ...
-    @override
-    def __ge__(self, other: AbstractSet[object] | Self | object) -> bool: ...
-    @override
     def __len__(self) -> int:
         """Return the size of the sorted set.
 
@@ -148,43 +135,51 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
     def __copy__(self) -> Self: ...
     @override
     def __sub__(self, other: Iterable[Any]) -> Self: ...
-    def __rsub__(self, other: Iterable[Any]) -> Self: ...
     @override
-    def __isub__(self, other: Iterable[Any]) -> Self: ...
+    # pyrefly: ignore [bad-override]
+    def __rsub__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[O]: ...
     @override
     def __and__(self, other: Iterable[Any]) -> Self: ...
+    @override
     def __rand__(self, other: Iterable[Any]) -> Self: ...
     @override
-    def __iand__(self, other: Iterable[Any]) -> Self: ...
+    # pyrefly: ignore [bad-override]
+    def __xor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __xor__(self, other: Iterable[T]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
-        ...
-    def __rxor__(self, other: Iterable[T]) -> Self: ...
-    @override
-    def __ixor__(self, other: Iterable[T]) -> Self: ...
+    def __rxor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __or__(self, other: Iterable[T]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
-        ...
-    def __ror__(self, other: Iterable[T]) -> Self: ...
+    def __or__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[T | O]: ...
     @override
-    def __ior__(self, other: Iterable[T]) -> Self: ...
-    @override
-    @abstractmethod
     # pyrefly: ignore [bad-override]
-    def union(self, *iterables: Iterable[T]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        """Return new sorted set with values from itself and all `iterables`.
+    def __ror__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[T | O]: ...
+    @override
+    # pyrefly: ignore [bad-override]
+    def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+        self, iterable: Iterable[O]
+    ) -> BaseSortedSet[T | O]:
+        """Return new sorted set with values from itself and `iterable`.
 
         The `union` method also corresponds to operator ``|``.
 
         ``ss.__or__(iterable)`` <==> ``ss | iterable``
 
         Args:
-            *iterables (Iterable[T]): iterable arguments
+            iterable (Iterable[O]): iterable argument
 
         Returns:
-            Self: new sorted set
+            BaseSortedSet[T | O]: new sorted set
 
         Examples:
             ```python
@@ -199,8 +194,6 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
     def index(
         self, value: T, start: int | None = None, stop: int | None = None, /
     ) -> int: ...
-    @override
-    def is_disjoint(self, other: Iterable[object]) -> bool: ...
     @override
     def is_subset(self, other: Iterable[object]) -> bool: ...
     @override
@@ -340,17 +333,17 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
     @override
     # pyrefly: ignore [bad-override]
-    def difference(self, *iterables: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        """Return the difference of two or more sets as a new sorted set.
+    def difference(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+        """Return the difference with `iterable` as a new sorted set.
 
         The `difference` method also corresponds to operator ``-``.
 
         ``ss.__sub__(iterable)`` <==> ``ss - iterable``
 
-        The difference is all values that are in this sorted set but not the other `iterables`.
+        The difference is all values that are in this sorted set but not in `iterable`.
 
         Args:
-            *iterables (Iterable[Any]): iterable arguments
+            iterable (Iterable[Any]): iterable argument
 
         Returns:
             Self: new sorted set
@@ -365,15 +358,15 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         """
 
-    def difference_update(self, *iterables: Iterable[T]) -> None:
-        """Remove all values of `iterables` from this sorted set.
+    def difference_update(self, iterable: Iterable[T]) -> None:
+        """Remove all values of `iterable` from this sorted set.
 
         The `difference_update` method also corresponds to operator ``-=``.
 
         ``ss.__isub__(iterable)`` <==> ``ss -= iterable``
 
         Args:
-            *iterables (Iterable[T]): iterable arguments
+            iterable (Iterable[T]): iterable argument
 
         Examples:
             ```python
@@ -387,18 +380,17 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
     @override
     # pyrefly: ignore [bad-override]
-    def intersection(self, *iterables: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        """Return the intersection of two or more sets as a new sorted set.
+    def intersection(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+        """Return the intersection with `iterable` as a new sorted set.
 
         The `intersection` method also corresponds to operator ``&``.
 
         ``ss.__and__(iterable)`` <==> ``ss & iterable``
 
-        The intersection is all values that are in this sorted set and each of
-        the other `iterables`.
+        The intersection is all values that are in this sorted set and in `iterable`.
 
         Args:
-            *iterables (Iterable[Any]): iterable arguments
+            iterable (Iterable[Any]): iterable argument
 
         Returns:
             Self: new sorted set
@@ -413,17 +405,17 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         """
 
-    def intersection_update(self, *iterables: Iterable[Any]) -> None:
-        """In-place update of the sorted set with the intersection of `iterables`.
+    def intersection_update(self, iterable: Iterable[Any]) -> None:
+        """In-place update of the sorted set with the intersection of `iterable`.
 
         The `intersection_update` method also corresponds to operator ``&=``.
 
         ``ss.__iand__(iterable)`` <==> ``ss &= iterable``
 
-        Keep only values found in itself and all `iterables`.
+        Keep only values found in itself and `iterable`.
 
         Args:
-            *iterables (Iterable[Any]): iterable arguments
+            iterable (Iterable[Any]): iterable argument
 
         Examples:
             ```python
@@ -438,7 +430,9 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
     @override
     # pyrefly: ignore [bad-override]
-    def symmetric_difference(self, other: Iterable[T]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
+    def symmetric_difference[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[T | O]:
         """Return the symmetric difference with `other` as a new sorted set.
 
         The `symmetric_difference` method also corresponds to operator ``^``.
@@ -449,10 +443,10 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         sets.
 
         Args:
-            other (Iterable[T]): `other` iterable
+            other (Iterable[O]): `other` iterable
 
         Returns:
-            Self: new sorted set
+            BaseSortedSet[T | O]: new sorted set
 
         Examples:
             ```python
@@ -487,8 +481,8 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
             ```
         """
 
-    def update(self, *iterables: Iterable[T]) -> None:
-        """In-place update of the sorted set, adding values from all `iterables`.
+    def update(self, iterable: Iterable[T]) -> None:
+        """In-place update of the sorted set, adding values from `iterable`.
 
         The `update` method also corresponds to operator ``|=``.
 
@@ -496,7 +490,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
 
         Args:
-            *iterables (Iterable[T]): iterable arguments
+            iterable (Iterable[T]): iterable argument
 
         Examples:
             ```python
@@ -545,4 +539,30 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
 
     def __init__(self, iterable: Iterable[T] | None = None) -> None: ...
     @override
-    def union(self, *iterables: Iterable[T]) -> Self: ...
+    def __xor__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[T | O]: ...
+    @override
+    def __rxor__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[T | O]: ...
+    @override
+    def __or__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[T | O]: ...
+    @override
+    def __ror__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[T | O]: ...
+    @override
+    def __rsub__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[O]: ...
+    @override
+    def union[O: SupportsHashableAndRichComparison](
+        self, iterable: Iterable[O]
+    ) -> SortedSet[T | O]: ...
+    @override
+    def symmetric_difference[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[T | O]: ...

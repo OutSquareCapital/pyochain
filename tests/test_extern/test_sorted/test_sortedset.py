@@ -349,7 +349,7 @@ def test_sub() -> None:
 def test_difference() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    that = temp.difference(range(10), range(10, 20))
+    that = temp.difference(range(10)).difference(range(10, 20))
     assert all(val == temp[val] for val in range(100))
     assert all((val + 20) == that[val] for val in range(80))
 
@@ -357,7 +357,8 @@ def test_difference() -> None:
 def test_difference_update() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    _ = temp.difference_update(range(10), range(10, 20))
+    temp.difference_update(range(10))
+    temp.difference_update(range(10, 20))
     assert all((val + 20) == temp[val] for val in range(80))
 
 
@@ -395,7 +396,7 @@ def test_and() -> None:
 def test_intersection() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    that = temp.intersection(range(20), range(10, 30))
+    that = temp.intersection(range(20)).intersection(range(10, 30))
     assert all(that[val] == (val + 10) for val in range(10))
     assert all(temp[val] == val for val in range(100))
 
@@ -505,7 +506,8 @@ def test_union() -> None:
 def test_update() -> None:
     temp = SortedSet(range(80))
     temp.reset(7)
-    _ = temp.update(range(80, 90), range(90, 100))
+    temp.update(range(80, 90))
+    temp.update(range(90, 100))
     assert all(temp[val] == val for val in range(100))
 
 

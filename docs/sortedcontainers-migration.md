@@ -51,13 +51,14 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 
 ### SortedSet/SortedKeySet
 
-| Method                  | ABC         | builtin      | sortedcontainers | pyochain                         |
-| ----------------------- | ----------- | ------------ | ---------------- | -------------------------------- |
-| `issubset`              | —           | `issubset`   | `issubset`       | `AttributeError` → `is_subset`   |
-| `issuperset`            | —           | `issuperset` | `issuperset`     | `AttributeError` → `is_superset` |
-| `__getitem__` (slicing) | —           | —            | `list`           | `Vec`                            |
-| `__setitem__`           | `TypeError` | `TypeError`  | `AttributeError` | `NotImplementedError`            |
-| `index`                 | —           | —            | accepts keywords | positional-only                  |
+| Method                                                                                 | ABC         | builtin              | sortedcontainers     | pyochain                         |
+| -------------------------------------------------------------------------------------- | ----------- | -------------------- | -------------------- | -------------------------------- |
+| `issubset`                                                                             | —           | `issubset`           | `issubset`           | `AttributeError` → `is_subset`   |
+| `issuperset`                                                                           | —           | `issuperset`         | `issuperset`         | `AttributeError` → `is_superset` |
+| `union`/`intersection`/`difference`/`update`/`intersection_update`/`difference_update` | —           | variadic `Iterable`s | variadic `Iterable`s | a single `Iterable`              |
+| `__getitem__` (slicing)                                                                | —           | —                    | `list`               | `Vec`                            |
+| `__setitem__`                                                                          | `TypeError` | `TypeError`          | `AttributeError`     | `NotImplementedError`            |
+| `index`                                                                                | —           | —                    | accepts keywords     | positional-only                  |
 
 ### SortedDict/SortedKeyDict
 

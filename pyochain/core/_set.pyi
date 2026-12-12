@@ -74,12 +74,11 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
     @override
     def __len__(self) -> int: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def __and__(self, value: AbstractSet[object], /) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __and__(self, value: Iterable[object], /) -> Self:
         """Return self&value.
 
         Args:
-            value (AbstractSet[object]): The set to perform the intersection with.
+            value (Iterable[object]): The iterable to perform the intersection with.
 
         Returns:
             Self: A new instance of the same class containing the intersection of the two sets.
@@ -96,12 +95,11 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __or__[S](self, value: AbstractSet[S], /) -> Set[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __or__[S](self, value: Iterable[S], /) -> Set[T | S]:
         """Return self|value.
 
         Args:
-            value (AbstractSet[S]): The set to perform the union with.
+            value (Iterable[S]): The iterable to perform the union with.
 
         Returns:
             Set[T | S]: A new `Set` instance containing the union of the two sets.
@@ -118,12 +116,11 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __sub__(self, value: AbstractSet[object], /) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __sub__(self, value: Iterable[object], /) -> Self:
         """Return self-value.
 
         Args:
-            value (AbstractSet[object]): The set to perform the difference with.
+            value (Iterable[object]): The iterable to perform the difference with.
 
         Returns:
             Self: A new instance of the same class containing the difference of the two sets.
@@ -141,12 +138,11 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __xor__[S](self, value: AbstractSet[S], /) -> Set[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __xor__[S](self, value: Iterable[S], /) -> Set[T | S]:
         """Return self^value.
 
         Args:
-            value (AbstractSet[S]): The set to perform the symmetric difference with.
+            value (Iterable[S]): The iterable to perform the symmetric difference with.
 
         Returns:
             Set[T | S]: A new `Set` instance containing the symmetric difference of the two sets.
@@ -161,7 +157,14 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
             assert s3 == Set(1, 4)
             ```
         """
-
+    @override
+    def __rand__(self, value: Iterable[object], /) -> Self: ...
+    @override
+    def __ror__[S](self, value: Iterable[S], /) -> Set[T | S]: ...
+    @override
+    def __rsub__[S](self, value: Iterable[S], /) -> Set[S]: ...
+    @override
+    def __rxor__[S](self, value: Iterable[S], /) -> Set[T | S]: ...
     @override
     def __le__(self, value: AbstractSet[object], /) -> bool:
         """Return self<=value.
@@ -269,16 +272,11 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
     @override
     def is_superset(self, other: Iterable[object]) -> bool: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def intersection(self, *others: Iterable[object]) -> Self: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def intersection(self, other: Iterable[object]) -> Self: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def union[S](self, *others: Iterable[S]) -> Set[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        ...
+    def union[S](self, other: Iterable[S]) -> Set[T | S]: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def difference(self, *others: Iterable[object]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        ...
+    def difference(self, other: Iterable[object]) -> Self: ...
     @override
     def symmetric_difference[S](self, other: Iterable[S]) -> Set[T | S]: ...
 
@@ -340,21 +338,19 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
     @override
     def __eq__(self, other: object) -> bool: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def __and__(self, value: AbstractSet[object], /) -> SetMut[T]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __and__(self, value: Iterable[object], /) -> SetMut[T]:
         """Return self&value."""
 
     @override
-    def __iand__(self, value: AbstractSet[object], /) -> SetMut[T]:
+    def __iand__(self, value: Iterable[object], /) -> SetMut[T]:
         """Return self&=value."""
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __or__[S](self, value: AbstractSet[S], /) -> SetMut[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __or__[S](self, value: Iterable[S], /) -> SetMut[T | S]:
         """Return self|value.
 
         Args:
-            value (AbstractSet[S]): The set to perform the union with.
+            value (Iterable[S]): The iterable to perform the union with.
 
         Returns:
             SetMut[T | S]: A new `SetMut` instance containing the union of the two sets.
@@ -371,11 +367,11 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """
 
     @override
-    def __ior__(self, value: AbstractSet[T], /) -> SetMut[T]:
+    def __ior__(self, value: Iterable[T], /) -> SetMut[T]:
         """Return self|=value.
 
         Args:
-            value (AbstractSet[T]): The set to perform the union with.
+            value (Iterable[T]): The iterable to perform the union with.
 
         Returns:
             SetMut[T]: The current instance after performing the union operation.
@@ -392,12 +388,11 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __sub__(self, value: AbstractSet[object], /) -> SetMut[T]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __sub__(self, value: Iterable[object], /) -> SetMut[T]:
         """Return self-value.
 
         Args:
-            value (AbstractSet[object]): The set to subtract.
+            value (Iterable[object]): The iterable to subtract.
 
         Returns:
             SetMut[T]: A new `SetMut` instance containing the result of the subtraction.
@@ -414,11 +409,11 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """
 
     @override
-    def __isub__(self, value: AbstractSet[object], /) -> SetMut[T]:
+    def __isub__(self, value: Iterable[object], /) -> SetMut[T]:
         """Return self-=value.
 
         Args:
-            value (AbstractSet[object]): The set to subtract.
+            value (Iterable[object]): The iterable to subtract.
 
         Returns:
             SetMut[T]: The current instance after performing the subtraction operation.
@@ -435,12 +430,11 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def __xor__[S](self, value: AbstractSet[S], /) -> SetMut[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __xor__[S](self, value: Iterable[S], /) -> SetMut[T | S]:
         """Return self^value.
 
         Args:
-            value (AbstractSet[S]): The set to perform the symmetric difference with.
+            value (Iterable[S]): The iterable to perform the symmetric difference with.
 
         Returns:
             SetMut[T | S]: A new `SetMut` instance containing the result of the symmetric difference.
@@ -457,11 +451,11 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """
 
     @override
-    def __ixor__(self, value: AbstractSet[T], /) -> SetMut[T]:
+    def __ixor__(self, value: Iterable[T], /) -> SetMut[T]:
         """Return self^=value.
 
         Args:
-            value (AbstractSet[T]): The set to perform the symmetric difference with.
+            value (Iterable[T]): The iterable to perform the symmetric difference with.
 
         Returns:
             SetMut[T]: The current instance after performing the symmetric difference operation.
@@ -476,7 +470,14 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
             assert s1 == SetMut(1, 2, 4, 5)
             ```
         """
-
+    @override
+    def __rand__(self, value: Iterable[object], /) -> SetMut[T]: ...
+    @override
+    def __ror__[S](self, value: Iterable[S], /) -> SetMut[T | S]: ...
+    @override
+    def __rsub__[S](self, value: Iterable[S], /) -> SetMut[S]: ...
+    @override
+    def __rxor__[S](self, value: Iterable[S], /) -> SetMut[T | S]: ...
     @override
     def __le__(self, value: AbstractSet[object], /) -> bool:
         """Return self<=value.
@@ -625,8 +626,8 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
             ```
         """
 
-    def intersection_update(self, *s: Iterable[object]) -> None:
-        """Update the set, keeping only elements found in it and all others."""
+    def intersection_update(self, s: Iterable[object], /) -> None:
+        """Update the set, keeping only elements found in it and `s`."""
 
     @override
     def isdisjoint(self, s: Iterable[object], /) -> bool:
@@ -647,22 +648,16 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
         """Update the set, keeping only elements found in either set, but not in both."""
 
     @override
-    # pyrefly: ignore [bad-override]
-    def intersection(self, *others: Iterable[object]) -> SetMut[T]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        ...
+    def intersection(self, other: Iterable[object]) -> SetMut[T]: ...
     @override
-    # pyrefly: ignore [bad-override]
-    def union[S](self, *others: Iterable[S]) -> SetMut[T | S]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        ...
-    def update(self, *s: Iterable[T]) -> None:
-        """Update the set, adding elements from all others."""
+    def union[S](self, other: Iterable[S]) -> SetMut[T | S]: ...
+    def update(self, s: Iterable[T], /) -> None:
+        """Update the set, adding elements from `s`."""
 
     @override
-    # pyrefly: ignore [bad-override]
-    def difference(self, *others: Iterable[object]) -> SetMut[T]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
-        ...
-    def difference_update(self, *s: Iterable[object]) -> None:
-        """Update the set, removing elements found in others."""
+    def difference(self, other: Iterable[object]) -> SetMut[T]: ...
+    def difference_update(self, s: Iterable[object], /) -> None:
+        """Update the set, removing elements found in `s`."""
 
     @override
     def symmetric_difference[S](self, other: Iterable[S]) -> SetMut[T | S]: ...

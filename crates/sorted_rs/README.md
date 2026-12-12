@@ -43,73 +43,6 @@ No benchmark uses a real key function yet.
 - `Big` clones the existing values, then `clear` releases them.
 - `Small` expands for each item. The thresholds `MIN_ITEMS = 4` and `4 * m >= n` of `Strategy` are not proven to be the best ones.
 
-## Informations about sorted set operations
-
-Reimplementing the sorted set operations from `sortedcontainers` has proven to be a bit tricky, due to many confusing and poorly abstracted conditional paths in the original implementation, as well as the added fact that we had to:
-
-1. Abstract and separate this crate from the pyclasses
-2. Handle the `RwLock` locks across crates
-
-Below is some doc resulting in my work trying to map clearly the original impl.
-
-### Summary
-
-If the op is mutating, returns `()` else `Self`.
-
-| name                        | mutating | arg kind | Atomic op | Path  |
-| --------------------------- | -------- | -------- | --------- | ----- |
-| union                       | false    | Tuple    | -         | **1** |
-| intersection                | false    | Tuple    | -         | **2** |
-| difference                  | false    | Tuple    | -         | **2** |
-| symmetric_difference        | false    | Any      | -         | **2** |
-| intersection_update         | true     | Tuple    | -         | **3** |
-| symmetric_difference_update | true     | Any      | -         | **3** |
-| difference_update           | true     | Tuple    | `discard` | **4** |
-| update                      | true     | Tuple    | `add`     | **4** |
-
-The `Atomic op` and `Path` columns describe the original `sortedcontainers` implementation. The current implementation doesn't use them: see [Paths in the current impl](#paths-in-the-current-impl).
-
-### Execution paths in original sortedcontainers
-
-#### 1. union -> update
-
-1. `out = set(self.iter().chain(*iterables))` (set is effectively created once in `self.update()`)
-2. `self._from_set(out)` -> `self.__init__(out)` -> `self.update(Arg::Set(out))` -> `concat_path::update(Arg::Set(out))`
-
-#### 2. setop -> update
-
-Same as `union`, but replaces step **1** with the corresponding set method.
-
-#### 3. concat -> update
-
-1. `self.set.method_correspondante(in)` (`in` is `Arg::Any` if sym_diff, `Arg::Tuple` if intersection)
-2. `self.list.clear()`
-3. `self.list.update(self.set)`
-
-#### 4. concat -> len check -> update OR loop
-
-1. `out = set(chain(*iterables))`
-2. `if out_is_big {concat_path(Args::Set(out))} else {out.iter().for_each(method)}`
-
-### Paths in the current impl
-
-Every set operation goes through one of the two entry points of `SetLocked` ([`set.rs`](src/set.rs)): `op` for the non-mutating ones, `op_mut` for the mutating ones. The four original paths are merged into these two.
-
-The `len` check of the original paths **4** is dropped (at least until running focused benchmarks), as it is not clear that it is worth the added complexity, since a rust `Vec` and a Python `list` clearly have different performance characteristics. `Dict::update` still has a similar heuristic (`10 * pairs.len() > inner.len()`).
-
-#### 1. apply transform (`op`)
-
-1. `out = self.set.method(in)` (`SetOp::call`)
-2. `Set::wrap(out)`: the values of `out` are collected, then sorted into a new list.
-
-#### 2. concat -> update (`op_mut`)
-
-1. `self.set.method_correspondante(in)` (`SetOp::call_mut`)
-2. `self.list.clear()`
-3. the values of `self.set` are extended into the now empty list, which always takes the "empty list" path (full sort, then chunking).
-
-The set is mutated before the list is rebuilt: see [Known gaps](#known-gaps).
-
 ## Invariants
 
 Note: Wrote by Claude clanker, not rechecked toroughly.
@@ -175,8 +108,8 @@ Notation:
 
 ### Known gaps
 
-- `pyclasses/collection.rs`: `read` / `write` wait for other threads, detached from the interpreter, and `read` is recursive (it never queues behind a waiting writer). Nothing detects re-entrancy: a Python callback that accesses the container while it's being written to, or writes to it while it's being read, deadlocks. A read nested in a read is fine. Two containers whose callbacks access each other from two threads deadlock as well, and so do `a.update(b)` / `b.update(a)` from two threads: only an argument of the exact `Self` type is read before the write lock, by `IntoList::try_new` (`ListLocked::extend`) and `IntoArgs` (in-place set operations). `DictLocked::update` reads none. Under free-threading, a steady flow of overlapping reads can starve a writer.
-- `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held: an iterable that reads the container it's extending deadlocks. `Dict::update` and `SetLocked::op_mut` (`Args::Any`, `Args::Tuple`) iterate their argument under the write lock as well, so `sd.update(sd)`, `sd |= sd` and `sd.update(sd.items())` deadlock even on one thread.
+- `pyclasses/collection.rs`: `read` / `write` wait for other threads, detached from the interpreter, and `read` is recursive (it never queues behind a waiting writer). Nothing detects re-entrancy: a Python callback that accesses the container while it's being written to, or writes to it while it's being read, deadlocks. A read nested in a read is fine. Two containers whose callbacks access each other from two threads deadlock as well, and so do `a.update(b)` / `b.update(a)` from two threads: only an argument of the exact `Self` type is read before the write lock, by `IntoList::try_new` (`ListLocked::extend`) and `Args::new` (in-place set operations). `DictLocked::update` reads none. Under free-threading, a steady flow of overlapping reads can starve a writer.
+- `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable, of the key function and of `__lt__` therefore runs while the write lock is held: an iterable that reads the container it's extending deadlocks. `Dict::update` and `SetLocked::op_mut` (`Args::Any`) iterate their argument under the write lock as well, so `sd.update(sd)`, `sd |= sd` and `sd.update(sd.items())` deadlock even on one thread.
 - Some updates aren't atomic:
   - `reset`, `Dict::update` and `SetLocked::op_mut` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `op_mut`, with the Python set already updated).
   - `Small` locates every item before mutating anything (`Batch::find_in`), and `Big` sorts before `clear`: both are atomic.

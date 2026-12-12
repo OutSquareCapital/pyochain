@@ -142,30 +142,37 @@ where
         (None, None) => obj.call_method1(method_name, (value,)),
     }
 }
+pub trait BuiltinSet: PyTypeInfo + DerefToPyAny {}
+impl BuiltinSet for PySet {}
+impl BuiltinSet for PyFrozenSet {}
 pub trait PySetExtMethods<'py>: Sized {
     fn copy(&self) -> PyResult<Self>;
-    fn difference<O: PyCallArgs<'py>>(&self, others: O) -> PyResult<Self>;
+    fn difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self>;
+    fn difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
     fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>>;
     fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
     fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
-    fn intersection<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<Self>;
+    fn intersection<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Self>;
+    fn intersection_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
     fn symmetric_difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self>;
-    fn union<O: PyCallArgs<'py>>(&self, others: O) -> PyResult<Self>;
+    fn symmetric_difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
+    fn union<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self>;
+    fn union_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
 }
 pub trait PySetExtMethodsMut<'py>: PySetExtMethods<'py> {
-    fn difference_update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()>;
-    fn intersection_update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()>;
+    fn difference_update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
+    fn intersection_update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
     fn remove<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<()>;
     fn symmetric_difference_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()>;
-    fn update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()>;
+    fn update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
 }
 impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
-    fn difference_update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "difference_update"), s)?;
+    fn difference_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
+        self.call_method1(intern!(self.py(), "difference_update"), (s,))?;
         Ok(())
     }
-    fn intersection_update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "intersection_update"), s)?;
+    fn intersection_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
+        self.call_method1(intern!(self.py(), "intersection_update"), (s,))?;
         Ok(())
     }
     fn remove<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<()> {
@@ -176,61 +183,69 @@ impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
         self.call_method1(intern!(self.py(), "symmetric_difference_update"), (s,))?;
         Ok(())
     }
-    fn update<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "update"), s)?;
+    fn update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
+        self.call_method1(intern!(self.py(), "update"), (s,))?;
         Ok(())
     }
 }
-macro_rules! impl_set_ext_methods {
-    ($($t:ty),*) => {
-        $(
-            impl NewEmpty for $t {
-                fn new_empty(py: Python<'_>) -> Py<$t> {
-                    <$t>::empty(py).unwrap().unbind()
-                }
-            }
-            impl<'py> PySetExtMethods<'py> for Bound<'py, $t> {
-                fn copy(&self) -> PyResult<Self> {
-                    copy_method(self)
-                }
-                fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>> {
-                    self.call_method1(intern!(self.py(), "isdisjoint"), (s,))
-                        .map(|x| unsafe { x.cast_into_unchecked::<PyBool>() })
-                }
-
-                fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
-                    self.call_method1(intern!(self.py(), "issubset"), (other,))
-                        .map(|x| unsafe { x.cast_into_unchecked::<PyBool>() })
-                }
-
-                fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
-                    self.call_method1(intern!(self.py(), "issuperset"), (other,))
-                        .map(|x| unsafe { x.cast_into_unchecked::<PyBool>() })
-                }
-
-                fn intersection<O: PyCallArgs<'py>>(&self, s: O) -> PyResult<Self> {
-                    self.call_method1(intern!(self.py(), "intersection"), s)
-                        .map(|x| unsafe { x.cast_into_unchecked::<$t>() })
-                }
-                fn union<O: PyCallArgs<'py>>(&self, others: O) -> PyResult<Self> {
-                    self.call_method1(intern!(self.py(), "union"), others)
-                        .map(|x| unsafe { x.cast_into_unchecked::<$t>() })
-                }
-                fn difference<O: PyCallArgs<'py>>(&self, others: O) -> PyResult<Self> {
-                    self.call_method1(intern!(self.py(), "difference"), others)
-                        .map(|x| unsafe { x.cast_into_unchecked::<$t>() })
-                }
-
-                fn symmetric_difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self> {
-                    self.call_method1(intern!(self.py(), "symmetric_difference"), (other,))
-                        .map(|x| unsafe { x.cast_into_unchecked::<$t>() })
-                }
-            }
-        )*
-    };
+impl NewEmpty for PySet {
+    fn new_empty(py: Python<'_>) -> Py<Self> {
+        Self::empty(py).unwrap().unbind()
+    }
 }
-
-impl_set_ext_methods!(PySet, PyFrozenSet);
+impl NewEmpty for PyFrozenSet {
+    fn new_empty(py: Python<'_>) -> Py<Self> {
+        Self::empty(py).unwrap().unbind()
+    }
+}
+impl<'py, U: BuiltinSet> PySetExtMethods<'py> for Bound<'py, U> {
+    fn copy(&self) -> PyResult<Self> {
+        copy_method(self)
+    }
+    fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>> {
+        self.call_method1(intern!(self.py(), "isdisjoint"), (s,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
+        self.call_method1(intern!(self.py(), "issubset"), (other,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
+        self.call_method1(intern!(self.py(), "issuperset"), (other,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn intersection<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Self> {
+        self.call_method1(intern!(self.py(), "intersection"), (s,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn intersection_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self> {
+        self.bitand(other)
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn union<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self> {
+        self.call_method1(intern!(self.py(), "union"), (other,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn union_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self> {
+        self.bitor(other)
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self> {
+        self.call_method1(intern!(self.py(), "difference"), (other,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self> {
+        self.sub(other).map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn symmetric_difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self> {
+        self.call_method1(intern!(self.py(), "symmetric_difference"), (other,))
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+    fn symmetric_difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self> {
+        self.bitxor(other)
+            .map(|x| unsafe { x.cast_into_unchecked() })
+    }
+}
 #[allow(unused)]
 pub trait PyListExtMethods<'py>: Sized {
     fn clear(&self) -> ();
@@ -407,7 +422,6 @@ impl<'py> PyMappingExtMethods<'py> for Bound<'py, PyMapping> {
             .map_err(|_| PyTypeError::new_err("expected a mapping view for values"))
     }
 }
-
 pub trait CompareOpExtMethods {
     /// If two objects are the same, we know that they are equal.
     /// Return `true` if the comparison operator is one of `Eq`, `Le`, or `Ge`.

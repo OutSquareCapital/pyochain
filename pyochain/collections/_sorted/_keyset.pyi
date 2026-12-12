@@ -46,6 +46,30 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
 
         """
     @override
+    def __xor__[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
+    def __rxor__[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
+    def __or__[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
+    def __ror__[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
+    def __rsub__[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
     def union[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], *iterables: Iterable[T1]
+        self: SortedKeySet[T1, OT1], iterable: Iterable[T1]
+    ) -> SortedKeySet[T1, OT]: ...
+    @override
+    def symmetric_difference[T1, OT1: SupportsHashableAndRichComparison](
+        self: SortedKeySet[T1, OT1], other: Iterable[T1]
     ) -> SortedKeySet[T1, OT]: ...

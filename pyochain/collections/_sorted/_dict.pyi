@@ -1,7 +1,7 @@
 # Adapted from python-sortedcontainers (https://github.com/grantjenks/python-sortedcontainers)
 # Copyright 2014-2024 Grant Jenks — Licensed under the Apache License 2.0
 
-from abc import ABC, abstractmethod
+from abc import ABC
 from collections.abc import Callable, Hashable, Iterable, Mapping, MutableMapping
 from typing import Any, Self, final, overload, override, type_check_only
 
@@ -27,9 +27,7 @@ type KeyFunc[K: Hashable, OT: SupportsHashableAndRichComparison] = Callable[[K],
 class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     PyoMutableMapping[K, V], SortedCollection[K], PyoReversible[K], ABC
 ):
-    @abstractmethod
     def __or__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
-    @abstractmethod
     def __ror__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
     @override
     def __len__(self) -> int: ...
@@ -410,10 +408,6 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
     def __new__(
         cls, iterable: Iterable[tuple[K, V]] | Mapping[K, V] = (), **kwargs: V
     ) -> Self: ...
-    @override
-    def __or__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
-    @override
-    def __ror__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
     @override
     def copy(self) -> Self: ...
 

@@ -91,6 +91,10 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     def __sub__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
     @override
     def __xor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
+    def __rand__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
+    def __ror__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
+    def __rsub__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...
+    def __rxor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
     @override
     def __eq__(self, other: object, /) -> bool:
         """Return self==value."""
@@ -260,7 +264,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def intersection(self, other: AbstractSet[Any]) -> AbstractSet[T]:
+    def intersection(self, other: Iterable[Any]) -> PyoSet[T]:
         """Create a new set containing only elements present in both sets.
 
         If the sets have no common elements, the result is empty.
@@ -270,10 +274,10 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         This is equivalent to the `self & other` operator.
 
         Args:
-            other (AbstractSet[Any]): The set to intersect with.
+            other (Iterable[Any]): The iterable to intersect with.
 
         Returns:
-            AbstractSet[T]: A new `Set` containing shared elements only.
+            PyoSet[T]: A new set containing shared elements only.
 
         Example:
             ```python
@@ -292,7 +296,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def union[S](self, other: AbstractSet[S]) -> AbstractSet[T | S]:
+    def union[S](self, other: Iterable[S]) -> PyoSet[T | S]:
         """Create a new set containing all unique elements from both sets.
 
         This operation is commutative: `A.union(B) == B.union(A)`.
@@ -300,10 +304,10 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         This is equivalent to the `self | other` operator.
 
         Args:
-            other (AbstractSet[S]): The set to combine with.
+            other (Iterable[S]): The iterable to combine with.
 
         Returns:
-            AbstractSet[T | S]: A new set containing all elements from **self** and **other**.
+            PyoSet[T | S]: A new set containing all elements from **self** and **other**.
 
         Example:
             ```python
@@ -319,7 +323,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def difference(self, other: AbstractSet[Any]) -> AbstractSet[T]:
+    def difference(self, other: Iterable[Any]) -> PyoSet[T]:
         """Create a new set with elements in this set but not in `other`.
 
         The result contains every element that is in this set EXCEPT those that are also present in `other`.
@@ -327,10 +331,10 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         This is equivalent to the `self - other` operator.
 
         Args:
-            other (AbstractSet[Any]): The set whose elements should be excluded.
+            other (Iterable[Any]): The iterable whose elements should be excluded.
 
         Returns:
-            AbstractSet[T]: A new set containing elements unique to this set.
+            PyoSet[T]: A new set containing elements unique to this set.
 
         Example:
             ```python
@@ -350,7 +354,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def symmetric_difference[S](self, other: AbstractSet[S]) -> AbstractSet[T | S]:
+    def symmetric_difference[S](self, other: Iterable[S]) -> PyoSet[T | S]:
         """Create a new set with elements in either set but not in both.
 
         The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.
@@ -362,10 +366,10 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         This is equivalent to the `self ^ other` operator.
 
         Args:
-            other (AbstractSet[S]): The set to compute symmetric difference with.
+            other (Iterable[S]): The iterable to compute symmetric difference with.
 
         Returns:
-            AbstractSet[T | S]: A new set containing elements unique to each set.
+            PyoSet[T | S]: A new set containing elements unique to each set.
 
         Example:
             ```python

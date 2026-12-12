@@ -22,8 +22,7 @@ if TYPE_CHECKING:
     from tests.test_sorted._utils import AnySet
 
 type UpdateFn1[T] = Callable[[SortedSet[int], Iterable[int]], T]
-type PyUpdateFn1[*A, T] = Callable[[set[int], *A], T]
-type UpdateVarFn[*A, T] = Callable[[SortedSet[int], *A], T]
+type PyUpdateFn1[T] = Callable[[set[int], Iterable[int]], T]
 type SortedSetFactory = Callable[[], BaseSortedSet[int]]
 DATA = Range(5)
 PY_EMPTY = set[int]()
@@ -42,7 +41,7 @@ def _param[T](fn: UpdateFn1[T], expected: T) -> ParameterSet:
     return pytest.param(fn, expected, id=fn.__name__)
 
 
-def _param1[T](fn: UpdateFn1[T], pyfn: PyUpdateFn1[Iterable[int], T]) -> ParameterSet:
+def _param1[T](fn: UpdateFn1[T], pyfn: PyUpdateFn1[T]) -> ParameterSet:
     return pytest.param(fn, pyfn, id=fn.__name__)
 
 
@@ -92,6 +91,7 @@ def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
 @pytest.mark.parametrize(
     ("method", "pymethod"),
     (
+        _param1(SortedSet[int].update, set[int].update),
         _param1(SortedSet[int].difference_update, set[int].difference_update),
         _param1(SortedSet[int].intersection_update, set[int].intersection_update),
         _param1(
@@ -101,7 +101,7 @@ def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
     ),
 )
 def test_mut_reads_self(
-    method: UpdateFn1[object], pymethod: PyUpdateFn1[Iterable[int], object]
+    method: UpdateFn1[object], pymethod: PyUpdateFn1[object]
 ) -> None:
     a = SortedSet(DATA)
     b = PY_DATA_SET.copy()
@@ -110,61 +110,8 @@ def test_mut_reads_self(
     assert a == b
 
 
-@pytest.mark.skip("deadlock")
-@pytest.mark.parametrize(
-    ("method", "pymethod"),
-    (
-        _param1(SortedSet[int].update, set[int].update),
-        _param1(SortedSet[int].difference_update, set[int].difference_update),
-        _param1(SortedSet[int].intersection_update, set[int].intersection_update),
-    ),
-)
-def test_mut_many_reads_self(
-    method: UpdateVarFn[Iterable[int], Iterable[int], object],
-    pymethod: PyUpdateFn1[Iterable[int], Iterable[int], object],
-) -> None:
-    a = SortedSet(DATA)
-    b = PY_DATA_SET.copy()
-    _ = method(a, DATA, _reads(a))
-    _ = pymethod(b, DATA, _reads(b))
-    assert a == b
-
-
 def _reads(s: AbstractSet[int]) -> Iterator[int]:
     return Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in s)
-
-
-@pytest.mark.parametrize(
-    ("method", "pymethod"),
-    (
-        _param1(SortedSet[int].difference, set[int].difference),
-        _param1(SortedSet[int].union, set[int].union),
-        _param1(SortedSet[int].intersection, set[int].intersection),
-    ),
-)
-def test_empty(
-    method: UpdateVarFn[AbstractSet[int]], pymethod: PyUpdateFn1[AbstractSet[int]]
-) -> None:
-    a = SortedSet(DATA)
-    assert set(method(a)) == pymethod(PY_DATA_SET.copy())
-
-
-@pytest.mark.parametrize(
-    ("method", "pymethod"),
-    (
-        _param1(SortedSet[int].difference_update, set[int].difference_update),
-        _param1(SortedSet[int].update, set[int].update),
-        _param1(SortedSet[int].intersection_update, set[int].intersection_update),
-    ),
-)
-def test_empty_mut[T](
-    method: UpdateVarFn[object], pymethod: PyUpdateFn1[object]
-) -> None:
-    a = SortedSet(DATA)
-    b = PY_DATA_SET.copy()
-    _ = method(a)
-    _ = pymethod(b)
-    assert a == b
 
 
 @SET_CLASSES

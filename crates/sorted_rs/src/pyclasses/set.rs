@@ -14,7 +14,7 @@ use tap::prelude::*;
 use crate::{
     IntoList, SetOp, SetPred,
     pyclasses::CollectionLocked,
-    set::{Args, IntoArgs},
+    set::Args,
     types::{IndexOut, IntoIndex, Set},
 };
 
@@ -37,12 +37,9 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         }
     }
     #[inline]
-    fn op<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<Bound<'py, Self>>
-    where
-        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
-    {
+    fn op<'py>(&self, other: Bound<'py, PyAny>, op: SetOp) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
-        let other_set = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        let other_set = Args::new(self, other);
         let slf = self.read(py);
         op.call(slf.data.bind(py), other_set)
             .and_then(|x| slf.wrap(x))?
@@ -51,12 +48,9 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
             .into_bound(py)
     }
     #[inline]
-    fn op_mut<'py, T>(&self, other: Bound<'py, T>, op: SetOp) -> PyResult<()>
-    where
-        for<'a> Args<'py>: TryFrom<IntoArgs<'a, 'py, Self, T>, Error = PyErr>,
-    {
+    fn op_mut(&self, other: Bound<'_, PyAny>, op: SetOp) -> PyResult<()> {
         let py = other.py();
-        let args = IntoArgs::new(self, other).try_conv::<Args<'_>>()?;
+        let args = Args::new(self, other);
         let mut slf = self.write(py);
         let set = &slf.data.clone_ref(py).into_bound(py);
         op.call_mut(set, args)?;
@@ -69,7 +63,7 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     #[inline]
     fn map_pred<'py>(&self, other: Bound<'py, PyAny>, op: SetPred) -> PyResult<Bound<'py, PyBool>> {
         let py = other.py();
-        let args = IntoArgs::new(self, other).try_conv::<Args<'py>>()?;
+        let args = Args::new(self, other);
         op.call(self.read(py).data.bind(py), args)
     }
     #[inline(always)]
