@@ -19,6 +19,7 @@ from ._utils import (
     SortedCollection,
     SortedSequence,
     run_pedantic,
+    shuffled_pairs,
     update,
 )
 
@@ -177,3 +178,15 @@ def test_update_interleaved(
         Range(size - size // 16, size).iter().flat_map(lambda x: (x, x)).collect(Seq)
     )
     update(benchmark, cls, size, values)
+
+
+@pytest.mark.parametrize(
+    "step", (pytest.param(1, id="rebuild"), pytest.param(100, id="per_key"))
+)
+@DICT_PARAMS
+@SC_SIZES
+def test_update_dict(
+    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+) -> None:
+    values = shuffled_pairs(size, step)
+    run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
