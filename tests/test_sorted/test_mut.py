@@ -4,21 +4,10 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import Iter, Range
-from pyochain.collections import SortedKeyList, SortedList
+from pyochain.collections import SortedDict, SortedKeyList, SortedList, SortedSet
 from pyochain.collections._sorted import check_key_list, check_list  # ruff: ignore[import-private-name]
 
-from ._utils import (
-    DICT_CLS,
-    LIST_CLASSES,
-    LIST_CLS,
-    SET_CLS,
-    SORTED_CLS,
-    AnySet,
-    Dict,
-    List,
-    reset_list,
-    update_list,
-)
+from ._utils import DEADLOCKING, LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
 
 
 @LIST_CLASSES
@@ -85,13 +74,13 @@ def test_extend_self(cls: type[List]) -> None:
             assert x == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
 
 
-@pytest.mark.skip("currently deadlock")
-@pytest.mark.parametrize("cls", (*LIST_CLS, *DICT_CLS, *SET_CLS))
+@DEADLOCKING
+@pytest.mark.parametrize("cls", (SortedList, SortedDict, SortedSet))
 @pytest.mark.parametrize(
     ("data", "expected"), (((), (3, 4)), ((1, 2, 3), (1, 2, 3, 4)))
 )
 def test_update_reads_self(
-    cls: type[List | Dict | AnySet],
+    cls: type[SortedList[int] | SortedDict[int, object] | SortedSet[int]],
     data: tuple[int, ...],
     expected: tuple[int, ...],
 ) -> None:
@@ -110,7 +99,7 @@ def test_extend_after_merge(cls: type[SortedList[int] | sc.SortedList[int]]) -> 
     x = cls(base)
     reset_list(x)
     r.iter().for_each(lambda value: _add(x, value))
-    update_list(x, (85, 105))
+    update_list(x, small)
     assert x == base.iter().chain(r, small).sort()
     match x:
         case SortedList():

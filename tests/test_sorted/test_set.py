@@ -10,10 +10,10 @@ import pytest
 from pyochain import Iter, Range
 from pyochain.collections import SortedKeySet, SortedSet
 
-from ._utils import SET_CLASSES, SORTED_SET_CLS
+from ._utils import DEADLOCKING, SET_CLASSES, SORTED_SET_CLS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable
 
     import sortedcontainers as sc
     from _pytest.mark import ParameterSet
@@ -31,7 +31,7 @@ DATA_SET = SortedSet(DATA)
 DATA_KEY_SET = SortedKeySet(neg, DATA)
 
 
-@pytest.mark.parametrize("data", (DATA_SET, SortedKeySet(neg, DATA)))
+@pytest.mark.parametrize("data", (DATA_SET, DATA_KEY_SET))
 def test_set_bisect(data: BaseSortedSet[int]) -> None:
     assert data.bisect_left(2) == 2
     assert data.bisect_right(2) == 3
@@ -39,10 +39,6 @@ def test_set_bisect(data: BaseSortedSet[int]) -> None:
 
 def _param[T](fn: UpdateFn1[T], expected: T) -> ParameterSet:
     return pytest.param(fn, expected, id=fn.__name__)
-
-
-def _param1[T](fn: UpdateFn1[T], pyfn: PyUpdateFn1[T]) -> ParameterSet:
-    return pytest.param(fn, pyfn, id=fn.__name__)
 
 
 @pytest.mark.parametrize(
@@ -64,7 +60,7 @@ def _param1[T](fn: UpdateFn1[T], pyfn: PyUpdateFn1[T]) -> ParameterSet:
 def test_deadlock(
     method: UpdateFn1[AbstractSet[int]], expected: AbstractSet[int]
 ) -> None:
-    a = SortedSet(DATA)
+    a = DATA_SET.copy()
     assert method(a, a) == expected
 
 
@@ -82,36 +78,25 @@ def test_deadlock(
     ),
 )
 def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
-    a = SortedSet(DATA)
+    a = DATA_SET.copy()
     _ = method(a, a)
     assert a == expected
 
 
-@pytest.mark.skip("deadlock")
+@DEADLOCKING
 @pytest.mark.parametrize(
-    ("method", "pymethod"),
+    "method",
     (
-        _param1(SortedSet[int].update, set[int].update),
-        _param1(SortedSet[int].difference_update, set[int].difference_update),
-        _param1(SortedSet[int].intersection_update, set[int].intersection_update),
-        _param1(
-            SortedSet[int].symmetric_difference_update,
-            set[int].symmetric_difference_update,
-        ),
+        SortedSet[int].update,
+        SortedSet[int].difference_update,
+        SortedSet[int].intersection_update,
+        SortedSet[int].symmetric_difference_update,
     ),
 )
-def test_mut_reads_self(
-    method: UpdateFn1[object], pymethod: PyUpdateFn1[object]
-) -> None:
-    a = SortedSet(DATA)
-    b = PY_DATA_SET.copy()
-    _ = method(a, _reads(a))
-    _ = pymethod(b, _reads(b))
-    assert a == b
-
-
-def _reads(s: AbstractSet[int]) -> Iterator[int]:
-    return Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in s)
+def test_mut_reads_self(method: UpdateFn1[object]) -> None:
+    a = DATA_SET.copy()
+    _ = method(a, Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in a))
+    assert a == PY_DATA_SET
 
 
 @SET_CLASSES

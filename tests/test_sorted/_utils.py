@@ -49,6 +49,8 @@ LIST_CLASSES = pytest.mark.parametrize("cls", LIST_CLS)
 DICT_CLASSES = pytest.mark.parametrize("cls", DICT_CLS)
 SET_CLASSES = pytest.mark.parametrize("cls", SET_CLS)
 
+DEADLOCKING = pytest.mark.skip("currently deadlock")
+
 
 class SliceFn[T](Protocol):
     def __call__(
