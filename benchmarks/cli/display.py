@@ -1,4 +1,5 @@
 import plotly.express as px
+import plotly.graph_objects as go
 import polars as pl
 from rich.markdown import Markdown
 
@@ -38,30 +39,53 @@ def show(df: pl.DataFrame, title: str, *, raw: bool) -> None:
 
 
 def absolute(df: pl.DataFrame, method: str, x_axis: Cols) -> None:
-    return px.line(  # pyright: ignore[reportUnknownMemberType]
+    return _chart(
         df,
-        title=f"{method}: absolute speed across runs",
-        x=x_axis,
-        y=Lib.Pyochain,
-        color=Cols.Size,
-        facet_col=Cols.Param,
+        x_axis,
+        f"{method}: absolute speed across runs",
+        Lib.Pyochain,
         log_y=True,
-        template="plotly_dark",
     ).show()
 
 
 def relative(df: pl.DataFrame, method: str, x_axis: Cols) -> None:
     return (
-        px
-        .line(  # pyright: ignore[reportUnknownMemberType]
+        _chart(
             df,
-            title=f"{method}: speedup of pyochain vs sortedcontainers across runs",
-            x=x_axis,
-            y=Cols.Relative,
-            color=Cols.Size,
-            facet_col=Cols.Param,
-            template="plotly_dark",
+            x_axis,
+            f"{method}: speedup of pyochain vs sortedcontainers across runs",
+            Cols.Relative,
+            log_y=False,
         )
         .add_hline(y=1)
         .show()
     )
+
+
+def _chart(
+    df: pl.DataFrame, x_axis: Cols, title: str, y: str, *, log_y: bool
+) -> go.Figure:
+    match df.get_column(x_axis).n_unique():
+        case 1:
+            return px.bar(  # pyright: ignore[reportUnknownMemberType]
+                df,
+                title=title,
+                x=x_axis,
+                y=y,
+                color=Cols.Size,
+                facet_col=Cols.Param,
+                log_y=log_y,
+                template="plotly_dark",
+                barmode="group",
+            )
+        case _:
+            return px.line(  # pyright: ignore[reportUnknownMemberType]
+                df,
+                title=title,
+                x=x_axis,
+                y=y,
+                color=Cols.Size,
+                facet_col=Cols.Param,
+                log_y=log_y,
+                template="plotly_dark",
+            )

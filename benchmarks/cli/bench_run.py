@@ -18,6 +18,7 @@ ARGS = (
     _bench_arg("autosave"),
     _bench_arg("quiet"),
     _bench_arg(f"storage=file://{SAVE_PATH.as_posix()}"),
+    "--override-ini=faulthandler_timeout=0",
 )
 
 
