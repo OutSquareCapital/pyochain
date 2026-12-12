@@ -3,19 +3,25 @@ pub use super::conversions::{
     Abc, Init, InitializerExt, IntoPyIterator, IntoSequence, TryFromPy, TryIntoPy,
 };
 pub use super::ext_methods::{
-    BuiltinSet, CompareOpExtMethods, NewEmpty, PyDictExtConstructors, PyDictExtMethods,
-    PyIteratorExtMethods, PyListExtMethods, PyMappingExtMethods, PyRangeExtMethods,
-    PySequenceExtMethods, PySetExtMethods, PySetExtMethodsMut,
+    cmp::{CompareOpExtMethods, FromCmp},
+    dict::{PyDictExtConstructors, PyDictExtMethods},
+    iterator::PyIteratorExtMethods,
+    list::PyListExtMethods,
+    mapping::PyMappingExtMethods,
+    numbers::{PyFloatExtMethods, PyIntExtMethods},
+    pyany::PyAnyExtMethods,
+    pystring::PyStringExtMethods,
+    range::PyRangeExtMethods,
+    sequence::PySequenceExtMethods,
+    sets::{BuiltinSet, PySetExtMethods, PySetExtMethodsMut},
 };
 pub use super::iter::{
     CollectBoundIterator, CollectPyTuple, FromBoundIterator, TryFromBoundIterator,
 };
-pub use super::pyany::PyAnyExtMethods;
 pub use super::types::{
     ItemsViewMethods, PyDequeMethods, PyFrozenClass, PyMutableSequenceMethods, PyMutableSetMethods,
     PySupportsIndexMethods, PySupportsItemsMethods,
 };
-pub use crate::numbers::{PyFloatExtMethods, PyIntExtMethods};
-pub use crate::pystring::PyStringExtMethods;
+pub use crate::constructors::NewEmpty;
 pub use crate::virtual_subclass::{ABCMethods, VirtualSubclass};
 pub use crate::{list, tuple};

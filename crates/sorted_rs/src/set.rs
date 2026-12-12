@@ -142,7 +142,7 @@ impl SetOp {
             }
             (Self::Difference, Args::Any(any)) => set.difference(any),
             (Self::ReverseDifference, Args::Any(any)) => {
-                any.try_into_py::<PySet>()?.difference(set)
+                any.try_into_py::<PySet>()?.difference_fast(set)
             }
             (Self::Intersection, Args::Any(any)) => set.intersection(any),
             (Self::Union, Args::Any(any)) => set.union(any),

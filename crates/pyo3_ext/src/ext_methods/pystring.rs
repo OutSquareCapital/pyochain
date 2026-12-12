@@ -2,6 +2,8 @@ use std::hint::unreachable_unchecked;
 
 use pyo3::{ffi, prelude::*, types::PyString};
 use tap::Pipe;
+
+use crate::types::UnicodeByteKind;
 pub trait PyStringExtMethods {
     /// Number of code points. <https://docs.python.org/3/c-api/unicode.html#c.PyUnicode_GET_LENGTH>
     fn len(&self) -> usize;
@@ -36,10 +38,4 @@ impl PyStringExtMethods for Bound<'_, PyString> {
                 .pipe(|data| std::slice::from_raw_parts(data, self.len()))
         }
     }
-}
-/// <https://docs.python.org/3/c-api/unicode.html#c.PyUnicode_1BYTE_DATA>
-pub enum UnicodeByteKind {
-    One = 1,
-    Two = 2,
-    Four = 4,
 }

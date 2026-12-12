@@ -9,7 +9,7 @@ use pyo3::{
 };
 use std::{cmp::Ordering, hint::unreachable_unchecked};
 
-use crate::{ext_methods::PyIteratorExtMethods, pylibs::iter::NativeIter};
+use crate::{ext_methods::iterator::PyIteratorExtMethods, pylibs::iter::NativeIter};
 /// Copy of internal pyo3 macro that works with generic types.
 /// Concretely allows to implement `PyAnyMethods` in one line.
 #[macro_export]

@@ -1,0 +1,108 @@
+use std::hint::unreachable_unchecked;
+
+use pyo3::{
+    PyTypeInfo,
+    call::PyCallArgs,
+    exceptions::PyKeyError,
+    ffi, intern,
+    prelude::*,
+    types::{PyDict, PyDictItems, PyDictKeys, PyDictValues, PyMapping, PyTuple},
+};
+
+pub trait PyDictExtConstructors: PyTypeInfo {
+    fn from_keys<'py, T: PyTypeInfo>(keys: &Bound<'py, T>) -> PyResult<Bound<'py, Self>>;
+    fn from_keys_with_default<'py, T: PyTypeInfo>(
+        keys: &Bound<'py, T>,
+        value: Bound<'py, PyAny>,
+    ) -> PyResult<Bound<'py, Self>>;
+    fn from_mapping<'py>(mapping: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>>;
+}
+impl PyDictExtConstructors for PyDict {
+    fn from_keys<'py, T: PyTypeInfo>(keys: &Bound<'py, T>) -> PyResult<Bound<'py, Self>> {
+        fromkeys(keys.py(), (keys,))
+    }
+    fn from_keys_with_default<'py, T: PyTypeInfo>(
+        keys: &Bound<'py, T>,
+        value: Bound<'py, PyAny>,
+    ) -> PyResult<Bound<'py, Self>> {
+        fromkeys(keys.py(), (keys, value))
+    }
+    fn from_mapping<'py>(mapping: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
+        let dict = PyDict::new(mapping.py());
+        dict.update(mapping).map(|()| dict)
+    }
+}
+#[inline(always)]
+fn fromkeys<'py, A: PyCallArgs<'py>>(py: Python<'py>, args: A) -> PyResult<Bound<'py, PyDict>> {
+    PyDict::type_object(py)
+        .call_method1(intern!(py, "fromkeys"), args)
+        .map(|x| unsafe { x.cast_into_unchecked::<PyDict>() })
+}
+#[allow(unused)]
+pub trait PyDictExtMethods<'py>: Sized {
+    /// Return a view of the dictionnary items, just like calling `dict.items()` in Python
+    fn items_view(&self) -> Bound<'py, PyDictItems>;
+    /// Return a view of the dictionnary keys, just like calling `dict.keys()` in Python
+    fn keys_view(&self) -> Bound<'py, PyDictKeys>;
+    /// Return a view of the dictionnary values, just like calling `dict.values()` in Python
+    fn values_view(&self) -> Bound<'py, PyDictValues>;
+    /// Remove *key* from the dictionary, and optionally return the removed value.\
+    /// Do not raise `KeyError` if the *key* is missing (unlike calling `.call_method1("pop", key)`).\
+    /// If the *key* is present, set *result to a new reference to the removed value if result is not NULL, and return `Some(value)`.\
+    /// If the *key* is missing, return `None`.
+    fn try_pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>>;
+    /// Remove *key* from the dictionary, and return the removed value.\
+    /// Raise `KeyError` if the *key* is missing, just like python's `dict.pop(key)` method.\
+    #[inline]
+    fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        self.try_pop(key)?
+            .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
+    }
+    fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
+    fn update_from_sequence(&self, seq: &Bound<'py, PyAny>) -> PyResult<()>;
+}
+impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
+    fn items_view(&self) -> Bound<'py, PyDictItems> {
+        unsafe {
+            self.call_method0(intern!(self.py(), "items"))
+                .unwrap_unchecked()
+                .cast_into_unchecked::<PyDictItems>()
+        }
+    }
+    fn keys_view(&self) -> Bound<'py, PyDictKeys> {
+        unsafe {
+            self.call_method0(intern!(self.py(), "keys"))
+                .unwrap_unchecked()
+                .cast_into_unchecked::<PyDictKeys>()
+        }
+    }
+    fn values_view(&self) -> Bound<'py, PyDictValues> {
+        unsafe {
+            self.call_method0(intern!(self.py(), "values"))
+                .unwrap_unchecked()
+                .cast_into_unchecked::<PyDictValues>()
+        }
+    }
+    #[inline]
+    fn try_pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        let mut result = core::ptr::null_mut();
+        match unsafe { ffi::PyDict_Pop(self.as_ptr(), key.as_ptr(), &raw mut result) } {
+            1 => Ok(Some(unsafe { Bound::from_owned_ptr(self.py(), result) })),
+            0 => Ok(None),
+            -1 => Err(PyErr::fetch(self.py())),
+            _ => unsafe { unreachable_unchecked() },
+        }
+    }
+    fn popitem(&self) -> PyResult<Bound<'py, PyTuple>> {
+        self.call_method0(intern!(self.py(), "popitem"))
+            .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
+    }
+
+    fn update_from_sequence(&self, seq: &Bound<'py, PyAny>) -> PyResult<()> {
+        match unsafe { ffi::PyDict_MergeFromSeq2(self.as_ptr(), seq.as_ptr(), 1) } {
+            0 => Ok(()),
+            // Return code is -1 here, hence error
+            _ => Err(PyErr::fetch(seq.py())),
+        }
+    }
+}

@@ -6,7 +6,7 @@ use pyo3::{
     prelude::*,
     types::{PyFloat, PyInt, PyString, PyTuple},
 };
-use pyo3_ext::{prelude::*, pystring::UnicodeByteKind};
+use pyo3_ext::{prelude::*, types::UnicodeByteKind};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 
