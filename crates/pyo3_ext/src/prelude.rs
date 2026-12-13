@@ -1,10 +1,11 @@
-pub use super::args::{BoundedEnum, CallConcat};
+pub use super::args::CallConcat;
 pub use super::conversions::{
     Abc, Init, InitializerExt, IntoPyIterator, IntoSequence, TryFromPy, TryIntoPy,
 };
 pub use super::ext_methods::{
     cmp::{CompareOpExtMethods, FromCmp},
     dict::{PyDictExtConstructors, PyDictExtMethods},
+    enums::BoundedEnum,
     iterator::PyIteratorExtMethods,
     list::PyListExtMethods,
     mapping::PyMappingExtMethods,

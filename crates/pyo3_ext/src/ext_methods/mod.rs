@@ -2,6 +2,7 @@
 
 pub(crate) mod cmp;
 pub(crate) mod dict;
+pub(crate) mod enums;
 pub(crate) mod iterator;
 pub(crate) mod list;
 pub(crate) mod mapping;

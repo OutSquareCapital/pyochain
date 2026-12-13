@@ -8,7 +8,7 @@ use pyo3::{
     prelude::*,
     types::{PyBool, PyFloat, PyInt, PyNotImplemented, PyString, PyTuple},
 };
-use pyo3_ext::{args::BoundedEnum, prelude::*};
+use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
 use std_tools::prelude::*;
 use tap::{Conv, Pipe};
