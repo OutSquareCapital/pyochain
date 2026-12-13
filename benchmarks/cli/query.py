@@ -48,10 +48,25 @@ def run(method: str, agg_by_commit: bool) -> pl.DataFrame:
             pl.col("stats").struct.field(Cols.Min),
             Cols.Commit,
         )
-        .pivot(
-            Cols.Lib,
-            (Lib.SortedContainers, Lib.Pyochain),
-            index=(Cols.TimeStamp, *GROUP, Cols.Commit),
+        .pipe(
+            lambda lf: (
+                lf
+                .filter(Cols.Lib.pl().eq(Lib.Pyochain))
+                .select(
+                    Cols.TimeStamp,
+                    *GROUP,
+                    Cols.Commit,
+                    Cols.Min.pl().alias(Lib.Pyochain),
+                )
+                .join(
+                    lf
+                    .filter(Cols.Lib.pl().eq(Lib.SortedContainers))
+                    .group_by(GROUP)
+                    .agg(Cols.Min.pl().median().alias(Lib.SortedContainers)),
+                    on=GROUP,
+                    how="left",
+                )
+            )
         )
         .with_columns(
             Lib.SortedContainers

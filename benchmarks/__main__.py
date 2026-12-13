@@ -21,6 +21,13 @@ def run(
             help="Additional parameters to filter the benchmark methods (e.g. `--k 'pyochain'`)"
         ),
     ] = "",
+    *,
+    calibrate: Annotated[
+        bool,
+        tp.Option(
+            help="Run `sortedcontainers` as well, even if its results are already saved."
+        ),
+    ] = False,
 ) -> None:
     """Run a benchmark x time.
 
@@ -32,7 +39,7 @@ def run(
 
     return (
         check_method(method)
-        .and_then(lambda method: bench_run.run(method, repeat, k))
+        .and_then(lambda method: bench_run.run(method, repeat, k, calibrate))
         .map(lambda _: query.run(method, False))
         .map(lambda df: display.relative(df, method, query.Cols.Run))
         .unwrap()
