@@ -3,7 +3,7 @@ use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     prelude::*,
-    types::{PyBool, PyFrozenSet, PyIterator, PyNotImplemented, PySet},
+    types::{PyFrozenSet, PyIterator, PyNotImplemented, PySet},
 };
 use pyo3_ext::{
     prelude::*,
@@ -117,13 +117,13 @@ trait SetCmpMethods:
     fn __gt__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).gt(other)
     }
-    fn isdisjoint<'py>(&self, s: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
+    fn isdisjoint(&self, s: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(s.py()).isdisjoint(s)
     }
-    fn is_subset<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
+    fn is_subset(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).issubset(other)
     }
-    fn is_superset<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
+    fn is_superset(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).issuperset(other)
     }
     fn intersection<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {

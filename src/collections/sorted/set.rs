@@ -1,4 +1,4 @@
-use pyo3::{basic::CompareOp, prelude::*, types::PyBool};
+use pyo3::{basic::CompareOp, prelude::*};
 
 use super::core::ObjOrVec;
 use crate::abc;
@@ -111,14 +111,14 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         SetLocked::copy(self, py)
     }
-    fn is_disjoint<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Disjoint)
+    fn is_disjoint(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Disjoint)
     }
-    fn is_subset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Subset)
+    fn is_subset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Subset)
     }
-    fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Superset)
+    fn is_superset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Superset)
     }
     fn clear(&self, py: Python<'_>) {
         SetLocked::clear(self, py);

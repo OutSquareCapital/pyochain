@@ -4,7 +4,7 @@ use pyo3::{
     types::{DerefToPyAny, PyBool, PyFrozenSet, PySet},
 };
 
-use crate::ext_methods::copy_method;
+use crate::ext_methods::{copy_method, pyany::PyAnyExtMethods};
 pub trait BuiltinSet: PyTypeInfo + DerefToPyAny {}
 impl BuiltinSet for PySet {}
 impl BuiltinSet for PyFrozenSet {}
@@ -26,10 +26,15 @@ pub trait PySetExtMethods<'py>: Sized {
 }
 pub trait PySetExtMethodsMut<'py>: PySetExtMethods<'py> {
     fn difference_update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
+    fn difference_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()>;
     fn intersection_update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
+    fn intersection_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()>;
     fn remove<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<()>;
     fn symmetric_difference_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()>;
+    fn symmetric_difference_update_fast(&self, other: &Bound<'py, impl BuiltinSet>)
+    -> PyResult<()>;
     fn update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
+    fn update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()>;
 }
 impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
     fn difference_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
@@ -50,6 +55,25 @@ impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
     }
     fn update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
         self.call_method1(intern!(self.py(), "update"), (s,))?;
+        Ok(())
+    }
+    fn difference_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()> {
+        self.isub(other)?;
+        Ok(())
+    }
+    fn intersection_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()> {
+        self.iand(other)?;
+        Ok(())
+    }
+    fn symmetric_difference_update_fast(
+        &self,
+        other: &Bound<'py, impl BuiltinSet>,
+    ) -> PyResult<()> {
+        self.ixor(other)?;
+        Ok(())
+    }
+    fn update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()> {
+        self.ior(other)?;
         Ok(())
     }
 }
