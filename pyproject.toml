@@ -17,6 +17,7 @@ Repository = "https://github.com/OutSquareCapital/pyochain"
 [dependency-groups]
 dev = [
   "basedpyright>=1.39.10",
+  "marimo[lsp]>=0.26.1",
   "maturin>=1.15.0",
   "plotly-stubs>=0.1.4",
   "plotly[express]>=7.0.0",
