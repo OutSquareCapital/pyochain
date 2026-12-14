@@ -1,3 +1,5 @@
+extend-exclude = ["benchmarks/cli/notebook.py"]
+
 [lint]
 external = ["DOC"]
 ignore = [

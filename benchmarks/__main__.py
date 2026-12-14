@@ -40,32 +40,25 @@ def run(
     return (
         check_method(method)
         .and_then(lambda method: bench_run.run(method, repeat, k, calibrate))
-        .map(lambda _: query.run(method, False))
-        .map(lambda df: display.relative(df, method, query.Cols.Run))
+        .map(lambda _: query.run(method))
+        .map(display.terminal, raw=False)
         .unwrap()
     )
 
 
 @app.command()
-def plot(
-    method: MethodArg,
-    *,
-    absolute: Annotated[bool, tp.Option(help="Plot absolute results as well.")] = False,
-    group_by_commit: Annotated[
-        bool, tp.Option(help="Group results by commit.")
-    ] = False,
-) -> None:
-    """Plot the benchmark results with `plotly` for a given method.
+def plot() -> None:
+    """Open the marimo notebook to plot the benchmark results with `plotly`.
 
-    The number correspond to the relative performance of `pyochain` compared to `sortedcontainers` for a given benchmark method.
+    The relative number correspond to the relative performance of `pyochain` compared to `sortedcontainers` for a given benchmark method.
     """
-    from .cli import check_method, display, query
+    import subprocess
+    from pathlib import Path
 
-    df = check_method(method).map(query.run, group_by_commit).unwrap()
-    x_axis = query.Cols.Commit if group_by_commit else query.Cols.Run
-    if absolute:
-        display.absolute(df, method, x_axis)
-    display.relative(df, method, x_axis)
+    _ = subprocess.run(
+        ("marimo", "edit", Path("benchmarks", "cli", "notebook.py").as_posix()),
+        check=True,
+    )
 
 
 @app.command()
@@ -81,12 +74,7 @@ def show(
 
     from .cli import check_method, display, query
 
-    return (
-        check_method(method)
-        .map(query.run, False)
-        .map(display.terminal, raw=raw)
-        .unwrap()
-    )
+    return check_method(method).map(query.run).map(display.terminal, raw=raw).unwrap()
 
 
 @app.command()

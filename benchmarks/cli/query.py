@@ -31,15 +31,16 @@ class Cols(PlEnum):
     Name = auto()
 
 
-GROUP = (Cols.Param, Cols.Size)
+GROUP = (Cols.Name, Cols.Param, Cols.Size)
 
 
-def run(method: str, agg_by_commit: bool) -> pl.DataFrame:
+def run(*methods: str, agg_by_commit: bool = False) -> pl.DataFrame:
     param = Cols.Param.pl().list
     return (
         read_jsons(True)
-        .filter(Cols.Name.pl().eq(method))
+        .filter(Cols.Name.pl().is_in(tuple(*methods)))
         .select(
+            Cols.Name,
             Cols.TimeStamp,
             param.first().cast(pl.String).alias(Cols.Size),
             param.get(1).cast(Lib).alias(Cols.Lib),

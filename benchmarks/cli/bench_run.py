@@ -5,7 +5,7 @@ import subprocess
 from pyochain import Err, Ok, Result
 
 from .._utils import Lib
-from ._common import CONSOLE, RUN_PATH, SAVE_PATH, Method
+from ._common import CONSOLE, RUN_PATH, SAVE_PATH
 
 
 def _bench_arg(arg: str) -> str:
@@ -25,9 +25,7 @@ ARGS = (
 )
 
 
-def run(
-    method: Method, repeat: int, k: str, calibrate: bool
-) -> Result[None, ValueError]:
+def run(method: str, repeat: int, k: str, calibrate: bool) -> Result[None, ValueError]:
     match repeat:
         case _ if repeat < 1:
             txt = f"Repeat must be a positive integer, got {repeat}."
@@ -41,7 +39,7 @@ def run(
             return Ok(None)
 
 
-def _inner_run(method: Method, k: str, calibrate: bool) -> None:
+def _inner_run(method: str, k: str, calibrate: bool) -> None:
     args = ["pytest", RUN_PATH.joinpath(method).as_posix(), *ARGS]
     match (k, calibrate):
         case ("", True):
