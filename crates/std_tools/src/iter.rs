@@ -62,6 +62,72 @@ pub trait TryIterator: Iterator {
             })
             .unwrap_or(Ok(false))
     }
+    /// Fallible version of `Iterator::filter`.
+    ///
+    /// Yields `Ok(item)` for each item the predicate accepts, and `Err` for each error it returns.\
+    /// Iteration doesn't stop at an error: the caller decides, e.g. by collecting into a `Result`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use std_tools::prelude::TryIterator;
+    ///
+    /// let even = |x: &i32| if *x < 0 { Err("negative") } else { Ok(x % 2 == 0) };
+    ///
+    /// let ok: Result<Vec<_>, _> = [1, 2, 3, 4].into_iter().try_filter(even).collect();
+    /// assert_eq!(ok, Ok(vec![2, 4]));
+    ///
+    /// let err: Result<Vec<_>, _> = [2, -1, 4].into_iter().try_filter(even).collect();
+    /// assert_eq!(err, Err("negative"));
+    /// ```
+    #[inline]
+    fn try_filter<E, F>(self, mut predicate: F) -> impl Iterator<Item = Result<Self::Item, E>>
+    where
+        Self: Sized,
+        F: FnMut(&Self::Item) -> Result<bool, E>,
+    {
+        self.filter_map(move |item| match predicate(&item) {
+            Ok(true) => Some(Ok(item)),
+            Ok(false) => None,
+            Err(e) => Some(Err(e)),
+        })
+    }
+    /// Fallible version of `Itertools::filter_ok`.
+    ///
+    /// Applies the predicate to the `Ok` values only: errors from the source are yielded unchanged,
+    /// accepted values as `Ok`, and the predicate's errors as `Err`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use std_tools::prelude::TryIterator;
+    ///
+    /// let even = |x: &i32| if *x < 0 { Err("negative") } else { Ok(x % 2 == 0) };
+    ///
+    /// let ok: Result<Vec<_>, _> = [Ok(1), Ok(2), Ok(4)].into_iter().try_filter_ok(even).collect();
+    /// assert_eq!(ok, Ok(vec![2, 4]));
+    ///
+    /// let source: Result<Vec<_>, _> = [Ok(2), Err("source"), Ok(4)].into_iter().try_filter_ok(even).collect();
+    /// assert_eq!(source, Err("source"));
+    ///
+    /// let predicate: Result<Vec<_>, _> = [Ok(2), Ok(-1)].into_iter().try_filter_ok(even).collect();
+    /// assert_eq!(predicate, Err("negative"));
+    /// ```
+    #[inline]
+    fn try_filter_ok<T, E, F>(self, mut predicate: F) -> impl Iterator<Item = Result<T, E>>
+    where
+        Self: Sized + Iterator<Item = Result<T, E>>,
+        F: FnMut(&T) -> Result<bool, E>,
+    {
+        self.filter_map(move |item| match item {
+            Ok(value) => match predicate(&value) {
+                Ok(true) => Some(Ok(value)),
+                Ok(false) => None,
+                Err(e) => Some(Err(e)),
+            },
+            Err(e) => Some(Err(e)),
+        })
+    }
     /// Equivalent of `collect::<C>()`, preallocated with `capacity`.
     ///
     /// Useful when the exact length is known but not exposed by `size_hint`, e.g. after a `flat_map`.\
