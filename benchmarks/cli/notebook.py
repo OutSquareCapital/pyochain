@@ -86,7 +86,7 @@ def _():
 @app.cell(hide_code=True)
 def _(methods: mo.ui.multiselect):
     mo.stop(not methods.value, mo.md("Select at least one benchmark."))
-    results: pl.DataFrame = query.run(methods.value)
+    results: pl.DataFrame = query.run(*methods.value)
     _options = (
         results
         .get_column(query.Cols.Param)
@@ -106,7 +106,7 @@ def _(
     group_by_commit: mo.ui.switch,
     params: mo.ui.multiselect,
     results: pl.DataFrame,
-):
+) -> None:
     x_axis = query.Cols.Commit if group_by_commit.value else query.Cols.Run
     (
         results

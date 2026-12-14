@@ -38,7 +38,7 @@ def run(*methods: str, agg_by_commit: bool = False) -> pl.DataFrame:
     param = Cols.Param.pl().list
     return (
         read_jsons(True)
-        .filter(Cols.Name.pl().is_in(tuple(*methods)))
+        .filter(Cols.Name.pl().is_in(methods))
         .select(
             Cols.Name,
             Cols.TimeStamp,

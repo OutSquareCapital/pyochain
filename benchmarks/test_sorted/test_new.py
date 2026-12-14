@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import operator
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -18,6 +19,8 @@ from ._utils import (
     List,
     SortedCollection,
     SortedSequence,
+    Stop,
+    into_sorted,
     run_pedantic,
     shuffled_pairs,
     update,
@@ -190,3 +193,20 @@ def test_update_dict(
 ) -> None:
     values = shuffled_pairs(size, step)
     run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
+
+
+@Stop.as_params()
+@DICT_PARAMS
+@SC_SIZES
+def test_or_dict(
+    benchmark: BenchFixture, cls: type[Dict], size: int, stop: Stop
+) -> None:
+    start = size // 2
+    other = (
+        Range(start, start + stop.get(size))
+        .iter()
+        .map(lambda key: (key, -key))
+        .collect(dict)
+    )
+    dct = into_sorted(Range(size), cls)
+    _ = benchmark(operator.or_, dct, other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
