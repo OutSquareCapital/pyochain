@@ -71,8 +71,8 @@ def check_result_literals() -> None:
     _lit_ok = assert_type(Ok(Some(10)).transpose(), Option[Result[LitNb, Any]])  # pyright: ignore[reportAssertTypeFailure]
     # pyrefly: ignore [assert-type]
     _lit_err = assert_type(
-        Err(Some(10)).transpose(),
-        Option[Result[Any, Option[LitNb]]],  # pyright: ignore[reportAssertTypeFailure]
+        Err(Some(10)).transpose(),  # pyright: ignore[reportAssertTypeFailure]
+        Option[Result[Any, Option[LitNb]]],
     )
     # pyrefly: ignore [assert-type]
     _ = assert_type(Err(Err("error")), Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
