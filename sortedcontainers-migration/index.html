@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -15,6 +17,7 @@
         <link rel="canonical" href="https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/">
       
       
+      
         <link rel="describedby" href="../llms.txt">
         
       
@@ -22,12 +25,14 @@
         <link rel="prev" href="../autoapi/pyochain/mixins/">
       
       
+        <link rel="next" href="../changelogs/0.30/">
+      
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.0.73">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -38,12 +43,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
         
         <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -62,7 +68,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1588,6 +1594,18 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#by-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        By classes
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#sortedlistsortedkeylist" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1597,8 +1615,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#sortedsetsortedkeyset" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1608,8 +1626,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#sorteddictsortedkeydict" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1617,6 +1635,95 @@
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thread-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Thread safety
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Thread safety">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Behavior
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Behavior">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#summary-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Design
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unsupported-edge-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unsupported edge cases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unsupported edge cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-with-key-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example with key function
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1643,6 +1750,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#iterators" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterators
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1651,6 +1769,526 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Changelog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.0] - 2026-12-15
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.29.0] - 2026-12-07
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.28/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.28.0] - 2026-08-31
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.27/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.27.0] - 2026-08-19
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.26/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.26.0] - 2026-06-16
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.25/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.25.0] - 2026-06-09
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.24/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.24.0] - 2026-05-30
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.23.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.23.1] - 2026-28-05
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.23.0] - 2026-28-05
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.22/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.22.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.21/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.21.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.20.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.19.0] - 2026-05-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.18.0] - 2026-05-18
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.17.0] - 2026-05-17
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.16.0] - 2026-05-17
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -1708,6 +2346,18 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#by-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        By classes
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#sortedlistsortedkeylist" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1717,8 +2367,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#sortedsetsortedkeyset" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1728,8 +2378,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#sorteddictsortedkeydict" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1737,6 +2387,95 @@
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thread-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Thread safety
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Thread safety">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Behavior
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Behavior">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#summary-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Design
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unsupported-edge-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unsupported edge cases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unsupported edge cases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-with-key-function" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example with key function
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1757,6 +2496,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Index of SortedList
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#iterators" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterators
       </span>
     </span>
   </a>
@@ -1807,33 +2557,334 @@
 <li><code>load</code> is fully private and can not be accessed from Python. You can however change the load factor by calling <code>reset</code> with a new value. If the provided <code>int</code> is less than 1, a value error will be raised at runtime. Note that passing a load of <code>0</code> will also crash the original <code>sortedcontainers</code>, but with more obscure errors due to downstream incorrect internal state.</li>
 <li>All classes are explicit: There's no implicit dynamic dispatch from a <code>SortedList</code> to a <code>SortedKeyList</code> if a <code>key</code> is provided. <code>SortedKeySet</code> and <code>SortedKeyDict</code> are also not "hidden".</li>
 <li>Method aliases, such as <code>bisect</code> for <code>bisect_left</code>, are not provided.</li>
-<li>Mutability and iteration edge cases are a bit different. Expect <code>pyochain::SortedList</code> to be closer to python <code>list</code> than <code>sortedcontainers::SortedList</code> in some cases. Tests at [tests\test_sorted] demonstrate the differences.</li>
-<li><code>irange</code> and <code>islice</code> <em>reverse</em> argument does not exist anymore. Instead, call the <code>rev</code> method on the returned <code>DoubleEndedIterator</code> to reverse the iteration order. Calling it again will restore the original order.</li>
+<li>Mutability and iteration edge cases are a bit different. Expect <code>pyochain::SortedList</code> to be closer to python <code>list</code> than <code>sortedcontainers::SortedList</code> in some cases. Tests at <code>tests/test_sorted</code> demonstrate the differences.</li>
+<li><code>SortedKeyList</code> and <code>SortedKeySet</code> constructor arguments order is flipped: They take the <code>key</code> argument first, and the <code>iterable</code> second. The <code>key</code> must be provided explicitly as a <em>positional-only</em> argument, instead of defaulting to an identity function (<code>SortedKeyList</code>) or to <code>None</code> (<code>SortedKeySet</code>).</li>
+<li><code>SortedKeyList</code>, <code>SortedKeySet</code> and <code>SortedKeyDict</code> do not expose their <code>key</code> attribute anymore, as this is an implementation detail.</li>
+<li>Instances can not be pickled (hence not deep-copied with <code>copy.deepcopy</code>), nor weakly referenced.</li>
+<li><code>irange</code>, <code>irange_key</code>, and <code>islice</code> <em>reverse</em> argument does not exist anymore. Instead, call the <code>rev</code> method on the returned <code>DoubleEndedIterator</code> to reverse the iteration order. Calling it again will restore the original order.</li>
 </ul>
-<h2 id="sortedlistsortedkeylist">SortedList/SortedKeyList</h2>
+<h2 id="by-classes">By classes</h2>
+<p>The following subsections provide a comparison of the <code>sortedcontainers</code>, <code>pyochain</code>, <code>builtins</code> and <code>ABCs</code> protocols APIs for each of the main sorted collection classes.</p>
+<h3 id="sortedlistsortedkeylist">SortedList/SortedKeyList</h3>
 <ul>
-<li><code>SortedKeyList</code> constructor arguments order is flipped: It takes the <code>key</code> argument first, and the <code>iterable</code> second. The <code>key</code> must be provided explicitly, instead of defaulting to an identity function.</li>
-<li><code>add</code> is replaced by <code>append</code>, which does not raise an error at runtime.</li>
-<li><code>insert</code> ignores the <code>index</code>, and forward the <code>value</code> to <code>append</code>.</li>
-<li><code>update</code> is replaced by <code>extend</code>, which does not raise an error at runtime.</li>
-<li><code>SortedKeyList</code> does not expose its <code>key</code> attribute anymore, as this is an implementation detail.</li>
 <li><code>DEFAULT_LOAD_FACTOR</code> is not exposed anymore.</li>
 </ul>
-<h2 id="sortedsetsortedkeyset">SortedSet/SortedKeySet</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ABC</th>
+<th>builtin</th>
+<th>sortedcontainers</th>
+<th>pyochain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add</code></td>
+<td>—</td>
+<td>—</td>
+<td>inserts in sorted order</td>
+<td><code>AttributeError</code> → <code>append</code></td>
+</tr>
+<tr>
+<td><code>append</code></td>
+<td>appends at the end</td>
+<td>appends at the end</td>
+<td><code>NotImplementedError</code> → <code>add</code></td>
+<td>inserts in sorted order</td>
+</tr>
+<tr>
+<td><code>insert</code></td>
+<td>inserts at <code>index</code></td>
+<td>inserts at <code>index</code></td>
+<td><code>NotImplementedError</code> → <code>add</code></td>
+<td>ignores <code>index</code>, forwards <code>value</code> to <code>append</code></td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>—</td>
+<td>—</td>
+<td>inserts in sorted order</td>
+<td><code>AttributeError</code> → <code>extend</code></td>
+</tr>
+<tr>
+<td><code>extend</code></td>
+<td>appends at the end</td>
+<td>appends at the end</td>
+<td><code>NotImplementedError</code> → <code>update</code></td>
+<td>inserts in sorted order</td>
+</tr>
+<tr>
+<td><code>__getitem__</code> (slicing)</td>
+<td><code>Sequence</code></td>
+<td><code>list</code></td>
+<td><code>list</code></td>
+<td><code>Vec</code></td>
+</tr>
+<tr>
+<td><code>__setitem__</code></td>
+<td>replaces element <code>i</code></td>
+<td>replaces element <code>i</code></td>
+<td><code>NotImplementedError</code> → <code>__delitem__</code> and <code>add</code></td>
+<td>removes <code>i</code>, then inserts <code>v</code> in sorted order</td>
+</tr>
+<tr>
+<td><code>__setitem__</code> (slicing)</td>
+<td>replaces the slice</td>
+<td>replaces the slice</td>
+<td><code>NotImplementedError</code> → <code>__delitem__</code> and <code>add</code></td>
+<td><code>TypeError</code></td>
+</tr>
+<tr>
+<td><code>reverse</code></td>
+<td>reverses in place</td>
+<td>reverses in place</td>
+<td><code>NotImplementedError</code> → <code>__reversed__</code></td>
+<td><code>NotImplementedError</code> → <code>rev</code>/<code>__reversed__</code></td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>positional-only[^1]</td>
+<td>positional-only</td>
+<td>accepts keywords</td>
+<td>positional-only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sortedsetsortedkeyset">SortedSet/SortedKeySet</h3>
 <ul>
-<li><code>issubset</code> and <code>issuperset</code> are replaced by <code>is_subset</code> and <code>is_superset</code>.</li>
-<li><code>SortedKeySet</code> does not expose its <code>key</code> attribute anymore.</li>
+<li>The underlying <code>set</code> is not exposed. Compare, test membership or apply set operations on the sorted set directly.</li>
 </ul>
-<h2 id="sorteddictsortedkeydict">SortedDict/SortedKeyDict</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ABC</th>
+<th>builtin</th>
+<th>sortedcontainers</th>
+<th>pyochain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>issubset</code></td>
+<td>—</td>
+<td><code>issubset</code></td>
+<td><code>issubset</code></td>
+<td><code>AttributeError</code> → <code>is_subset</code></td>
+</tr>
+<tr>
+<td><code>issuperset</code></td>
+<td>—</td>
+<td><code>issuperset</code></td>
+<td><code>issuperset</code></td>
+<td><code>AttributeError</code> → <code>is_superset</code></td>
+</tr>
+<tr>
+<td><code>union</code>/<code>intersection</code>/<code>difference</code>/<code>update</code>/<code>intersection_update</code>/<code>difference_update</code></td>
+<td>—</td>
+<td>variadic <code>Iterable</code>s</td>
+<td>variadic <code>Iterable</code>s</td>
+<td>a single <code>Iterable</code></td>
+</tr>
+<tr>
+<td><code>__getitem__</code> (slicing)</td>
+<td>—</td>
+<td>—</td>
+<td><code>list</code></td>
+<td><code>Vec</code></td>
+</tr>
+<tr>
+<td><code>__setitem__</code></td>
+<td><code>TypeError</code></td>
+<td><code>TypeError</code></td>
+<td><code>AttributeError</code></td>
+<td><code>NotImplementedError</code></td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>—</td>
+<td>—</td>
+<td>accepts keywords</td>
+<td>positional-only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sorteddictsortedkeydict">SortedDict/SortedKeyDict</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ABC</th>
+<th>builtin</th>
+<th>sortedcontainers</th>
+<th>pyochain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fromkeys</code></td>
+<td>—</td>
+<td><code>fromkeys</code></td>
+<td><code>fromkeys</code></td>
+<td><code>AttributeError</code>[^2]</td>
+</tr>
+<tr>
+<td><code>iloc</code></td>
+<td>—</td>
+<td>—</td>
+<td>deprecated</td>
+<td><code>AttributeError</code> → <code>keys</code></td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>—</td>
+<td>—</td>
+<td>accepts keywords</td>
+<td>positional-only</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>positional-only[^1]</td>
+<td>positional-only</td>
+<td>accepts keywords</td>
+<td>positional-only</td>
+</tr>
+<tr>
+<td><code>setdefault</code></td>
+<td>positional-only[^1]</td>
+<td>positional-only</td>
+<td>accepts keywords</td>
+<td>positional-only</td>
+</tr>
+<tr>
+<td><code>keys</code>/<code>values</code>/<code>items</code> <code>__getitem__</code> (slicing)</td>
+<td>—</td>
+<td>—</td>
+<td><code>list</code></td>
+<td><code>Vec</code></td>
+</tr>
+</tbody>
+</table>
+<p>[^1]: As declared by the <code>typeshed</code> stubs. At runtime, the <code>collections.abc</code> implementations also accept these arguments as keywords.</p>
+<p>[^2]: The mappings protocol don't support this method, who's specific to <code>builtins::dict</code>. You can replace it by the equivalent iterators:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Seq</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span><span class="p">,</span> <span class="n">StableSet</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sortedcontainers</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sc</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">Seq</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span>
+<span class="n">val</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">pyo_dct</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">iter</span><span class="p">()</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">val</span><span class="p">))</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">SortedDict</span><span class="p">)</span>
+<span class="n">sorted_dct</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">SortedDict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span>
+<span class="n">builtin_dct</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">pyo_dct</span> <span class="o">==</span> <span class="n">sorted_dct</span> <span class="o">==</span> <span class="n">builtin_dct</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">data</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="thread-safety">Thread safety</h2>
+<p>The classes are <strong>thread-safe</strong> by design, and can be used concurrently in no-GIL Python builds, multi-threaded applications, or even in Pyo3 extensions.</p>
+<p><code>sortedcontainers</code> is <strong>not</strong> thread-safe, and <a href="https://github.com/grantjenks/python-sortedcontainers/issues/105">doesn't plan to support it, see the related issue</a>. Currently, using <code>sortedcontainers</code> in a multi-threaded application may lead to incoherent results or runtime errors (like the second comment in the aforementioned issue).</p>
+<p><code>pyochain</code> explicitly compiles and provides wheels for <code>3.14t</code> and later.</p>
+<p>See below for more details on the design and implementation of thread safety in <code>pyochain</code>, and the edge cases that are not supported.</p>
+<h3 id="behavior">Behavior</h3>
+<p>An operation on a collection can either be a <strong>read</strong> (<code>__contains__</code>, <code>__getitem__</code>, <code>.index()</code>, ...) or a <strong>write</strong> (<code>.append()</code>, <code>.update()</code>, ...).</p>
+<p>If an operation is currently running, and another piece of code tries to access the same collection, it will be considered a <strong>new operation</strong>.</p>
+<p>It can come from:</p>
 <ul>
-<li><code>fromkeys</code> is replaced by <code>from_keys</code>.</li>
-<li><code>iloc</code>, already deprecated in <code>sortedcontainers</code>, is not provided. Use <code>keys()</code> instead, which returns an indexable sorted view.</li>
-<li><code>SortedKeyDict</code> does not expose its <code>key</code> attribute anymore.</li>
+<li>The same thread, by the Python code that <code>pyochain</code> calls during the operation: <code>__lt__</code>, <code>__eq__</code> and <code>__hash__</code> of the elements, the key function, ...</li>
+<li>Another thread, by any code.</li>
 </ul>
+<p>In these situations, both operations can either be executed immediately (<strong>parallel</strong> execution), one after the other (<strong>sequential</strong> execution), or hang forever (<strong>deadlock</strong>).</p>
+<p>Note that in the same thread, the current operation will be stopped by the new one, and will wait for the latter to finish before resuming.</p>
+<p>In multi-thread, it's the opposite: the new operation waits for the current one to finish.</p>
+<p>In other words: single-thread -&gt; new takes priority, multi-thread -&gt; current takes priority.</p>
+<h4 id="summary-table">Summary table</h4>
+<table>
+<thead>
+<tr>
+<th>Current operation</th>
+<th>New operation</th>
+<th>From the same thread</th>
+<th>From another thread</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read</td>
+<td>read</td>
+<td>sequential</td>
+<td>parallel</td>
+</tr>
+<tr>
+<td>read</td>
+<td>write</td>
+<td><strong>deadlock</strong></td>
+<td>sequential</td>
+</tr>
+<tr>
+<td>write</td>
+<td>read</td>
+<td><strong>deadlock</strong></td>
+<td>sequential</td>
+</tr>
+<tr>
+<td>write</td>
+<td>write</td>
+<td><strong>deadlock</strong></td>
+<td>sequential</td>
+</tr>
+</tbody>
+</table>
+<p>For deadlock situations, see the sections below for examples of unsupported edge cases.</p>
+<h3 id="design">Design</h3>
+<p>Every collection is guarded by a read-write lock, using <a href="https://docs.rs/parking_lot/latest/parking_lot/type.RwLock.html"><code>parking_lot::RwLock</code></a>.</p>
+<p>This means that reads run concurrently and writes are exclusive, or, in other words, <strong>multiple threads can read the same collection at the same time, but only one thread can write to it at a time</strong>.</p>
+<p>This also implies that a collection can't be read by the thread that is modifying it, and vice-versa.</p>
+<p>If this is not respected, the program will deadlock, and the runtime will hang forever.</p>
+<p>For convenience, a few common situations like those are explicitly handled by <code>pyochain</code> (but not all of them, see section below).</p>
+<p>For example, an <code>Iterator</code> reading a collection while the latter is being modified will work (which would deadlock otherwise, even in single-threaded applications!)</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">sl</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sl</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+</code></pre></div>
+<h3 id="unsupported-edge-cases">Unsupported edge cases</h3>
+<p><strong>TLDR</strong>: Avoid code like <code>x = SortedSet[T](...)</code> where <code>T.__lt__()/T.__hash__()</code> reads <code>x</code>.</p>
+<hr />
+<p><code>pyochain</code> doesn't plan to support every case of potential deadlock situations, especially the ones who would entail trade-offs in performance and code complexity for the common case, and are, by the maintainer's opinion, poor design choices in the first place.</p>
+<p>Performance for common case over convenience in rare cases is, and will stay, the design philosophy of <code>pyochain</code>, and it's also why, for example, code accessing a collection while modifying it will deadlock instead of raising runtime errors.</p>
+<h4 id="example-with-key-function">Example with key function</h4>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sortedcontainers</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
+
+<span class="n">MAX_SIZE</span> <span class="o">=</span> <span class="mi">100</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">REGISTRY</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">MAX_SIZE</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">OverflowError</span><span class="p">(</span><span class="s2">"registry is full"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span>
+
+
+<span class="n">REGISTRY</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">SortedKeyList</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">)</span>
+<span class="n">REGISTRY</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">REGISTRY</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">REGISTRY</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+
+<span class="c1"># deadlock: `key` reads `REGISTRY` while `append` modifies it</span>
+<span class="c1"># REGISTRY = SortedKeyList(key)</span>
+<span class="c1"># REGISTRY.append(5)</span>
+</code></pre></div>
+<p>The same applies to <code>__lt__</code>, <code>__eq__</code> and <code>__hash__</code> of the elements: they are called by <code>pyochain</code> during the operation, so they must not access the collection either.</p>
 <h2 id="implementation-details">Implementation details</h2>
 <h3 id="index-of-sortedlist">Index of SortedList</h3>
-<p><code>SortedList::_index</code> is always updated, instead of being lazily constructed when necessary. This means that read-only operations like <code>__getitem__</code> don't implicitly mutate the collection.
-It also means that <code>SortedList::len</code> doesn't exist anymore as a manually maintained attribute, but is instead simply the value of the first element of the <code>_index</code> tree.</p>
+<p><code>SortedList::_index</code> is always updated, instead of being lazily constructed when necessary.</p>
+<p>This means that read-only operations like <code>__getitem__</code> don't implicitly mutate the collection.</p>
+<p>It also means that <code>SortedList::len</code> doesn't exist anymore as a manually maintained attribute, but is instead simply the value of the first element of the <code>_index</code> tree.</p>
+<h3 id="iterators">Iterators</h3>
+<p>To maximize performance, <code>Iterator</code>s have different implementations depending on how the interpreter supports the GIL.</p>
+<p>On "normal" builds, it skips the "unwrapping" of the locks wrapping the collections, and directly accesses raw pointers to get the next item.</p>
+<p>On no-GIL builds, it uses the <code>RwLock</code> read guard, which entails some overhead at each <code>__next__</code> call.</p>
 
 
 
@@ -1889,10 +2940,11 @@ It also means that <code>SortedList::len</code> doesn't exist anymore as a manua
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.indexes"],"redirect":null,"search":"../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.indexes"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.77dd0ce9.min.js"></script>
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
       
         <script src="../javascripts/mermaid.mjs" type="module"></script>
       

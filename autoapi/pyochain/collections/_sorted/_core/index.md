@@ -32,8 +32,8 @@ Methods:
 | `bisect_left` | Return an index to insert *value* in the `SortedCollection`. |
 | `bisect_right` | Return an index to insert `value` in the `SortedCollection`. |
 | `index` | Return first index of value in the `SortedCollection`. |
-| `irange` | Create a `DoubleEndedIterator` of values between `minimum` and `maximum`. |
-| `islice` | Return a `DoubleEndedIterator` that slices the `SortedCollection` from `start` to `stop`. |
+| `irange` | Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `minimum` and `maximum`. |
+| `islice` | Return a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") that slices the `SortedCollection` from `start` to `stop`. |
 | `reset` | Reset the load factor of the `SortedCollection`. |
 | `clear` | Remove all values from the `SortedCollection`. |
 
@@ -76,7 +76,7 @@ assert skl.bisect_left(1) == 4
 
 Return an index to insert `value` in the `SortedCollection`.
 
-Similar to `bisect_left` but if *value* is already present, the insertion point will be after (to the right of) any existing values.
+Similar to [`bisect_left`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.bisect_left> "            bisect_left(value: T) -> int") but if *value* is already present, the insertion point will be after (to the right of) any existing values.
 
 Similar to the `bisect` module in the standard library.
 
@@ -160,7 +160,7 @@ with pytest.raises(ValueError):
 
 ### `irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]`
 
-Create a `DoubleEndedIterator` of values between `minimum` and `maximum`.
+Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `minimum` and `maximum`.
 
 Both `minimum` and `maximum` default to `None` which is automatically inclusive of the beginning and end of the `SortedCollection`.
 
@@ -195,7 +195,7 @@ assert list(it) == [14, 13, 12]
 
 ### `islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]`
 
-Return a `DoubleEndedIterator` that slices the `SortedCollection` from `start` to `stop`.
+Return a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") that slices the `SortedCollection` from `start` to `stop`.
 
 The `start` and `stop` index are treated inclusive and exclusive, respectively.
 
@@ -392,13 +392,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `irange_key` | Create a `DoubleEndedIterator` of values between `min_key` and `max_key`. |
+| `irange_key` | Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `min_key` and `max_key`. |
 | `bisect_key_left` | Return an index to insert `key` in the `SortedCollection`. |
 | `bisect_key_right` | Return an index to insert `key` in the `SortedCollection`. |
 
 ### `irange_key(min_key: OT | None = None, max_key: OT | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]`
 
-Create a `DoubleEndedIterator` of values between `min_key` and `max_key`.
+Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `min_key` and `max_key`.
 
 Both `min_key` and `max_key` default to `None` which is automatically inclusive of the beginning and end of `Self`.
 

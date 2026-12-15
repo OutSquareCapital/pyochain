@@ -1,0 +1,2879 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A fast, memory-efficient Python library for fluent iterators, monadic result and option types, and data structures.">
+      
+      
+        <meta name="author" content="Thibaud Wilson Stettler">
+      
+      
+        <link rel="canonical" href="https://outsquarecapital.github.io/pyochain/changelogs/0.27/">
+      
+      
+      
+        <link rel="describedby" href="../../llms.txt">
+        
+      
+      
+        <link rel="prev" href="../0.28/">
+      
+      
+        <link rel="next" href="../0.26/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>[0.27.0] - 2026-08-19 - pyochain</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pyochain" class="md-header__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pyochain
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              [0.27.0] - 2026-08-19
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pyochain" class="md-nav__button md-logo" aria-label="pyochain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    pyochain
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/abc/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abc
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Abc
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_collection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_iterable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_iterator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_mappings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_mutable_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mutable_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_sequences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sequences
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/abc/_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/collections/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Collections
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Collections
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_counter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_counter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_deque/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_deque
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_heap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_heap
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_stableset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_stableset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/collections/_sorted/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+   sorted
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_6" id="__nav_2_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+   sorted
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_dict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_keylist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keylist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_keyset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_keyset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_list/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/collections/_sorted/_views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/constructors/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constructors
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/core/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Core
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_dict/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_iterators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_option/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_range/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_range
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_seq
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_sliceview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sliceview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../autoapi/pyochain/core/_vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_vec
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../autoapi/pyochain/mixins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mixins
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sortedcontainers-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sortedcontainers migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Changelog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.30/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.0] - 2026-12-15
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.29.0] - 2026-12-07
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.28/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.28.0] - 2026-08-31
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.27.0] - 2026-08-19
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.27.0] - 2026-08-19
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🏆 Highlights
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        💥 Breaking changes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🆕 New features
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enhancements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ✨ Enhancements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bug-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🐞 Bug fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🚀 Performance improvements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🚀 Performance improvements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#underlying-structure-delegations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Underlying structure delegations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyoiterator-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>PyoIterator</code> methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ⚠️ Performance regressions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🛠️ Other improvements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🔗 Dependencies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.26/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.26.0] - 2026-06-16
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.25/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.25.0] - 2026-06-09
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.24/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.24.0] - 2026-05-30
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.23.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.23.1] - 2026-28-05
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.23.0] - 2026-28-05
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.22/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.22.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.21/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.21.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.20.0] - 2026-05-21
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.19.0] - 2026-05-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.18.0] - 2026-05-18
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.17.0] - 2026-05-17
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0.16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.16.0] - 2026-05-17
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🏆 Highlights
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        💥 Breaking changes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🆕 New features
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enhancements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ✨ Enhancements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bug-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🐞 Bug fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🚀 Performance improvements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🚀 Performance improvements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#underlying-structure-delegations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Underlying structure delegations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyoiterator-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>PyoIterator</code> methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ⚠️ Performance regressions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🛠️ Other improvements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🔗 Dependencies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="0270-2026-08-19">[0.27.0] - 2026-08-19</h1>
+<p>NOTE: the performance improvements and benchmarks are very likely understated, as they were done when the Rust migration was still partial.</p>
+<h2 id="highlights">🏆 Highlights</h2>
+<ul>
+<li><strong>Full</strong> migration of the whole codebase to Rust</li>
+<li><code>abc::PyoIterator::peekable</code> has been completely refactored and now aligns with Rust std <code>Iterator</code>, with the methods <code>peek</code>, <code>next_if</code>, <code>next_if_eq</code>, and <code>next_if_map</code>, all implemented in Rust.</li>
+<li><strong>documentation</strong>: All docstrings examples now use markdown code blocks instead of doctests, significantly improving readability. Many thanks to our contributor <a href="https://github.com/tecnolgd">@tecnolgd</a> for his help on this matter.</li>
+<li><strong>typing</strong>: The variance of generics for all classes is now correctly handled and align with python stdlib. For example, <code>PyoMapping</code>, <code>Seq</code> or <code>Set</code> are now covariant, whilst <code>Dict</code> or <code>Vec</code> stay invariant.</li>
+<li><code>collections::PyoCounter</code>, pyochain version of python stdlib <code>collections::Counter</code>. Herit from <code>PyoMutableMapping</code> instead of <code>dict</code>, but behaves the same way.</li>
+<li><code>collections::{HeapMax, HeapMin}</code>, pyochain reimplementation of python stdlib <code>heapq</code> module with an OOP, fluent API.</li>
+<li><strong>Full</strong> port of the <code>sortedcontainers</code> library to pyochain, rewritten with native rust data structures, and fully typed.
+  Credits to Grant Jenks for the original implementation, as well as the maintainers of <a href="https://github.com/h4l/sortedcontainers-stubs">the corresponding stubs package</a>.</li>
+</ul>
+<h2 id="breaking-changes">💥 Breaking changes</h2>
+<p><code>PyoIterable</code> is now only here for the <code>iter</code> method, and doesn't provide methods that implicitely convert the <code>Iterable</code> into a <code>PyoIterator</code> anymore. <code>last</code> and <code>first</code>, depending on the concrete subclass, were either redundant (<code>first</code> for <code>PyoIterator</code> who already has <code>next</code>) or not really useful (<code>last</code> for non-ordered <code>Collection</code>s).</p>
+<ul>
+<li><strong>API change</strong>: <code>PyoIterable::first</code> has been deleted. This impacts all non-sequence types (<code>PyoSequence</code> is unchanged). If you need the old behavior on an <code>Iterator</code> or a <code>Collection</code>, call <code>.iter().next().unwrap()</code> instead.</li>
+<li><strong>API change</strong>: <code>PyoIterable::last</code> has been moved to <code>PyoIterator</code> and <code>PyoSequence</code> as separate methods without class inheritance. This impacts all custom <code>PyoIterable</code> subclasses who aren't <code>Iterator</code>s nor <code>Sequences</code>. If you need the old behavior (e.g calling <code>last</code> on a <code>set</code>-like collection), call <code>iter().last()</code> instead.</li>
+<li><strong>API change</strong>: <code>PyoIterator::batch</code> has been renamed to <code>PyoIterator::batched</code>.</li>
+<li><strong>Method removal</strong>: <code>PyoIterator::array_chunks</code> has been removed. Use <code>PyoIterator::batched</code> instead.</li>
+<li><strong>API change</strong>: <code>PyoIterator::map_with</code> <em>function</em> argument now need to be the <strong>first</strong> argument, followed by the various iterables. It was previously a kword only argument at the end. Swap the order at call sites to migrate your code.</li>
+<li><strong>Removal</strong>: <code>PyoIterator::insert</code> has been removed. Replace <code>y.insert(x)</code> by <code>Iter.once(x).chain(y)</code> to migrate your code. This makes thing clearer at both reading-order level, and semantics level, as this avoid treating an <code>Iterator</code> as "sort of" mutable collection.</li>
+<li><strong>Removal</strong>: Original <code>PyoIterator::repeat</code> has been removed, and <code>PyoIterator::from_repeat</code> renamed to <code>repeat</code>, i.e <code>from_repeat</code> replaces the old <code>repeat</code>. The original had complex semantics, niche use cases, without a real performance/memory benefit. To get the same behavior, use something like <code>my_iter.collect(Seq).pipe(lambda it: Iter.repeat(it, n)).map(lambda x: x.iter())</code>. This also better align with rust <code>Iterator::repeat</code> semantics and naming.</li>
+<li><strong>Removal</strong>: <code>Iter::__bool__</code> has been removed. Use <code>PyoIterator::peekable::__bool__</code> instead. This avoid implicit <code>tee</code> use.</li>
+<li><strong>Removal</strong>: <code>Iter::{from_ref, cloned}</code> have been removed. Use <code>a, b = x.tee()</code> instead (for <code>cloned</code>), or <code>a, b = Iter(x).tee()</code> (for <code>from_ref</code>), where <em>a</em> is the original <code>Iterator</code>, and <em>b</em> the cloned one.</li>
+<li>Dunders methods (like <code>__add__</code>, <code>__mul__</code>, <code>__getitem__</code>, etc...) now return new instances of the same class, instead of the underlying data structure when applicable, i.e <code>Vec + Vec</code> returns a <code>Vec</code> instead of <code>list</code>.</li>
+<li><strong>imports</strong>: views-like classes are now back to being only imported from <code>abc</code> module, to stay consistent with python stdlib.</li>
+<li><strong>Removal</strong>: <code>inner</code> attribute is now a private implementation detail of pyochain, rather than something accessible from the public API. If you are confronted by code that refuses to handle, say, a <code>MutableSequence</code> instead of a <code>list</code>, 99% of the time, it's a good time to change it (or raise an issue to the author of the code). Python is meant to use duck typing, and <code>def foo(x: list):</code> is, again, not a valid pattern, at runtime or for static typing, 99% of the time. In any case, you can simply do <code>x.pipe(list)</code> if needed, for example.</li>
+</ul>
+<h2 id="new-features">🆕 New features</h2>
+<ul>
+<li><code>{Dict, SetMut, StableSet, Vec}::copy</code> to create shallow copies of the instance, just like <code>x.copy()</code> for their respective underlying builtins.</li>
+<li><code>PyoSized</code>, <code>PyoReversible</code>, and <code>PyoContainer</code> now inerhit from <code>Checkable</code>, instead of relying on mixins heritance.</li>
+<li><code>get_item</code> is now a <code>PyoMapping</code> method instead of a <code>PyoMutableMapping</code> one.</li>
+<li><code>Dict</code>, <code>Set</code> and <code>SetMut</code> are now fully compliant with their underlying data structure regarding the methods available.</li>
+<li><code>SetMut::difference_update</code>.</li>
+</ul>
+<h2 id="enhancements">✨ Enhancements</h2>
+<ul>
+<li><strong>typing</strong>: added overloads to <code>PyoIterator::batched</code> to return precise tuple types for batch sizes up to 5 if <em>strict</em> is <code>True</code>.</li>
+<li><strong>typing</strong>: added overloads to <code>PyoIterator::product</code> to return precise tuple types for up to 10 iterables.</li>
+<li><strong>API</strong>: <code>PyoIterator::accumulate</code> is now aligned with <code>itertools</code>, with the possibility to not provide a function, in which case the default is to use addition.</li>
+<li><strong>API</strong>: <code>PyoIterator::product</code> missed it's <code>repeat</code> argument. This is now fixed.</li>
+<li><strong>typing</strong>: <code>Iter</code>, <code>Option</code>, <code>Result</code>, <code>Peekable</code>, <code>Seq</code>, <code>Set</code>, and <code>abc::{PyoIterable, PyoIterator, PyoCollection, PyoSequence, PyoSet}</code> types are now covariant in their generic type.</li>
+<li><strong>typing</strong>: <code>PyoSequence::get</code> now has correct generic types for slice overload.</li>
+<li><strong>typing</strong>: fixed overloads of <code>__get_item__</code> for <code>Vec</code>, <code>Seq</code> and <code>Range</code>.</li>
+<li><strong>typing</strong>: added overloads to <code>PyoIterator::filter_star</code> to return precise tuple types for up to 3 elements when provided with a closure returning a TypeIs or TypeGuard specifying the narrowed tuple.</li>
+<li><strong>typing</strong>: relaxed closure return type for <code>PyoIterator::{filter, filter_star, filter_false}</code> to <code>object</code>, since all python objects can be evaluated for truthiness.</li>
+<li><strong>typing</strong>: The variance of generics for immutable classes (abstract and concrete) is now correctly handled and align with python stdlib. For example, <code>PyoMapping</code>, <code>Seq</code> or <code>Set</code> are now covariant, whilst <code>Dict</code> or <code>Vec</code> stay invariant.</li>
+<li><strong>typing</strong>: <code>Dict::from_object</code> now returns <code>Dict[str, object]</code> instead of <code>Dict[str, Any]</code> to avoid silencing errors with strict type checkers (e.g Pyrefly, Basedpyright) who forbid the use of <code>Any</code> in generic types. You can always use <code>typing::cast</code> if you need specific attribute access without runtime check AND no type checker errors.</li>
+<li><strong>typing</strong>: <code>Result</code> and <code>Option</code> method <code>transpose</code> give less false positives now.</li>
+<li><strong>typing</strong>: Thanks to covariance, <code>PyoIterator::flatten</code> should not give false positives anymore, since it seems there's no need anymore to manually maintain various overloads for nested <code>PyoIterator</code> types.</li>
+<li><strong>typing</strong>: <code>PyoIterator::chain</code> now has overloads to return precise tuple types for up to 5 iterables, and handle covariance in all cases.</li>
+<li>No-copy behavior for <code>Seq</code> when created from an already existing <code>Seq</code>, matching Python <code>tuple</code> behavior. No more need to use <code>Seq(seq.inner)</code> to keep the same object, <code>Seq(seq)</code> is enough. Note that this doesn't impact performance much, since the underlying <code>tuple</code>, where the data is stored, wasn't copied anyway, and the <code>Seq</code> wrapper is very lightweight in itself. This however help to make <code>Seq</code> behave more like <code>tuple</code>, and avoid confusion when using <code>is</code> operator on two <code>Seq</code> instances created from the same underlying data.</li>
+</ul>
+<h2 id="bug-fixes">🐞 Bug fixes</h2>
+<ul>
+<li>Aligned <code>abc::PyoMappingView</code> heritance and generics logic with python builtins.</li>
+<li><code>PyoIterator::all_equal</code> without <code>key</code> argument didn't have a default <code>None</code> value altough present in stubs, causing unexpected <code>TypeError</code>.</li>
+<li>Deleted <code>PyoIterator::_from_iterable</code>class constructor, which caused issues for subclassing. As of now, Each method return an <code>Iter</code> upcasted to <code>PyoIterator</code>. Expect NO change in behavior. In a future release, each Iterator will have a dedicated struct (as long as it's faster than python builtins), hopefully allowing further performance improvements.</li>
+</ul>
+<h2 id="performance-improvements">🚀 Performance improvements</h2>
+<h3 id="underlying-structure-delegations">Underlying structure delegations</h3>
+<p>Instead of relying on automatic ABCs implementations, concrete classes now delegate to their underlying structure systematically.</p>
+<ul>
+<li><code>abc::Reversible::rev</code> got huge performance gains on concrete classes (<code>Range</code>, <code>Vec</code>, etc...), up to <strong>28x</strong> faster, by implementing <code>__reversed__</code> dunder, which now return the C level <code>Iterator</code> directly, instead of relying on the <code>abc</code> auto implementation.</li>
+<li><code>Vec::__iter__</code> has received the same type of optimization as <code>rev</code>. A quick benchmark with timeit show improvements between <strong>25x</strong> to <strong>45x</strong> faster on sizes ranging between 10k to 100k items. <code>Dict::__contains__</code> has received the same changes, but the performance isn't really changed, as the default ABC implementation is not that different from an optimized one (at least with a <code>dict</code>).</li>
+<li><code>append</code>, <code>clear</code> and <code>extend</code> received the same optimization on <code>Vec</code> and <code>Deque</code>.</li>
+</ul>
+<h3 id="pyoiterator-methods"><code>PyoIterator</code> methods</h3>
+<p>Many methods have been migrated to Rust.</p>
+<p>See the table below for the performance improvements, with the number of items processed in each <code>Iterator</code> when testing.</p>
+<p>Note that for <code>unpack_into</code>, even if it's worse on a relative basis on small <code>Iterator</code>'s, the median absolute speed improvement on larger ones more than makes up for it, since on 10 items, it's <strong>2.6 us (new)</strong> vs <strong>2.42 us (old)</strong>, while on 10k items, it's <strong>229 us (new)</strong> vs <strong>253 us (old)</strong>.</p>
+<p>What was observed is that the upper values outliers are much less frequent, especially on smaller sizes, where they have been reduced by a factor of 4.</p>
+<p>The performance improvements on small Iterators are expected, but the slowdown (albeit minor) on large Iterators is very surprising.</p>
+<p>There's less outliers, but their magnitude is worse, which can't be explained easily.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>10 items</th>
+<th>100 items</th>
+<th>1_000 items</th>
+<th>10_000 items</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arg_max</code></td>
+<td><strong>1.26x</strong></td>
+<td><strong>1.78x</strong></td>
+<td><strong>3.40x</strong></td>
+<td><strong>4.15x</strong></td>
+<td>Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>arg_min</code></td>
+<td><strong>1.25x</strong></td>
+<td><strong>1.73x</strong></td>
+<td><strong>3.37x</strong></td>
+<td><strong>4.18x</strong></td>
+<td>Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>arg_max_by</code></td>
+<td><strong>1.24x</strong></td>
+<td><strong>1.58x</strong></td>
+<td><strong>2.70x</strong></td>
+<td><strong>3.10x</strong></td>
+<td>Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>arg_min_by</code></td>
+<td><strong>1.29x</strong></td>
+<td><strong>1.62x</strong></td>
+<td><strong>2.59x</strong></td>
+<td><strong>3.03x</strong></td>
+<td>Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>unpack_into</code></td>
+<td><strong>0.93x</strong></td>
+<td><strong>0.99x</strong></td>
+<td><strong>1.09x</strong></td>
+<td><strong>1.11x</strong></td>
+<td>Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>zip_longest</code></td>
+<td><strong>2.83x</strong></td>
+<td><strong>4.57x</strong></td>
+<td><strong>4.64x</strong></td>
+<td><strong>4.46x</strong></td>
+<td>Due to option creation in Rust</td>
+</tr>
+<tr>
+<td><code>unzip</code></td>
+<td><strong>1.61</strong></td>
+<td><strong>2.80x</strong></td>
+<td><strong>3.82x</strong></td>
+<td><strong>4.09x</strong></td>
+<td>Due to tuple access in Rust</td>
+</tr>
+<tr>
+<td><code>all_equal</code></td>
+<td><strong>0.99x</strong></td>
+<td><strong>1.02x</strong></td>
+<td><strong>0.98x</strong></td>
+<td><strong>1.01x</strong></td>
+<td>Identical perf, Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>try_collect</code></td>
+<td><strong>1.26x</strong></td>
+<td><strong>1.08x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.00x</strong></td>
+<td>Due to <code>Vec</code> creation in Rust, Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>partition</code></td>
+<td><strong>1.24x</strong></td>
+<td><strong>1.05x</strong></td>
+<td><strong>1.02x</strong></td>
+<td><strong>1.02x</strong></td>
+<td>Due to <code>Vec</code> creation in Rust, Low items counts are likely higher after full Rust migration</td>
+</tr>
+<tr>
+<td><code>is_sorted</code></td>
+<td><strong>1.12x</strong></td>
+<td><strong>1.07x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.00x</strong></td>
+<td>Due to default param now in Rust.</td>
+</tr>
+<tr>
+<td><code>group_by</code></td>
+<td><strong>1.70x</strong></td>
+<td><strong>2.30x</strong></td>
+<td><strong>2.39x</strong></td>
+<td><strong>2.37x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td><strong>1.08x</strong></td>
+<td><strong>1.03x</strong></td>
+<td><strong>1.00x</strong></td>
+<td><strong>1.04x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>accumulate</code></td>
+<td><strong>1.11x</strong></td>
+<td><strong>1.05x</strong></td>
+<td><strong>1.04x</strong></td>
+<td><strong>1.00x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>reduce</code></td>
+<td><strong>1.05x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.00x</strong></td>
+<td><strong>1.00x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>find_map</code></td>
+<td><strong>1.16x</strong></td>
+<td><strong>1.02x</strong></td>
+<td><strong>0.98x</strong></td>
+<td><strong>0.99x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>take</code></td>
+<td><strong>1.12x</strong></td>
+<td><strong>1.09x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.00x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>slice</code></td>
+<td><strong>1.12x</strong></td>
+<td><strong>1.09x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>0.97x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>chain</code></td>
+<td><strong>1.14x</strong></td>
+<td><strong>1.04x</strong></td>
+<td><strong>1.02x</strong></td>
+<td><strong>1.02x</strong></td>
+<td>The items here are the nb of <code>Iterable</code> arguments, not the total number of items in the base <code>PyoIterator</code>.</td>
+</tr>
+<tr>
+<td><code>product</code></td>
+<td><strong>1.03x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>0.99x</strong></td>
+<td>The items here are the nb of <code>Iterable</code> arguments, not the total number of items in the base <code>PyoIterator</code>.</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td><strong>1.31x</strong></td>
+<td><strong>1.45x</strong></td>
+<td><strong>1.47x</strong></td>
+<td><strong>1.47x</strong></td>
+<td>The items here are the nb of calls to <code>next</code> in a loop.</td>
+</tr>
+<tr>
+<td><code>once_with</code></td>
+<td><strong>1.75x</strong></td>
+<td><strong>1.83x</strong></td>
+<td><strong>1.84x</strong></td>
+<td><strong>1.84x</strong></td>
+<td>The items here are the nb of time we create a <code>PyoIterator</code> with <code>once_with()</code>, and then call <code>next</code> on it.</td>
+</tr>
+<tr>
+<td><code>map_with</code></td>
+<td><strong>0.97x</strong></td>
+<td><strong>0.98x</strong></td>
+<td><strong>0.97x</strong></td>
+<td><strong>0.99x</strong></td>
+<td>Slight regressions -&gt; we must reconstruct the tuple args for each call (func, self, others).</td>
+</tr>
+<tr>
+<td><code>tail</code></td>
+<td><strong>1.20x</strong></td>
+<td><strong>1.24x</strong></td>
+<td><strong>1.23x</strong></td>
+<td><strong>1.19x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Some::iter</code></td>
+<td><strong>4.66x</strong></td>
+<td><strong>5.28x</strong></td>
+<td><strong>5.28x</strong></td>
+<td><strong>5.20x</strong></td>
+<td><code>Iter</code> is directly created from <code>new</code> constructor, no <code>getattr</code> pattern.</td>
+</tr>
+<tr>
+<td><code>Null::iter</code></td>
+<td><strong>5.87x</strong></td>
+<td><strong>7.13x</strong></td>
+<td><strong>7.07x</strong></td>
+<td><strong>6.96x</strong></td>
+<td><code>Iter</code> is directly created from <code>new</code> constructor, no <code>getattr</code> pattern.</td>
+</tr>
+<tr>
+<td><code>Err::iter</code></td>
+<td><strong>5.75x</strong></td>
+<td><strong>6.95x</strong></td>
+<td><strong>6.92x</strong></td>
+<td><strong>6.89x</strong></td>
+<td><code>Iter</code> is directly created from <code>new</code> constructor, no <code>getattr</code> pattern.</td>
+</tr>
+<tr>
+<td><code>Ok::iter</code></td>
+<td><strong>7.16x</strong></td>
+<td><strong>8.62x</strong></td>
+<td><strong>8.71x</strong></td>
+<td><strong>8.67x</strong></td>
+<td>It was calling <code>self.ok()</code> before internally.</td>
+</tr>
+<tr>
+<td><code>PyoIterable::iter</code></td>
+<td><strong>1.16x</strong></td>
+<td><strong>1.19x</strong></td>
+<td><strong>1.18x</strong></td>
+<td><strong>1.17x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Iter::__init__</code></td>
+<td><strong>1.82x</strong></td>
+<td><strong>1.93x</strong></td>
+<td><strong>1.93x</strong></td>
+<td><strong>1.92x</strong></td>
+<td>Also impact <code>PyoMutableSequence::{extract_if, drain}</code> and <code>PyoReversible::rev</code></td>
+</tr>
+<tr>
+<td><code>Reversible::rev</code></td>
+<td><strong>5.23x</strong></td>
+<td><strong>28.99x</strong></td>
+<td><strong>28.08x</strong></td>
+<td><strong>25.88x</strong></td>
+<td>For <code>Range</code>, <code>Vec</code> and <code>Seq</code> types. ABC's in itself is 2-3% faster on small iterators after Rust migration.</td>
+</tr>
+<tr>
+<td><code>Seq::__init__</code></td>
+<td><strong>1.29x</strong></td>
+<td><strong>1.14x</strong></td>
+<td><strong>1.01x</strong></td>
+<td><strong>1.01x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Range::__init__</code></td>
+<td><strong>1.62x</strong></td>
+<td><strong>1.61x</strong></td>
+<td><strong>1.58x</strong></td>
+<td><strong>1.54x</strong></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Seq::concat</code></td>
+<td><strong>2.58x</strong></td>
+<td><strong>1.78x</strong></td>
+<td><strong>1.10x</strong></td>
+<td><strong>1.02x</strong></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<ul>
+<li><strong>Rust migration and logic optimization</strong>: <code>PyoIterator::fold_star</code> args/kwargs truthiness are now matched to check if they are actually needed, and each case passes an optimized function to <code>itertools::reduce</code>. Without both for example, the method is was <strong>1.2x</strong> faster. Once migrated to Rust, this case is now <strong>2.23x</strong> faster. With args, the <em>relative</em> improvement is of <strong>2.08x</strong>. With args AND kwargs, <strong>1.87x</strong>.</li>
+<li><strong>Rust migration and logic optimization</strong>: <code>PyoIterator::map_juxt</code> is now fully in Rust as a "real" <code>Iterator</code> instead of a <code>Callable</code> used on <code>builtin::map</code>. Performance gains on small funcs tuples, performance regressions on large funcs tuples =&gt; <strong>1.16x</strong> faster for 1 func, <strong>1.08x</strong> for 4 funcs, <strong>1.02x</strong> faster for 16 funcs, and <strong>0.95x</strong> slower for 64 funcs. Optimizing the latter is on the roadmap, but all considered, I doubt most ppl will be using <code>map_juxt</code> with more than 16 funcs, so It's acceptable in the meantime.</li>
+<li><strong>Rust migration</strong>: <code>PyoIterator::once</code> is now <strong>1.26x</strong> faster.</li>
+<li>
+<p><strong>Logic optimization</strong>: <code>PyoIterator::chain</code> doesn't call <code>from_iterable</code> needlessly anymore. Unchanged on small iterators, but around <strong>1.06x</strong> faster on 1k and 10k items when provided with a single <code>Iterable</code> argument.</p>
+</li>
+<li>
+<p><code>PyoSequence::{first, last, get}</code> are now around <strong>1.7x</strong> (<code>Range</code>) to <strong>2.1x</strong> (<code>Seq</code>) faster, after having both the ABC and the concrete classes migrated to Rust.</p>
+</li>
+</ul>
+<h2 id="performance-regressions">⚠️ Performance regressions</h2>
+<ul>
+<li><code>PyoIterator::{all, any}</code> with no predicate is now fully in Rust. unfortunately, a constant ~100 ns performance regression has been observed on benchmarks. On a relative basis, this is a 7 to 8% performance hit on small iterators(10 to 100 items). On 1000 items, a 2% hit, and on 10k it's barely noticeable (absolute time is 35 us for reference on 10k items).</li>
+</ul>
+<h2 id="other-improvements">🛠️ Other improvements</h2>
+<ul>
+<li>Various minor docstring improvements.</li>
+<li>Code readability and privacy management improvements in Rust source code.</li>
+<li><code>PyoIterator::find</code> has been moved to Rust, performance is identical as before.</li>
+</ul>
+<h2 id="dependencies">🔗 Dependencies</h2>
+<ul>
+<li>Removed <code>pytest-cov</code> from dev dependencies.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.indexes"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+        <script src="../../javascripts/mermaid.mjs" type="module"></script>
+      
+    
+  </body>
+</html>

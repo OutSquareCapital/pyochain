@@ -72,11 +72,11 @@ As such, creating an `Iter` from an `Iterator` is virtually free.
 >
 > `Iter::__iter__()` returns the underlying wrapped `Iterator`, hence native speed is kept.
 >
-> i.e `Iter(...).map(f).collect(list)` is as fast as `list(map(f, [...]))`.
+> i.e `Vec(...).iter().map(f).collect(list)` is as fast as `list(map(f, [...]))`.
 
 **See Also**
 
-`abc::PyoIterator`: The abstract base class that `Iter` implements.
+[`abc::PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator"): The abstract base class that `Iter` implements.
 
 > [!NOTE]
 >

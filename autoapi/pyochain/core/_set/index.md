@@ -93,7 +93,7 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `Set` instance. |
-| `__and__` | Return self&amp;value. |
+| `__and__` | Return self&value. |
 | `__or__` | Return self\|value. |
 | `__sub__` | Return self-value. |
 | `__xor__` | Return self^value. |
@@ -166,15 +166,15 @@ Returns:
 > assert a is b
 > ```
 
-### `__and__(value: AbstractSet[object]) -> Self`
+### `__and__(value: Iterable[object]) -> Self`
 
-Return self&amp;value.
+Return self&value.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the intersection with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the intersection with. | *required* |
 
 Returns:
 
@@ -195,7 +195,7 @@ Returns:
 > assert s3 == Set(2, 3)
 > ```
 
-### `__or__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__or__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self|value.
 
@@ -203,7 +203,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -224,7 +224,7 @@ Returns:
 > assert s3 == Set(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> Self`
+### `__sub__(value: Iterable[object]) -> Self`
 
 Return self-value.
 
@@ -232,7 +232,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the difference with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the difference with. | *required* |
 
 Returns:
 
@@ -253,7 +253,7 @@ Returns:
 > assert s3 == Set(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__xor__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self^value.
 
@@ -261,7 +261,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -479,7 +479,7 @@ Bases: `PyoMutableSet[T]`, `ArgsWrapper[T]`
 
 A mutable, unordered collection of unique elements.
 
-Unlike `Set` which is immutable, `SetMut` allows in-place modification of elements.
+Unlike [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.Set> "            Set") which is immutable, `SetMut` allows in-place modification of elements.
 
 Implement the `collections::abc::MutableSet` interface, so elements can be modified in place, and passed to any function/object expecting a standard mutable `set`.
 
@@ -490,8 +490,8 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `SetMut` instance. |
-| `__and__` | Return self&amp;value. |
-| `__iand__` | Return self&amp;=value. |
+| `__and__` | Return self&value. |
+| `__iand__` | Return self&=value. |
 | `__or__` | Return self\|value. |
 | `__ior__` | Return self\|=value. |
 | `__sub__` | Return self-value. |
@@ -505,12 +505,12 @@ Methods:
 | `add` | Add an element to **self**. |
 | `copy` | Create a shallow copy of the underlying `set`. |
 | `discard` | Remove an element from **self** if it is a member. |
-| `intersection_update` | Update the set, keeping only elements found in it and all others. |
+| `intersection_update` | Update the set, keeping only elements found in it and `s`. |
 | `isdisjoint` | Return True if two sets have a null intersection. |
 | `remove` | Remove an element from a set; it must be a member. |
 | `symmetric_difference_update` | Update the set, keeping only elements found in either set, but not in both. |
-| `update` | Update the set, adding elements from all others. |
-| `difference_update` | Update the set, removing elements found in others. |
+| `update` | Update the set, adding elements from `s`. |
+| `difference_update` | Update the set, removing elements found in `s`. |
 
 ### `__new__(data: Iterable[T] | T = (), /, *more: T) -> Self`
 
@@ -566,15 +566,15 @@ Returns:
 > assert repr(SetMut()) == "SetMut()"
 > ```
 
-### `__and__(value: AbstractSet[object]) -> SetMut[T]`
+### `__and__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;value.
+Return self&value.
 
-### `__iand__(value: AbstractSet[object]) -> SetMut[T]`
+### `__iand__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;=value.
+Return self&=value.
 
-### `__or__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__or__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self|value.
 
@@ -582,7 +582,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -603,7 +603,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__ior__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ior__(value: Iterable[T]) -> SetMut[T]`
 
 Return self|=value.
 
@@ -611,7 +611,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -632,7 +632,7 @@ Returns:
 > assert s1 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__sub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-value.
 
@@ -640,7 +640,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -661,7 +661,7 @@ Returns:
 > assert s3 == SetMut(1)
 > ```
 
-### `__isub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__isub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-=value.
 
@@ -669,7 +669,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -690,7 +690,7 @@ Returns:
 > assert s1 == SetMut(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__xor__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self^value.
 
@@ -698,7 +698,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -719,7 +719,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 4, 5)
 > ```
 
-### `__ixor__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ixor__(value: Iterable[T]) -> SetMut[T]`
 
 Return self^=value.
 
@@ -727,7 +727,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -914,7 +914,7 @@ Returns:
 
 Remove an element from **self** if it is a member.
 
-Unlike `SetMut::remove`, this method does not raise an exception when an element is missing from the set.
+Unlike [`SetMut::remove`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.SetMut.remove> "            remove(element: T) -> None"), this method does not raise an exception when an element is missing from the set.
 
 Parameters:
 
@@ -934,9 +934,9 @@ Parameters:
 > assert s.iter().sort() == Vec("a", "c")
 > ```
 
-### `intersection_update(*s: Iterable[object]) -> None`
+### `intersection_update(s: Iterable[object]) -> None`
 
-Update the set, keeping only elements found in it and all others.
+Update the set, keeping only elements found in it and `s`.
 
 ### `isdisjoint(s: Iterable[object]) -> bool`
 
@@ -952,10 +952,10 @@ If the element is not a member, raise a KeyError.
 
 Update the set, keeping only elements found in either set, but not in both.
 
-### `update(*s: Iterable[T]) -> None`
+### `update(s: Iterable[T]) -> None`
 
-Update the set, adding elements from all others.
+Update the set, adding elements from `s`.
 
-### `difference_update(*s: Iterable[object]) -> None`
+### `difference_update(s: Iterable[object]) -> None`
 
-Update the set, removing elements found in others.
+Update the set, removing elements found in `s`.

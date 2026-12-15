@@ -145,9 +145,9 @@ Returns:
 
 **See Also**
 
-- `wrap`: Create a `Dict` from an existing dictionary, no-copy.
-- `of`: Create a `Dict` from keyword arguments.
-- `Dict::from_object`: Create a `Dict` from an object's `__dict__` attribute, no-copy.
+- [`wrap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.Wrapper.wrap> "            wrap[W](wrapped: Iterable[W]) -> Wrapper[W]           abstractmethod       staticmethod   "): Create a `Dict` from an existing dictionary, no-copy.
+- [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromKwargs.of> "            of[E](**elements: E) -> FromKwargs[str, E]           abstractmethod       staticmethod   "): Create a `Dict` from keyword arguments.
+- [`Dict::from_object`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.from_object> "            from_object(obj: object) -> Dict[str, object]           staticmethod   "): Create a `Dict` from an object's `__dict__` attribute, no-copy.
 
 > [!NOTE]
 >
@@ -345,7 +345,7 @@ Returns:
 
 **See Also**
 
-- `Dict::union_mut`: Merge another mapping into `Self` in-place.
+- [`Dict::union_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union_mut> "            union_mut(other: SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]]) -> Self"): Merge another mapping into `Self` in-place.
 
 > [!NOTE]
 >
@@ -383,8 +383,8 @@ Returns:
 
 **See Also**
 
-- `Dict::union`: Merge another mapping with `Self` in a new `Dict`.
-- `Dict::update` to accept any compatible `Iterable`.
+- [`Dict::union`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union> "            union[T1, T2](other: IntoDict[T1, T2]) -> Dict[K | T1, V | T2]"): Merge another mapping with `Self` in a new `Dict`.
+- [`Dict::update`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMutableMapping.update> "            update(m: object = ..., /, **kwargs: V) -> None") to accept any compatible `Iterable`.
 
 > [!NOTE]
 >

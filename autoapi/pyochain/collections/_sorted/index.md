@@ -218,7 +218,6 @@ Methods:
 | `__iter__` | Return an iterator over the keys of the sorted dict. |
 | `__reversed__` | Return a reverse iterator over the keys of the sorted dict. |
 | `__setitem__` | Store item in sorted dict with `key` and corresponding `value`. |
-| `from_keys` | Return a new `SortedDict` initialized from *iterable* and *value*. |
 | `copy` | Return a shallow copy of the sorted dict. |
 | `clear` | Remove all items from sorted dict. |
 | `keys` | Return new sorted keys view of the sorted dict's keys. |
@@ -300,39 +299,6 @@ sd["b"] = 2
 assert sd == SortedDict(a=1, b=2, c=3)
 ```
 
-### `from_keys[OT: SupportsHashableAndRichComparison, S](iterable: Iterable[OT], value: S | None = None) -> SortedDict[OT, S | Any | None]`
-
-```
-from_keys[OT: SupportsHashableAndRichComparison](
-    iterable: Iterable[OT], value: None = None
-) -> SortedDict[OT, Any | None]
-```
-
-```
-from_keys[OT: SupportsHashableAndRichComparison, S](
-    iterable: Iterable[OT], value: S
-) -> SortedDict[OT, S]
-```
-
-Return a new `SortedDict` initialized from *iterable* and *value*.
-
-Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `iterable` | `Iterable[OT]` | keys for items | *required* |
-| `value` | `S \| None` | value for items (default None) | `None` |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `SortedDict[OT, S \| Any \| None]` | new sorted dict |
-
 ### `copy() -> Self`
 
 Return a shallow copy of the sorted dict.
@@ -396,11 +362,11 @@ pop(key: K) -> V
 ```
 
 ```
-pop(key: K, /, default: V) -> V
+pop(key: K, default: V) -> V
 ```
 
 ```
-pop[T](key: K, /, default: T) -> V | T
+pop[T](key: K, default: T) -> V | T
 ```
 
 Remove and return value for item identified by `key`.
@@ -2045,7 +2011,7 @@ Methods:
 | `__len__` | Return the size of the sorted set. |
 | `__iter__` | Return an iterator over the sorted set. |
 | `__reversed__` | Return a reverse iterator over the sorted set. |
-| `union` | Return new sorted set with values from itself and all `iterables`. |
+| `union` | Return new sorted set with values from itself and `iterable`. |
 | `add` | Add `value` to sorted set. |
 | `clear` | Remove all values from sorted set. |
 | `copy` | Return a shallow copy of the sorted set. |
@@ -2053,13 +2019,13 @@ Methods:
 | `discard` | Remove `value` from sorted set if it is a member. |
 | `pop` | Remove and return value at `index` in sorted set. |
 | `remove` | Remove `value` from sorted set; `value` must be a member. |
-| `difference` | Return the difference of two or more sets as a new sorted set. |
-| `difference_update` | Remove all values of `iterables` from this sorted set. |
-| `intersection` | Return the intersection of two or more sets as a new sorted set. |
-| `intersection_update` | In-place update of the sorted set with the intersection of `iterables`. |
+| `difference` | Return the difference with `iterable` as a new sorted set. |
+| `difference_update` | Remove all values of `iterable` from this sorted set. |
+| `intersection` | Return the intersection with `iterable` as a new sorted set. |
+| `intersection_update` | In-place update of the sorted set with the intersection of `iterable`. |
 | `symmetric_difference` | Return the symmetric difference with `other` as a new sorted set. |
 | `symmetric_difference_update` | In-place update of the sorted set with the symmetric difference with `other`. |
-| `update` | In-place update of the sorted set, adding values from all `iterables`. |
+| `update` | In-place update of the sorted set, adding values from `iterable`. |
 
 ### `__contains__(value: object) -> bool`
 
@@ -2192,9 +2158,9 @@ Return a reverse iterator over the sorted set.
 
 Iterating the sorted set while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
 
-### `union(*iterables: Iterable[T]) -> Self`
+### `union[O: SupportsHashableAndRichComparison](iterable: Iterable[O]) -> BaseSortedSet[T | O]`
 
-Return new sorted set with values from itself and all `iterables`.
+Return new sorted set with values from itself and `iterable`.
 
 The `union` method also corresponds to operator `|`.
 
@@ -2204,13 +2170,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[O]` | iterable argument | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -2373,21 +2339,21 @@ with pytest.raises(KeyError):
     ss.remove(0)
 ```
 
-### `difference(*iterables: Iterable[Any]) -> Self`
+### `difference(iterable: Iterable[Any]) -> Self`
 
-Return the difference of two or more sets as a new sorted set.
+Return the difference with `iterable` as a new sorted set.
 
 The `difference` method also corresponds to operator `-`.
 
 `ss.__sub__(iterable)` \<==\> `ss - iterable`
 
-The difference is all values that are in this sorted set but not the other `iterables`.
+The difference is all values that are in this sorted set but not in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -2404,9 +2370,9 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
 ```
 
-### `difference_update(*iterables: Iterable[T]) -> None`
+### `difference_update(iterable: Iterable[T]) -> None`
 
-Remove all values of `iterables` from this sorted set.
+Remove all values of `iterable` from this sorted set.
 
 The `difference_update` method also corresponds to operator `-=`.
 
@@ -2416,7 +2382,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 
@@ -2428,21 +2394,21 @@ ss.difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3])
 ```
 
-### `intersection(*iterables: Iterable[Any]) -> Self`
+### `intersection(iterable: Iterable[Any]) -> Self`
 
-Return the intersection of two or more sets as a new sorted set.
+Return the intersection with `iterable` as a new sorted set.
 
 The `intersection` method also corresponds to operator `&`.
 
 `ss.__and__(iterable)` \<==\> `ss & iterable`
 
-The intersection is all values that are in this sorted set and each of the other `iterables`.
+The intersection is all values that are in this sorted set and in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -2459,21 +2425,21 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
 ```
 
-### `intersection_update(*iterables: Iterable[Any]) -> None`
+### `intersection_update(iterable: Iterable[Any]) -> None`
 
-In-place update of the sorted set with the intersection of `iterables`.
+In-place update of the sorted set with the intersection of `iterable`.
 
 The `intersection_update` method also corresponds to operator `&=`.
 
 `ss.__iand__(iterable)` \<==\> `ss &= iterable`
 
-Keep only values found in itself and all `iterables`.
+Keep only values found in itself and `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Examples:
 
@@ -2485,7 +2451,7 @@ ss.intersection_update([4, 5, 6, 7])
 assert ss == SortedSet([4, 5])
 ```
 
-### `symmetric_difference(other: Iterable[T]) -> Self`
+### `symmetric_difference[O: SupportsHashableAndRichComparison](other: Iterable[O]) -> BaseSortedSet[T | O]`
 
 Return the symmetric difference with `other` as a new sorted set.
 
@@ -2499,13 +2465,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Iterable[T]` | `other` iterable | *required* |
+| `other` | `Iterable[O]` | `other` iterable | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -2542,9 +2508,9 @@ ss.symmetric_difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3, 6, 7])
 ```
 
-### `update(*iterables: Iterable[T]) -> None`
+### `update(iterable: Iterable[T]) -> None`
 
-In-place update of the sorted set, adding values from all `iterables`.
+In-place update of the sorted set, adding values from `iterable`.
 
 The `update` method also corresponds to operator `|=`.
 
@@ -2554,7 +2520,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 

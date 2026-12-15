@@ -122,8 +122,8 @@ This is similar to `PyoReversible`, but for iterators instead of sequences.
 
 **See Also**
 
-- irange
-- islice.
+- [irange](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.irange> "            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]")
+- [islice](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.islice> "            islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]").
 
 ## `PyoSequence`
 

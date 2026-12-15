@@ -42,9 +42,9 @@ Base ABC for all pyochain `Iterables`.
 It's the common API surface shared by:
 
 - eager `Collections`: `Seq`, `Vec`, `Set`, `SetMut`, `Dict`
-- lazy `Iterator`: `Iter`
+- lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter")
 
-It extends the standard `Iterable[T]` protocol, as well as `Fluent` and `Checkable`.
+It extends the standard `Iterable[T]` protocol, as well as [`Fluent`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Fluent> "            Fluent") and [`Checkable`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable> "            Checkable").
 
 All concrete subclasses must implement `__iter__()`.
 
@@ -106,13 +106,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `iter` | Returns a `PyoIterator` object over `Self`. |
+| `iter` | Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`. |
 
 ### `iter[I]() -> PyoIterator[I]`
 
-Returns a `PyoIterator` object over `Self`.
+Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`.
 
-By default, this returns an `Iter`, but can be overriden by concrete subclasses.
+By default, this returns an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter"), but can be overriden by concrete subclasses.
 
 This method is the pyochain equivalent of the `__iter__` dunder method.
 

@@ -93,7 +93,6 @@ Methods:
 | `__iter__` | Return an iterator over the keys of the sorted dict. |
 | `__reversed__` | Return a reverse iterator over the keys of the sorted dict. |
 | `__setitem__` | Store item in sorted dict with `key` and corresponding `value`. |
-| `from_keys` | Return a new `SortedDict` initialized from *iterable* and *value*. |
 | `copy` | Return a shallow copy of the sorted dict. |
 | `clear` | Remove all items from sorted dict. |
 | `keys` | Return new sorted keys view of the sorted dict's keys. |
@@ -175,39 +174,6 @@ sd["b"] = 2
 assert sd == SortedDict(a=1, b=2, c=3)
 ```
 
-### `from_keys[OT: SupportsHashableAndRichComparison, S](iterable: Iterable[OT], value: S | None = None) -> SortedDict[OT, S | Any | None]`
-
-```
-from_keys[OT: SupportsHashableAndRichComparison](
-    iterable: Iterable[OT], value: None = None
-) -> SortedDict[OT, Any | None]
-```
-
-```
-from_keys[OT: SupportsHashableAndRichComparison, S](
-    iterable: Iterable[OT], value: S
-) -> SortedDict[OT, S]
-```
-
-Return a new `SortedDict` initialized from *iterable* and *value*.
-
-Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `iterable` | `Iterable[OT]` | keys for items | *required* |
-| `value` | `S \| None` | value for items (default None) | `None` |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `SortedDict[OT, S \| Any \| None]` | new sorted dict |
-
 ### `copy() -> Self`
 
 Return a shallow copy of the sorted dict.
@@ -271,11 +237,11 @@ pop(key: K) -> V
 ```
 
 ```
-pop(key: K, /, default: V) -> V
+pop(key: K, default: V) -> V
 ```
 
 ```
-pop[T](key: K, /, default: T) -> V | T
+pop[T](key: K, default: T) -> V | T
 ```
 
 Remove and return value for item identified by `key`.

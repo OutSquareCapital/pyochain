@@ -48,7 +48,7 @@ Create the instance from an `Iterable`.
 
 > [!TIP]
 >
-> For converting a literal `tuple[T, ...]` to a `Seq[T]`, `of` is more efficient since it directly constructs the instance from the `*elements` tuple.
+> For converting a literal `tuple[T, ...]` to a `Seq[T]`, [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of[E](*elements: E) -> FromArgs[E]           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
 >
 > Keep in mind that it's an exception rather than the rule.
 

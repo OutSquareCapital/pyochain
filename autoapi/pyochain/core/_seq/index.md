@@ -95,19 +95,19 @@ Represent an in memory `Sequence`.
 
 Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
 
-The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a `Vec`.
+The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec").
 
 Class Type Parameters:
 
-<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core._seq.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>                </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
+<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core._seq.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>               </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
 
 > [!TIP]
 >
 > `Seq(tuple)` is preferred over `Seq(list)` as this is a no-copy operation (Python optimizes `tuple` creation from another `tuple`).
 >
-> If you have an existing `list`, consider using `Vec` instead to avoid unnecessary copying.
+> If you have an existing `list`, consider using [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec") instead to avoid unnecessary copying.
 >
-> If you need immediate iteration anyway, you can directly use `Iter` instead.
+> If you need immediate iteration anyway, you can directly use [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/index.md#pyochain.core._iterators.Iter> "            Iter") instead.
 
 Methods:
 

@@ -105,7 +105,7 @@ Keys views support set-like operations since dictionary keys are unique.
 
 **See Also**
 
-`PyoMapping::keys`: Method that returns this view.
+[`PyoMapping::keys`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.keys> "            keys() -> PyoKeysView[_K]"): Method that returns this view.
 
 ## `PyoValuesView`
 
@@ -170,7 +170,7 @@ A view of the values in a pyochain mapping.
 
 **See Also**
 
-`PyoMapping::values`: Method that returns this view.
+[`PyoMapping::values`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.values> "            values() -> PyoValuesView[_V_co]"): Method that returns this view.
 
 ## `PyoItemsView`
 
@@ -241,4 +241,4 @@ Items are represented as tuples of `(key, value)` pairs, and the view supports s
 
 **See Also**
 
-`PyoMapping::items`: Method that returns this view.
+[`PyoMapping::items`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.items> "            items() -> PyoItemsView[_K, _V_co]"): Method that returns this view.

@@ -99,11 +99,11 @@ Represent a mutable sequence of elements.
 
 Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
 
-Unlike `Seq` which is immutable, `Vec` allows in-place modification of elements.
+Unlike [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") which is immutable, `Vec` allows in-place modification of elements.
 
 As such, `Vec` is more suitable when you need to build up a collection incrementally, or when you need to perform many modifications on the collection.
 
-On the other hand, `Seq` is more memory efficient when you have a fixed collection that doesn't require modification.
+On the other hand, [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") is more memory efficient when you have a fixed collection that doesn't require modification.
 
 This is due to the fact that CPython don't have to allocate extra space to account for potential future modifications.
 
@@ -220,7 +220,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat_mut` which modifies the `Vec` in place.
+[`Vec::repeat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat_mut> "            repeat_mut(n: int) -> Self") which modifies the `Vec` in place.
 
 > [!NOTE]
 >
@@ -257,7 +257,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat` which returns a new `Vec` (copy).
+[`Vec::repeat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat> "            repeat(n: int) -> Vec[T]") which returns a new `Vec` (copy).
 
 > [!NOTE]
 >
@@ -383,7 +383,7 @@ Returns:
 
 **See Also**
 
-`Vec::concat_mut` which modifies **self** in place.
+[`Vec::concat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat_mut> "            concat_mut(other: IntoVec[T]) -> Self") which modifies **self** in place.
 
 > [!NOTE]
 >
@@ -427,8 +427,8 @@ Returns:
 
 **See Also**
 
-- `concat` which returns a new `Vec` (copy).
-- `extend` which can take any `Iterable`.
+- [`concat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat> "            concat(other: IntoVec[T]) -> Vec[T]") which returns a new `Vec` (copy).
+- [`extend`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoMutableSequence.extend> "            extend(values: Iterable[T]) -> None") which can take any `Iterable`.
 
 > [!NOTE]
 >

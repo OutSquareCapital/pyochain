@@ -265,13 +265,13 @@ Test whether all elements of `other` are in this set (including equality).
 
 Returns `True` if this set contains every element from `other`.
 
-This is the inverse of `PyoSet::is_subset` -\>
+This is the inverse of [`PyoSet::is_subset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset> "            is_subset(other: AbstractSet[Any]) -> bool") -\>
 
 ```
 - if A is a subset of B, then B is a superset of A.
 ```
 
-Use `PyoSet::is_superset_strict` to exclude equality.
+Use [`PyoSet::is_superset_strict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset_strict> "            is_superset_strict(other: AbstractSet[Any]) -> bool") to exclude equality.
 
 This is equivalent to the `self >= other` operator.
 
@@ -307,7 +307,7 @@ Returns `True` if this set contains every element from `other`, AND this set has
 
 This is a proper (or strict) superset relation.
 
-Use `PyoSet::is_superset` if you want to accept equal sets as well.
+Use [`PyoSet::is_superset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset> "            is_superset(other: AbstractSet[Any]) -> bool") if you want to accept equal sets as well.
 
 This is equivalent to the `self > other` operator.
 
@@ -369,7 +369,7 @@ Returns:
 > assert not Set(1, 2).is_disjoint((1, 2))  # Identical sets
 > ```
 
-### `intersection(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `intersection(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set containing only elements present in both sets.
 
@@ -383,13 +383,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set to intersect with. | *required* |
+| `other` | `Iterable[Any]` | The iterable to intersect with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new `Set` containing shared elements only. |
+| `PyoSet[T]` | A new set containing shared elements only. |
 
 > [!NOTE]
 >
@@ -410,7 +410,7 @@ Returns:
 > assert from_items == Vec(("b", 2), ("c", 3))
 > ```
 
-### `union[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `union[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set containing all unique elements from both sets.
 
@@ -422,13 +422,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to combine with. | *required* |
+| `other` | `Iterable[S]` | The iterable to combine with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing all elements from **self** and **other**. |
+| `PyoSet[T \| S]` | A new set containing all elements from **self** and **other**. |
 
 > [!NOTE]
 >
@@ -446,7 +446,7 @@ Returns:
 > assert from_items == Vec(("a", 1), ("b", 2), ("c", 3), ("d", 4))
 > ```
 
-### `difference(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `difference(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set with elements in this set but not in `other`.
 
@@ -458,13 +458,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set whose elements should be excluded. | *required* |
+| `other` | `Iterable[Any]` | The iterable whose elements should be excluded. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new set containing elements unique to this set. |
+| `PyoSet[T]` | A new set containing elements unique to this set. |
 
 > [!NOTE]
 >
@@ -486,13 +486,13 @@ Returns:
 > assert from_items == Vec([("a", 1)])
 > ```
 
-### `symmetric_difference[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `symmetric_difference[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set with elements in either set but not in both.
 
 The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.
 
-This is the opposite of `PyoSet::intersection`.
+This is the opposite of [`PyoSet::intersection`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.intersection> "            intersection(other: Iterable[Any]) -> PyoSet[T]").
 
 This operation is commutative: `A.symmetric_difference(B) == B.symmetric_difference(A)`.
 
@@ -502,13 +502,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to compute symmetric difference with. | *required* |
+| `other` | `Iterable[S]` | The iterable to compute symmetric difference with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing elements unique to each set. |
+| `PyoSet[T \| S]` | A new set containing elements unique to each set. |
 
 > [!NOTE]
 >

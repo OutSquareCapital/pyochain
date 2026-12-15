@@ -194,7 +194,7 @@ Returns:
 
 **See Also**
 
-`Option::eq` for a type-safe, performant version that only accepts `Option[T]` instances.
+[`Option::eq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType.eq> "            eq(other: Option[object]) -> bool") for a type-safe, performant version that only accepts `Option[T]` instances.
 
 > [!NOTE]
 >
@@ -1057,7 +1057,6 @@ Returns:
 >
 > assert Some(42).iter().next() == Some(42)
 > assert NONE.iter().next().is_none()
-> assert Iter(42).next() == Some(42).iter().next()
 > ```
 
 ### `inspect[**P](f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Option[T]`

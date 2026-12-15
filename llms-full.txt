@@ -246,9 +246,9 @@ Base ABC for all pyochain `Iterables`.
 It's the common API surface shared by:
 
 - eager `Collections`: `Seq`, `Vec`, `Set`, `SetMut`, `Dict`
-- lazy `Iterator`: `Iter`
+- lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter")
 
-It extends the standard `Iterable[T]` protocol, as well as `Fluent` and `Checkable`.
+It extends the standard `Iterable[T]` protocol, as well as [`Fluent`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Fluent> "            Fluent") and [`Checkable`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable> "            Checkable").
 
 All concrete subclasses must implement `__iter__()`.
 
@@ -310,13 +310,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `iter` | Returns a `PyoIterator` object over `Self`. |
+| `iter` | Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`. |
 
 ### `iter[I]() -> PyoIterator[I]`
 
-Returns a `PyoIterator` object over `Self`.
+Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`.
 
-By default, this returns an `Iter`, but can be overriden by concrete subclasses.
+By default, this returns an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter"), but can be overriden by concrete subclasses.
 
 This method is the pyochain equivalent of the `__iter__` dunder method.
 
@@ -349,9 +349,9 @@ Type Aliases:
 
 | Name | Description |
 | --- | --- |
-| `FilterFn` | Optional closure that can be passed to `PyoIterator.filter` to determine if an element should be yielded. |
+| `FilterFn` | Optional closure that can be passed to [`PyoIterator.filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] \| PyoIterator[R]") to determine if an element should be yielded. |
 | `Position` | Type representing the position of an item in an `Iterator`. |
-| `ZippedLongest` | Elements yielded by the `PyoIterator.zip_longest` operation. |
+| `ZippedLongest` | Elements yielded by the [`PyoIterator.zip_longest`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip_longest> "            zip_longest(*others: Iterable[Any]) -> PyoIterator[ZippedLongest[T]]") operation. |
 
 Classes:
 
@@ -365,11 +365,11 @@ Type representing the position of an item in an `Iterator`.
 
 ## `ZippedLongest[T] = tuple[Option[T], AnyOpt] | tuple[Option[T], AnyOpt, AnyOpt] | tuple[Option[T], AnyOpt, AnyOpt, AnyOpt] | tuple[Option[T], AnyOpt, AnyOpt, AnyOpt, AnyOpt] | tuple[AnyOpt, ...]`
 
-Elements yielded by the `PyoIterator.zip_longest` operation.
+Elements yielded by the [`PyoIterator.zip_longest`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip_longest> "            zip_longest(*others: Iterable[Any]) -> PyoIterator[ZippedLongest[T]]") operation.
 
 ## `FilterFn[T, R] = Callable[[T], object | TypeIs[R] | TypeGuard[R]] | None`
 
-Optional closure that can be passed to `PyoIterator.filter` to determine if an element should be yielded.
+Optional closure that can be passed to [`PyoIterator.filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]") to determine if an element should be yielded.
 
 ## `PyoIterator`
 
@@ -576,7 +576,7 @@ Can be used with `map()` to generate consecutive data points or with `zip()` to 
 >
 > The `Iterator` returned is **infinite**, meaning it will never stop yielding elements.
 >
-> Be sure to use `take` or `slice` to limit the number of items taken.
+> Be sure to use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 >
 > Otherwise you could quickly run out of memory, if you try to collect it into a collection.
 
@@ -717,9 +717,7 @@ Returns:
 
 Create an `Iterator` that lazily generates a value exactly once by invoking the provided closure.
 
-If you have a function which works on iterators, but you only need to process one value, you can use this method rather than doing something like `Iter([value])`.
-
-This can be considered the lazy counterpart of `once`.
+This is the lazy equivalent of [`once`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.once> "            once[V](value: V) -> PyoIterator[V]           classmethod   "), and can be useful if the value is expensive to compute and you want to defer its computation until the `Iterator` is consumed.
 
 Parameters:
 
@@ -751,7 +749,7 @@ Repeat the provided object **n** times as elements of an `Iterator`.
 
 If **n** is `None`, this will create an infinite `Iterator`.
 
-Be sure to use `take` or `slice` to limit the number of items taken.
+Be sure to use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 
 > [!WARNING]
 >
@@ -774,7 +772,7 @@ Returns:
 
 **See Also**
 
-`cycle` to repeat the **elements** of the `Iterator`.
+[`cycle`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.cycle> "            cycle() -> PyoIterator[T]") to repeat the **elements** of the `Iterator`.
 
 > [!NOTE]
 >
@@ -863,11 +861,11 @@ accumulate[I, N](
 
 Return an `Iterator` of accumulated binary **function** results.
 
-In principle, `accumulate` is similar to `fold` if you provide it with the same binary function.
+In principle, `accumulate` is similar to [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") if you provide it with the same binary function.
 
 However, instead of returning the final accumulated result, it returns an `Iterator` that yields the current value `T` of the accumulator for each iteration.
 
-In other words, the last element yielded by `accumulate` is what would have been returned by `fold` if it had been used instead.
+In other words, the last element yielded by `accumulate` is what would have been returned by [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") if it had been used instead.
 
 **function** should accept two arguments, an accumulated total and a value from the `Iterator`.
 
@@ -1458,11 +1456,11 @@ Consume the `Iterator` into the *collector* type or function.
 
 The most basic pattern in which `collect()` is used is to turn one collection into another.
 
-You take a collection, call `iter()` on it, do a bunch of transformations, and then `collect()` at the end.
+You take a collection, call [`iter()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterable/index.md#pyochain.abc._iterable.PyoIterable.iter> "            iter[I]() -> PyoIterator[I]") on it, do a bunch of transformations, and then `collect()` at the end.
 
 The *collector* can be any `Callable` that takes an `Iterator[T]` as an input.
 
-This is equivalent to `mixins.Pipe.pipe` at runtime, but with a more idiomatic name, and better performance (no args/kwargs unpacking).
+This is equivalent to [`mixins.Pipe.pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") at runtime, but with a more idiomatic name, and better performance (no args/kwargs unpacking).
 
 Parameters:
 
@@ -1809,11 +1807,11 @@ After iterating again, it will start at the beginning again. And again. And agai
 
 Note that in case the original iterator is empty, the resulting iterator will also be empty.
 
-You can use `take` or `slice` to limit the number of items taken.
+You can use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 
 **See Also**
 
-`repeat` to create an `Iterator` from a single element repeatedly.
+[`repeat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.repeat> "            repeat[O](obj: O, n: int | None = None) -> PyoIterator[O]           classmethod   ") to create an `Iterator` from a single element repeatedly.
 
 Returns:
 
@@ -1950,11 +1948,11 @@ This won't have any runtime effect, but allows for better type inference.
 
 > [!NOTE]
 >
-> `.filter(f).next()` is equivalent to `.find(f)`.
+> `.filter(f).next()` is equivalent to [`.find(f)`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.find> "            find(predicate: Callable[[T], bool]) -> Option[T]").
 
 **See Also**
 
-`filter_false` for the complementary function that returns elements of the `Iterator` for which *func* is `False`.
+[`filter_false`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter_false> "            filter_false[U](func: FilterFn[T, U] = None) -> PyoIterator[T] | PyoIterator[U]") for the complementary function that returns elements of the `Iterator` for which *func* is `False`.
 
 Parameters:
 
@@ -1973,25 +1971,25 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Iter, Seq, Some
+> from pyochain import Seq, Some
 >
-> data = (1, 2, 3)
-> assert Iter(data).filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
+> data = Seq(1, 2, 3)
+> assert data.iter().filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
 > # See the equivalence of next and find:
-> assert Iter(data).filter(lambda x: x > 1).next() == Some(2)
-> assert Iter(data).find(lambda x: x > 1) == Some(2)
+> assert data.iter().filter(lambda x: x > 1).next() == Some(2)
+> assert data.iter().find(lambda x: x > 1) == Some(2)
 > # Using TypeIs to narrow type:
 > from typing import TypeIs
 >
 > def _is_str(x: object) -> TypeIs[str]:
 >     return isinstance(x, str)
 >
-> mixed_data = (1, "two", 3.0, "four")
-> assert Iter(mixed_data).filter(_is_str).collect(Seq) == Seq("two", "four")
-> maybe_none = (1, None, 3, None)
-> assert Iter(maybe_none).filter().collect(Seq) == Seq(1, 3)
-> maybe_false = (0, 1, False, 2, "", 3, None)
-> assert Iter(maybe_false).filter().collect(Seq) == Seq(1, 2, 3)
+> mixed_data = Seq(1, "two", 3.0, "four")
+> assert mixed_data.iter().filter(_is_str).collect(Seq) == ("two", "four")
+> maybe_none = Seq(1, None, 3, None)
+> assert maybe_none.iter().filter().collect(Seq) == (1, 3)
+> maybe_false = Seq(0, 1, False, 2, "", 3, None)
+> assert maybe_false.iter().filter().collect(Seq) == (1, 2, 3)
 > ```
 
 ### `filter_false[U](func: FilterFn[T, U] = None) -> PyoIterator[T] | PyoIterator[U]`
@@ -2071,7 +2069,7 @@ Returns:
 
 **See Also**
 
-`filter` with no closure provided if you want to filter out Python native `None` values.
+[`filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]") with no closure provided if you want to filter out Python native `None` values.
 
 > [!NOTE]
 >
@@ -2171,7 +2169,7 @@ Creates an `Iterator` which uses a closure **func** to determine if an element s
 
 Unlike `.filter()`, which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
 
-In short, for each element in the `Iterator`, it computes `unc(*element)`.
+In short, for each element in the `Iterator`, it computes \`func(\*element)\`\`.
 
 This is useful after using methods like `.zip()`, `.product()`, or `.enumerate()` that yield tuples.
 
@@ -2311,7 +2309,7 @@ Returns:
 
 Unpacks each element of the `Iterator` into positional arguments for the **func**, applies the function, and flattens the result.
 
-Same as `flat_map`, but for iterables of tuples.
+Same as [`flat_map`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.flat_map> "            flat_map[R](func: Callable[[T], Iterable[R]]) -> PyoIterator[R]"), but for iterables of tuples.
 
 Parameters:
 
@@ -2455,7 +2453,7 @@ Returns:
 
 > [!NOTE]
 >
-> This is similar to `reduce` but with an initial value.
+> This is similar to [`reduce`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.reduce> "            reduce[S](func: Callable[[S, S], S]) -> S") but with an initial value.
 
 > [!NOTE]
 >
@@ -2825,7 +2823,7 @@ Credits to **more-itertools** for the implementation.
 
 **See Also**
 
-`is_sorted_by` if your elements do not support comparison operations directly, or you want to sort based on a specific attribute or transformation.
+[`is_sorted_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.is_sorted_by> "            is_sorted_by(key: Callable[[T], SupportsComparison[Any]], *, reverse: bool = False, strict: bool = False) -> bool") if your elements do not support comparison operations directly, or you want to sort based on a specific attribute or transformation.
 
 Parameters:
 
@@ -3051,7 +3049,7 @@ If you are good at thinking in types, you can think of `map` like this:
 
 However, as `map` is lazy, it is best used when you are already working with other `PyoIterator` instances.
 
-If you are doing some sort of looping for a side effect, it is considered more idiomatic to use `for_each` than `map().collect(Seq)`.
+If you are doing some sort of looping for a side effect, it is considered more idiomatic to use [`for_each`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.for_each> "            for_each[**P](func: Callable[Concatenate[T, P], Any], *args: P.args, **kwargs: P.kwargs) -> None") than `map().collect(Seq)`.
 
 Parameters:
 
@@ -3192,7 +3190,7 @@ map_juxt[R1, R2, R3, R4, R5, R6, R7, R8, R9, R10](
 
 ```
 map_juxt[R](
-    *funcs: Callable[[T], R],
+    *funcs: Callable[[T], R]
 ) -> PyoIterator[tuple[R, ...]]
 ```
 
@@ -3202,7 +3200,7 @@ Returns a new `Iterator` where each item is a tuple of the results of applying e
 
 This can be very handy to compute multiple transformations or properties of the same item in a single pass, without needing to iterate multiple times.
 
-As such, this can be considered as an alternative to various patterns, such as `for_each` and `fold` with mutable collections, or `map` followed by `zip` to combine the results.
+As such, this can be considered as an alternative to various patterns, such as [`for_each`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.for_each> "            for_each[**P](func: Callable[Concatenate[T, P], Any], *args: P.args, **kwargs: P.kwargs) -> None") and [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") with mutable collections, or [`map`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]") followed by [`zip`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]") to combine the results.
 
 Parameters:
 
@@ -3520,7 +3518,7 @@ Raises:
 
 **See Also**
 
-`map_windows_star` for a version that unpacks the window into separate arguments.
+[`map_windows_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows_star> "            map_windows_star[R](length: int, func: Callable[[*tuple[T, ...]], R]) -> PyoIterator[R]") for a version that unpacks the window into separate arguments.
 
 > [!NOTE]
 >
@@ -3637,7 +3635,7 @@ Raises:
 
 **See Also**
 
-`map_windows` for a version that passes the entire window as a single tuple argument.
+[`map_windows`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows> "            map_windows[R](length: int, func: Callable[[tuple[T, ...]], R]) -> PyoIterator[R]") for a version that passes the entire window as a single tuple argument.
 
 > [!NOTE]
 >
@@ -3734,7 +3732,7 @@ Returns:
 
 **See Also**
 
-`map_juxt` to apply multiple functions to the same elements of the `Iterator`.
+[`map_juxt`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_juxt> "            map_juxt(*funcs: Callable[[T], Any]) -> PyoIterator[tuple[Any, ...]]") to apply multiple functions to the same elements of the `Iterator`.
 
 > [!NOTE]
 >
@@ -3769,7 +3767,7 @@ Return the maximum element of the `Iterator`.
 
 The elements of the `Iterator` must support comparison operations.
 
-For comparing elements using a custom **key** function, use `max_by` instead.
+For comparing elements using a custom **key** function, use [`max_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.max_by> "            max_by[U: SupportsRichComparison](key: Callable[[T], U]) -> T") instead.
 
 If multiple elements are tied for the maximum value, the first one encountered is returned.
 
@@ -3840,7 +3838,7 @@ Return the minimum of the `Iterator`.
 
 The elements of the `Iterator` must support comparison operations.
 
-For comparing elements using a custom **key** function, use `min_by` instead.
+For comparing elements using a custom **key** function, use [`min_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.min_by> "            min_by[U: SupportsRichComparison](key: Callable[[T], U]) -> T") instead.
 
 If multiple elements are tied for the minimum value, the first one encountered is returned.
 
@@ -5230,7 +5228,7 @@ Returns:
 
 Converts an `Iterator` of pairs into a pair of `Iterator`s.
 
-This function is, in some sense, the opposite of `zip`.
+This function is, in some sense, the opposite of [`zip`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]").
 
 Both `Iterator`s share the same underlying source.
 
@@ -5351,7 +5349,7 @@ This continues until the shortest argument is exhausted.
 
 > [!NOTE]
 >
-> `map_star` can then be used for subsequent operations on the index and value, in a destructuring manner. This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
+> [`map_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_star> "            map_star[*U, R](func: Callable[[*U], R]) -> PyoIterator[R]") can then be used for subsequent operations on the index and value, in a destructuring manner. This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
 
 Parameters:
 
@@ -5431,7 +5429,7 @@ Iteration continues until the longest iterable is exhausted.
 
 If one of the iterables is potentially infinite, then the resulting `Iterator` should be followed with a method that limits the number of calls.
 
-For example, `slice` or `take_while`.
+For example, [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") or [`take_while`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take_while> "            take_while(predicate: Callable[[T], object]) -> PyoIterator[T]").
 
 Parameters:
 
@@ -6168,8 +6166,8 @@ This is similar to `PyoReversible`, but for iterators instead of sequences.
 
 **See Also**
 
-- irange
-- islice.
+- [irange](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.irange> "            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]")
+- [islice](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.islice> "            islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]").
 
 ## `PyoSequence`
 
@@ -6939,13 +6937,13 @@ Test whether all elements of `other` are in this set (including equality).
 
 Returns `True` if this set contains every element from `other`.
 
-This is the inverse of `PyoSet::is_subset` -\>
+This is the inverse of [`PyoSet::is_subset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset> "            is_subset(other: AbstractSet[Any]) -> bool") -\>
 
 ```
 - if A is a subset of B, then B is a superset of A.
 ```
 
-Use `PyoSet::is_superset_strict` to exclude equality.
+Use [`PyoSet::is_superset_strict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset_strict> "            is_superset_strict(other: AbstractSet[Any]) -> bool") to exclude equality.
 
 This is equivalent to the `self >= other` operator.
 
@@ -6981,7 +6979,7 @@ Returns `True` if this set contains every element from `other`, AND this set has
 
 This is a proper (or strict) superset relation.
 
-Use `PyoSet::is_superset` if you want to accept equal sets as well.
+Use [`PyoSet::is_superset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset> "            is_superset(other: AbstractSet[Any]) -> bool") if you want to accept equal sets as well.
 
 This is equivalent to the `self > other` operator.
 
@@ -7043,7 +7041,7 @@ Returns:
 > assert not Set(1, 2).is_disjoint((1, 2))  # Identical sets
 > ```
 
-### `intersection(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `intersection(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set containing only elements present in both sets.
 
@@ -7057,13 +7055,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set to intersect with. | *required* |
+| `other` | `Iterable[Any]` | The iterable to intersect with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new `Set` containing shared elements only. |
+| `PyoSet[T]` | A new set containing shared elements only. |
 
 > [!NOTE]
 >
@@ -7084,7 +7082,7 @@ Returns:
 > assert from_items == Vec(("b", 2), ("c", 3))
 > ```
 
-### `union[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `union[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set containing all unique elements from both sets.
 
@@ -7096,13 +7094,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to combine with. | *required* |
+| `other` | `Iterable[S]` | The iterable to combine with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing all elements from **self** and **other**. |
+| `PyoSet[T \| S]` | A new set containing all elements from **self** and **other**. |
 
 > [!NOTE]
 >
@@ -7120,7 +7118,7 @@ Returns:
 > assert from_items == Vec(("a", 1), ("b", 2), ("c", 3), ("d", 4))
 > ```
 
-### `difference(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `difference(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set with elements in this set but not in `other`.
 
@@ -7132,13 +7130,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set whose elements should be excluded. | *required* |
+| `other` | `Iterable[Any]` | The iterable whose elements should be excluded. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new set containing elements unique to this set. |
+| `PyoSet[T]` | A new set containing elements unique to this set. |
 
 > [!NOTE]
 >
@@ -7160,13 +7158,13 @@ Returns:
 > assert from_items == Vec([("a", 1)])
 > ```
 
-### `symmetric_difference[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `symmetric_difference[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set with elements in either set but not in both.
 
 The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.
 
-This is the opposite of `PyoSet::intersection`.
+This is the opposite of [`PyoSet::intersection`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.intersection> "            intersection(other: Iterable[Any]) -> PyoSet[T]").
 
 This operation is commutative: `A.symmetric_difference(B) == B.symmetric_difference(A)`.
 
@@ -7176,13 +7174,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to compute symmetric difference with. | *required* |
+| `other` | `Iterable[S]` | The iterable to compute symmetric difference with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing elements unique to each set. |
+| `PyoSet[T \| S]` | A new set containing elements unique to each set. |
 
 > [!NOTE]
 >
@@ -7315,7 +7313,7 @@ Keys views support set-like operations since dictionary keys are unique.
 
 **See Also**
 
-`PyoMapping::keys`: Method that returns this view.
+[`PyoMapping::keys`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.keys> "            keys() -> PyoKeysView[_K]"): Method that returns this view.
 
 ## `PyoValuesView`
 
@@ -7380,7 +7378,7 @@ A view of the values in a pyochain mapping.
 
 **See Also**
 
-`PyoMapping::values`: Method that returns this view.
+[`PyoMapping::values`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.values> "            values() -> PyoValuesView[_V_co]"): Method that returns this view.
 
 ## `PyoItemsView`
 
@@ -7451,7 +7449,7 @@ Items are represented as tuples of `(key, value)` pairs, and the view supports s
 
 **See Also**
 
-`PyoMapping::items`: Method that returns this view.
+[`PyoMapping::items`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.items> "            items() -> PyoItemsView[_K, _V_co]"): Method that returns this view.
 
 # `pyochain.abc`
 
@@ -7465,7 +7463,15 @@ They have 3 purposes:
 
 1. Provide a common interface and DRY implementation for pyochain concrete classes.
 2. A type hierarchy for static type checking, duck typing, isinstance checks, and flexibility in function signatures.
-3. Custom subclassing for users who want to implement their own collection/iterable types
+3. Custom subclassing for users who want to implement their own collection/iterable types.
+
+> [!WARNING]
+>
+> Unlike the builtin ABCs, no `__subclasshook__` is implemented, meaning that `isinstance` and `issubclass` checks will only return `True` for classes that explicitly inherit from the ABCs, or are registered with the ABCs via `ABCMeta.register`.
+>
+> Additionally, missing abstract methods won't raise `TypeError` on instantiation.
+>
+> Hence, rely on type checkers and static analysis tools to catch missing methods, rather than runtime checks.
 
 Classes:
 
@@ -7713,9 +7719,9 @@ Base ABC for all pyochain `Iterables`.
 It's the common API surface shared by:
 
 - eager `Collections`: `Seq`, `Vec`, `Set`, `SetMut`, `Dict`
-- lazy `Iterator`: `Iter`
+- lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter")
 
-It extends the standard `Iterable[T]` protocol, as well as `Fluent` and `Checkable`.
+It extends the standard `Iterable[T]` protocol, as well as [`Fluent`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Fluent> "            Fluent") and [`Checkable`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable> "            Checkable").
 
 All concrete subclasses must implement `__iter__()`.
 
@@ -7777,13 +7783,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `iter` | Returns a `PyoIterator` object over `Self`. |
+| `iter` | Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`. |
 
 ### `iter[I]() -> PyoIterator[I]`
 
-Returns a `PyoIterator` object over `Self`.
+Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`.
 
-By default, this returns an `Iter`, but can be overriden by concrete subclasses.
+By default, this returns an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter"), but can be overriden by concrete subclasses.
 
 This method is the pyochain equivalent of the `__iter__` dunder method.
 
@@ -8015,7 +8021,7 @@ Can be used with `map()` to generate consecutive data points or with `zip()` to 
 >
 > The `Iterator` returned is **infinite**, meaning it will never stop yielding elements.
 >
-> Be sure to use `take` or `slice` to limit the number of items taken.
+> Be sure to use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 >
 > Otherwise you could quickly run out of memory, if you try to collect it into a collection.
 
@@ -8156,9 +8162,7 @@ Returns:
 
 Create an `Iterator` that lazily generates a value exactly once by invoking the provided closure.
 
-If you have a function which works on iterators, but you only need to process one value, you can use this method rather than doing something like `Iter([value])`.
-
-This can be considered the lazy counterpart of `once`.
+This is the lazy equivalent of [`once`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.once> "            once[V](value: V) -> PyoIterator[V]           classmethod   "), and can be useful if the value is expensive to compute and you want to defer its computation until the `Iterator` is consumed.
 
 Parameters:
 
@@ -8190,7 +8194,7 @@ Repeat the provided object **n** times as elements of an `Iterator`.
 
 If **n** is `None`, this will create an infinite `Iterator`.
 
-Be sure to use `take` or `slice` to limit the number of items taken.
+Be sure to use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 
 > [!WARNING]
 >
@@ -8213,7 +8217,7 @@ Returns:
 
 **See Also**
 
-`cycle` to repeat the **elements** of the `Iterator`.
+[`cycle`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.cycle> "            cycle() -> PyoIterator[T]") to repeat the **elements** of the `Iterator`.
 
 > [!NOTE]
 >
@@ -8302,11 +8306,11 @@ accumulate[I, N](
 
 Return an `Iterator` of accumulated binary **function** results.
 
-In principle, `accumulate` is similar to `fold` if you provide it with the same binary function.
+In principle, `accumulate` is similar to [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") if you provide it with the same binary function.
 
 However, instead of returning the final accumulated result, it returns an `Iterator` that yields the current value `T` of the accumulator for each iteration.
 
-In other words, the last element yielded by `accumulate` is what would have been returned by `fold` if it had been used instead.
+In other words, the last element yielded by `accumulate` is what would have been returned by [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") if it had been used instead.
 
 **function** should accept two arguments, an accumulated total and a value from the `Iterator`.
 
@@ -8897,11 +8901,11 @@ Consume the `Iterator` into the *collector* type or function.
 
 The most basic pattern in which `collect()` is used is to turn one collection into another.
 
-You take a collection, call `iter()` on it, do a bunch of transformations, and then `collect()` at the end.
+You take a collection, call [`iter()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterable/index.md#pyochain.abc._iterable.PyoIterable.iter> "            iter[I]() -> PyoIterator[I]") on it, do a bunch of transformations, and then `collect()` at the end.
 
 The *collector* can be any `Callable` that takes an `Iterator[T]` as an input.
 
-This is equivalent to `mixins.Pipe.pipe` at runtime, but with a more idiomatic name, and better performance (no args/kwargs unpacking).
+This is equivalent to [`mixins.Pipe.pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") at runtime, but with a more idiomatic name, and better performance (no args/kwargs unpacking).
 
 Parameters:
 
@@ -9248,11 +9252,11 @@ After iterating again, it will start at the beginning again. And again. And agai
 
 Note that in case the original iterator is empty, the resulting iterator will also be empty.
 
-You can use `take` or `slice` to limit the number of items taken.
+You can use [`take`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take> "            take(n: int) -> PyoIterator[T]") or [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") to limit the number of items taken.
 
 **See Also**
 
-`repeat` to create an `Iterator` from a single element repeatedly.
+[`repeat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.repeat> "            repeat[O](obj: O, n: int | None = None) -> PyoIterator[O]           classmethod   ") to create an `Iterator` from a single element repeatedly.
 
 Returns:
 
@@ -9389,11 +9393,11 @@ This won't have any runtime effect, but allows for better type inference.
 
 > [!NOTE]
 >
-> `.filter(f).next()` is equivalent to `.find(f)`.
+> `.filter(f).next()` is equivalent to [`.find(f)`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.find> "            find(predicate: Callable[[T], bool]) -> Option[T]").
 
 **See Also**
 
-`filter_false` for the complementary function that returns elements of the `Iterator` for which *func* is `False`.
+[`filter_false`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter_false> "            filter_false[U](func: FilterFn[T, U] = None) -> PyoIterator[T] | PyoIterator[U]") for the complementary function that returns elements of the `Iterator` for which *func* is `False`.
 
 Parameters:
 
@@ -9412,25 +9416,25 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Iter, Seq, Some
+> from pyochain import Seq, Some
 >
-> data = (1, 2, 3)
-> assert Iter(data).filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
+> data = Seq(1, 2, 3)
+> assert data.iter().filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
 > # See the equivalence of next and find:
-> assert Iter(data).filter(lambda x: x > 1).next() == Some(2)
-> assert Iter(data).find(lambda x: x > 1) == Some(2)
+> assert data.iter().filter(lambda x: x > 1).next() == Some(2)
+> assert data.iter().find(lambda x: x > 1) == Some(2)
 > # Using TypeIs to narrow type:
 > from typing import TypeIs
 >
 > def _is_str(x: object) -> TypeIs[str]:
 >     return isinstance(x, str)
 >
-> mixed_data = (1, "two", 3.0, "four")
-> assert Iter(mixed_data).filter(_is_str).collect(Seq) == Seq("two", "four")
-> maybe_none = (1, None, 3, None)
-> assert Iter(maybe_none).filter().collect(Seq) == Seq(1, 3)
-> maybe_false = (0, 1, False, 2, "", 3, None)
-> assert Iter(maybe_false).filter().collect(Seq) == Seq(1, 2, 3)
+> mixed_data = Seq(1, "two", 3.0, "four")
+> assert mixed_data.iter().filter(_is_str).collect(Seq) == ("two", "four")
+> maybe_none = Seq(1, None, 3, None)
+> assert maybe_none.iter().filter().collect(Seq) == (1, 3)
+> maybe_false = Seq(0, 1, False, 2, "", 3, None)
+> assert maybe_false.iter().filter().collect(Seq) == (1, 2, 3)
 > ```
 
 ### `filter_false[U](func: FilterFn[T, U] = None) -> PyoIterator[T] | PyoIterator[U]`
@@ -9510,7 +9514,7 @@ Returns:
 
 **See Also**
 
-`filter` with no closure provided if you want to filter out Python native `None` values.
+[`filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]") with no closure provided if you want to filter out Python native `None` values.
 
 > [!NOTE]
 >
@@ -9610,7 +9614,7 @@ Creates an `Iterator` which uses a closure **func** to determine if an element s
 
 Unlike `.filter()`, which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
 
-In short, for each element in the `Iterator`, it computes `unc(*element)`.
+In short, for each element in the `Iterator`, it computes \`func(\*element)\`\`.
 
 This is useful after using methods like `.zip()`, `.product()`, or `.enumerate()` that yield tuples.
 
@@ -9750,7 +9754,7 @@ Returns:
 
 Unpacks each element of the `Iterator` into positional arguments for the **func**, applies the function, and flattens the result.
 
-Same as `flat_map`, but for iterables of tuples.
+Same as [`flat_map`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.flat_map> "            flat_map[R](func: Callable[[T], Iterable[R]]) -> PyoIterator[R]"), but for iterables of tuples.
 
 Parameters:
 
@@ -9894,7 +9898,7 @@ Returns:
 
 > [!NOTE]
 >
-> This is similar to `reduce` but with an initial value.
+> This is similar to [`reduce`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.reduce> "            reduce[S](func: Callable[[S, S], S]) -> S") but with an initial value.
 
 > [!NOTE]
 >
@@ -10264,7 +10268,7 @@ Credits to **more-itertools** for the implementation.
 
 **See Also**
 
-`is_sorted_by` if your elements do not support comparison operations directly, or you want to sort based on a specific attribute or transformation.
+[`is_sorted_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.is_sorted_by> "            is_sorted_by(key: Callable[[T], SupportsComparison[Any]], *, reverse: bool = False, strict: bool = False) -> bool") if your elements do not support comparison operations directly, or you want to sort based on a specific attribute or transformation.
 
 Parameters:
 
@@ -10490,7 +10494,7 @@ If you are good at thinking in types, you can think of `map` like this:
 
 However, as `map` is lazy, it is best used when you are already working with other `PyoIterator` instances.
 
-If you are doing some sort of looping for a side effect, it is considered more idiomatic to use `for_each` than `map().collect(Seq)`.
+If you are doing some sort of looping for a side effect, it is considered more idiomatic to use [`for_each`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.for_each> "            for_each[**P](func: Callable[Concatenate[T, P], Any], *args: P.args, **kwargs: P.kwargs) -> None") than `map().collect(Seq)`.
 
 Parameters:
 
@@ -10631,7 +10635,7 @@ map_juxt[R1, R2, R3, R4, R5, R6, R7, R8, R9, R10](
 
 ```
 map_juxt[R](
-    *funcs: Callable[[T], R],
+    *funcs: Callable[[T], R]
 ) -> PyoIterator[tuple[R, ...]]
 ```
 
@@ -10641,7 +10645,7 @@ Returns a new `Iterator` where each item is a tuple of the results of applying e
 
 This can be very handy to compute multiple transformations or properties of the same item in a single pass, without needing to iterate multiple times.
 
-As such, this can be considered as an alternative to various patterns, such as `for_each` and `fold` with mutable collections, or `map` followed by `zip` to combine the results.
+As such, this can be considered as an alternative to various patterns, such as [`for_each`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.for_each> "            for_each[**P](func: Callable[Concatenate[T, P], Any], *args: P.args, **kwargs: P.kwargs) -> None") and [`fold`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.fold> "            fold[B](init: B, func: Callable[[B, T], B]) -> B") with mutable collections, or [`map`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]") followed by [`zip`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]") to combine the results.
 
 Parameters:
 
@@ -10959,7 +10963,7 @@ Raises:
 
 **See Also**
 
-`map_windows_star` for a version that unpacks the window into separate arguments.
+[`map_windows_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows_star> "            map_windows_star[R](length: int, func: Callable[[*tuple[T, ...]], R]) -> PyoIterator[R]") for a version that unpacks the window into separate arguments.
 
 > [!NOTE]
 >
@@ -11076,7 +11080,7 @@ Raises:
 
 **See Also**
 
-`map_windows` for a version that passes the entire window as a single tuple argument.
+[`map_windows`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows> "            map_windows[R](length: int, func: Callable[[tuple[T, ...]], R]) -> PyoIterator[R]") for a version that passes the entire window as a single tuple argument.
 
 > [!NOTE]
 >
@@ -11173,7 +11177,7 @@ Returns:
 
 **See Also**
 
-`map_juxt` to apply multiple functions to the same elements of the `Iterator`.
+[`map_juxt`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_juxt> "            map_juxt(*funcs: Callable[[T], Any]) -> PyoIterator[tuple[Any, ...]]") to apply multiple functions to the same elements of the `Iterator`.
 
 > [!NOTE]
 >
@@ -11208,7 +11212,7 @@ Return the maximum element of the `Iterator`.
 
 The elements of the `Iterator` must support comparison operations.
 
-For comparing elements using a custom **key** function, use `max_by` instead.
+For comparing elements using a custom **key** function, use [`max_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.max_by> "            max_by[U: SupportsRichComparison](key: Callable[[T], U]) -> T") instead.
 
 If multiple elements are tied for the maximum value, the first one encountered is returned.
 
@@ -11279,7 +11283,7 @@ Return the minimum of the `Iterator`.
 
 The elements of the `Iterator` must support comparison operations.
 
-For comparing elements using a custom **key** function, use `min_by` instead.
+For comparing elements using a custom **key** function, use [`min_by`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.min_by> "            min_by[U: SupportsRichComparison](key: Callable[[T], U]) -> T") instead.
 
 If multiple elements are tied for the minimum value, the first one encountered is returned.
 
@@ -12669,7 +12673,7 @@ Returns:
 
 Converts an `Iterator` of pairs into a pair of `Iterator`s.
 
-This function is, in some sense, the opposite of `zip`.
+This function is, in some sense, the opposite of [`zip`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]").
 
 Both `Iterator`s share the same underlying source.
 
@@ -12790,7 +12794,7 @@ This continues until the shortest argument is exhausted.
 
 > [!NOTE]
 >
-> `map_star` can then be used for subsequent operations on the index and value, in a destructuring manner. This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
+> [`map_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_star> "            map_star[*U, R](func: Callable[[*U], R]) -> PyoIterator[R]") can then be used for subsequent operations on the index and value, in a destructuring manner. This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
 
 Parameters:
 
@@ -12870,7 +12874,7 @@ Iteration continues until the longest iterable is exhausted.
 
 If one of the iterables is potentially infinite, then the resulting `Iterator` should be followed with a method that limits the number of calls.
 
-For example, `slice` or `take_while`.
+For example, [`slice`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.slice> "            slice(start: int | None = None, stop: int | None = None, step: int | None = None) -> PyoIterator[T]") or [`take_while`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.take_while> "            take_while(predicate: Callable[[T], object]) -> PyoIterator[T]").
 
 Parameters:
 
@@ -13517,8 +13521,8 @@ This is similar to `PyoReversible`, but for iterators instead of sequences.
 
 **See Also**
 
-- irange
-- islice.
+- [irange](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.irange> "            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]")
+- [islice](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.islice> "            islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]").
 
 ## `PyoMutableSequence`
 
@@ -14342,13 +14346,13 @@ Test whether all elements of `other` are in this set (including equality).
 
 Returns `True` if this set contains every element from `other`.
 
-This is the inverse of `PyoSet::is_subset` -\>
+This is the inverse of [`PyoSet::is_subset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset> "            is_subset(other: AbstractSet[Any]) -> bool") -\>
 
 ```
 - if A is a subset of B, then B is a superset of A.
 ```
 
-Use `PyoSet::is_superset_strict` to exclude equality.
+Use [`PyoSet::is_superset_strict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset_strict> "            is_superset_strict(other: AbstractSet[Any]) -> bool") to exclude equality.
 
 This is equivalent to the `self >= other` operator.
 
@@ -14384,7 +14388,7 @@ Returns `True` if this set contains every element from `other`, AND this set has
 
 This is a proper (or strict) superset relation.
 
-Use `PyoSet::is_superset` if you want to accept equal sets as well.
+Use [`PyoSet::is_superset`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_superset> "            is_superset(other: AbstractSet[Any]) -> bool") if you want to accept equal sets as well.
 
 This is equivalent to the `self > other` operator.
 
@@ -14446,7 +14450,7 @@ Returns:
 > assert not Set(1, 2).is_disjoint((1, 2))  # Identical sets
 > ```
 
-### `intersection(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `intersection(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set containing only elements present in both sets.
 
@@ -14460,13 +14464,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set to intersect with. | *required* |
+| `other` | `Iterable[Any]` | The iterable to intersect with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new `Set` containing shared elements only. |
+| `PyoSet[T]` | A new set containing shared elements only. |
 
 > [!NOTE]
 >
@@ -14487,7 +14491,7 @@ Returns:
 > assert from_items == Vec(("b", 2), ("c", 3))
 > ```
 
-### `union[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `union[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set containing all unique elements from both sets.
 
@@ -14499,13 +14503,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to combine with. | *required* |
+| `other` | `Iterable[S]` | The iterable to combine with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing all elements from **self** and **other**. |
+| `PyoSet[T \| S]` | A new set containing all elements from **self** and **other**. |
 
 > [!NOTE]
 >
@@ -14523,7 +14527,7 @@ Returns:
 > assert from_items == Vec(("a", 1), ("b", 2), ("c", 3), ("d", 4))
 > ```
 
-### `difference(other: AbstractSet[Any]) -> AbstractSet[T]`
+### `difference(other: Iterable[Any]) -> PyoSet[T]`
 
 Create a new set with elements in this set but not in `other`.
 
@@ -14535,13 +14539,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[Any]` | The set whose elements should be excluded. | *required* |
+| `other` | `Iterable[Any]` | The iterable whose elements should be excluded. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T]` | A new set containing elements unique to this set. |
+| `PyoSet[T]` | A new set containing elements unique to this set. |
 
 > [!NOTE]
 >
@@ -14563,13 +14567,13 @@ Returns:
 > assert from_items == Vec([("a", 1)])
 > ```
 
-### `symmetric_difference[S](other: AbstractSet[S]) -> AbstractSet[T | S]`
+### `symmetric_difference[S](other: Iterable[S]) -> PyoSet[T | S]`
 
 Create a new set with elements in either set but not in both.
 
 The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.
 
-This is the opposite of `PyoSet::intersection`.
+This is the opposite of [`PyoSet::intersection`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.intersection> "            intersection(other: Iterable[Any]) -> PyoSet[T]").
 
 This operation is commutative: `A.symmetric_difference(B) == B.symmetric_difference(A)`.
 
@@ -14579,13 +14583,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Set[S]` | The set to compute symmetric difference with. | *required* |
+| `other` | `Iterable[S]` | The iterable to compute symmetric difference with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Set[T \| S]` | A new set containing elements unique to each set. |
+| `PyoSet[T \| S]` | A new set containing elements unique to each set. |
 
 > [!NOTE]
 >
@@ -14680,7 +14684,7 @@ Items are represented as tuples of `(key, value)` pairs, and the view supports s
 
 **See Also**
 
-`PyoMapping::items`: Method that returns this view.
+[`PyoMapping::items`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.items> "            items() -> PyoItemsView[_K, _V_co]"): Method that returns this view.
 
 ## `PyoKeysView`
 
@@ -14751,7 +14755,7 @@ Keys views support set-like operations since dictionary keys are unique.
 
 **See Also**
 
-`PyoMapping::keys`: Method that returns this view.
+[`PyoMapping::keys`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.keys> "            keys() -> PyoKeysView[_K]"): Method that returns this view.
 
 ## `PyoMappingView`
 
@@ -14843,7 +14847,7 @@ A view of the values in a pyochain mapping.
 
 **See Also**
 
-`PyoMapping::values`: Method that returns this view.
+[`PyoMapping::values`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.values> "            values() -> PyoValuesView[_V_co]"): Method that returns this view.
 
 # `pyochain.collections._counter`
 
@@ -16461,8 +16465,8 @@ Methods:
 | `bisect_left` | Return an index to insert *value* in the `SortedCollection`. |
 | `bisect_right` | Return an index to insert `value` in the `SortedCollection`. |
 | `index` | Return first index of value in the `SortedCollection`. |
-| `irange` | Create a `DoubleEndedIterator` of values between `minimum` and `maximum`. |
-| `islice` | Return a `DoubleEndedIterator` that slices the `SortedCollection` from `start` to `stop`. |
+| `irange` | Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `minimum` and `maximum`. |
+| `islice` | Return a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") that slices the `SortedCollection` from `start` to `stop`. |
 | `reset` | Reset the load factor of the `SortedCollection`. |
 | `clear` | Remove all values from the `SortedCollection`. |
 
@@ -16505,7 +16509,7 @@ assert skl.bisect_left(1) == 4
 
 Return an index to insert `value` in the `SortedCollection`.
 
-Similar to `bisect_left` but if *value* is already present, the insertion point will be after (to the right of) any existing values.
+Similar to [`bisect_left`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.bisect_left> "            bisect_left(value: T) -> int") but if *value* is already present, the insertion point will be after (to the right of) any existing values.
 
 Similar to the `bisect` module in the standard library.
 
@@ -16589,7 +16593,7 @@ with pytest.raises(ValueError):
 
 ### `irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]`
 
-Create a `DoubleEndedIterator` of values between `minimum` and `maximum`.
+Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `minimum` and `maximum`.
 
 Both `minimum` and `maximum` default to `None` which is automatically inclusive of the beginning and end of the `SortedCollection`.
 
@@ -16624,7 +16628,7 @@ assert list(it) == [14, 13, 12]
 
 ### `islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]`
 
-Return a `DoubleEndedIterator` that slices the `SortedCollection` from `start` to `stop`.
+Return a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") that slices the `SortedCollection` from `start` to `stop`.
 
 The `start` and `stop` index are treated inclusive and exclusive, respectively.
 
@@ -16821,13 +16825,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `irange_key` | Create a `DoubleEndedIterator` of values between `min_key` and `max_key`. |
+| `irange_key` | Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `min_key` and `max_key`. |
 | `bisect_key_left` | Return an index to insert `key` in the `SortedCollection`. |
 | `bisect_key_right` | Return an index to insert `key` in the `SortedCollection`. |
 
 ### `irange_key(min_key: OT | None = None, max_key: OT | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]`
 
-Create a `DoubleEndedIterator` of values between `min_key` and `max_key`.
+Create a [`DoubleEndedIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.DoubleEndedIterator> "            DoubleEndedIterator") of values between `min_key` and `max_key`.
 
 Both `min_key` and `max_key` default to `None` which is automatically inclusive of the beginning and end of `Self`.
 
@@ -17015,7 +17019,6 @@ Methods:
 | `__iter__` | Return an iterator over the keys of the sorted dict. |
 | `__reversed__` | Return a reverse iterator over the keys of the sorted dict. |
 | `__setitem__` | Store item in sorted dict with `key` and corresponding `value`. |
-| `from_keys` | Return a new `SortedDict` initialized from *iterable* and *value*. |
 | `copy` | Return a shallow copy of the sorted dict. |
 | `clear` | Remove all items from sorted dict. |
 | `keys` | Return new sorted keys view of the sorted dict's keys. |
@@ -17097,39 +17100,6 @@ sd["b"] = 2
 assert sd == SortedDict(a=1, b=2, c=3)
 ```
 
-### `from_keys[OT: SupportsHashableAndRichComparison, S](iterable: Iterable[OT], value: S | None = None) -> SortedDict[OT, S | Any | None]`
-
-```
-from_keys[OT: SupportsHashableAndRichComparison](
-    iterable: Iterable[OT], value: None = None
-) -> SortedDict[OT, Any | None]
-```
-
-```
-from_keys[OT: SupportsHashableAndRichComparison, S](
-    iterable: Iterable[OT], value: S
-) -> SortedDict[OT, S]
-```
-
-Return a new `SortedDict` initialized from *iterable* and *value*.
-
-Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `iterable` | `Iterable[OT]` | keys for items | *required* |
-| `value` | `S \| None` | value for items (default None) | `None` |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `SortedDict[OT, S \| Any \| None]` | new sorted dict |
-
 ### `copy() -> Self`
 
 Return a shallow copy of the sorted dict.
@@ -17193,11 +17163,11 @@ pop(key: K) -> V
 ```
 
 ```
-pop(key: K, /, default: V) -> V
+pop(key: K, default: V) -> V
 ```
 
 ```
-pop[T](key: K, /, default: T) -> V | T
+pop[T](key: K, default: T) -> V | T
 ```
 
 Remove and return value for item identified by `key`.
@@ -18876,7 +18846,7 @@ Methods:
 | `__len__` | Return the size of the sorted set. |
 | `__iter__` | Return an iterator over the sorted set. |
 | `__reversed__` | Return a reverse iterator over the sorted set. |
-| `union` | Return new sorted set with values from itself and all `iterables`. |
+| `union` | Return new sorted set with values from itself and `iterable`. |
 | `add` | Add `value` to sorted set. |
 | `clear` | Remove all values from sorted set. |
 | `copy` | Return a shallow copy of the sorted set. |
@@ -18884,13 +18854,13 @@ Methods:
 | `discard` | Remove `value` from sorted set if it is a member. |
 | `pop` | Remove and return value at `index` in sorted set. |
 | `remove` | Remove `value` from sorted set; `value` must be a member. |
-| `difference` | Return the difference of two or more sets as a new sorted set. |
-| `difference_update` | Remove all values of `iterables` from this sorted set. |
-| `intersection` | Return the intersection of two or more sets as a new sorted set. |
-| `intersection_update` | In-place update of the sorted set with the intersection of `iterables`. |
+| `difference` | Return the difference with `iterable` as a new sorted set. |
+| `difference_update` | Remove all values of `iterable` from this sorted set. |
+| `intersection` | Return the intersection with `iterable` as a new sorted set. |
+| `intersection_update` | In-place update of the sorted set with the intersection of `iterable`. |
 | `symmetric_difference` | Return the symmetric difference with `other` as a new sorted set. |
 | `symmetric_difference_update` | In-place update of the sorted set with the symmetric difference with `other`. |
-| `update` | In-place update of the sorted set, adding values from all `iterables`. |
+| `update` | In-place update of the sorted set, adding values from `iterable`. |
 
 ### `__contains__(value: object) -> bool`
 
@@ -19023,9 +18993,9 @@ Return a reverse iterator over the sorted set.
 
 Iterating the sorted set while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
 
-### `union(*iterables: Iterable[T]) -> Self`
+### `union[O: SupportsHashableAndRichComparison](iterable: Iterable[O]) -> BaseSortedSet[T | O]`
 
-Return new sorted set with values from itself and all `iterables`.
+Return new sorted set with values from itself and `iterable`.
 
 The `union` method also corresponds to operator `|`.
 
@@ -19035,13 +19005,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[O]` | iterable argument | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -19204,21 +19174,21 @@ with pytest.raises(KeyError):
     ss.remove(0)
 ```
 
-### `difference(*iterables: Iterable[Any]) -> Self`
+### `difference(iterable: Iterable[Any]) -> Self`
 
-Return the difference of two or more sets as a new sorted set.
+Return the difference with `iterable` as a new sorted set.
 
 The `difference` method also corresponds to operator `-`.
 
 `ss.__sub__(iterable)` \<==\> `ss - iterable`
 
-The difference is all values that are in this sorted set but not the other `iterables`.
+The difference is all values that are in this sorted set but not in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -19235,9 +19205,9 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
 ```
 
-### `difference_update(*iterables: Iterable[T]) -> None`
+### `difference_update(iterable: Iterable[T]) -> None`
 
-Remove all values of `iterables` from this sorted set.
+Remove all values of `iterable` from this sorted set.
 
 The `difference_update` method also corresponds to operator `-=`.
 
@@ -19247,7 +19217,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 
@@ -19259,21 +19229,21 @@ ss.difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3])
 ```
 
-### `intersection(*iterables: Iterable[Any]) -> Self`
+### `intersection(iterable: Iterable[Any]) -> Self`
 
-Return the intersection of two or more sets as a new sorted set.
+Return the intersection with `iterable` as a new sorted set.
 
 The `intersection` method also corresponds to operator `&`.
 
 `ss.__and__(iterable)` \<==\> `ss & iterable`
 
-The intersection is all values that are in this sorted set and each of the other `iterables`.
+The intersection is all values that are in this sorted set and in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -19290,21 +19260,21 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
 ```
 
-### `intersection_update(*iterables: Iterable[Any]) -> None`
+### `intersection_update(iterable: Iterable[Any]) -> None`
 
-In-place update of the sorted set with the intersection of `iterables`.
+In-place update of the sorted set with the intersection of `iterable`.
 
 The `intersection_update` method also corresponds to operator `&=`.
 
 `ss.__iand__(iterable)` \<==\> `ss &= iterable`
 
-Keep only values found in itself and all `iterables`.
+Keep only values found in itself and `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Examples:
 
@@ -19316,7 +19286,7 @@ ss.intersection_update([4, 5, 6, 7])
 assert ss == SortedSet([4, 5])
 ```
 
-### `symmetric_difference(other: Iterable[T]) -> Self`
+### `symmetric_difference[O: SupportsHashableAndRichComparison](other: Iterable[O]) -> BaseSortedSet[T | O]`
 
 Return the symmetric difference with `other` as a new sorted set.
 
@@ -19330,13 +19300,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Iterable[T]` | `other` iterable | *required* |
+| `other` | `Iterable[O]` | `other` iterable | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -19373,9 +19343,9 @@ ss.symmetric_difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3, 6, 7])
 ```
 
-### `update(*iterables: Iterable[T]) -> None`
+### `update(iterable: Iterable[T]) -> None`
 
-In-place update of the sorted set, adding values from all `iterables`.
+In-place update of the sorted set, adding values from `iterable`.
 
 The `update` method also corresponds to operator `|=`.
 
@@ -19385,7 +19355,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 
@@ -20374,7 +20344,6 @@ Methods:
 | `__iter__` | Return an iterator over the keys of the sorted dict. |
 | `__reversed__` | Return a reverse iterator over the keys of the sorted dict. |
 | `__setitem__` | Store item in sorted dict with `key` and corresponding `value`. |
-| `from_keys` | Return a new `SortedDict` initialized from *iterable* and *value*. |
 | `copy` | Return a shallow copy of the sorted dict. |
 | `clear` | Remove all items from sorted dict. |
 | `keys` | Return new sorted keys view of the sorted dict's keys. |
@@ -20456,39 +20425,6 @@ sd["b"] = 2
 assert sd == SortedDict(a=1, b=2, c=3)
 ```
 
-### `from_keys[OT: SupportsHashableAndRichComparison, S](iterable: Iterable[OT], value: S | None = None) -> SortedDict[OT, S | Any | None]`
-
-```
-from_keys[OT: SupportsHashableAndRichComparison](
-    iterable: Iterable[OT], value: None = None
-) -> SortedDict[OT, Any | None]
-```
-
-```
-from_keys[OT: SupportsHashableAndRichComparison, S](
-    iterable: Iterable[OT], value: S
-) -> SortedDict[OT, S]
-```
-
-Return a new `SortedDict` initialized from *iterable* and *value*.
-
-Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `iterable` | `Iterable[OT]` | keys for items | *required* |
-| `value` | `S \| None` | value for items (default None) | `None` |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `SortedDict[OT, S \| Any \| None]` | new sorted dict |
-
 ### `copy() -> Self`
 
 Return a shallow copy of the sorted dict.
@@ -20552,11 +20488,11 @@ pop(key: K) -> V
 ```
 
 ```
-pop(key: K, /, default: V) -> V
+pop(key: K, default: V) -> V
 ```
 
 ```
-pop[T](key: K, /, default: T) -> V | T
+pop[T](key: K, default: T) -> V | T
 ```
 
 Remove and return value for item identified by `key`.
@@ -22201,7 +22137,7 @@ Methods:
 | `__len__` | Return the size of the sorted set. |
 | `__iter__` | Return an iterator over the sorted set. |
 | `__reversed__` | Return a reverse iterator over the sorted set. |
-| `union` | Return new sorted set with values from itself and all `iterables`. |
+| `union` | Return new sorted set with values from itself and `iterable`. |
 | `add` | Add `value` to sorted set. |
 | `clear` | Remove all values from sorted set. |
 | `copy` | Return a shallow copy of the sorted set. |
@@ -22209,13 +22145,13 @@ Methods:
 | `discard` | Remove `value` from sorted set if it is a member. |
 | `pop` | Remove and return value at `index` in sorted set. |
 | `remove` | Remove `value` from sorted set; `value` must be a member. |
-| `difference` | Return the difference of two or more sets as a new sorted set. |
-| `difference_update` | Remove all values of `iterables` from this sorted set. |
-| `intersection` | Return the intersection of two or more sets as a new sorted set. |
-| `intersection_update` | In-place update of the sorted set with the intersection of `iterables`. |
+| `difference` | Return the difference with `iterable` as a new sorted set. |
+| `difference_update` | Remove all values of `iterable` from this sorted set. |
+| `intersection` | Return the intersection with `iterable` as a new sorted set. |
+| `intersection_update` | In-place update of the sorted set with the intersection of `iterable`. |
 | `symmetric_difference` | Return the symmetric difference with `other` as a new sorted set. |
 | `symmetric_difference_update` | In-place update of the sorted set with the symmetric difference with `other`. |
-| `update` | In-place update of the sorted set, adding values from all `iterables`. |
+| `update` | In-place update of the sorted set, adding values from `iterable`. |
 
 ### `__contains__(value: object) -> bool`
 
@@ -22348,9 +22284,9 @@ Return a reverse iterator over the sorted set.
 
 Iterating the sorted set while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
 
-### `union(*iterables: Iterable[T]) -> Self`
+### `union[O: SupportsHashableAndRichComparison](iterable: Iterable[O]) -> BaseSortedSet[T | O]`
 
-Return new sorted set with values from itself and all `iterables`.
+Return new sorted set with values from itself and `iterable`.
 
 The `union` method also corresponds to operator `|`.
 
@@ -22360,13 +22296,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[O]` | iterable argument | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -22529,21 +22465,21 @@ with pytest.raises(KeyError):
     ss.remove(0)
 ```
 
-### `difference(*iterables: Iterable[Any]) -> Self`
+### `difference(iterable: Iterable[Any]) -> Self`
 
-Return the difference of two or more sets as a new sorted set.
+Return the difference with `iterable` as a new sorted set.
 
 The `difference` method also corresponds to operator `-`.
 
 `ss.__sub__(iterable)` \<==\> `ss - iterable`
 
-The difference is all values that are in this sorted set but not the other `iterables`.
+The difference is all values that are in this sorted set but not in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -22560,9 +22496,9 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
 ```
 
-### `difference_update(*iterables: Iterable[T]) -> None`
+### `difference_update(iterable: Iterable[T]) -> None`
 
-Remove all values of `iterables` from this sorted set.
+Remove all values of `iterable` from this sorted set.
 
 The `difference_update` method also corresponds to operator `-=`.
 
@@ -22572,7 +22508,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 
@@ -22584,21 +22520,21 @@ ss.difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3])
 ```
 
-### `intersection(*iterables: Iterable[Any]) -> Self`
+### `intersection(iterable: Iterable[Any]) -> Self`
 
-Return the intersection of two or more sets as a new sorted set.
+Return the intersection with `iterable` as a new sorted set.
 
 The `intersection` method also corresponds to operator `&`.
 
 `ss.__and__(iterable)` \<==\> `ss & iterable`
 
-The intersection is all values that are in this sorted set and each of the other `iterables`.
+The intersection is all values that are in this sorted set and in `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Returns:
 
@@ -22615,21 +22551,21 @@ ss = SortedSet([1, 2, 3, 4, 5])
 assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
 ```
 
-### `intersection_update(*iterables: Iterable[Any]) -> None`
+### `intersection_update(iterable: Iterable[Any]) -> None`
 
-In-place update of the sorted set with the intersection of `iterables`.
+In-place update of the sorted set with the intersection of `iterable`.
 
 The `intersection_update` method also corresponds to operator `&=`.
 
 `ss.__iand__(iterable)` \<==\> `ss &= iterable`
 
-Keep only values found in itself and all `iterables`.
+Keep only values found in itself and `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[Any]` | iterable arguments | `()` |
+| `iterable` | `Iterable[Any]` | iterable argument | *required* |
 
 Examples:
 
@@ -22641,7 +22577,7 @@ ss.intersection_update([4, 5, 6, 7])
 assert ss == SortedSet([4, 5])
 ```
 
-### `symmetric_difference(other: Iterable[T]) -> Self`
+### `symmetric_difference[O: SupportsHashableAndRichComparison](other: Iterable[O]) -> BaseSortedSet[T | O]`
 
 Return the symmetric difference with `other` as a new sorted set.
 
@@ -22655,13 +22591,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Iterable[T]` | `other` iterable | *required* |
+| `other` | `Iterable[O]` | `other` iterable | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `BaseSortedSet[T \| O]` | new sorted set |
 
 Examples:
 
@@ -22698,9 +22634,9 @@ ss.symmetric_difference_update([4, 5, 6, 7])
 assert ss == SortedSet([1, 2, 3, 6, 7])
 ```
 
-### `update(*iterables: Iterable[T]) -> None`
+### `update(iterable: Iterable[T]) -> None`
 
-In-place update of the sorted set, adding values from all `iterables`.
+In-place update of the sorted set, adding values from `iterable`.
 
 The `update` method also corresponds to operator `|=`.
 
@@ -22710,7 +22646,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*iterables` | `Iterable[T]` | iterable arguments | `()` |
+| `iterable` | `Iterable[T]` | iterable argument | *required* |
 
 Examples:
 
@@ -26729,7 +26665,7 @@ Create the instance from an `Iterable`.
 
 > [!TIP]
 >
-> For converting a literal `tuple[T, ...]` to a `Seq[T]`, `of` is more efficient since it directly constructs the instance from the `*elements` tuple.
+> For converting a literal `tuple[T, ...]` to a `Seq[T]`, [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of[E](*elements: E) -> FromArgs[E]           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
 >
 > Keep in mind that it's an exception rather than the rule.
 
@@ -27109,9 +27045,9 @@ Returns:
 
 **See Also**
 
-- `wrap`: Create a `Dict` from an existing dictionary, no-copy.
-- `of`: Create a `Dict` from keyword arguments.
-- `Dict::from_object`: Create a `Dict` from an object's `__dict__` attribute, no-copy.
+- [`wrap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.Wrapper.wrap> "            wrap[W](wrapped: Iterable[W]) -> Wrapper[W]           abstractmethod       staticmethod   "): Create a `Dict` from an existing dictionary, no-copy.
+- [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromKwargs.of> "            of[E](**elements: E) -> FromKwargs[str, E]           abstractmethod       staticmethod   "): Create a `Dict` from keyword arguments.
+- [`Dict::from_object`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.from_object> "            from_object(obj: object) -> Dict[str, object]           staticmethod   "): Create a `Dict` from an object's `__dict__` attribute, no-copy.
 
 > [!NOTE]
 >
@@ -27309,7 +27245,7 @@ Returns:
 
 **See Also**
 
-- `Dict::union_mut`: Merge another mapping into `Self` in-place.
+- [`Dict::union_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union_mut> "            union_mut(other: SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]]) -> Self"): Merge another mapping into `Self` in-place.
 
 > [!NOTE]
 >
@@ -27347,8 +27283,8 @@ Returns:
 
 **See Also**
 
-- `Dict::union`: Merge another mapping with `Self` in a new `Dict`.
-- `Dict::update` to accept any compatible `Iterable`.
+- [`Dict::union`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union> "            union[T1, T2](other: IntoDict[T1, T2]) -> Dict[K | T1, V | T2]"): Merge another mapping with `Self` in a new `Dict`.
+- [`Dict::update`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMutableMapping.update> "            update(m: object = ..., /, **kwargs: V) -> None") to accept any compatible `Iterable`.
 
 > [!NOTE]
 >
@@ -27442,11 +27378,11 @@ As such, creating an `Iter` from an `Iterator` is virtually free.
 >
 > `Iter::__iter__()` returns the underlying wrapped `Iterator`, hence native speed is kept.
 >
-> i.e `Iter(...).map(f).collect(list)` is as fast as `list(map(f, [...]))`.
+> i.e `Vec(...).iter().map(f).collect(list)` is as fast as `list(map(f, [...]))`.
 
 **See Also**
 
-`abc::PyoIterator`: The abstract base class that `Iter` implements.
+[`abc::PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator"): The abstract base class that `Iter` implements.
 
 > [!NOTE]
 >
@@ -27958,7 +27894,7 @@ Returns:
 
 **See Also**
 
-`Option::eq` for a type-safe, performant version that only accepts `Option[T]` instances.
+[`Option::eq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType.eq> "            eq(other: Option[object]) -> bool") for a type-safe, performant version that only accepts `Option[T]` instances.
 
 > [!NOTE]
 >
@@ -28821,7 +28757,6 @@ Returns:
 >
 > assert Some(42).iter().next() == Some(42)
 > assert NONE.iter().next().is_none()
-> assert Iter(42).next() == Some(42).iter().next()
 > ```
 
 ### `inspect[**P](f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Option[T]`
@@ -30965,19 +30900,19 @@ Represent an in memory `Sequence`.
 
 Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
 
-The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a `Vec`.
+The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec").
 
 Class Type Parameters:
 
-<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core._seq.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>                </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
+<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core._seq.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>               </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
 
 > [!TIP]
 >
 > `Seq(tuple)` is preferred over `Seq(list)` as this is a no-copy operation (Python optimizes `tuple` creation from another `tuple`).
 >
-> If you have an existing `list`, consider using `Vec` instead to avoid unnecessary copying.
+> If you have an existing `list`, consider using [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec") instead to avoid unnecessary copying.
 >
-> If you need immediate iteration anyway, you can directly use `Iter` instead.
+> If you need immediate iteration anyway, you can directly use [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/index.md#pyochain.core._iterators.Iter> "            Iter") instead.
 
 Methods:
 
@@ -31235,7 +31170,7 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `Set` instance. |
-| `__and__` | Return self&amp;value. |
+| `__and__` | Return self&value. |
 | `__or__` | Return self\|value. |
 | `__sub__` | Return self-value. |
 | `__xor__` | Return self^value. |
@@ -31308,15 +31243,15 @@ Returns:
 > assert a is b
 > ```
 
-### `__and__(value: AbstractSet[object]) -> Self`
+### `__and__(value: Iterable[object]) -> Self`
 
-Return self&amp;value.
+Return self&value.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the intersection with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the intersection with. | *required* |
 
 Returns:
 
@@ -31337,7 +31272,7 @@ Returns:
 > assert s3 == Set(2, 3)
 > ```
 
-### `__or__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__or__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self|value.
 
@@ -31345,7 +31280,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -31366,7 +31301,7 @@ Returns:
 > assert s3 == Set(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> Self`
+### `__sub__(value: Iterable[object]) -> Self`
 
 Return self-value.
 
@@ -31374,7 +31309,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the difference with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the difference with. | *required* |
 
 Returns:
 
@@ -31395,7 +31330,7 @@ Returns:
 > assert s3 == Set(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__xor__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self^value.
 
@@ -31403,7 +31338,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -31621,7 +31556,7 @@ Bases: `PyoMutableSet[T]`, `ArgsWrapper[T]`
 
 A mutable, unordered collection of unique elements.
 
-Unlike `Set` which is immutable, `SetMut` allows in-place modification of elements.
+Unlike [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.Set> "            Set") which is immutable, `SetMut` allows in-place modification of elements.
 
 Implement the `collections::abc::MutableSet` interface, so elements can be modified in place, and passed to any function/object expecting a standard mutable `set`.
 
@@ -31632,8 +31567,8 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `SetMut` instance. |
-| `__and__` | Return self&amp;value. |
-| `__iand__` | Return self&amp;=value. |
+| `__and__` | Return self&value. |
+| `__iand__` | Return self&=value. |
 | `__or__` | Return self\|value. |
 | `__ior__` | Return self\|=value. |
 | `__sub__` | Return self-value. |
@@ -31647,12 +31582,12 @@ Methods:
 | `add` | Add an element to **self**. |
 | `copy` | Create a shallow copy of the underlying `set`. |
 | `discard` | Remove an element from **self** if it is a member. |
-| `intersection_update` | Update the set, keeping only elements found in it and all others. |
+| `intersection_update` | Update the set, keeping only elements found in it and `s`. |
 | `isdisjoint` | Return True if two sets have a null intersection. |
 | `remove` | Remove an element from a set; it must be a member. |
 | `symmetric_difference_update` | Update the set, keeping only elements found in either set, but not in both. |
-| `update` | Update the set, adding elements from all others. |
-| `difference_update` | Update the set, removing elements found in others. |
+| `update` | Update the set, adding elements from `s`. |
+| `difference_update` | Update the set, removing elements found in `s`. |
 
 ### `__new__(data: Iterable[T] | T = (), /, *more: T) -> Self`
 
@@ -31708,15 +31643,15 @@ Returns:
 > assert repr(SetMut()) == "SetMut()"
 > ```
 
-### `__and__(value: AbstractSet[object]) -> SetMut[T]`
+### `__and__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;value.
+Return self&value.
 
-### `__iand__(value: AbstractSet[object]) -> SetMut[T]`
+### `__iand__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;=value.
+Return self&=value.
 
-### `__or__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__or__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self|value.
 
@@ -31724,7 +31659,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -31745,7 +31680,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__ior__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ior__(value: Iterable[T]) -> SetMut[T]`
 
 Return self|=value.
 
@@ -31753,7 +31688,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -31774,7 +31709,7 @@ Returns:
 > assert s1 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__sub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-value.
 
@@ -31782,7 +31717,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -31803,7 +31738,7 @@ Returns:
 > assert s3 == SetMut(1)
 > ```
 
-### `__isub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__isub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-=value.
 
@@ -31811,7 +31746,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -31832,7 +31767,7 @@ Returns:
 > assert s1 == SetMut(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__xor__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self^value.
 
@@ -31840,7 +31775,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -31861,7 +31796,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 4, 5)
 > ```
 
-### `__ixor__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ixor__(value: Iterable[T]) -> SetMut[T]`
 
 Return self^=value.
 
@@ -31869,7 +31804,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -32056,7 +31991,7 @@ Returns:
 
 Remove an element from **self** if it is a member.
 
-Unlike `SetMut::remove`, this method does not raise an exception when an element is missing from the set.
+Unlike [`SetMut::remove`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.SetMut.remove> "            remove(element: T) -> None"), this method does not raise an exception when an element is missing from the set.
 
 Parameters:
 
@@ -32076,9 +32011,9 @@ Parameters:
 > assert s.iter().sort() == Vec("a", "c")
 > ```
 
-### `intersection_update(*s: Iterable[object]) -> None`
+### `intersection_update(s: Iterable[object]) -> None`
 
-Update the set, keeping only elements found in it and all others.
+Update the set, keeping only elements found in it and `s`.
 
 ### `isdisjoint(s: Iterable[object]) -> bool`
 
@@ -32094,13 +32029,13 @@ If the element is not a member, raise a KeyError.
 
 Update the set, keeping only elements found in either set, but not in both.
 
-### `update(*s: Iterable[T]) -> None`
+### `update(s: Iterable[T]) -> None`
 
-Update the set, adding elements from all others.
+Update the set, adding elements from `s`.
 
-### `difference_update(*s: Iterable[object]) -> None`
+### `difference_update(s: Iterable[object]) -> None`
 
-Update the set, removing elements found in others.
+Update the set, removing elements found in `s`.
 
 # `pyochain.core._sliceview`
 
@@ -32398,11 +32333,11 @@ Represent a mutable sequence of elements.
 
 Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
 
-Unlike `Seq` which is immutable, `Vec` allows in-place modification of elements.
+Unlike [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") which is immutable, `Vec` allows in-place modification of elements.
 
 As such, `Vec` is more suitable when you need to build up a collection incrementally, or when you need to perform many modifications on the collection.
 
-On the other hand, `Seq` is more memory efficient when you have a fixed collection that doesn't require modification.
+On the other hand, [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") is more memory efficient when you have a fixed collection that doesn't require modification.
 
 This is due to the fact that CPython don't have to allocate extra space to account for potential future modifications.
 
@@ -32519,7 +32454,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat_mut` which modifies the `Vec` in place.
+[`Vec::repeat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat_mut> "            repeat_mut(n: int) -> Self") which modifies the `Vec` in place.
 
 > [!NOTE]
 >
@@ -32556,7 +32491,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat` which returns a new `Vec` (copy).
+[`Vec::repeat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat> "            repeat(n: int) -> Vec[T]") which returns a new `Vec` (copy).
 
 > [!NOTE]
 >
@@ -32682,7 +32617,7 @@ Returns:
 
 **See Also**
 
-`Vec::concat_mut` which modifies **self** in place.
+[`Vec::concat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat_mut> "            concat_mut(other: IntoVec[T]) -> Self") which modifies **self** in place.
 
 > [!NOTE]
 >
@@ -32726,8 +32661,8 @@ Returns:
 
 **See Also**
 
-- `concat` which returns a new `Vec` (copy).
-- `extend` which can take any `Iterable`.
+- [`concat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat> "            concat(other: IntoVec[T]) -> Vec[T]") which returns a new `Vec` (copy).
+- [`extend`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoMutableSequence.extend> "            extend(values: Iterable[T]) -> None") which can take any `Iterable`.
 
 > [!NOTE]
 >
@@ -32949,9 +32884,9 @@ Returns:
 
 **See Also**
 
-- `wrap`: Create a `Dict` from an existing dictionary, no-copy.
-- `of`: Create a `Dict` from keyword arguments.
-- `Dict::from_object`: Create a `Dict` from an object's `__dict__` attribute, no-copy.
+- [`wrap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.Wrapper.wrap> "            wrap[W](wrapped: Iterable[W]) -> Wrapper[W]           abstractmethod       staticmethod   "): Create a `Dict` from an existing dictionary, no-copy.
+- [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromKwargs.of> "            of[E](**elements: E) -> FromKwargs[str, E]           abstractmethod       staticmethod   "): Create a `Dict` from keyword arguments.
+- [`Dict::from_object`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.from_object> "            from_object(obj: object) -> Dict[str, object]           staticmethod   "): Create a `Dict` from an object's `__dict__` attribute, no-copy.
 
 > [!NOTE]
 >
@@ -33149,7 +33084,7 @@ Returns:
 
 **See Also**
 
-- `Dict::union_mut`: Merge another mapping into `Self` in-place.
+- [`Dict::union_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union_mut> "            union_mut(other: SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]]) -> Self"): Merge another mapping into `Self` in-place.
 
 > [!NOTE]
 >
@@ -33187,8 +33122,8 @@ Returns:
 
 **See Also**
 
-- `Dict::union`: Merge another mapping with `Self` in a new `Dict`.
-- `Dict::update` to accept any compatible `Iterable`.
+- [`Dict::union`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/index.md#pyochain.core._dict.Dict.union> "            union[T1, T2](other: IntoDict[T1, T2]) -> Dict[K | T1, V | T2]"): Merge another mapping with `Self` in a new `Dict`.
+- [`Dict::update`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMutableMapping.update> "            update(m: object = ..., /, **kwargs: V) -> None") to accept any compatible `Iterable`.
 
 > [!NOTE]
 >
@@ -33273,11 +33208,11 @@ As such, creating an `Iter` from an `Iterator` is virtually free.
 >
 > `Iter::__iter__()` returns the underlying wrapped `Iterator`, hence native speed is kept.
 >
-> i.e `Iter(...).map(f).collect(list)` is as fast as `list(map(f, [...]))`.
+> i.e `Vec(...).iter().map(f).collect(list)` is as fast as `list(map(f, [...]))`.
 
 **See Also**
 
-`abc::PyoIterator`: The abstract base class that `Iter` implements.
+[`abc::PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator"): The abstract base class that `Iter` implements.
 
 > [!NOTE]
 >
@@ -33795,7 +33730,7 @@ Returns:
 
 **See Also**
 
-`Option::eq` for a type-safe, performant version that only accepts `Option[T]` instances.
+[`Option::eq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType.eq> "            eq(other: Option[object]) -> bool") for a type-safe, performant version that only accepts `Option[T]` instances.
 
 > [!NOTE]
 >
@@ -34658,7 +34593,6 @@ Returns:
 >
 > assert Some(42).iter().next() == Some(42)
 > assert NONE.iter().next().is_none()
-> assert Iter(42).next() == Some(42).iter().next()
 > ```
 
 ### `inspect[**P](f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Option[T]`
@@ -36613,19 +36547,19 @@ Represent an in memory `Sequence`.
 
 Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
 
-The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a `Vec`.
+The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec").
 
 Class Type Parameters:
 
-<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>                </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
+<table>       <thead>         <tr>           <th>Name</th>           <th>Bound or Constraints</th>           <th>Description</th>           <th>Default</th>         </tr>       </thead>       <tbody>           <tr class="doc-section-item">             <td> <h3 class="doc doc-heading doc-heading-type_parameter" id="pyochain.core.Seq[T]">                  <code>T</code> </h3>            </td>             <td>             </td>             <td>               <div class="doc-md-description">                 <p>The type of the individual elements in the <code>Seq</code>.</p>               </div>             </td>             <td>                 <em>required</em>             </td>           </tr>       </tbody>     </table>
 
 > [!TIP]
 >
 > `Seq(tuple)` is preferred over `Seq(list)` as this is a no-copy operation (Python optimizes `tuple` creation from another `tuple`).
 >
-> If you have an existing `list`, consider using `Vec` instead to avoid unnecessary copying.
+> If you have an existing `list`, consider using [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec") instead to avoid unnecessary copying.
 >
-> If you need immediate iteration anyway, you can directly use `Iter` instead.
+> If you need immediate iteration anyway, you can directly use [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/index.md#pyochain.core._iterators.Iter> "            Iter") instead.
 
 Methods:
 
@@ -36874,7 +36808,7 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `Set` instance. |
-| `__and__` | Return self&amp;value. |
+| `__and__` | Return self&value. |
 | `__or__` | Return self\|value. |
 | `__sub__` | Return self-value. |
 | `__xor__` | Return self^value. |
@@ -36947,15 +36881,15 @@ Returns:
 > assert a is b
 > ```
 
-### `__and__(value: AbstractSet[object]) -> Self`
+### `__and__(value: Iterable[object]) -> Self`
 
-Return self&amp;value.
+Return self&value.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the intersection with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the intersection with. | *required* |
 
 Returns:
 
@@ -36976,7 +36910,7 @@ Returns:
 > assert s3 == Set(2, 3)
 > ```
 
-### `__or__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__or__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self|value.
 
@@ -36984,7 +36918,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -37005,7 +36939,7 @@ Returns:
 > assert s3 == Set(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> Self`
+### `__sub__(value: Iterable[object]) -> Self`
 
 Return self-value.
 
@@ -37013,7 +36947,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to perform the difference with. | *required* |
+| `value` | `Iterable[object]` | The iterable to perform the difference with. | *required* |
 
 Returns:
 
@@ -37034,7 +36968,7 @@ Returns:
 > assert s3 == Set(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> Set[T | S]`
+### `__xor__[S](value: Iterable[S]) -> Set[T | S]`
 
 Return self^value.
 
@@ -37042,7 +36976,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -37260,7 +37194,7 @@ Bases: `PyoMutableSet[T]`, `ArgsWrapper[T]`
 
 A mutable, unordered collection of unique elements.
 
-Unlike `Set` which is immutable, `SetMut` allows in-place modification of elements.
+Unlike [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.Set> "            Set") which is immutable, `SetMut` allows in-place modification of elements.
 
 Implement the `collections::abc::MutableSet` interface, so elements can be modified in place, and passed to any function/object expecting a standard mutable `set`.
 
@@ -37271,8 +37205,8 @@ Methods:
 | Name | Description |
 | --- | --- |
 | `__new__` | Create a new `SetMut` instance. |
-| `__and__` | Return self&amp;value. |
-| `__iand__` | Return self&amp;=value. |
+| `__and__` | Return self&value. |
+| `__iand__` | Return self&=value. |
 | `__or__` | Return self\|value. |
 | `__ior__` | Return self\|=value. |
 | `__sub__` | Return self-value. |
@@ -37286,12 +37220,12 @@ Methods:
 | `add` | Add an element to **self**. |
 | `copy` | Create a shallow copy of the underlying `set`. |
 | `discard` | Remove an element from **self** if it is a member. |
-| `intersection_update` | Update the set, keeping only elements found in it and all others. |
+| `intersection_update` | Update the set, keeping only elements found in it and `s`. |
 | `isdisjoint` | Return True if two sets have a null intersection. |
 | `remove` | Remove an element from a set; it must be a member. |
 | `symmetric_difference_update` | Update the set, keeping only elements found in either set, but not in both. |
-| `update` | Update the set, adding elements from all others. |
-| `difference_update` | Update the set, removing elements found in others. |
+| `update` | Update the set, adding elements from `s`. |
+| `difference_update` | Update the set, removing elements found in `s`. |
 
 ### `__new__(data: Iterable[T] | T = (), /, *more: T) -> Self`
 
@@ -37347,15 +37281,15 @@ Returns:
 > assert repr(SetMut()) == "SetMut()"
 > ```
 
-### `__and__(value: AbstractSet[object]) -> SetMut[T]`
+### `__and__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;value.
+Return self&value.
 
-### `__iand__(value: AbstractSet[object]) -> SetMut[T]`
+### `__iand__(value: Iterable[object]) -> SetMut[T]`
 
-Return self&amp;=value.
+Return self&=value.
 
-### `__or__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__or__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self|value.
 
@@ -37363,7 +37297,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -37384,7 +37318,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__ior__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ior__(value: Iterable[T]) -> SetMut[T]`
 
 Return self|=value.
 
@@ -37392,7 +37326,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the union with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the union with. | *required* |
 
 Returns:
 
@@ -37413,7 +37347,7 @@ Returns:
 > assert s1 == SetMut(1, 2, 3, 4, 5)
 > ```
 
-### `__sub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__sub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-value.
 
@@ -37421,7 +37355,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -37442,7 +37376,7 @@ Returns:
 > assert s3 == SetMut(1)
 > ```
 
-### `__isub__(value: AbstractSet[object]) -> SetMut[T]`
+### `__isub__(value: Iterable[object]) -> SetMut[T]`
 
 Return self-=value.
 
@@ -37450,7 +37384,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[object]` | The set to subtract. | *required* |
+| `value` | `Iterable[object]` | The iterable to subtract. | *required* |
 
 Returns:
 
@@ -37471,7 +37405,7 @@ Returns:
 > assert s1 == SetMut(1)
 > ```
 
-### `__xor__[S](value: AbstractSet[S]) -> SetMut[T | S]`
+### `__xor__[S](value: Iterable[S]) -> SetMut[T | S]`
 
 Return self^value.
 
@@ -37479,7 +37413,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[S]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[S]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -37500,7 +37434,7 @@ Returns:
 > assert s3 == SetMut(1, 2, 4, 5)
 > ```
 
-### `__ixor__(value: AbstractSet[T]) -> SetMut[T]`
+### `__ixor__(value: Iterable[T]) -> SetMut[T]`
 
 Return self^=value.
 
@@ -37508,7 +37442,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `Set[T]` | The set to perform the symmetric difference with. | *required* |
+| `value` | `Iterable[T]` | The iterable to perform the symmetric difference with. | *required* |
 
 Returns:
 
@@ -37695,7 +37629,7 @@ Returns:
 
 Remove an element from **self** if it is a member.
 
-Unlike `SetMut::remove`, this method does not raise an exception when an element is missing from the set.
+Unlike [`SetMut::remove`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/index.md#pyochain.core._set.SetMut.remove> "            remove(element: T) -> None"), this method does not raise an exception when an element is missing from the set.
 
 Parameters:
 
@@ -37715,9 +37649,9 @@ Parameters:
 > assert s.iter().sort() == Vec("a", "c")
 > ```
 
-### `intersection_update(*s: Iterable[object]) -> None`
+### `intersection_update(s: Iterable[object]) -> None`
 
-Update the set, keeping only elements found in it and all others.
+Update the set, keeping only elements found in it and `s`.
 
 ### `isdisjoint(s: Iterable[object]) -> bool`
 
@@ -37733,13 +37667,13 @@ If the element is not a member, raise a KeyError.
 
 Update the set, keeping only elements found in either set, but not in both.
 
-### `update(*s: Iterable[T]) -> None`
+### `update(s: Iterable[T]) -> None`
 
-Update the set, adding elements from all others.
+Update the set, adding elements from `s`.
 
-### `difference_update(*s: Iterable[object]) -> None`
+### `difference_update(s: Iterable[object]) -> None`
 
-Update the set, removing elements found in others.
+Update the set, removing elements found in `s`.
 
 ## `SliceView`
 
@@ -38019,11 +37953,11 @@ Represent a mutable sequence of elements.
 
 Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
 
-Unlike `Seq` which is immutable, `Vec` allows in-place modification of elements.
+Unlike [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") which is immutable, `Vec` allows in-place modification of elements.
 
 As such, `Vec` is more suitable when you need to build up a collection incrementally, or when you need to perform many modifications on the collection.
 
-On the other hand, `Seq` is more memory efficient when you have a fixed collection that doesn't require modification.
+On the other hand, [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") is more memory efficient when you have a fixed collection that doesn't require modification.
 
 This is due to the fact that CPython don't have to allocate extra space to account for potential future modifications.
 
@@ -38140,7 +38074,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat_mut` which modifies the `Vec` in place.
+[`Vec::repeat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat_mut> "            repeat_mut(n: int) -> Self") which modifies the `Vec` in place.
 
 > [!NOTE]
 >
@@ -38177,7 +38111,7 @@ Returns:
 
 **See Also**
 
-`Vec::repeat` which returns a new `Vec` (copy).
+[`Vec::repeat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.repeat> "            repeat(n: int) -> Vec[T]") which returns a new `Vec` (copy).
 
 > [!NOTE]
 >
@@ -38303,7 +38237,7 @@ Returns:
 
 **See Also**
 
-`Vec::concat_mut` which modifies **self** in place.
+[`Vec::concat_mut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat_mut> "            concat_mut(other: IntoVec[T]) -> Self") which modifies **self** in place.
 
 > [!NOTE]
 >
@@ -38347,8 +38281,8 @@ Returns:
 
 **See Also**
 
-- `concat` which returns a new `Vec` (copy).
-- `extend` which can take any `Iterable`.
+- [`concat`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec.concat> "            concat(other: IntoVec[T]) -> Vec[T]") which returns a new `Vec` (copy).
+- [`extend`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoMutableSequence.extend> "            extend(values: Iterable[T]) -> None") which can take any `Iterable`.
 
 > [!NOTE]
 >
