@@ -20,22 +20,22 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
     def __new__(
         cls, key: SetKeyFunc[T, OT], iterable: Iterable[T] | None = None, /
     ) -> Self:
-        """Initialize sorted set instance based on a key function.
-
-        Optional *iterable* argument provides an initial iterable of values to initialize the sorted key set.
+        """Create a new `SortedKeySet`, whose values are ordered by a key function.
 
         The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+
+        Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeySet`.
 
         Runtime complexity: `O(n*log(n))`
 
         Args:
-            key (SetKeyFunc[T, OT]): function used to extract comparison key
-            iterable (Iterable[T] | None): initial values (optional)
+            key (SetKeyFunc[T, OT]): Function used to extract the comparison key.
+            iterable (Iterable[T] | None): Initial values.
 
         Returns:
-            Self: new sorted-key set
+            Self: A new `SortedKeySet`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedKeySet
             from operator import neg
@@ -43,7 +43,6 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
             ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
             assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
             ```
-
         """
     @override
     def __xor__[T1, OT1: SupportsHashableAndRichComparison](

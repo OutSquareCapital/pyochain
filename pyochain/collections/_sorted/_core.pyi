@@ -13,53 +13,52 @@ type KeyFunc[T, OT: SupportsRichComparison] = Callable[[T], OT]
 
 @type_check_only
 class SortedCollection[T](ABC):
-    """Base class for sorted collections."""
+    """Base class for `SortedList`, `SortedKeyList`, `SortedSet`, `SortedKeySet`, `SortedDict` and `SortedKeyDict`."""
     def __contains__(self, value: object, /) -> bool: ...
     def bisect_left(self, value: T) -> int:
-        """Return an index to insert *value* in the `SortedCollection`.
+        """Return an index to insert `value` in the `SortedCollection`.
 
-        If the *value* is already present, the insertion point will be before (to the left of) any existing values.
+        If `value` is already present, the insertion point will be before (to the left of) any existing values.
 
-        Similar to the `bisect` module in the standard library.
+        Similar to `bisect.bisect_left` in the standard library.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): value to insert in `SortedCollection`.
+            value (T): Value to insert in the `SortedCollection`.
 
         Returns:
-            int: insertion index of value in `SortedCollection`.
+            int: Insertion index of `value` in the `SortedCollection`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList([10, 11, 12, 13, 14])
-        assert sl.bisect_left(12) == 2
+            sl = SortedList([10, 11, 12, 13, 14])
+            assert sl.bisect_left(12) == 2
 
-        skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
-        assert skl.bisect_left(1) == 4
-        ```
+            skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
+            assert skl.bisect_left(1) == 4
+            ```
         """
 
     def bisect_right(self, value: T) -> int:
         """Return an index to insert `value` in the `SortedCollection`.
 
-        Similar to [`bisect_left`][] but if *value* is already present, the
-        insertion point will be after (to the right of) any existing values.
+        Similar to [`bisect_left`][], but if `value` is already present, the insertion point will be after (to the right of) any existing values.
 
-        Similar to the `bisect` module in the standard library.
+        Similar to `bisect.bisect_right` in the standard library.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): value to insert in `SortedCollection`.
+            value (T): Value to insert in the `SortedCollection`.
 
         Returns:
-            int: insertion index of value in `SortedCollection`.
+            int: Insertion index of `value` in the `SortedCollection`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedList, SortedKeyList
             from operator import neg
@@ -74,31 +73,26 @@ class SortedCollection[T](ABC):
     def index(
         self, value: T, start: int | None = None, stop: int | None = None, /
     ) -> int:
-        """Return first index of value in the `SortedCollection`.
+        """Return the first index of `value` in the `SortedCollection`.
 
-        Raise `ValueError` if *value* is not present.
-
-        Index must be between *start* and *stop* for the *value* to be considered present.
-
-        The default value, `None`, for *start* and *stop* indicate the beginning and end of the `SortedCollection`.
+        The index must be between `start` and `stop` for `value` to be considered present.
 
         Negative indices are supported.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): value in sorted list
-            start (int | None): start index (default None, start of sorted list)
-            stop (int | None): stop index (default None, end of sorted list)
-
+            value (T): Value to look for.
+            start (int | None): Start index. `None` means the beginning of the `SortedCollection`.
+            stop (int | None): Stop index. `None` means the end of the `SortedCollection`.
 
         Returns:
-            int: index of value
+            int: Index of `value`.
 
         Raises:
-            ValueError: if value is not present
+            ValueError: If `value` is not present between `start` and `stop`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedList, SortedKeyList
             from operator import neg
@@ -123,17 +117,19 @@ class SortedCollection[T](ABC):
     ) -> DoubleEndedIterator[T]:
         """Create a [`DoubleEndedIterator`][] of values between `minimum` and `maximum`.
 
-        Both `minimum` and `maximum` default to `None` which is automatically inclusive of the beginning and end of the `SortedCollection`.
+        Both `minimum` and `maximum` default to `None`, which means the beginning and end of the `SortedCollection`.
+
+        On a `KeyedCollection`, `minimum` and `maximum` are values: the key function is applied to them before comparison.
 
         Args:
-            minimum (T | None): minimum value to start iterating
-            maximum (T | None): maximum value to stop iterating
-            inclusive (tuple[bool, bool]): Whether the minimum and maximum ought to be included in the range, respectively. The default is `(True, True)` such that the range is inclusive of both minimum and maximum.
+            minimum (T | None): Minimum value to start iterating.
+            maximum (T | None): Maximum value to stop iterating.
+            inclusive (tuple[bool, bool]): Whether `minimum` and `maximum` are included in the range, respectively.
 
         Returns:
-            DoubleEndedIterator[T]: an `Iterator` of values between `minimum` and `maximum`
+            DoubleEndedIterator[T]: An `Iterator` of values between `minimum` and `maximum`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedList, SortedKeyList
             from operator import neg
@@ -152,18 +148,20 @@ class SortedCollection[T](ABC):
     ) -> DoubleEndedIterator[T]:
         """Return a [`DoubleEndedIterator`][] that slices the `SortedCollection` from `start` to `stop`.
 
-        The `start` and `stop` index are treated inclusive and exclusive, respectively.
+        The `start` and `stop` indices are inclusive and exclusive, respectively.
 
-        Both `start` and `stop` default to `None` which is automatically inclusive of the beginning and end of the sorted list.
+        Both `start` and `stop` default to `None`, which means the beginning and end of the `SortedCollection`.
+
+        Negative indices are supported.
 
         Args:
-            start (int | None): start index (inclusive)
-            stop (int | None): stop index (exclusive)
+            start (int | None): Start index (inclusive).
+            stop (int | None): Stop index (exclusive).
 
         Returns:
-            DoubleEndedIterator[T]: an `Iterator` over a slice from `start` to `stop`
+            DoubleEndedIterator[T]: An `Iterator` over the values from `start` to `stop`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedList
 
@@ -175,11 +173,9 @@ class SortedCollection[T](ABC):
     def reset(self, load: int) -> None:
         """Reset the load factor of the `SortedCollection`.
 
-        The `load` specifies the load-factor of the list.
-
         The default load factor of 1000 works well for collections from tens to tens-of-millions of values.
 
-        Good practice is to use a value that is the cube root of the list size.
+        Good practice is to use a value that is the cube root of the collection size.
 
         With billions of elements, the best load factor depends on your usage.
 
@@ -188,14 +184,36 @@ class SortedCollection[T](ABC):
         Runtime complexity: `O(n)`
 
         Args:
-            load (int): load-factor for the sub-vectors of the `SortedCollection`
+            load (int): Load factor for the sub-vectors of the `SortedCollection`.
 
+        Raises:
+            ValueError: If `load` is lower than 1 or greater than 2147483647.
+
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+            import pytest
+
+            sl = SortedList(range(10))
+            sl.reset(2)
+            assert sl == list(range(10))
+            with pytest.raises(ValueError):
+                sl.reset(0)
+            ```
         """
     def clear(self) -> None:
         """Remove all values from the `SortedCollection`.
 
         Runtime complexity: `O(n)`
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([1, 2, 3])
+            sl.clear()
+            assert sl.is_empty()
+            ```
         """
 
 @type_check_only
@@ -208,60 +226,59 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): `value` to discard from sorted-key list
+            value (T): Value to discard from the `SortedCollection`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain import Range
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList([1, 2, 3, 4, 5])
-        sl.discard(5)
-        sl.discard(0)
-        assert sl == [1, 2, 3, 4]
+            data = Range(1, 6)
 
-        skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
-        skl.discard(1)
-        skl.discard(0)
-        assert skl == [5, 4, 3, 2]
-        ```
+            sl = SortedList(data)
+            sl.discard(5)
+            sl.discard(0)
+            assert sl == [1, 2, 3, 4]
+
+            skl = SortedKeyList(neg, data.rev())
+            skl.discard(1)
+            skl.discard(0)
+            assert skl == [5, 4, 3, 2]
+            ```
         """
     def remove(self, value: T, /) -> None:
         """Remove `value` from the `SortedCollection`.
 
-        `value` must be a member.
-
-        If `value` is not a member, raise ValueError.
-
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): `value` to remove from the `SortedCollection`
+            value (T): Value to remove from the `SortedCollection`.
 
         Raises:
-            ValueError: if `value` is not in the `SortedCollection`
+            ValueError: If `value` is not a member of a `BaseSortedList`.
+            KeyError: If `value` is not a member of a `BaseSortedSet`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
+            import pytest
 
-        sl = SortedList([1, 2, 3, 4, 5])
-        sl.remove(5)
-        assert sl == [1, 2, 3, 4]
-        try:
-            sl.remove(0)
-        except ValueError as e:
-            assert str(e) == "0 not in list"
-        skl = SortedKeyList(neg, [1, 2, 3, 4, 5])
-        skl.remove(5)
-        assert skl == [4, 3, 2, 1]
+            data = range(1, 6)
 
-        try:
-            skl.remove(0)
-        except ValueError as e:
-            assert str(e) == "0 not in list"
-        ```
+            sl = SortedList(data)
+            sl.remove(5)
+            assert sl == [1, 2, 3, 4]
+            with pytest.raises(ValueError, match="0 not in list"):
+                sl.remove(0)
+
+            skl = SortedKeyList(neg, data)
+            skl.remove(5)
+            assert skl == [4, 3, 2, 1]
+            with pytest.raises(ValueError, match="0 not in list"):
+                skl.remove(0)
+            ```
         """
     def copy(self) -> Self:
         """Return a shallow copy of the `SortedCollection`.
@@ -269,13 +286,23 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
         Runtime complexity: `O(n)`
 
         Returns:
-            Self: new sorted-key list
+            Self: A new `SortedCollection` with the same values.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([3, 1, 2])
+            copied = sl.copy()
+            copied.append(4)
+            assert sl == [1, 2, 3]
+            assert copied == [1, 2, 3, 4]
+            ```
         """
 
 @type_check_only
 class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
-    """Common interface for sorted collections whose values are sorted based on a key function."""
+    """Common interface for `SortedKeyList`, `SortedKeySet` and `SortedKeyDict`, whose values are sorted based on a key function."""
     def irange_key(
         self,
         min_key: OT | None = None,
@@ -284,76 +311,75 @@ class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
     ) -> DoubleEndedIterator[T]:
         """Create a [`DoubleEndedIterator`][] of values between `min_key` and `max_key`.
 
-        Both `min_key` and `max_key` default to `None` which is automatically inclusive of the beginning and end of `Self`.
+        Both `min_key` and `max_key` default to `None`, which means the beginning and end of the `SortedCollection`.
+
+        Unlike `irange`, `min_key` and `max_key` are **already** keys: the key function is not applied to them.
 
         Args:
-            min_key (OT | None): minimum key to start iterating
-            max_key (OT | None): maximum key to stop iterating
-            inclusive (tuple[bool, bool]): Whether the minimum and maximum ought to be included in the range, respectively. The default is ``(True, True)`` such that the range is inclusive of both minimum and maximum.
+            min_key (OT | None): Minimum key to start iterating.
+            max_key (OT | None): Maximum key to stop iterating.
+            inclusive (tuple[bool, bool]): Whether `min_key` and `max_key` are included in the range, respectively.
 
         Returns:
-            DoubleEndedIterator[T]: `Iterator` of values between `min_key` and `max_key`
+            DoubleEndedIterator[T]: An `Iterator` of values whose keys are between `min_key` and `max_key`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedKeyList
+            from operator import neg
 
-        skl = SortedKeyList(neg, [11, 12, 13, 14, 15])
-        it = skl.irange_key(-14, -12)
-        assert list(it) == [14, 13, 12]
-        ```
-
+            skl = SortedKeyList(neg, [11, 12, 13, 14, 15])
+            it = skl.irange_key(-14, -12)
+            assert list(it) == [14, 13, 12]
+            ```
         """
 
     def bisect_key_left(self, key: OT) -> int:
-        """Return an index to insert `key` in the `SortedCollection`.
+        """Return an index to insert a value with key `key` in the `SortedCollection`.
 
-        If the `key` is already present, the insertion point will be before (to the left of) any existing keys.
+        If `key` is already present, the insertion point will be before (to the left of) any existing keys.
 
-        Similar to the `bisect` module in the standard library.
+        Similar to `bisect.bisect_left` in the standard library.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
-
         Args:
-            key (OT): insertion index of key in sorted-key list
+            key (OT): Key to look for.
 
         Returns:
-            int: index
+            int: Insertion index of `key`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedKeyList
+            from operator import neg
 
-        skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
-        assert skl.bisect_key_left(-1) == 4
-        ```
+            skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
+            assert skl.bisect_key_left(-1) == 4
+            ```
         """
 
     def bisect_key_right(self, key: OT) -> int:
-        """Return an index to insert `key` in the `SortedCollection`.
+        """Return an index to insert a value with key `key` in the `SortedCollection`.
 
-        Similar to `bisect_key_left`, but if `key` is already present, the insertion point will be after (to the right of) any existing keys.
+        Similar to [`bisect_key_left`][], but if `key` is already present, the insertion point will be after (to the right of) any existing keys.
 
-        Similar to the `bisect` module in the standard library.
+        Similar to `bisect.bisect_right` in the standard library.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
-
         Args:
-            key (OT): insertion index of key in sorted-key list
+            key (OT): Key to look for.
 
         Returns:
-            int: index
+            int: Insertion index of `key`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedKeyList
+            from operator import neg
 
-        skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
-        assert skl.bisect_key_right(-1) == 5
-        ```
+            skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
+            assert skl.bisect_key_right(-1) == 5
+            ```
         """

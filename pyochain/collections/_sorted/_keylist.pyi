@@ -13,37 +13,38 @@ from ._list import BaseSortedList
 class SortedKeyList[T, OT: SupportsRichComparison](
     BaseSortedList[T], KeyedCollection[T, OT]
 ):
-    """a `MutableSequence` that maintains its values in sorted order based on a key function.
+    """A `MutableSequence` that maintains its values in sorted order based on a key function.
 
-    The sorted-key list maintains values in comparison order based on the result of a key function applied to every value.
+    Values are ordered by the result of the key function applied to each of them.
 
-    Optional `iterable` argument provides an initial iterable of values to initialize the sorted-key list.
+    The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
 
-    `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+    Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeyList`.
 
     Runtime complexity: `O(n*log(n))`
 
-    ```python
-    from pyochain.collections import SortedKeyList
-    from operator import neg
+    Example:
+        ```python
+        from pyochain.collections import SortedKeyList
+        from operator import neg
 
-    skl = SortedKeyList(neg)
-    assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
-    skl = SortedKeyList(neg, [3, 1, 2])
-    assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
-    ```
+        skl = SortedKeyList(neg)
+        assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
+        skl = SortedKeyList(neg, [3, 1, 2])
+        assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
+        ```
     """
     def __new__(
         cls, key: KeyFunc[T, OT], iterable: Iterable[T] | None = None, /
     ) -> Self:
-        """Create a new sorted-key list.
+        """Create a new `SortedKeyList`.
 
         Args:
-            key (KeyFunc[T, OT]): function used to extract comparison key.
-            iterable (Iterable[T] | None): initial values (optional)
+            key (KeyFunc[T, OT]): Function used to extract the comparison key.
+            iterable (Iterable[T] | None): Initial values.
 
         Returns:
-            Self: new sorted-key list
+            Self: A new `SortedKeyList`.
         """
 
     @override

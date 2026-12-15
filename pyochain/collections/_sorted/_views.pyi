@@ -18,18 +18,19 @@ class BaseSortedView(Generic[_K_co, _V_co]):  # ruff: ignore[non-pep695-generic-
     def __delitem__[K: SupportsHashableAndRichComparison, V](
         self, index: int | slice
     ) -> None:
-        """Remove item at `index` from sorted dict.
+        """Remove the item at `index` from the underlying `SortedDict`.
 
-        ``view.__delitem__(index)`` <==> ``del view[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
-        Examples:
+        Raises:
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
             from pyochain.collections import SortedDict
             import pytest
@@ -54,11 +55,11 @@ class SortedKeysView(
     PyoSequence[_K_co],
     Generic[_K_co],  # ruff: ignore[non-pep695-generic-class]
 ):
-    """Sorted keys view is a dynamic view of the sorted dict's keys.
+    """A dynamic view of a `SortedDict`'s keys.
 
-    When the sorted dict's keys change, the view reflects those changes.
+    When the `SortedDict`'s keys change, the `SortedKeysView` reflects those changes.
 
-    The keys view implements the set and sequence abstract base classes.
+    The `SortedKeysView` implements the `Set` and `Sequence` abstract base classes.
 
     Example:
         ```python
@@ -89,23 +90,24 @@ class SortedKeysView(
     def __getitem__(self, index: slice) -> Vec[_K_co]: ...
     @override
     def __getitem__(self, index: int | slice) -> _K_co | Vec[_K_co]:
-        """Lookup key at `index` in sorted keys views.
+        """Return the key at `index` in the `SortedKeysView`.
 
-        ``skv.__getitem__(index)`` <==> ``skv[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            _K_co | Vec[_K_co]: key or list of keys
+            _K_co | Vec[_K_co]: The key, or a `Vec` of keys for a `slice`.
 
-        Examples:
+        Raises:
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
-            from pyochain import Ok, Err, Vec
+            from pyochain import Vec
             from pyochain.collections import SortedDict
             import pytest
 
@@ -131,11 +133,11 @@ class SortedItemsView(
     PyoSequence[tuple[_K_co, _V_co]],
     Generic[_K_co, _V_co],  # ruff:ignore[non-pep695-generic-class]
 ):
-    """Sorted items view is a dynamic view of the sorted dict's items.
+    """A dynamic view of a `SortedDict`'s items.
 
-    When the sorted dict's items change, the view reflects those changes.
+    When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
 
-    The items view implements the set and sequence abstract base classes.
+    The `SortedItemsView` implements the `Set` and `Sequence` abstract base classes.
 
     Example:
         ```python
@@ -158,21 +160,22 @@ class SortedItemsView(
     def __getitem__(
         self, index: int | slice
     ) -> tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]:
-        """Lookup item at `index` in sorted items view.
+        """Return the item at `index` in the `SortedItemsView`.
 
-        ``siv.__getitem__(index)`` <==> ``siv[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]: item or list of items
+            tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]: The item, or a `Vec` of items for a `slice`.
 
-        Examples:
+        Raises:
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
             from pyochain import Vec
             from pyochain.collections import SortedDict
@@ -204,11 +207,11 @@ class SortedValuesView(
     PyoSequence[_V_co],
     Generic[_V_co],  # ruff: ignore[non-pep695-generic-class]
 ):
-    """Sorted values view is a dynamic view of the sorted dict's values.
+    """A dynamic view of a `SortedDict`'s values, ordered by their keys.
 
-    When the sorted dict's values change, the view reflects those changes.
+    When the `SortedDict`'s values change, the `SortedValuesView` reflects those changes.
 
-    The values view implements the sequence abstract base class.
+    The `SortedValuesView` implements the `Sequence` abstract base class.
 
     Example:
         ```python
@@ -229,21 +232,22 @@ class SortedValuesView(
     def __getitem__(self, index: slice) -> Vec[_V_co]: ...
     @override
     def __getitem__(self, index: int | slice) -> _V_co | Vec[_V_co]:
-        """Lookup value at `index` in sorted values view.
+        """Return the value at `index` in the `SortedValuesView`.
 
-        ``siv.__getitem__(index)`` <==> ``siv[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            _V_co | Vec[_V_co]: value or list of values
+            _V_co | Vec[_V_co]: The value, or a `Vec` of values for a `slice`.
 
-        Examples:
+        Raises:
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
             from pyochain import Vec
             from pyochain.collections import SortedDict
