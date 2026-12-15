@@ -87,7 +87,20 @@ Then open your browser with the [site](site/index.html) to view the generated do
 - Include tests or doctest examples for behavior changes whenever possible.
 - For Rust changes, consider adding benchmarks to verify performance impact when pertinent.
 
+### Commit messages
+
 This project follow the [gitmoji convention](https://gitmoji.dev/) for commit messages and release notes sections.
+
+Please install [the CLI tool](https://github.com/carloscuesta/gitmoji-cli#gitmojircjson), and use the following command:
+
+```bash
+gitmoji --commit
+```
+
+- If the change scope is implied by the emoji (workflows, global config) no need to precise it
+- If the title is self-sufficient, no need to add a description message
+
+### Publishing a release
 
 Publishing a GitHub release triggers two workflows:
 

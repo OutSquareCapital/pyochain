@@ -1,49 +1,25 @@
 use crate::{pylibs::registery, pyobject_native_type_named};
 use either::Either;
+mod deque;
+pub mod pyitertools;
+pub use deque::{PyDeque, PyDequeMethods};
 use pyo3::{
-    BoundObject, PyClass, PyTypeCheck, PyTypeInfo,
-    exceptions::PyKeyError,
-    ffi, intern,
+    PyClass, PyTypeCheck, PyTypeInfo, ffi, intern,
     prelude::*,
     pyclass::boolean_struct,
     types::{
-        PyDict, PyDictItems, PyDictKeys, PyDictValues, PyFrozenSet, PyInt, PyIterator, PyList,
+        PyDict, PyDictItems, PyDictKeys, PyDictValues, PyFrozenSet, PyInt, PyList,
         PyNotImplemented, PySet, PySlice,
     },
 };
-use tap::prelude::*;
 /// Return type from python comparison dunders, returning either `T` in case of success, or `NotImplemented`.
 pub type PyCmpOut<'py, T> = PyResult<Either<T, Bound<'py, PyNotImplemented>>>;
 pub type BoundedEither<'py, T, U> = Either<Bound<'py, T>, Bound<'py, U>>;
-/// Small extension trait for `PyNotImplemented` to allow for easy conversion to `PyCmpOut`.
-pub trait FromCmp<'py, T> {
-    fn from_cmp(py: Python<'py>) -> PyCmpOut<'py, T>;
-}
-
-impl<'py, T> FromCmp<'py, T> for PyNotImplemented {
-    fn from_cmp(py: Python<'py>) -> PyCmpOut<'py, T> {
-        Ok(PyNotImplemented::get(py).into_bound().pipe(Either::Right))
-    }
-}
-/// Output of a `pop` operation on a mutable data structure, e.g a `set` or a `dict`.
-pub enum PopResult<'py> {
-    /// Succes, code `1`.
-    Ok(Bound<'py, PyAny>),
-    /// Key missing, code `0`.
-    KeyMissing,
-    /// Error, code `-1`.
-    Err(PyErr),
-}
-impl<'py> PopResult<'py> {
-    /// Converts a `PopResult` into a `PyResult`.\
-    /// `Ok` => `Ok`, `KeyMissing` => `Err(PyKeyError(""))`, `Err` => `Err`.
-    pub fn into_pyresult(self) -> PyResult<Bound<'py, PyAny>> {
-        match self {
-            PopResult::Ok(v) => Ok(v),
-            PopResult::Err(e) => Err(e),
-            PopResult::KeyMissing => Err(PyKeyError::new_err("")),
-        }
-    }
+/// <https://docs.python.org/3/c-api/unicode.html#c.PyUnicode_1BYTE_DATA>
+pub enum UnicodeByteKind {
+    One = 1,
+    Two = 2,
+    Four = 4,
 }
 
 /// Type representing the `typing.SupportsIndex` protocol.
@@ -346,7 +322,7 @@ unsafe impl PyTypeInfo for PyMutableSet {
                 .unwrap_or_else(|err| false_and_write(err, object))
     }
 }
-
+/// Methods that are supposed to be implemented by subclasses of `collections.abc.MutableSet`.
 pub trait PyMutableSetMethods<'py> {
     fn add(&self, value: &Bound<'_, PyAny>) -> PyResult<()>;
     fn discard(&self, value: &Bound<'_, PyAny>) -> PyResult<()>;
@@ -361,94 +337,7 @@ impl PyMutableSetMethods<'_> for Bound<'_, PyMutableSet> {
         Ok(())
     }
 }
-/// Type representing the `collections.deque` class.
-#[repr(transparent)]
-pub struct PyDeque(PyAny);
-pyobject_native_type_named!(PyDeque);
-unsafe impl PyTypeInfo for PyDeque {
-    #[inline]
-    fn type_object_raw(py: Python<'_>) -> *mut ffi::PyTypeObject {
-        registery::collections::DEQUE.type_object_raw(py)
-    }
 
-    #[inline]
-    fn is_type_of(object: &Bound<'_, PyAny>) -> bool {
-        object
-            .is_instance(&Self::type_object(object.py()).into_any())
-            .unwrap_or_else(|err| false_and_write(err, object))
-    }
-}
-
-impl PyDeque {
-    #[inline]
-    pub fn new<'py>(
-        iterable: Bound<'py, PyAny>,
-        maxlen: Option<Bound<'py, PyInt>>,
-    ) -> PyResult<Bound<'py, Self>> {
-        Self::type_object(iterable.py())
-            .call1((iterable, maxlen))
-            .map(|x| unsafe { x.cast_into_unchecked::<Self>() })
-    }
-}
-pub trait PyDequeMethods<'py> {
-    fn append(&self, x: Bound<'_, PyAny>) -> PyResult<()>;
-    fn append_left(&self, x: Bound<'_, PyAny>) -> PyResult<()>;
-    fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()>;
-    fn clear(&self) -> PyResult<()>;
-    fn extend_left(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()>;
-    fn rotate(&self, n: isize) -> PyResult<()>;
-    fn insert(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()>;
-    fn pop(&self) -> PyResult<Bound<'py, PyAny>>;
-    fn remove(&self, value: Bound<'_, PyAny>) -> PyResult<()>;
-    fn reversed(&self) -> PyResult<Bound<'py, PyIterator>>;
-}
-impl<'py> PyDequeMethods<'py> for Bound<'py, PyDeque> {
-    fn append(&self, x: Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "append"), (x,))?;
-        Ok(())
-    }
-
-    fn append_left(&self, x: Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "appendleft"), (x,))?;
-        Ok(())
-    }
-
-    fn extend(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "extend"), (iterable,))?;
-        Ok(())
-    }
-
-    fn clear(&self) -> PyResult<()> {
-        self.call_method0(intern!(self.py(), "clear"))?;
-        Ok(())
-    }
-
-    fn extend_left(&self, iterable: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "extendleft"), (iterable,))?;
-        Ok(())
-    }
-
-    fn rotate(&self, n: isize) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "rotate"), (n,))?;
-        Ok(())
-    }
-
-    fn insert(&self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(self.py(), "insert"), (index, value))?;
-        Ok(())
-    }
-    fn pop(&self) -> PyResult<Bound<'py, PyAny>> {
-        self.call_method0(intern!(self.py(), "pop"))
-    }
-    fn remove(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.call_method1(intern!(value.py(), "remove"), (value,))?;
-        Ok(())
-    }
-    fn reversed(&self) -> PyResult<Bound<'py, PyIterator>> {
-        self.call_method0(intern!(self.py(), "__reversed__"))
-            .map(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-    }
-}
 /// Type representing the `collections.abc.Set` abstract base class.
 #[repr(transparent)]
 pub struct PySupportsItems(PyAny);
@@ -476,42 +365,7 @@ impl<'py> PySupportsItemsMethods<'py> for Bound<'py, PySupportsItems> {
             .and_then(|x| x.cast_into::<PyAbstractSet>().map_err(Into::into))
     }
 }
-pub mod pyitertools {
-    use super::*;
-    /// Type representing the `itertools.repeat` iterator.
-    #[repr(transparent)]
-    pub struct PyRepeat(PyAny);
-    pyobject_native_type_named!(PyRepeat);
-    unsafe impl PyTypeInfo for PyRepeat {
-        #[inline]
-        fn type_object_raw(py: Python<'_>) -> *mut ffi::PyTypeObject {
-            registery::itertools::REPEAT.type_object_raw(py)
-        }
-
-        #[inline]
-        fn is_type_of(object: &Bound<'_, PyAny>) -> bool {
-            object
-                .is_instance(&Self::type_object(object.py()).into_any())
-                .unwrap_or_else(|err| false_and_write(err, object))
-        }
-    }
-    impl PyRepeat {
-        #[inline(always)]
-        pub fn new<'py>(
-            obj: &Bound<'py, PyAny>,
-            n: Option<&Bound<'py, PyInt>>,
-        ) -> PyResult<Bound<'py, Self>> {
-            let py = obj.py();
-            Self::type_object(py)
-                .pipe(|func| match n {
-                    Some(n) => func.call1((obj, n)),
-                    None => func.call1((obj,)),
-                })
-                .map(|obj| unsafe { obj.cast_into_unchecked::<Self>() })
-        }
-    }
-}
-fn false_and_write(err: PyErr, object: &Bound<'_, PyAny>) -> bool {
+pub(super) fn false_and_write(err: PyErr, object: &Bound<'_, PyAny>) -> bool {
     err.write_unraisable(object.py(), Some(object));
     false
 }

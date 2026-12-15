@@ -1,9 +1,11 @@
+extend-exclude = ["benchmarks/cli/notebook.py"]
+
 [lint]
 external = ["DOC"]
 ignore = [
   "assert",
   "docstring-in-stub",
-  "hardcoded-sql-expression",
+  "suspicious-sql-string-construction",
   "import-outside-top-level",
   "line-contains-hack",
   "line-contains-todo",
@@ -13,18 +15,18 @@ ignore = [
   "missing-todo-author",
   "missing-todo-link",
   "missing-trailing-comma",
-  "non-imperative-mood",
+  "non-imperative-docstring-summary",
   "print",
   "private-member-access",
   "pytest-raises-too-broad",  # We don't care about pytest raises too broad
   "relative-imports",
-  "runtime-cast-value",
+  "cast-with-unquoted-type",
   "subclass-builtin",  # We know what we do when subclassing builtins
   "subprocess-popen-with-shell-equals-true",
   "subprocess-without-shell-equals-true",
-  "superfluous-else-raise",
-  "superfluous-else-return",
-  "suspicious-eval-usage",  # We don't care about eval
+  "unnecessary-else-after-raise",
+  "unnecessary-else-after-return",
+  "eval",  # We don't care about eval
   "suspicious-non-cryptographic-random-usage",  # We don't care about cryptographic security
   "suspicious-pickle-import",  # We don't care about insecure modules
   "suspicious-pickle-usage",  # We don't care about cryptographic security
@@ -34,7 +36,7 @@ ignore = [
   "unnecessary-dunder-call",
   "unnecessary-map",
   "lambda-assignment",
-  "p-print",
+  "pprint",
   "boolean-positional-value-in-call",
   "start-process-with-partial-path"
 ]
@@ -52,10 +54,10 @@ convention = "google"
 "benchmarks/*" = [
   "D",  # We don't want to document tests
   "DOC",  # We don't want to document tests
-  "boolean-type-hint-positional-argument",
+  "boolean-annotated-positional-parameter",
   "call-datetime-without-tzinfo",
   "comparison-with-itself",
-  "docstring-missing-returns",
+  "missing-docstring-returns-section",
   "unnecessary-dunder-call",  # Dunders calls are more convenients in tests
 ]
 "t.py" = [
@@ -68,10 +70,10 @@ convention = "google"
 "tests/*" = [
   "D",  # We don't want to document tests
   "DOC",  # We don't want to document tests
-  "boolean-type-hint-positional-argument",
+  "boolean-annotated-positional-parameter",
   "call-datetime-without-tzinfo",
   "comparison-with-itself",
-  "docstring-missing-returns",
+  "missing-docstring-returns-section",
   "unnecessary-dunder-call",  # Dunders calls are more convenients in tests
 ]
 

@@ -8,7 +8,11 @@ from pyochain import Dict, Seq
 from pyochain.abc import PyoMapping
 from pyochain.collections import SortedDict
 
-from ._utils import validate_abstract_methods, validate_comparison
+from ._utils import (
+    NO_ABSTRACT_METHODS,
+    validate_abstract_methods,
+    validate_comparison,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -23,7 +27,7 @@ def test_mapping_ok(x: type[PyoMapping[object, object]]) -> None:
     assert issubclass(x, PyoMapping)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoMapping, "__iter__", "__len__", "__getitem__")
 

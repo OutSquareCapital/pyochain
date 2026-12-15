@@ -1,162 +1,169 @@
-import re
-from collections.abc import (
-    Collection,
-    Container,
-    Iterable,
-    Iterator,
-    Mapping,
-    MappingView,
-    MutableMapping,
-    MutableSequence,
-    MutableSet,
-    Reversible,
-    Sequence,
-    Sized,
-)
+import collections.abc as pyabc
 from collections.abc import Set as AbstractSet
 from functools import partial
+from typing import ClassVar
 
 import pytest
 
-from pyochain import Seq, abc, core
+from pyochain import Seq, abc, collections, core
 
+type Classes = Seq[type]
+check_slf = partial(pytest.mark.parametrize, "slf")
+"""The child class."""
 check_other = partial(pytest.mark.parametrize, "other")
-
-PYOITERATOR_PARENTS = Seq(Iterable, abc.PyoIterable, Iterator)
-COLLECTION_PARENTS = Seq(
-    abc.PyoIterable,
-    abc.PyoContainer,
-    abc.PyoSized,
-    Collection,
-    Container,
-    Sized,
-)
-SET_PARENTS = COLLECTION_PARENTS.concat((abc.PyoSet, Collection, AbstractSet))
-SEQUENCE_PARENTS = COLLECTION_PARENTS.concat((abc.PyoReversible, Reversible, Sequence))
-MUTABLE_SET_PARENTS = SET_PARENTS.concat((abc.PyoMutableSet, MutableSet))
-MUTABLE_SEQUENCE_PARENTS = SEQUENCE_PARENTS.concat((
-    abc.PyoSequence,
-    abc.PyoMutableSequence,
-    MutableSequence,
-))
-MAPPING_PARENTS = (*COLLECTION_PARENTS, Mapping)
-MUTABLE_MAPPING_PARENTS = (
-    *MAPPING_PARENTS,
-    abc.PyoMutableMapping,
-    abc.PyoMapping,
-    MutableMapping,
-)
-
-FAILING_PARENTS = core.Set[type](abc.PyoSized, abc.PyoContainer, abc.PyoReversible)
-
-CURRENTLY_FAILING = re.compile(
-    rf"({FAILING_PARENTS.iter().map(lambda x: x.__name__).join('|')})"
-)
-"""`PyoSized` and `PyoContainer` are currently failing due to pyo3 limitations for multiple inheritance."""
-IGNORE_RAISE = pytest.raises(AssertionError, match=CURRENTLY_FAILING)
+"""The parent class."""
 
 
-@check_other(PYOITERATOR_PARENTS)
-def test_pyoiterator(other: type) -> None:
-    assert issubclass(abc.PyoIterator, other)
+class Parents:
+    COLLECTION: ClassVar[Classes] = Seq(
+        abc.PyoIterable,
+        abc.PyoContainer,
+        abc.PyoSized,
+        pyabc.Collection,
+        pyabc.Container,
+        pyabc.Sized,
+    )
+    SET: ClassVar[Classes] = COLLECTION.concat((abc.PyoSet, AbstractSet))
+    SEQUENCE: ClassVar[Classes] = COLLECTION.concat((
+        abc.PyoReversible,
+        abc.PyoSequence,
+        pyabc.Reversible,
+        pyabc.Sequence,
+    ))
+    MAPPING: ClassVar[Classes] = COLLECTION.concat((abc.PyoMapping, pyabc.Mapping))
+    MAPPING_VIEW: ClassVar[Classes] = Seq(abc.PyoMappingView, pyabc.MappingView)
+    VIEW_SET: ClassVar[Classes] = SET.concat(MAPPING_VIEW)
 
 
-@check_other(COLLECTION_PARENTS)
+class Childs:
+    DICTS: ClassVar[Classes] = Seq(
+        core.Dict,
+        collections.PyoCounter,
+        collections.SortedDict,
+        collections.SortedKeyDict,
+    )
+    KEY_DICT: ClassVar[collections.SortedKeyDict[int, int, int]] = (
+        collections.SortedKeyDict(abs)
+    )
+    SORTED_SETS: ClassVar[Classes] = Seq(
+        collections.SortedSet, collections.SortedKeySet
+    )
+
+
+@check_slf((abc.PyoIterator, core.Iter, core.Peekable))
+@check_other((abc.PyoIterable, abc.PyoIterator, pyabc.Iterable, pyabc.Iterator))
+def test_iterators(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
+
+
+@check_other(Parents.COLLECTION)
 def test_collection(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(abc.PyoCollection, other)
-        case _:
-            assert issubclass(abc.PyoCollection, other)
+    assert issubclass(abc.PyoCollection, other)
 
 
-@check_other(SEQUENCE_PARENTS)
-def test_sequence(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(abc.PyoSequence, other)
-        case _:
-            assert issubclass(abc.PyoSequence, other)
+@check_slf((
+    abc.PyoSequence,
+    core.Seq,
+    core.Range,
+    core.SliceView,
+    *Childs.SORTED_SETS,
+    collections.SortedKeysView,
+    collections.SortedItemsView,
+    collections.SortedValuesView,
+    type(Childs.KEY_DICT.keys()),
+    type(Childs.KEY_DICT.items()),
+    type(Childs.KEY_DICT.values()),
+))
+@check_other(Parents.SEQUENCE)
+def test_sequences(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
-@check_other(MUTABLE_SEQUENCE_PARENTS)
-def test_mutable_sequence(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(abc.PyoMutableSequence, other)
-        case _:
-            assert issubclass(abc.PyoMutableSequence, other)
+@check_slf((
+    abc.PyoMutableSequence,
+    core.Vec,
+    collections.Deque,
+    collections.Heap,
+    collections.HeapMax,
+    collections.HeapMin,
+    collections.SortedList,
+    collections.SortedKeyList,
+))
+@check_other(Parents.SEQUENCE.concat((abc.PyoMutableSequence, pyabc.MutableSequence)))
+def test_mutable_sequences(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
-@check_other(SET_PARENTS)
-def test_set(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(core.Set, other)
-        case _:
-            assert issubclass(core.Set, other)
+@check_slf((abc.PyoSet, core.Set))
+@check_other(Parents.SET)
+def test_sets(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
-@check_other(MUTABLE_SET_PARENTS)
-def test_setmut(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(core.SetMut, other)
-        case _:
-            assert issubclass(core.SetMut, other)
+@check_slf((abc.PyoMutableSet, core.SetMut, collections.StableSet, *Childs.SORTED_SETS))
+@check_other(Parents.SET.concat((abc.PyoMutableSet, pyabc.MutableSet)))
+def test_mutable_sets(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
-@check_other((abc.PyoIterator, *PYOITERATOR_PARENTS))
-def test_iter(other: type) -> None:
-    assert issubclass(core.Iter, other)
+@check_other(Parents.MAPPING)
+def test_mapping(other: type) -> None:
+    assert issubclass(abc.PyoMapping, other)
 
 
-@pytest.mark.parametrize("slf", (core.Seq, core.Range, core.SliceView))
-@check_other([abc.PyoSequence, *SEQUENCE_PARENTS])
-def test_concrete_sequences(slf: type, other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(slf, other)
-        case _:
-            assert issubclass(slf, other)
+@check_slf((abc.PyoMutableMapping, *Childs.DICTS))
+@check_other(Parents.MAPPING.concat((abc.PyoMutableMapping, pyabc.MutableMapping)))
+def test_mutable_mappings(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
-@check_other((abc.PyoMutableSequence, *MUTABLE_SEQUENCE_PARENTS))
-def test_vec(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(core.Vec, other)
-        case _:
-            assert issubclass(core.Vec, other)
+@check_slf(Childs.DICTS)
+def test_reversible_mappings(slf: type) -> None:
+    assert issubclass(slf, abc.PyoReversible)
 
 
-@check_other(MUTABLE_MAPPING_PARENTS)
-def test_dict(other: type) -> None:
-    match other:
-        case _ if other in FAILING_PARENTS:
-            with IGNORE_RAISE:
-                assert issubclass(core.Dict, other)
-        case _:
-            assert issubclass(core.Dict, other)
+@check_slf((abc.PyoKeysView, collections.SortedKeysView, type(Childs.KEY_DICT.keys())))
+@check_other(Parents.VIEW_SET.concat((abc.PyoKeysView, pyabc.KeysView)))
+def test_keys_views(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
+
+
+@check_slf((
+    abc.PyoItemsView,
+    collections.SortedItemsView,
+    type(Childs.KEY_DICT.items()),
+))
+@check_other(Parents.VIEW_SET.concat((abc.PyoItemsView, pyabc.ItemsView)))
+def test_items_views(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
+
+
+@check_slf((
+    abc.PyoValuesView,
+    collections.SortedValuesView,
+    type(Childs.KEY_DICT.values()),
+))
+@check_other(
+    Parents.COLLECTION.concat(Parents.MAPPING_VIEW).concat((
+        abc.PyoValuesView,
+        pyabc.ValuesView,
+    ))
+)
+def test_values_views(slf: type, other: type) -> None:
+    assert issubclass(slf, other)
 
 
 @pytest.mark.parametrize(
-    "classes",
+    ("slf", "other"),
     (
-        (abc.PyoIterable, Iterable),
-        (abc.PyoContainer, Container),
-        (abc.PyoSized, Sized),
-        (abc.PyoReversible, Reversible),
-        (abc.PyoMappingView, MappingView),
-        (abc.PyoMappingView, Sized),
+        (abc.PyoReversible, abc.PyoIterable),
+        (abc.PyoIterable, pyabc.Iterable),
+        (abc.PyoContainer, pyabc.Container),
+        (abc.PyoSized, pyabc.Sized),
+        (abc.PyoReversible, pyabc.Reversible),
+        (abc.PyoMappingView, pyabc.MappingView),
+        (abc.PyoMappingView, pyabc.Sized),
     ),
 )
-def test_simple_abcs(classes: tuple[type, type]) -> None:
-    assert issubclass(classes[0], classes[1])
+def test_simple_abcs(slf: type, other: type) -> None:
+    assert issubclass(slf, other)

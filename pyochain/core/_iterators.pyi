@@ -16,7 +16,7 @@ class Iter[T](PyoIterator[T], ArgsWrapper[T]):
     Tip:
         `Iter::__iter__()` returns the underlying wrapped `Iterator`, hence native speed is kept.
 
-        i.e `Iter(...).map(f).collect(list)` is as fast as `list(map(f, [...]))`.
+        i.e `Vec(...).iter().map(f).collect(list)` is as fast as `list(map(f, [...]))`.
 
     See Also:
         [`abc::PyoIterator`][PyoIterator]: The abstract base class that `Iter` implements.

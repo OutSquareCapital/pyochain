@@ -28,6 +28,7 @@ impl Bisect {
     }
     #[inline(always)]
     fn new<const LEFT: bool>(list: &List<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        debug_assert!(!list.is_empty());
         let pos = bisect::<LEFT>(&list.maxes, value)?;
         if pos == list.maxes.len() {
             Ok(Self::MaxesLen(pos - 1))

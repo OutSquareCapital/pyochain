@@ -6,13 +6,15 @@ from typing import Annotated
 
 import typer as tp
 
+from benchmarks.cli.bench_run import BenchRunArgs
+
 app = tp.Typer(name="bench", help="Run pytest-benchmark and analyze the results.")
 
 MethodArg = Annotated[str, tp.Argument(help="Benchmark method name")]
 
 
 @app.command()
-def run(
+def run(  # ruff: ignore[too-many-parameters]
     method: MethodArg,
     repeat: Annotated[int, tp.Option(help="How many times the benchmark is run")] = 1,
     k: Annotated[
@@ -21,6 +23,23 @@ def run(
             help="Additional parameters to filter the benchmark methods (e.g. `--k 'pyochain'`)"
         ),
     ] = "",
+    *,
+    calibrate: Annotated[
+        bool,
+        tp.Option(
+            help="Run `sortedcontainers` as well, even if its results are already saved."
+        ),
+    ] = False,
+    last: Annotated[
+        int,
+        tp.Option(help="Only show the last N runs of each parameter and size (0: all)"),
+    ] = 0,
+    max_time: Annotated[
+        float,
+        tp.Option(
+            help="Maximum time in seconds spent on each benchmark (lower is faster, but noisier)"
+        ),
+    ] = 0.5,
 ) -> None:
     """Run a benchmark x time.
 
@@ -28,37 +47,32 @@ def run(
 
     If you don't already have saved results for it, make sure to use the `--calibrate` option.
     """
-    from .cli import bench_run, check_method, display, query
+    from .cli import check_method, display, query
 
     return (
         check_method(method)
-        .and_then(lambda method: bench_run.run(method, repeat, k))
-        .map(lambda _: query.run(method, False))
-        .map(lambda df: display.relative(df, method, query.Cols.Run))
+        .and_then(
+            lambda method: BenchRunArgs(method, repeat, k, calibrate, max_time).run()
+        )
+        .map(lambda _: query.run(method, last=last))
+        .map(display.terminal, raw=False)
         .unwrap()
     )
 
 
 @app.command()
-def plot(
-    method: MethodArg,
-    *,
-    absolute: Annotated[bool, tp.Option(help="Plot absolute results as well.")] = False,
-    group_by_commit: Annotated[
-        bool, tp.Option(help="Group results by commit.")
-    ] = False,
-) -> None:
-    """Plot the benchmark results with `plotly` for a given method.
+def plot() -> None:
+    """Open the marimo notebook to plot the benchmark results with `plotly`.
 
-    The number correspond to the relative performance of `pyochain` compared to `sortedcontainers` for a given benchmark method.
+    The relative number correspond to the relative performance of `pyochain` compared to `sortedcontainers` for a given benchmark method.
     """
-    from .cli import check_method, display, query
+    import subprocess
+    from pathlib import Path
 
-    df = check_method(method).map(query.run, group_by_commit).unwrap()
-    x_axis = query.Cols.Commit if group_by_commit else query.Cols.Run
-    if absolute:
-        display.absolute(df, method, x_axis)
-    display.relative(df, method, x_axis)
+    _ = subprocess.run(
+        ("marimo", "edit", Path("benchmarks", "cli", "notebook.py").as_posix()),
+        check=True,
+    )
 
 
 @app.command()
@@ -69,6 +83,13 @@ def show(
         bool,
         tp.Option(help="Render the table as raw markdown instead of pretty printing"),
     ] = False,
+    param: Annotated[
+        str, tp.Option(help="Only show the parameters containing this text")
+    ] = "",
+    last: Annotated[
+        int,
+        tp.Option(help="Only show the last N runs of each parameter and size (0: all)"),
+    ] = 0,
 ) -> None:
     """Show the benchmark results in the terminal for a given method."""
 
@@ -76,7 +97,7 @@ def show(
 
     return (
         check_method(method)
-        .map(query.run, False)
+        .map(lambda method: query.run(method, param_filter=param, last=last))
         .map(display.terminal, raw=raw)
         .unwrap()
     )

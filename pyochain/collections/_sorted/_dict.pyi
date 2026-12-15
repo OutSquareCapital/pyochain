@@ -1,9 +1,9 @@
 # Adapted from python-sortedcontainers (https://github.com/grantjenks/python-sortedcontainers)
 # Copyright 2014-2024 Grant Jenks — Licensed under the Apache License 2.0
 
-from abc import ABC, abstractmethod
+from abc import ABC
 from collections.abc import Callable, Hashable, Iterable, Mapping, MutableMapping
-from typing import Any, Self, final, overload, override, type_check_only
+from typing import Self, final, overload, override, type_check_only
 
 from _typeshed import SupportsGetItem, SupportsKeysAndGetItem
 
@@ -27,9 +27,7 @@ type KeyFunc[K: Hashable, OT: SupportsHashableAndRichComparison] = Callable[[K],
 class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     PyoMutableMapping[K, V], SortedCollection[K], PyoReversible[K], ABC
 ):
-    @abstractmethod
     def __or__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
-    @abstractmethod
     def __ror__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
     @override
     def __len__(self) -> int: ...
@@ -112,34 +110,6 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
         self, other: Iterable[tuple[K, V]] | SupportsKeysAndGetItem[K, V]
     ) -> Self: ...
     def __copy__(self) -> Self: ...
-    @classmethod
-    @overload
-    def from_keys[OT: SupportsHashableAndRichComparison](
-        cls, iterable: Iterable[OT], value: None = None, /
-    ) -> SortedDict[OT, Any | None]: ...
-    @classmethod
-    @overload
-    def from_keys[OT: SupportsHashableAndRichComparison, S](
-        cls, iterable: Iterable[OT], value: S, /
-    ) -> SortedDict[OT, S]: ...
-    @classmethod
-    def from_keys[OT: SupportsHashableAndRichComparison, S](
-        cls, iterable: Iterable[OT], value: S | None = None, /
-    ) -> SortedDict[OT, S | Any | None]:
-        """Return a new `SortedDict` initialized from *iterable* and *value*.
-
-        Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-        Runtime complexity: `O(n*log(n))`
-
-        Args:
-            iterable (Iterable[OT]): keys for items
-            value (S | None): value for items (default None)
-
-        Returns:
-            SortedDict[OT, S | Any | None]: new sorted dict
-
-        """
     def copy(self) -> Self:
         """Return a shallow copy of the sorted dict.
 
@@ -195,11 +165,11 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     @overload
     def pop(self, key: K, /) -> V: ...
     @overload
-    def pop(self, key: K, /, default: V) -> V: ...
+    def pop(self, key: K, default: V, /) -> V: ...
     @overload
-    def pop[T](self, key: K, /, default: T) -> V | T: ...
+    def pop[T](self, key: K, default: T, /) -> V | T: ...
     @override
-    def pop[T](self, key: K, default: T = ...) -> V | T:
+    def pop[T](self, key: K, default: T = ..., /) -> V | T:
         """Remove and return value for item identified by `key`.
 
         If the `key` is not found then return `default` if given. If `default`
@@ -410,10 +380,6 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
     def __new__(
         cls, iterable: Iterable[tuple[K, V]] | Mapping[K, V] = (), **kwargs: V
     ) -> Self: ...
-    @override
-    def __or__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
-    @override
-    def __ror__[T1, T2](self, value: Mapping[K, T2], /) -> SortedDict[K, V | T2]: ...
     @override
     def copy(self) -> Self: ...
 

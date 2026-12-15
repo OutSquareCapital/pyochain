@@ -1,5 +1,5 @@
 use crate::{abc, traits::PyWrapper};
-use derive_more::{Deref, From};
+use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     prelude::*,
@@ -8,28 +8,28 @@ use pyo3::{
 use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
 use tap::prelude::*;
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, sequence, extends=abc::PyoSequence)]
 pub struct Seq(pub Py<PyTuple>);
 #[pymethods]
 impl Seq {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        self.bind(py).as_any().pipe(Self::get_repr)
+        self.as_ref().bind(py).as_any().pipe(Self::get_repr)
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
-        self.bind(py).iter_py()
+        self.as_ref().bind(py).iter_py()
     }
 
     fn __len__(&self, py: Python) -> usize {
-        self.bind(py).len()
+        self.as_ref().bind(py).len()
     }
 
     fn __getitem__<'py>(
         &self,
         index: Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, Self>, Bound<'py, PyAny>>> {
-        let tuple = self.bind(index.py()).as_any();
+        let tuple = self.as_ref().bind(index.py()).as_any();
         try_cast! {
             match index {
                 Case::PySlice(slice) => tuple
@@ -44,9 +44,9 @@ impl Seq {
 
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
         let py = other.py();
-        let left = self.bind(py);
+        let left = self.as_ref().bind(py);
         if let Ok(o) = other.cast_exact::<Self>() {
-            left.eq(o.get().bind(py)).unwrap()
+            left.eq(o.get().as_ref().bind(py)).unwrap()
         } else if let Ok(o) = other.cast_exact::<PyTuple>() {
             left.eq(o).unwrap()
         } else {
@@ -55,22 +55,30 @@ impl Seq {
     }
 
     fn __hash__(&self, py: Python<'_>) -> isize {
-        self.bind(py).hash().unwrap()
+        self.as_ref().bind(py).hash().unwrap()
     }
     fn __contains__(&self, key: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(key.py()).contains(key)
+        self.as_ref().bind(key.py()).contains(key)
     }
     fn __lt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).lt(Self::extract_union(value)?)
+        self.as_ref()
+            .bind(value.py())
+            .lt(Self::extract_union(value)?)
     }
     fn __le__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).le(Self::extract_union(value)?)
+        self.as_ref()
+            .bind(value.py())
+            .le(Self::extract_union(value)?)
     }
     fn __gt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).gt(Self::extract_union(value)?)
+        self.as_ref()
+            .bind(value.py())
+            .gt(Self::extract_union(value)?)
     }
     fn __ge__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.bind(value.py()).ge(Self::extract_union(value)?)
+        self.as_ref()
+            .bind(value.py())
+            .ge(Self::extract_union(value)?)
     }
     fn __add__<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         self.concat(value)
@@ -93,20 +101,21 @@ impl Seq {
     ) -> PyResult<Bound<'py, PySequence>> {
         let py = other.py();
         let tup = Self::extract_union(other)?.as_sequence();
-        self.bind(py).as_sequence().in_place_concat(tup)
+        self.as_ref().bind(py).as_sequence().in_place_concat(tup)
     }
     fn __inplace_repeat__<'py>(
         &self,
         py: Python<'py>,
         count: isize,
     ) -> PyResult<Bound<'py, PySequence>> {
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .as_sequence()
             .in_place_repeat(count.cast_unsigned())
     }
     #[pyo3(signature = (value, /))]
     fn count<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyInt>> {
-        self.bind(value.py()).count(value)
+        self.as_ref().bind(value.py()).count(value)
     }
     #[pyo3(signature = (value, start = None, stop = None, /))]
     fn index<'py>(
@@ -115,12 +124,13 @@ impl Seq {
         start: Option<&Bound<'py, PyAny>>,
         stop: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        PySequenceExtMethods::index(self.bind(value.py()), value, start, stop)
+        PySequenceExtMethods::index(self.as_ref().bind(value.py()), value, start, stop)
     }
 
     fn repeat<'py>(&self, n: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = n.py();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .mul(n)
             .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
             .and_then(Bound::try_into_py)
@@ -128,7 +138,8 @@ impl Seq {
     fn concat<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
         let other_seq = Self::extract_union(other)?.as_sequence();
-        self.bind(py)
+        self.as_ref()
+            .bind(py)
             .as_sequence()
             .concat(other_seq)
             .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })

@@ -1,34 +1,39 @@
 from __future__ import annotations
 
-from enum import Enum, auto
+from enum import auto
 from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Range, Seq
+from pyochain import Range
 
-from ._utils import SC_SIZES, SET_PARAMS, Set, run_pedantic
+from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, Set, run_pedantic
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from _pytest.mark import MarkDecorator
-
     from .._utils import BenchFixture
 
 
-class _ParamEnum(Enum):
-    @classmethod
-    def as_params(cls) -> MarkDecorator:
-        return (
-            Iter(cls)
-            .map(lambda slf: pytest.param(slf, id=slf.name))
-            .collect(Seq)
-            .pipe(lambda params: pytest.mark.parametrize(cls.__name__.lower(), params))
-        )
+class Stop(ParamEnum):
+    Tiny = auto()
+    Small = auto()
+    Medium = auto()
+    Large = auto()
+
+    def get(self, size: int) -> int:
+        match self:
+            case self.Tiny:
+                return min(10, size)
+            case self.Small:
+                return size // 10
+            case self.Medium:
+                return size * 5 // 10
+            case self.Large:
+                return size * 9 // 10
 
 
-class Op(_ParamEnum):
+class Op(ParamEnum):
     Union = auto()
     Difference = auto()
     Intersection = auto()
@@ -56,30 +61,12 @@ class Op(_ParamEnum):
                 return lambda lst: lst.symmetric_difference_update(r)
 
 
-class Stop(_ParamEnum):
-    Tiny = auto()
-    Small = auto()
-    Medium = auto()
-    Large = auto()
-
-    def get(self, size: int) -> int:
-        match self:
-            case self.Tiny:
-                return min(10, size)
-            case self.Small:
-                return size // 10
-            case self.Medium:
-                return size * 5 // 10
-            case self.Large:
-                return size * 9 // 10
-
-
 @Op.as_params()
 @Stop.as_params()
 @pytest.mark.parametrize("update", (True, False))
 @SET_PARAMS
 @SC_SIZES
-def test_op(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def test_op(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     benchmark: BenchFixture, cls: type[Set], size: int, stop: Stop, op: Op, update: bool
 ) -> None:
     f = op.get(size, stop, update)

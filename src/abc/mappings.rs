@@ -12,10 +12,7 @@ use crate::{
     abc::{PyoCollection, PyoItemsView, PyoKeysView, PyoValuesView},
     core::{PyNull, PySome, PyoErr, PyoOk},
 };
-use pyo3_ext::{
-    prelude::*,
-    types::{FromCmp, PyCmpOut},
-};
+use pyo3_ext::{args::Sentinel, prelude::*, types::PyCmpOut};
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, mapping, extends=PyoCollection)]
 pub struct PyoMapping;
 #[pymethods]
@@ -106,11 +103,11 @@ pub struct PyoMutableMapping;
 
 #[pymethods]
 impl PyoMutableMapping {
-    #[pyo3(signature = (key, default=None))]
+    #[pyo3(signature = (key, default = Sentinel::default()))]
     fn pop<'py>(
         slf: &Bound<'py, Self>,
         key: &Bound<'py, PyAny>,
-        default: Option<Bound<'py, PyAny>>,
+        default: Sentinel<'py>,
     ) -> PyResult<Bound<'py, PyAny>> {
         match slf.get_item(key) {
             Ok(value) => {
@@ -119,7 +116,7 @@ impl PyoMutableMapping {
             }
             Err(err) => {
                 if err.is_instance_of::<PyKeyError>(slf.py()) {
-                    default.ok_or(err)
+                    Option::from(default).ok_or(err)
                 } else {
                     Err(err)
                 }
@@ -178,10 +175,7 @@ impl PyoMutableMapping {
             }
         }
         if let Some(kwds) = kwds {
-            kwds.items()
-                .iter()
-                .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
-                .map(|x| unsafe { (x.get_item_unchecked(0), x.get_item_unchecked(1)) })
+            kwds.iter()
                 .try_for_each(|(key, value)| slf.set_item(&key, &value))?;
         }
         Ok(())

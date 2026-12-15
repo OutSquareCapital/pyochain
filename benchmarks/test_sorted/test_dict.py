@@ -4,7 +4,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from ._utils import DICT_PARAMS, SC_SIZES, Dict, run_pedantic, shuffled_pairs
+from ._utils import (
+    DICT_PARAMS,
+    SC_SIZES,
+    Dict,
+    run_pedantic,
+    shuffled_pairs,
+)
 
 if TYPE_CHECKING:
     from .._utils import BenchFixture

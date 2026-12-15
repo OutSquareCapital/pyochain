@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from enum import Enum
 from functools import cache
 from random import Random
 from typing import TYPE_CHECKING, Final, TypeIs
@@ -9,7 +10,7 @@ from typing import TYPE_CHECKING, Final, TypeIs
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Range, Seq, Vec
+from pyochain import Iter, Range, Seq, Vec
 from pyochain.collections import SortedDict, SortedKeyList, SortedList, SortedSet
 
 from .._utils import SIZES, Lib
@@ -37,6 +38,17 @@ type InitDict[D] = InitFn[tuple[int, int], D]
 type KeyFn = Callable[[int], int]
 type SetupOut[L] = tuple[tuple[L], dict[str, object]]
 type AddFn = Callable[[List, int], None]
+
+
+class ParamEnum(Enum):
+    @classmethod
+    def as_params(cls) -> MarkDecorator:
+        return (
+            Iter(cls)
+            .map(lambda slf: pytest.param(slf, id=slf.name))
+            .collect(Seq)
+            .pipe(lambda params: pytest.mark.parametrize(cls.__name__.lower(), params))
+        )
 
 
 def make_params(pyochain: type, sortedcontainers: type) -> Seq[ParameterSet]:

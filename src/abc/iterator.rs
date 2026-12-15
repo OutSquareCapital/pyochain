@@ -993,6 +993,7 @@ impl PyoIterator {
     fn peekable<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Peekable>> {
         slf.try_iter()?
             .pipe(iterators::Peekable::new)
+            .init()
             .into_bound(slf.py())
     }
     fn partition<'py>(

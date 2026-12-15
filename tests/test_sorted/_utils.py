@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Callable, Iterable, Iterator
+from enum import StrEnum, auto
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
 import sortedcontainers as sc
 
+from pyochain import Iter
 from pyochain.collections import SortedDict, SortedList, SortedSet
 
 if TYPE_CHECKING:
@@ -22,13 +24,39 @@ type Dict = dict[int, object] | SortedDict[int, object] | sc.SortedDict[int, obj
 type IterStop = type[StopIteration | IndexError]
 
 
+class ClsSrc(StrEnum):
+    Builtins = auto()
+    Pyochain = auto()
+    SortedContainers = auto()
+
+
+SORTED_CLS = (
+    pytest.param(sc.SortedList, id=ClsSrc.SortedContainers),
+    pytest.param(SortedList, id=ClsSrc.Pyochain),
+)
+SORTED_SET_CLS = (
+    pytest.param(SortedSet, id=ClsSrc.Pyochain),
+    pytest.param(sc.SortedSet, id=ClsSrc.SortedContainers),
+)
+LIST_CLS = (*SORTED_CLS, pytest.param(list))
+DICT_CLS = (
+    pytest.param(dict, id=ClsSrc.Builtins),
+    pytest.param(SortedDict, id=ClsSrc.Pyochain),
+    pytest.param(sc.SortedDict, id=ClsSrc.SortedContainers),
+)
+SET_CLS = (pytest.param(set, id=ClsSrc.Builtins), *SORTED_SET_CLS)
+LIST_CLASSES = pytest.mark.parametrize("cls", LIST_CLS)
+DICT_CLASSES = pytest.mark.parametrize("cls", DICT_CLS)
+SET_CLASSES = pytest.mark.parametrize("cls", SET_CLS)
+
+
 class SliceFn[T](Protocol):
     def __call__(
         self,
         it: T,
         start: int,
         stop: int,
-        reverse: bool = False,  # ruff: ignore[boolean-default-value-positional-argument]
+        reverse: bool = False,  # ruff: ignore[boolean-positional-parameter-default]
     ) -> Iterator[object]: ...
 
 
@@ -94,19 +122,6 @@ BOUNDED_PARAMS = pytest.mark.parametrize(
         pytest.param(list, list_slice),
     )),
 )
-SORTED_CLS = (
-    pytest.param(sc.SortedList, id="sortedcontainers"),
-    pytest.param(SortedList, id="pyochain"),
-)
-LIST_CLASSES = pytest.mark.parametrize("cls", (*SORTED_CLS, pytest.param(list)))
-DICT_CLASSES = pytest.mark.parametrize(
-    "cls",
-    (
-        pytest.param(dict),
-        pytest.param(SortedDict, id="pyochain"),
-        pytest.param(sc.SortedDict, id="sortedcontainers"),
-    ),
-)
 
 
 def assert_stop_iter(it: Iterator[object], err: IterStop = StopIteration) -> None:
@@ -114,12 +129,14 @@ def assert_stop_iter(it: Iterator[object], err: IterStop = StopIteration) -> Non
         _ = next(it)
 
 
-def update_list(sl: List, values: Iterable[int]) -> None:
+def update_list(sl: List | Dict | AnySet, values: Iterable[int]) -> None:
     match sl:
         case list() | SortedList():
             sl.extend(values)
+        case dict() | SortedDict() | sc.SortedDict():
+            sl.update(Iter(values).map(lambda v: (v, v)))
         case _:
-            sl.update(values)
+            _ = sl.update(values)
 
 
 def reset_list(sl: List) -> None:

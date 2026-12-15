@@ -8,6 +8,7 @@ use crate::{
 };
 use derive_more::{Deref, From};
 use pyo3::{PyTypeInfo, prelude::*};
+use pyo3_ext::prelude::*;
 
 #[derive(From, Deref)]
 pub struct OnKeys<M>(Py<M>);
@@ -20,7 +21,7 @@ pub trait ViewMethods: From<Py<Self::Mapping>> + Deref<Target = Py<Self::Mapping
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>>;
     fn repr_from<Wrapper: PyTypeInfo>(&self, py: Python<'_>) -> PyResult<String> {
         let name = Wrapper::type_object(py).name()?;
-        let values = self.get().read()?.repr::<Self::Mapping>(py)?;
+        let values = self.get().read(py).repr::<Self::Mapping>(py)?;
         Ok(format!("{name}({values})"))
     }
     fn del_item(&self, index: IntoIndex<'_>) -> PyResult<()> {
@@ -30,7 +31,7 @@ pub trait ViewMethods: From<Py<Self::Mapping>> + Deref<Target = Py<Self::Mapping
 impl<M: DictLocked> ViewMethods for OnKeys<M> {
     type Mapping = M;
     fn get_item<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
-        self.get().read()?.list.get_item_or_slice(index)
+        self.get().read(index.py()).list.get_item_or_slice(index)
     }
 }
 

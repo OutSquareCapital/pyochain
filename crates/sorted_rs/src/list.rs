@@ -23,6 +23,9 @@ use std_tools::prelude::*;
 use tap::prelude::*;
 #[derive(new)]
 pub struct List<C: Chunks> {
+    #[new(into)]
+    pub(super) func: C::Func,
+    #[new(default)]
     pub(super) chunks: C,
     #[new(default)]
     pub(super) maxes: Maxes,
@@ -31,11 +34,6 @@ pub struct List<C: Chunks> {
     pub(super) lengths: Lengths,
     #[new(default)]
     pub(super) load: Load,
-}
-impl<C: Chunks + Default> Default for List<C> {
-    fn default() -> Self {
-        Self::new(C::default())
-    }
 }
 impl<C: Chunks> AsRef<Self> for List<C> {
     #[inline(always)]
@@ -54,6 +52,7 @@ impl<C: Chunks> List<C> {
     #[must_use]
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
         Self {
+            func: self.func.clone_ref(py),
             chunks: self.chunks.clone_ref(py),
             maxes: self.maxes.clone_ref(py),
             lengths: self.lengths.clone(),
@@ -70,7 +69,7 @@ impl<C: Chunks> List<C> {
     }
     pub fn append(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = value.py();
-        let item = self.chunks.func().val_to_item(value)?;
+        let item = self.func.val_to_item(value)?;
         match self.try_bisect_right(&item.as_key()).transpose()? {
             None => {
                 self.maxes.push(item.as_key().as_unbound().clone_ref(py));
@@ -86,8 +85,7 @@ impl<C: Chunks> List<C> {
     /// If the collection is sorted **by key**, *value* is first transformed by the *key* function before the bisect operation.
     #[inline]
     pub fn bisect<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.chunks
-            .func()
+        self.func
             .call_on(value)?
             .borrow()
             .pipe(|x| self.bisect_by_key::<LEFT>(x))
@@ -132,7 +130,7 @@ impl<C: Chunks> List<C> {
         &self,
         value: &'a Bound<'py, PyAny>,
     ) -> PyResult<Option<Search<'a, 'py, C>>> {
-        let key = self.chunks.func().call_on(value)?;
+        let key = self.func.call_on(value)?;
         match self.try_bisect_left(key.borrow()).transpose()? {
             None | Some(Bisect::MaxesLen(_)) => Ok(None),
             Some(Bisect::AtLoc(loc)) => Ok(Some(Search::new(loc, key, value))),
@@ -165,7 +163,12 @@ impl<C: Chunks> List<C> {
     pub fn clear(&mut self) {
         self.chunks.clear();
         self.maxes.clear();
-        self.build_lengths(0);
+        self.lengths.inner.clear();
+        self.lengths.offset = 0;
+    }
+    #[inline]
+    pub(crate) fn take_chunks(&mut self) -> C {
+        std::mem::take(&mut self.chunks).tap(|_| self.clear())
     }
     #[inline]
     pub fn cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
@@ -198,15 +201,17 @@ impl<C: Chunks> List<C> {
             .map_right(|_| PyNotImplemented::get(py).into_bound().pipe(Ok))
             .factor_err()
     }
-    pub fn extend(&mut self, py: Python<'_>, values: IntoList) -> PyResult<()> {
-        values.extend_into(py, self)
-    }
     pub fn get_item_or_slice<'py>(&self, index: IntoIndex<'py>) -> PyResult<IndexOut<'py>> {
         Getter::new(index).get_from_list(self)
     }
     pub fn reset(&mut self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = load.py();
-        let values = self.chunks.values().iter_owned(py).collect_vec();
+        let values = self
+            .chunks
+            .values()
+            .iter()
+            .map(|x| x.clone_ref(py))
+            .collect_vec();
         self.load = load.try_into()?;
         self.clear();
         values.conv::<IntoList>().extend_into(py, self)
@@ -230,6 +235,10 @@ impl<C: Chunks> List<C> {
         let val = self.chunks.values().get_at(loc).clone_ref(py);
         self.shrink(py, loc);
         Ok(val.into_bound(py))
+    }
+    #[inline(always)]
+    pub(super) fn new_empty(&self, py: Python<'_>) -> Self {
+        Self::new(self.func.clone_ref(py))
     }
     #[inline]
     pub(super) fn remove_in_chunk(&mut self, py: Python<'_>, at: At<impl LocIdx>) {

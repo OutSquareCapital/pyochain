@@ -1,5 +1,5 @@
 use crate::{
-    abc::{PyoSet, PyoSized, traits::MappingView},
+    abc::{PyoCollection, PyoSet, PyoSized, traits::MappingView},
     core::{SetMut, iterators},
     mixins::Checkable,
 };
@@ -26,7 +26,7 @@ impl PyoMappingView {
     }
 }
 #[derive(From, Deref)]
-#[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoSet)]
+#[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoCollection)]
 pub struct PyoValuesView(Py<PyAny>);
 #[pymethods]
 impl PyoValuesView {

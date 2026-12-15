@@ -13,7 +13,7 @@ use pyo3::{
     prelude::*,
     types::{PyDict, PyMapping},
 };
-use pyo3_ext::prelude::*;
+use pyo3_ext::{args::Sentinel, prelude::*};
 use pyochain_macros::py_abc;
 use sorted_rs::{ChunksByKey, ChunksByVal, pyclasses::DictLocked, types};
 use tap::prelude::*;
@@ -27,12 +27,10 @@ impl SortedDict {
     #[new]
     #[pyo3(signature = (iterable=None, **kwargs))]
     fn py_new(
-        iterable: Option<Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        iterable: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let mut dict = types::Dict::<ChunksByVal>::empty(iterable.py());
-        dict.update(iterable, kwargs)?;
-        dict.conv::<Self>().init().pipe(Ok)
+        types::Dict::<ChunksByVal>::try_new::<Self>((), iterable, kwargs)
     }
 }
 impl SortedDictMethods for SortedDict {
@@ -51,17 +49,10 @@ impl SortedKeyDict {
     #[pyo3(signature = (key, iterable=None, / , **kwargs))]
     fn py_new(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        iterable: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        let py = key.py();
-        let mut dict = key
-            .unbind()
-            .pipe(ChunksByKey::new)
-            .pipe(types::ListOfKeys::new)
-            .pipe(|list| types::Dict::new(list, PyDict::new(py).unbind()));
-        dict.update(iterable, kwargs)?;
-        dict.conv::<Self>().init().pipe(Ok)
+        types::Dict::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable, kwargs)
     }
 }
 impl SortedDictMethods for SortedKeyDict {
@@ -80,15 +71,15 @@ pub(super) trait SortedDictMethods: DictLocked {
     }
     fn keys(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::KView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::KView>().into_bound(py)
+        slf.unbind().conv::<Self::KView>().init().into_bound(py)
     }
     fn items(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::IView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::IView>().into_bound(py)
+        slf.unbind().conv::<Self::IView>().init().into_bound(py)
     }
     fn values(slf: Bound<'_, Self>) -> PyResult<Bound<'_, Self::VView>> {
         let py = slf.py();
-        slf.unbind().conv::<Self::VView>().into_bound(py)
+        slf.unbind().conv::<Self::VView>().init().into_bound(py)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         DictLocked::copy(self, py)
@@ -105,7 +96,7 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         DictLocked::copy(self, py)
     }
-    fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
+    fn __ior__(&self, other: &Bound<'_, PyAny>) -> PyResult<()> {
         DictLocked::update(self, Some(other), None)
     }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
@@ -114,26 +105,16 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn __ror__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         DictLocked::__ror__(self, value)
     }
-    fn clear(&self, py: Python<'_>) -> PyResult<()> {
-        DictLocked::clear(self, py)
+    fn clear(&self, py: Python<'_>) {
+        DictLocked::clear(self, py);
     }
-    #[staticmethod]
-    #[pyo3(signature = (iterable, value = None, /))]
-    fn from_keys<'py>(
-        iterable: &Bound<'py, PyAny>,
-        value: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, SortedDict>> {
-        types::Dict::<ChunksByVal>::from_keys(iterable, value)?
-            .conv::<SortedDict>()
-            .into_bound(iterable.py())
-    }
-    #[pyo3(signature = (key, default=None))]
+    #[pyo3(signature = (key, default = Sentinel::default(), /))]
     fn pop<'py>(
         &self,
         key: &Bound<'py, PyAny>,
-        default: Option<Bound<'py, PyAny>>,
+        default: Sentinel<'py>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        DictLocked::pop(self, key, default)
+        DictLocked::pop(self, key, default.into())
     }
     #[pyo3(signature = (index = -1))]
     fn popitem<'py>(
@@ -162,8 +143,8 @@ pub(super) trait SortedDictMethods: DictLocked {
     #[pyo3(signature = (m = None, /, **kwargs))]
     fn update(
         &self,
-        m: Option<Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        m: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<()> {
         DictLocked::update(self, m, kwargs)
     }

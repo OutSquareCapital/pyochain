@@ -35,7 +35,7 @@ pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
 }
 
 pub fn check_set<C: Chunks>(py: Python<'_>, slf: &Set<C>) -> PyResult<()> {
-    let set = slf.get_set(py);
+    let set = slf.data.bind(py);
     pyassert!(set.len() == slf.len())?;
     check_list(py, &slf.list)?;
     pyassert!(slf.chunks.values().iter().try_all(|x| set.contains(x))?)
@@ -63,7 +63,7 @@ pub fn check_key_list(py: Python<'_>, slf: &ListOfKeys) -> PyResult<()> {
 
 /// Check keys matches key mapped to lists.
 fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
-    let key_fn = data.chunks.func().bind(py);
+    let key_fn = data.func.bind(py);
     data.chunks
         .values()
         .iter_chunks()

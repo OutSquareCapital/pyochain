@@ -1,81 +1,21 @@
-use derive_more::Constructor;
-use std::cmp::Ordering;
-
 use crate::{
-    ChunksByVal,
-    chunks::{Chunks, ChunksByKey},
-    extend::IntoList,
+    chunks::Chunks,
     get_item::Getter,
-    list::List,
-    pyclasses::SetLocked,
     types::{IntoIndex, Set},
 };
-use pyo3::{
-    prelude::*,
-    types::{PyBool, PySet, PyTuple},
-};
+use pyo3::prelude::*;
 use pyo3_ext::prelude::*;
-use tap::prelude::*;
-impl Set<ChunksByVal> {
-    pub fn build(iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        Self::build_inner(List::default(), iterable)
-    }
-}
-impl TryFrom<Bound<'_, PyAny>> for Set<ChunksByVal> {
-    type Error = PyErr;
-    fn try_from(iterable: Bound<'_, PyAny>) -> PyResult<Self> {
-        Self::build_inner(List::default(), Some(iterable))
-    }
-}
-impl Set<ChunksByKey> {
-    pub fn build(key: Bound<'_, PyAny>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        key.unbind()
-            .pipe(ChunksByKey::new)
-            .pipe(List::new)
-            .pipe(|list| Self::build_inner(list, iterable))
-    }
-}
 impl<C: Chunks> Set<C> {
-    #[inline(always)]
-    fn build_inner(mut list: List<C>, iterable: Option<Bound<'_, PyAny>>) -> PyResult<Self> {
-        let py = iterable.py();
-        let set = PySet::empty(py)?;
-        if let Some(it) = iterable {
-            it.try_iter()?
-                .try_for_each(|value| try_add(&mut list, &set, value?))?;
-        }
-        Ok(Self::new(list, set.unbind()))
-    }
-    pub fn get_set<'py>(&self, py: Python<'py>) -> Bound<'py, PySet> {
-        self.data.clone_ref(py).into_bound(py)
-    }
-    pub(super) fn wrap(&self, values: Bound<'_, PySet>) -> PyResult<Self> {
-        let py = values.py();
-        let list = values
-            .iter()
-            .map(Bound::unbind)
-            .collect::<Vec<_>>()
-            .conv::<IntoList>()
-            .into_new_list(py, &self.list)?;
-        Self::new(list, values.unbind()).pipe(Ok)
-    }
     pub fn clear(&mut self, py: Python<'_>) {
         self.list.clear();
         self.data.bind(py).clear();
-    }
-    pub fn add(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        try_add(&mut self.list, self.data.bind(value.py()), value)
     }
     pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
         Getter::new(index).del_from_set(self)
     }
     pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        let set = self.data.bind(value.py());
-        match set.contains(value) {
-            Ok(true) => {
-                set.remove(value)?;
-                self.list.remove(value)
-            }
+        match self.data.bind(value.py()).discard(value) {
+            Ok(true) => self.list.remove(value),
             Ok(false) => Ok(()),
             Err(err) => Err(err),
         }
@@ -110,149 +50,11 @@ pub enum SetPred {
     Superset,
     Disjoint,
 }
-impl SetPred {
-    #[inline(always)]
-    pub(super) fn call<'py>(
-        self,
-        set: &Bound<'py, PySet>,
-        other: Args<'py>,
-    ) -> PyResult<Bound<'py, PyBool>> {
-        match (self, other) {
-            (_, Args::Tuple(_)) => unreachable!(),
-            (Self::Subset | Self::Superset, Args::None | Args::Slf) => {
-                Ok(PyBool::new(set.py(), true).to_owned())
-            }
-            (Self::Disjoint, Args::None | Args::Slf) => {
-                Ok(PyBool::new(set.py(), set.is_empty()).to_owned())
-            }
-            (Self::Subset, Args::Any(other)) => set.issubset(other),
-            (Self::Superset, Args::Any(other)) => set.issuperset(other),
-            (Self::Disjoint, Args::Any(other)) => set.isdisjoint(other),
-        }
-    }
-}
-#[derive(Constructor)]
-pub struct IntoArgs<'a, 'py, C, T> {
-    pyref: &'a C,
-    obj: Bound<'py, T>,
-}
-pub enum Args<'py> {
-    /// An empty tuple.
-    None,
-    /// An identity reference between the two sets used as operands
-    Slf,
-    /// A tuple of arguments with length greater than 1.
-    Tuple(Bound<'py, PyTuple>),
-    /// Any other type of argument.
-    Any(Bound<'py, PyAny>),
-}
-impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyTuple>> for Args<'py>
-where
-    C: SetLocked,
-{
-    type Error = PyErr;
-    #[inline(always)]
-    fn try_from(args: IntoArgs<'_, 'py, C, PyTuple>) -> PyResult<Self> {
-        let py = args.obj.py();
-        let slice = args.obj.as_slice();
-        match slice.len().cmp(&1) {
-            Ordering::Less => Ok(Self::None),
-            Ordering::Equal => IntoArgs::new(args.pyref, slice[0].clone()).try_into(),
-            Ordering::Greater => args
-                .obj
-                .into_iter()
-                .map(|other| match other.cast_exact::<C>().map(Bound::get).ok() {
-                    Some(other) if std::ptr::eq(other, args.pyref) => {
-                        Ok(args.pyref.read()?.get_set(py).into_any())
-                    }
-                    Some(other) => Ok(other.read()?.get_set(py).into_any()),
-                    None => Ok(other),
-                })
-                .try_collect_bound(py)
-                .map(Self::Tuple),
-        }
-    }
-}
-
-impl<'py, C> TryFrom<IntoArgs<'_, 'py, C, PyAny>> for Args<'py>
-where
-    C: SetLocked,
-{
-    type Error = PyErr;
-    #[inline(always)]
-    fn try_from(args: IntoArgs<'_, 'py, C, PyAny>) -> PyResult<Self> {
-        let py = args.obj.py();
-        match args.obj.cast_exact::<C>().map(Bound::get).ok() {
-            Some(other) if std::ptr::eq(other, args.pyref) => Ok(Self::Slf),
-            Some(other) => Ok(Self::Any(other.read()?.get_set(py).into_any())),
-            None => Ok(Self::Any(args.obj)),
-        }
-    }
-}
 #[derive(Clone, Copy)]
 pub enum SetOp {
     Difference,
     Intersection,
     Union,
     SymmetricDifference,
-}
-impl SetOp {
-    #[inline(always)]
-    pub fn call<'py>(
-        self,
-        set: &Bound<'py, PySet>,
-        other: Args<'py>,
-    ) -> PyResult<Bound<'py, PySet>> {
-        match (self, other) {
-            (Self::Union | Self::Intersection | Self::Difference, Args::None)
-            | (Self::Union | Self::Intersection, Args::Slf) => set.copy(),
-            (Self::Difference | Self::SymmetricDifference, Args::Slf)
-            | (Self::SymmetricDifference, Args::None) => PySet::empty(set.py()),
-            (Self::Difference, Args::Any(any)) => set.difference((any,)),
-            (Self::Intersection, Args::Any(any)) => set.intersection((any,)),
-            (Self::Union, Args::Any(any)) => set.union((any,)),
-            (Self::SymmetricDifference, Args::Any(any)) => set.symmetric_difference(any),
-            (Self::Difference, Args::Tuple(tuple)) => set.difference(tuple),
-            (Self::Intersection, Args::Tuple(tuple)) => set.intersection(tuple),
-            (Self::Union, Args::Tuple(tuple)) => set.union(tuple),
-            (Self::SymmetricDifference, Args::Tuple(tuple)) => set.symmetric_difference(tuple),
-        }
-    }
-    #[inline(always)]
-    pub fn call_mut<'py>(self, set: &Bound<'py, PySet>, other: Args<'py>) -> PyResult<()> {
-        match (self, other) {
-            (Self::Union | Self::Intersection | Self::Difference, Args::None)
-            | (Self::Union | Self::Intersection, Args::Slf) => Ok(()),
-            (Self::SymmetricDifference, Args::None)
-            | (Self::Difference | Self::SymmetricDifference, Args::Slf) => {
-                set.clear();
-                Ok(())
-            }
-            (Self::Difference, Args::Any(any)) => set.difference_update((any,)),
-            (Self::Intersection, Args::Any(any)) => set.intersection_update((any,)),
-            (Self::Union, Args::Any(any)) => set.update((any,)),
-            (Self::SymmetricDifference, Args::Any(any)) => set.symmetric_difference_update(any),
-            (Self::Difference, Args::Tuple(tuple)) => set.difference_update(tuple),
-            (Self::Intersection, Args::Tuple(tuple)) => set.intersection_update(tuple),
-            (Self::Union, Args::Tuple(tuple)) => set.update(tuple),
-            (Self::SymmetricDifference, Args::Tuple(tuple)) => {
-                set.symmetric_difference_update(tuple)
-            }
-        }
-    }
-}
-#[inline(always)]
-fn try_add(
-    list: &mut List<impl Chunks>,
-    set: &Bound<'_, PySet>,
-    value: Bound<'_, PyAny>,
-) -> PyResult<()> {
-    match set.contains(&value) {
-        Ok(true) => Ok(()),
-        Ok(false) => {
-            set.add(&value)?;
-            list.append(value)
-        }
-        Err(e) => Err(e),
-    }
+    ReverseDifference,
 }

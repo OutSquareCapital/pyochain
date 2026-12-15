@@ -9,9 +9,8 @@ use derive_more::{Deref, From};
 use pyo3::{PyClass, prelude::*};
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{prelude::*, types, views};
+use sorted_rs::{ChunksByVal, prelude::*, types, views};
 use std_tools::prelude::*;
-use tap::prelude::*;
 macro_rules! impl_base_sorted_view {
     ($($inner:ty => $pycls:ident),* $(,)?) => {
         $(
@@ -39,9 +38,8 @@ impl_base_sorted_view!(
 trait FromIterable {
     #[staticmethod]
     #[pyo3(name = "_from_iterable")]
-    fn from_iterable(it: Bound<'_, PyAny>) -> PyResult<Bound<'_, SortedSet>> {
-        let py = it.py();
-        types::Set::try_from(it)?.conv::<SortedSet>().into_bound(py)
+    fn from_iterable<'py>(it: &Bound<'py, PyAny>) -> PyResult<Bound<'py, SortedSet>> {
+        types::Set::<ChunksByVal>::try_new::<SortedSet>((), Some(it))?.into_bound(it.py())
     }
 }
 
@@ -59,8 +57,8 @@ pub trait PySortedViewMethods:
     fn __getitem__<'py>(&self, index: types::IntoIndex<'py>) -> ObjOrVec<'py> {
         self.get_item(index).and_then_left(TryIntoPy::try_into_py)
     }
-    fn __len__(&self) -> PyResult<usize> {
-        self.deref().get().__len__()
+    fn __len__(&self, py: Python<'_>) -> usize {
+        self.deref().get().__len__(py)
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.deref().repr_from::<Self>(py)

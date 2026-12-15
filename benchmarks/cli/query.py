@@ -31,15 +31,19 @@ class Cols(PlEnum):
     Name = auto()
 
 
-GROUP = (Cols.Param, Cols.Size)
+GROUP = (Cols.Name, Cols.Param, Cols.Size)
 
 
-def run(method: str, agg_by_commit: bool) -> pl.DataFrame:
+def run(
+    *methods: str, agg_by_commit: bool = False, param_filter: str = "", last: int = 0
+) -> pl.DataFrame:
     param = Cols.Param.pl().list
+    run_nb = Cols.Run.pl()
     return (
         read_jsons(True)
-        .filter(Cols.Name.pl().eq(method))
+        .filter(Cols.Name.pl().is_in(methods))
         .select(
+            Cols.Name,
             Cols.TimeStamp,
             param.first().cast(pl.String).alias(Cols.Size),
             param.get(1).cast(Lib).alias(Cols.Lib),
@@ -48,10 +52,25 @@ def run(method: str, agg_by_commit: bool) -> pl.DataFrame:
             pl.col("stats").struct.field(Cols.Min),
             Cols.Commit,
         )
-        .pivot(
-            Cols.Lib,
-            (Lib.SortedContainers, Lib.Pyochain),
-            index=(Cols.TimeStamp, *GROUP, Cols.Commit),
+        .pipe(
+            lambda lf: (
+                lf
+                .filter(Cols.Lib.pl().eq(Lib.Pyochain))
+                .select(
+                    Cols.TimeStamp,
+                    *GROUP,
+                    Cols.Commit,
+                    Cols.Min.pl().alias(Lib.Pyochain),
+                )
+                .join(
+                    lf
+                    .filter(Cols.Lib.pl().eq(Lib.SortedContainers))
+                    .group_by(GROUP)
+                    .agg(Cols.Min.pl().median().alias(Lib.SortedContainers)),
+                    on=GROUP,
+                    how="left",
+                )
+            )
         )
         .with_columns(
             Lib.SortedContainers
@@ -62,8 +81,16 @@ def run(method: str, agg_by_commit: bool) -> pl.DataFrame:
             Lib.Pyochain.pl().mul(SEC_TO_MS_FACTOR),
             Lib.SortedContainers.pl().mul(SEC_TO_MS_FACTOR),
         )
+        .filter(Cols.Param.pl().str.contains(param_filter, literal=True))
         .sort(Cols.TimeStamp, Cols.Size)
         .pipe(maybe_agg_by_commit, agg_by_commit)
+        .pipe(
+            lambda lf: (
+                lf.filter(run_nb.gt(run_nb.max().over(GROUP).sub(last)))
+                if last and not agg_by_commit
+                else lf
+            )
+        )
         .collect()
     )
 

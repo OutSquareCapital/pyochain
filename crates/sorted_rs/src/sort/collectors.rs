@@ -1,6 +1,4 @@
-use crate::{
-    bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::List, sort::sorted::SortedVec,
-};
+use crate::{bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::List};
 
 use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
@@ -57,12 +55,16 @@ impl<T, I: ExactSizeIterator<Item = PyResult<T>>> Chunked<I> {
 /// Computed without modifying the list, then applied from the last sublist to the first,
 /// so splitting a sublist never shifts the ones left to fill.\
 /// The lengths index is repaired once, from the first sublist that was split.
-pub(super) struct Batch<C: Chunks> {
+pub(crate) struct Batch<C: Chunks> {
     chunk: C::IntoChunk,
     idxs: Vec<Loc>,
 }
 impl<C: Chunks> Batch<C> {
-    pub(super) fn find_in(list: &List<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
+    pub(crate) fn find_in(
+        list: &List<C>,
+        items: impl ExactSizeIterator<Item = C::Item>,
+    ) -> PyResult<Self> {
+        debug_assert!(!list.is_empty());
         let capacity = items.len();
         let mut idxs = Vec::<Loc>::with_capacity(capacity);
         let chunk = items
@@ -86,7 +88,7 @@ impl<C: Chunks> Batch<C> {
             .try_collect_with_capacity::<PyResult<C::IntoChunk>>(capacity)?;
         Ok(Self { chunk, idxs })
     }
-    pub(super) fn apply_on(mut self, py: Python<'_>, list: &mut List<C>) {
+    pub(crate) fn extend_into(mut self, py: Python<'_>, list: &mut List<C>) {
         let first_split =
             self.idxs
                 .chunk_by(|a, b| a.pos == b.pos)

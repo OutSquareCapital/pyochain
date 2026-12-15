@@ -8,7 +8,7 @@ use pyo3::{
     prelude::*,
     types::{PyBool, PyFloat, PyInt, PyNotImplemented, PyString, PyTuple},
 };
-use pyo3_ext::{args::BoundedEnum, prelude::*, pystring::PyStringExtMethods};
+use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
 use std_tools::prelude::*;
 use tap::{Conv, Pipe};
@@ -16,7 +16,7 @@ use tap::{Conv, Pipe};
 use crate::{
     bounds::RawIrangeSpecs,
     iter::IrangeBounds,
-    sort::SortedVec,
+    sort::{IntoSorted, Unsorted},
     types::{Pair, VecPy},
 };
 
@@ -24,24 +24,28 @@ use crate::{
 /// or `(key, value)` for a list sorted by key.\
 /// The sort moves whole items: for pairs, the value follows its key.
 pub trait Item: Sized {
-    type Func: KeyFunc<Item = Self>;
     /// Whether the item is associated with a key function.
     const BY_KEY: bool;
     /// The key of the item, used for comparisons.
     fn as_key<'py>(&self) -> SortKey<'_, 'py>;
+    fn value(&self) -> &Py<PyAny>;
+}
+pub trait ItemRef<'a>: Copy {
+    type Owned: Item;
+    fn value(self) -> &'a Py<PyAny>;
+    fn clone_ref(self, py: Python<'_>) -> Self::Owned;
 }
 
-/// The key function of a sorted list: `()` when there is none, `Py<PyAny>` otherwise.\
-/// Builds the items and computes the keys of values: the items don't store it, the chunks do.
+/// The key function of a sorted list: `()` when there is none, `Py<PyAny>` otherwise.
 pub trait KeyFunc {
     type Item: Item;
     /// The key of a value: borrowed when the values are their own keys.
     type Key<'a, 'py: 'a>: Borrow<Bound<'py, PyAny>>;
+    fn clone_ref(&self, py: Python<'_>) -> Self;
     /// The item stored for `value`: itself, or its key and itself.
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item>;
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>>;
-    /// Sorts `values` by their key.
-    fn sort_vec(&self, py: Python<'_>, values: VecPy) -> PyResult<SortedVec<Self::Item>>;
+    fn to_items(&self, py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item>;
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
     /// The repr of the key function, if any.
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
@@ -167,27 +171,57 @@ impl<'a, 'py> SortKey<'a, 'py> {
 }
 
 impl Item for Py<PyAny> {
-    type Func = ();
     const BY_KEY: bool = false;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
         let py = unsafe { Python::assume_attached() };
         self.bind(py).into()
     }
+    #[inline(always)]
+    fn value(&self) -> &Py<PyAny> {
+        self
+    }
 }
 impl Item for Pair<Py<PyAny>> {
-    type Func = Py<PyAny>;
     const BY_KEY: bool = true;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
         let py = unsafe { Python::assume_attached() };
         self.0.bind(py).into()
     }
+    #[inline(always)]
+    fn value(&self) -> &Py<PyAny> {
+        &self.1
+    }
+}
+impl<'a> ItemRef<'a> for &'a Py<PyAny> {
+    type Owned = Py<PyAny>;
+    #[inline(always)]
+    fn value(self) -> &'a Py<PyAny> {
+        self
+    }
+    #[inline(always)]
+    fn clone_ref(self, py: Python<'_>) -> Self::Owned {
+        Py::clone_ref(self, py)
+    }
+}
+impl<'a> ItemRef<'a> for Pair<&'a Py<PyAny>> {
+    type Owned = Pair<Py<PyAny>>;
+    #[inline(always)]
+    fn value(self) -> &'a Py<PyAny> {
+        self.1
+    }
+    #[inline(always)]
+    fn clone_ref(self, py: Python<'_>) -> Self::Owned {
+        (self.0.clone_ref(py), self.1.clone_ref(py))
+    }
 }
 
 impl KeyFunc for () {
     type Item = Py<PyAny>;
     type Key<'a, 'py: 'a> = &'a Bound<'py, PyAny>;
+    #[inline(always)]
+    fn clone_ref(&self, _: Python<'_>) -> Self {}
     #[inline(always)]
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
         Ok(value.unbind())
@@ -196,9 +230,8 @@ impl KeyFunc for () {
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>> {
         Ok(value)
     }
-    /// The values are their own keys: sorts them in place.
-    fn sort_vec(&self, _py: Python<'_>, values: VecPy) -> PyResult<SortedVec<Self::Item>> {
-        SortedVec::from_vec(values)
+    fn to_items(&self, _py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item> {
+        Unsorted(values)
     }
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
         specs.conv::<IrangeBounds>().pipe(Ok)
@@ -211,6 +244,10 @@ impl KeyFunc for Py<PyAny> {
     type Item = Pair<Py<PyAny>>;
     type Key<'a, 'py: 'a> = Bound<'py, PyAny>;
     #[inline(always)]
+    fn clone_ref(&self, py: Python<'_>) -> Self {
+        self.clone_ref(py)
+    }
+    #[inline(always)]
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item> {
         Ok((self.call_on(&value)?.unbind(), value.unbind()))
     }
@@ -218,11 +255,10 @@ impl KeyFunc for Py<PyAny> {
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>> {
         self.bind(value.py()).call1((value,))
     }
-    fn sort_vec(&self, py: Python<'_>, values: VecPy) -> PyResult<SortedVec<Self::Item>> {
+    fn to_items(&self, py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item> {
         values
             .into_iter()
-            .map(|value| self.val_to_item(value.into_bound(py)))
-            .pipe(SortedVec::from_iter)
+            .map(move |value| self.val_to_item(value.into_bound(py)))
     }
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
         let py = specs.0.py();

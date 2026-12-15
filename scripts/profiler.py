@@ -31,17 +31,44 @@ def profiler() -> None:  # ruff: ignore[undocumented-public-function]
 
 
 def show(path: Path, top: int) -> None:  # ruff: ignore[undocumented-public-function]
-    shared = pl.col("shared")
-    profile = pl.read_json(
-        gzip.decompress(path.read_bytes()), infer_schema_length=None
-    ).lazy()
+    thread = pl.col("thread")
+    threads = pl.col("threads")
+    profile = (
+        pl
+        .read_json(gzip.decompress(path.read_bytes()), infer_schema_length=None)
+        .lazy()
+        .select(
+            "libs",
+            threads.list.get(
+                threads.list.eval(
+                    pl.element().struct.field("samples").struct.field("length")
+                ).list.arg_max()
+            ).alias("thread"),
+        )
+    )
     frames = (
         profile
-        .select(
-            shared.struct.field("frameTable").struct.field("lib", "address", "func")
-        )
-        .explode("lib", "address", "func")
+        .select(thread.struct.field("frameTable").struct.field("address", "func"))
+        .explode("address", "func")
         .with_row_index("frame")
+        .join(
+            profile
+            .select(thread.struct.field("funcTable").struct.field("resource"))
+            .explode("resource")
+            .with_row_index("func")
+            .with_columns(pl.col("func").cast(pl.Int64)),
+            on="func",
+        )
+        .join(
+            profile
+            .select(thread.struct.field("resourceTable").struct.field("lib"))
+            .explode("lib")
+            .with_row_index("resource")
+            .with_columns(pl.col("resource").cast(pl.Int64)),
+            on="resource",
+            how="left",
+        )
+        .select("frame", "lib", "address", "func")
     )
     addresses = (
         frames
@@ -118,9 +145,9 @@ def show(path: Path, top: int) -> None:  # ruff: ignore[undocumented-public-func
         .join(
             profile
             .select(
-                shared.struct
+                thread.struct
                 .field("stringArray")
-                .list.gather(shared.struct.field("funcTable").struct.field("name"))
+                .list.gather(thread.struct.field("funcTable").struct.field("name"))
                 .alias("fallback")
             )
             .explode("fallback")
@@ -136,27 +163,16 @@ def show(path: Path, top: int) -> None:  # ruff: ignore[undocumented-public-func
     )
     stacks = (
         profile
-        .select(shared.struct.field("stackTable").struct.field("frame", "prefixOffset"))
-        .explode("frame", "prefixOffset")
+        .select(thread.struct.field("stackTable").struct.field("frame", "prefix"))
+        .explode("frame", "prefix")
         .with_row_index("stack")
-        .select(
-            pl.col("stack").cast(pl.Int64),
-            pl
-            .when(pl.col("prefixOffset") != 0)
-            .then(pl.col("stack").cast(pl.Int64) - pl.col("prefixOffset"))
-            .alias("prefix"),
-            "frame",
-        )
+        .select(pl.col("stack").cast(pl.Int64), "prefix", "frame")
         .join(names, on="frame")
         .collect()
     )
     samples = (
         profile
-        .select(pl.col("threads"))
-        .explode("threads")
-        .select(pl.col("threads").struct.field("samples").struct.field("stack"))
-        .filter(pl.col("stack").list.len() == pl.col("stack").list.len().max())
-        .head(1)
+        .select(thread.struct.field("samples").struct.field("stack"))
         .explode("stack")
         .drop_nulls()
     )

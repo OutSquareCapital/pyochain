@@ -1,8 +1,4 @@
-use pyo3::{
-    basic::CompareOp,
-    prelude::*,
-    types::{PyBool, PySet, PyTuple},
-};
+use pyo3::{basic::CompareOp, prelude::*};
 
 use super::core::ObjOrVec;
 use crate::abc;
@@ -14,19 +10,15 @@ use sorted_rs::{
     pyclasses::SetLocked,
     types::{self, IntoIndex},
 };
-use std_tools::prelude::ResultExt;
-use tap::prelude::*;
+use std_tools::prelude::*;
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
 pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
 #[pymethods]
 impl SortedSet {
     #[new]
     #[pyo3(signature = (iterable = None, /))]
-    pub fn py_new(iterable: Option<Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByVal>::build(iterable)?
-            .conv::<Self>()
-            .init()
-            .pipe(Ok)
+    pub fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
+        types::Set::<ChunksByVal>::try_new::<Self>((), iterable)
     }
 }
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet)]
@@ -37,21 +29,13 @@ impl SortedKeySet {
     #[pyo3(signature = (key, iterable = None, /))]
     fn py_new(
         key: Bound<'_, PyAny>,
-        iterable: Option<Bound<'_, PyAny>>,
+        iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::Set::<ChunksByKey>::build(key, iterable)?
-            .conv::<Self>()
-            .init()
-            .pipe(Ok)
+        types::Set::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable)
     }
 }
 #[py_abc(SortedSet, SortedKeySet)]
 pub(super) trait SortedSetMethods: SetLocked {
-    #[getter]
-    #[inline(always)]
-    fn get_set<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PySet>> {
-        SetLocked::get_set(self, py)
-    }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         SetLocked::__contains__(self, value)
     }
@@ -83,37 +67,40 @@ pub(super) trait SortedSetMethods: SetLocked {
         SetLocked::copy(self, py)
     }
     fn __sub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Difference)
+        self.difference(other)
+    }
+    fn __rsub__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, other, SetOp::ReverseDifference)
     }
     fn __isub__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Difference)
+        self.difference_update(other)
     }
     fn __and__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Intersection)
+        self.intersection(other)
     }
     fn __rand__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Intersection)
+        self.intersection(other)
     }
     fn __iand__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Intersection)
+        self.intersection_update(other)
     }
     fn __ior__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::Union)
+        self.update(other)
     }
     fn __or__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Union)
+        self.union(other)
     }
     fn __ror__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::Union)
+        self.union(other)
     }
     fn __xor__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference(other)
     }
     fn __rxor__<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference(other)
     }
     fn __ixor__(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, other, SetOp::SymmetricDifference)
+        self.symmetric_difference_update(other)
     }
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::add(self, value)
@@ -124,17 +111,17 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         SetLocked::copy(self, py)
     }
-    fn is_disjoint<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Disjoint)
+    fn is_disjoint(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Disjoint)
     }
-    fn is_subset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Subset)
+    fn is_subset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Subset)
     }
-    fn is_superset<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyBool>> {
-        SetLocked::map_pred(self, other, SetPred::Superset)
+    fn is_superset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+        SetLocked::op_pred(self, other, SetPred::Superset)
     }
-    fn clear(&self, py: Python<'_>) -> PyResult<()> {
-        SetLocked::clear(self, py)
+    fn clear(&self, py: Python<'_>) {
+        SetLocked::clear(self, py);
     }
     fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
         SetLocked::count(self, value)
@@ -143,21 +130,17 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         SetLocked::pop(self, py, index)
     }
-    #[pyo3(signature = (*iterables))]
-    fn difference<'py>(&self, iterables: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, iterables, SetOp::Difference)
+    fn difference<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, iterable, SetOp::Difference)
     }
-    #[pyo3(signature = (*iterables))]
-    fn difference_update(&self, iterables: Bound<'_, PyTuple>) -> PyResult<()> {
-        SetLocked::op_mut(self, iterables, SetOp::Difference)
+    fn difference_update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
+        SetLocked::op_mut(self, iterable, SetOp::Difference)
     }
-    #[pyo3(signature = (*iterables))]
-    fn intersection<'py>(&self, iterables: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, iterables, SetOp::Intersection)
+    fn intersection<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, iterable, SetOp::Intersection)
     }
-    #[pyo3(signature = (*iterables))]
-    fn intersection_update(&self, iterables: Bound<'_, PyTuple>) -> PyResult<()> {
-        SetLocked::op_mut(self, iterables, SetOp::Intersection)
+    fn intersection_update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
+        SetLocked::op_mut(self, iterable, SetOp::Intersection)
     }
     fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::remove(self, value)
@@ -168,12 +151,10 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn symmetric_difference_update(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::op_mut(self, other, SetOp::SymmetricDifference)
     }
-    #[pyo3(signature= (*iterables))]
-    fn union<'py>(&self, iterables: Bound<'py, PyTuple>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, iterables, SetOp::Union)
+    fn union<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, iterable, SetOp::Union)
     }
-    #[pyo3(signature = (*iterables))]
-    fn update(&self, iterables: Bound<'_, PyTuple>) -> PyResult<()> {
-        SetLocked::op_mut(self, iterables, SetOp::Union)
+    fn update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
+        SetLocked::op_mut(self, iterable, SetOp::Union)
     }
 }

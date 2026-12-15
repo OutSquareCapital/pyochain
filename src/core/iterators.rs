@@ -4,7 +4,7 @@ use crate::{
     abc,
     core::{PyNull, PySome, PyoErr, PyoOk, PyochainOption},
 };
-use derive_more::{Constructor, Deref, From};
+use derive_more::{AsRef, Constructor, From};
 use derive_new::new;
 use parking_lot::{Mutex, MutexGuard};
 use pyo3::{
@@ -209,14 +209,17 @@ pub mod window {
             }
             (false, _) => inner_window()
                 .map(MapWindow)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
             (true, _) if length > 8 && length < 64 => inner_window()
                 .map(MapWindowStarMedium)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
             (true, _) => inner_window()
                 .map(MapWindowStar)?
+                .init()
                 .into_bound(py)
                 .map(Bound::into_super),
         }
@@ -868,7 +871,7 @@ impl Tail {
     }
 }
 
-#[derive(From, Deref)]
+#[derive(From, AsRef)]
 #[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoIterator)]
 pub struct Iter(Py<PyIterator>);
 impl Iter {
@@ -879,16 +882,20 @@ impl Iter {
 #[pymethods]
 impl Iter {
     fn __iter__(&self, py: Python<'_>) -> Py<PyIterator> {
-        self.clone_ref(py)
+        self.as_ref().clone_ref(py)
     }
 
     fn __next__<'py>(&self, py: Python<'py>) -> NextOk<'py> {
-        self.clone_ref(py).into_bound(py).next().transpose()
+        self.as_ref()
+            .clone_ref(py)
+            .into_bound(py)
+            .next()
+            .transpose()
     }
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let name = Self::type_object(py).name()?;
-        let inner_repr = self.bind(py).repr()?;
+        let inner_repr = self.as_ref().bind(py).repr()?;
         Ok(format!("{name}({inner_repr})"))
     }
 }

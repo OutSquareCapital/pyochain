@@ -28,3 +28,5 @@ t.py
 profile.json.gz
 # local cargo config
 .cargo/config.toml
+# marimo cache
+__marimo__/

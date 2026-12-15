@@ -17,7 +17,7 @@ import pytest
 from pyochain import Range, Seq
 from pyochain.collections import SortedKeySet, SortedSet
 from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    check_sorted_set,
+    check_set,
 )
 
 _neg_set = partial(SortedKeySet[int, int], operator.neg)
@@ -30,7 +30,7 @@ def modulo(value: int) -> int:
 def test_init() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    check_sorted_set(temp)
+    check_set(temp)
     assert all(val == temp[val] for val in temp)
 
 
@@ -98,7 +98,6 @@ def test_eq() -> None:
     beta = SortedSet(range(100))
     beta.reset(17)
     assert alpha == beta
-    assert alpha == beta.set
     beta.add(101)
     assert alpha != beta
 
@@ -111,7 +110,6 @@ def test_ne() -> None:
     assert alpha != beta
     beta.add(100)
     assert alpha != beta
-    assert alpha != beta.set
     assert alpha != list(range(101))
 
 
@@ -122,10 +120,8 @@ def test_lt_gt() -> None:
     that.reset(9)
     assert that < temp
     assert not (temp < that)
-    assert that < temp.set
     assert temp > that
     assert not (that > temp)
-    assert temp > that.set
 
 
 def test_le_ge() -> None:
@@ -135,10 +131,8 @@ def test_le_ge() -> None:
     beta.reset(17)
     assert alpha <= beta
     assert not (beta <= alpha)
-    assert alpha <= beta.set
     assert beta >= alpha
     assert not (alpha >= beta)
-    assert beta >= alpha.set
 
 
 def test_iter() -> None:
@@ -279,7 +273,7 @@ def test_add() -> None:
     temp.reset(7)
     temp.add(100)
     temp.add(90)
-    check_sorted_set(temp)
+    check_set(temp)
     assert Range(101).iter().all(lambda val: val == temp[val])
 
 
@@ -303,7 +297,7 @@ def test_clear() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
     temp.clear()
-    check_sorted_set(temp)
+    check_set(temp)
     assert temp.len() == 0
 
 
@@ -335,7 +329,7 @@ def test_count() -> None:
     assert temp.count(0) == 1
     temp.add(0)
     assert temp.count(0) == 1
-    check_sorted_set(temp)
+    check_set(temp)
 
 
 def test_sub() -> None:
@@ -349,7 +343,7 @@ def test_sub() -> None:
 def test_difference() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    that = temp.difference(range(10), range(10, 20))
+    that = temp.difference(range(10)).difference(range(10, 20))
     assert all(val == temp[val] for val in range(100))
     assert all((val + 20) == that[val] for val in range(80))
 
@@ -357,7 +351,8 @@ def test_difference() -> None:
 def test_difference_update() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    _ = temp.difference_update(range(10), range(10, 20))
+    temp.difference_update(range(10))
+    temp.difference_update(range(10, 20))
     assert all((val + 20) == temp[val] for val in range(80))
 
 
@@ -374,7 +369,7 @@ def test_discard() -> None:
     temp.reset(7)
     for v in (0, 99, 50, 1000):
         temp.discard(v)
-    check_sorted_set(temp)
+    check_set(temp)
     assert len(temp) == 97
 
 
@@ -395,7 +390,7 @@ def test_and() -> None:
 def test_intersection() -> None:
     temp = SortedSet(range(100))
     temp.reset(7)
-    that = temp.intersection(range(20), range(10, 30))
+    that = temp.intersection(range(20)).intersection(range(10, 30))
     assert all(that[val] == (val + 10) for val in range(10))
     assert all(temp[val] == val for val in range(100))
 
@@ -505,7 +500,8 @@ def test_union() -> None:
 def test_update() -> None:
     temp = SortedSet(range(80))
     temp.reset(7)
-    _ = temp.update(range(80, 90), range(90, 100))
+    temp.update(range(80, 90))
+    temp.update(range(90, 100))
     assert all(temp[val] == val for val in range(100))
 
 

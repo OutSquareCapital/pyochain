@@ -10,7 +10,11 @@ from pyochain import Dict, Set, SetMut, Vec
 from pyochain.abc import PyoSet
 from pyochain.collections import SortedSet
 
-from ._utils import validate_abstract_methods, validate_comparison
+from ._utils import (
+    NO_ABSTRACT_METHODS,
+    validate_abstract_methods,
+    validate_comparison,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -24,7 +28,7 @@ def test_set_ok(x: type[ConcreteSet[Any]]) -> None:
     assert issubclass(x, PyoSet)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoSet, "__contains__", "__iter__", "__len__")
 

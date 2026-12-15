@@ -7,7 +7,11 @@ import pytest
 from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoSized
 
-from ._utils import validate_abstract_methods, validate_isinstance
+from ._utils import (
+    NO_ABSTRACT_METHODS,
+    validate_abstract_methods,
+    validate_isinstance,
+)
 
 ERRS: tuple[object, ...] = (None, 42, math.pi, 1j, (x for x in ()))
 
@@ -30,14 +34,13 @@ OKS: Seq[PyoSized] = Seq((
 ))
 
 
-@pytest.mark.skip(reason="Same issue as with `Reversible` subclassing tests")
 @pytest.mark.parametrize("x", OKS, ids=OKS.iter().map(lambda x: x.__class__.__name__))
 def test_sized_ok(x: PyoSized) -> None:
     assert isinstance(x, PyoSized)
     assert issubclass(type(x), PyoSized)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoSized, "__len__")
     validate_isinstance(PyoSized, "__len__")

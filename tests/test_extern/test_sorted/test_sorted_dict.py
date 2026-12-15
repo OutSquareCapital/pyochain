@@ -18,7 +18,7 @@ import pytest
 
 from pyochain.collections import SortedDict, SortedKeyDict
 from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    check_sorted_dict,
+    check_dict,
 )
 
 if TYPE_CHECKING:
@@ -35,13 +35,13 @@ def modulo(value: int) -> int:
 
 def test_init() -> None:
     temp = SortedDict[str, int]()
-    check_sorted_dict(temp)
+    check_dict(temp)
 
 
 def test_init_key() -> None:
     temp = SortedKeyDict[int, int, int](operator.neg)
     # assert temp.key == operator.neg  # ruff: ignore[commented-out-code]
-    check_sorted_dict(temp)
+    check_dict(temp)
 
 
 def test_init_args() -> None:
@@ -49,7 +49,7 @@ def test_init_args() -> None:
     assert len(temp) == 2
     assert temp["a"] == 1
     assert temp["b"] == 2
-    check_sorted_dict(temp)
+    check_dict(temp)
 
 
 def test_init_kwargs() -> None:
@@ -57,7 +57,7 @@ def test_init_kwargs() -> None:
     assert len(temp) == 2
     assert temp["a"] == 1
     assert temp["b"] == 2
-    check_sorted_dict(temp)
+    check_dict(temp)
 
 
 def test_clear() -> None:
@@ -79,7 +79,7 @@ def test_delitem() -> None:
     mapping = [(val, pos) for pos, val in enumerate(string.ascii_lowercase)]
     temp = SortedDict(mapping)
     del temp["a"]
-    check_sorted_dict(temp)
+    check_dict(temp)
 
 
 def test_getitem() -> None:
@@ -183,13 +183,13 @@ def test_setitem() -> None:
 
     for pos, key in enumerate(string.ascii_lowercase):
         temp[key] = pos
-        check_sorted_dict(temp)
+        check_dict(temp)
 
     assert len(temp) == 26
 
     for pos, key in enumerate(string.ascii_lowercase):
         temp[key] = pos
-        check_sorted_dict(temp)
+        check_dict(temp)
 
     assert len(temp) == 26
 
@@ -216,12 +216,6 @@ def test_copy_copy() -> None:
     dup.clear()
     assert len(temp) == 26
     assert len(dup) == 0
-
-
-def test_from_keys() -> None:
-    mapping = [(val, pos) for pos, val in enumerate(string.ascii_lowercase)]
-    temp = SortedDict.from_keys(mapping, 1)
-    assert all(temp[key] == 1 for key in temp)
 
 
 def test_get() -> None:

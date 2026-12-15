@@ -13,7 +13,13 @@ from pyochain.abc import (
     PyoValuesView,
 )
 
-from ._utils import NEVER_EQ, validate_abstract_methods, validate_isinstance
+from ._utils import (
+    NEVER_EQ,
+    NO_ABSTRACT_METHODS,
+    NO_SUBCLASSHOOK,
+    validate_abstract_methods,
+    validate_isinstance,
+)
 
 ERRS: list[object] = [None, 42, math.pi, 1j, (x for x in ())]
 
@@ -35,19 +41,18 @@ OKS: Seq[Iterable[object]] = Seq((
 ))
 
 
-@pytest.mark.skip(reason="Same issue as with `Reversible` subclassing tests")
 @pytest.mark.parametrize("x", OKS, ids=OKS.iter().map(lambda x: x.__class__.__name__))
 def test_is_pyocontainer(x: PyoContainer[object]) -> None:
     assert isinstance(x, PyoContainer)
     assert issubclass(type(x), PyoContainer)
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_ABSTRACT_METHODS
 def test_abstract_methods() -> None:
     validate_abstract_methods(PyoContainer, "__contains__")
 
 
-@pytest.mark.skip(reason="No metaclass behavior in Pyo3 yet")
+@NO_SUBCLASSHOOK
 def test_isinstance() -> None:
     validate_isinstance(PyoContainer, "__contains__")
 

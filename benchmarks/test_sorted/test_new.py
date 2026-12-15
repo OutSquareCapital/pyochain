@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import operator
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -18,14 +19,17 @@ from ._utils import (
     List,
     SortedCollection,
     SortedSequence,
+    into_sorted,
     run_pedantic,
+    shuffled,
+    shuffled_pairs,
     update,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from _pytest.mark import ParameterSet
+    from _pytest.mark import MarkDecorator, ParameterSet
 
     from pyochain.abc import PyoIterable, PyoIterator
 
@@ -55,6 +59,9 @@ NUM: Final[int] = 3
 """Number of times to multiply the list in `test_mul` and `test_imul`."""
 GROUP_LEN: Final[int] = 10
 """Number of equal items per group in the `grouped` inputs of `test_mul`."""
+DICT_STEPS: Final[MarkDecorator] = pytest.mark.parametrize(
+    "step", (pytest.param(1, id="rebuild"), pytest.param(100, id="per_key"))
+)
 
 
 def partition(size: int) -> Seq[int]:
@@ -177,3 +184,29 @@ def test_update_interleaved(
         Range(size - size // 16, size).iter().flat_map(lambda x: (x, x)).collect(Seq)
     )
     update(benchmark, cls, size, values)
+
+
+@DICT_STEPS
+@DICT_PARAMS
+@SC_SIZES
+def test_update_dict(
+    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+) -> None:
+    values = shuffled_pairs(size, step)
+    run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
+
+
+@DICT_STEPS
+@DICT_PARAMS
+@SC_SIZES
+def test_or_dict(
+    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+) -> None:
+    other = dict(shuffled_pairs(2 * size, step))
+    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
+
+
+@LST_PARAMS
+@SC_SIZES
+def test_add_list(benchmark: BenchFixture, cls: type[List], size: int) -> None:
+    _ = benchmark(operator.add, cls(Range(size)), shuffled(size))

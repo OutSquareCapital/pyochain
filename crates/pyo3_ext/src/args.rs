@@ -1,28 +1,26 @@
-use either::Either;
+use derive_more::{From, Into};
 use pyo3::{
     ffi,
     prelude::*,
     types::{PyDict, PyTuple},
 };
 use smallvec::{Array, SmallVec};
-use std::mem::MaybeUninit;
 use std::ptr;
+use std::{convert::Infallible, mem::MaybeUninit};
+use tap::prelude::*;
 type Kwargs<'a, 'py> = Option<&'a Bound<'py, PyDict>>;
 type CallResult<'py> = PyResult<Bound<'py, PyAny>>;
-/// Convenience trait for enums with a lifetime bounded to the python interpreter.
-///
-/// # Safety
-/// Types like `Option<Bound<'py, T>>` with one variant who's by definition bounded to the python lifetime,
-/// makes the enum itself bounded to it as well.\
-/// This means that getting a python token bounded to the same lifetime is safe.
-pub unsafe trait BoundedEnum<'py> {
-    fn py(&self) -> Python<'py> {
-        unsafe { Python::assume_attached() }
+/// Sentinel type for default arguments in python functions.\
+/// Allow to avoid issues with `f(default=None)`, which will be converted to an `Option<T>` in rust.\
+/// That conversion implicitely handle `f()` and `f(default=None)` the same way, which is not always what we want.
+#[derive(Default, From, Into)]
+pub struct Sentinel<'py>(Option<Bound<'py, PyAny>>);
+impl<'a, 'py> FromPyObject<'a, 'py> for Sentinel<'py> {
+    type Error = Infallible;
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> Result<Self, Self::Error> {
+        obj.to_owned().pipe(Some).conv::<Self>().pipe(Ok)
     }
 }
-unsafe impl<'py, T> BoundedEnum<'py> for Option<Bound<'py, T>> {}
-unsafe impl<'py, T, E> BoundedEnum<'py> for Result<Bound<'py, T>, E> {}
-unsafe impl<'py, T, U> BoundedEnum<'py> for Either<Bound<'py, T>, U> {}
 pub trait CallConcat<'py> {
     fn call_concat<A: IntoArgs<'py>>(self, args: A, kwargs: Kwargs<'_, 'py>) -> CallResult<'py>;
     fn call_concat1<A: IntoArgs<'py>>(self, args: A) -> CallResult<'py>;

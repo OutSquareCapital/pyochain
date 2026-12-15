@@ -1,5 +1,3 @@
-use std::ops::Deref;
-
 use crate::{abc, collections, core, mixins};
 use pyo3::{
     PyTypeInfo,
@@ -10,7 +8,7 @@ use pyo3::{
 use pyo3_ext::{prelude::*, types::PyDeque};
 use pyochain_macros::py_abc;
 use tap::prelude::*;
-pub trait PyWrapper: PyFrozenClass + Deref<Target = Py<Self::Wrapped>> {
+pub trait PyWrapper: PyFrozenClass + AsRef<Py<Self::Wrapped>> {
     type Wrapped: PyTypeInfo + DerefToPyAny;
     /// Extracts the inner type of `Self` from an arbitrary python object.\
     /// For example, if `Self` is `seq::Seq`, this will extract the inner `PyTuple` from a `seq::Seq` or a `PyTuple`.
@@ -22,7 +20,7 @@ pub trait PyWrapper: PyFrozenClass + Deref<Target = Py<Self::Wrapped>> {
         value
             .cast_exact::<Self>()
             .ok()
-            .map(|x| x.get().bind(py))
+            .map(|x| x.get().as_ref().bind(py))
             .or_else(|| value.cast_exact::<Self::Wrapped>().ok())
             .ok_or_else(|| {
                 let py = value.py();

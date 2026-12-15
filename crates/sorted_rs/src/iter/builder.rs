@@ -3,12 +3,13 @@ use crate::{
     bounds::{Bounds, Index, Loc, RawIrangeSpecs},
     chunks::Chunks,
     item::KeyFunc,
-    iter::{BoundedFwd, IterMethods, PySortedIter, core::InnerRef, cursor::Cursor},
+    iter::{BoundedFwd, PySortedIter, core::InnerRef, cursor::Cursor},
     list::List,
     pyclasses::CollectionLocked,
     types::Pair,
 };
 use pyo3::prelude::*;
+use pyo3_ext::prelude::*;
 use tap::prelude::*;
 
 pub type RawRangeIdxs = Pair<Option<isize>>;
@@ -37,22 +38,25 @@ where
         I: PySortedIter<Inner = BoundedFwd>,
     {
         let (min, max) = self.bounds.transpose()?.unwrap_or_default();
-        InnerRef::from_owner(self.pyref, self.inner)?
+        InnerRef::from_owner(self.pyref, self.inner)
             .into_iterator(min.conv::<Cursor>().into_bounded(max.into()))
-            .into_py(self.pyref.py())
+            .conv::<I>()
+            .init()
+            .into_bound(self.pyref.py())
     }
-    pub fn islice(mut self, specs: RawRangeIdxs) -> PyResult<Self> {
+    #[must_use]
+    pub fn islice(mut self, specs: RawRangeIdxs) -> Self {
         self.bounds = self
             .inner
-            .read()?
+            .read(self.pyref.py())
             .as_ref()
             .islice_bounds(specs.conv::<Bounds<_>>());
-        Ok(self)
+        self
     }
     pub fn irange<const BY_KEY: bool>(mut self, specs: RawIrangeSpecs) -> PyResult<Self> {
-        let guard = self.inner.read()?;
+        let guard = self.inner.read(self.pyref.py());
         let bounds = if BY_KEY {
-            guard.as_ref().chunks.func().irange(specs)?
+            guard.as_ref().func.irange(specs)?
         } else {
             specs.conv::<IrangeBounds>()
         };
