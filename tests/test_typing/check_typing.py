@@ -6,6 +6,8 @@ from pyochain import NONE, Err, Null, Ok, Option, Result, Some
 
 from ._utils import Animal, Dog, identity
 
+LitNb = Literal[10]
+
 
 def check_covariance() -> None:
     res: Result[Animal, Any] = Ok(Dog()).map(lambda x: x)
@@ -52,20 +54,28 @@ def check_result_basic() -> None:
 
 
 def check_result_transpose() -> None:
-    a = assert_type(Ok(Some(10)), Result[Option[int], Any])
-    _a = assert_type(a.transpose(), Option[Result[int, Any]])  # ty: ignore[type-assertion-failure]
-    # ty infer the Literal
-    # pyrefly: ignore [assert-type]
-    _aty = assert_type(a.transpose(), Option[Result[Literal[10], Any]])  # pyright: ignore[reportAssertTypeFailure]
-    b = assert_type(Err(Some(10)), Result[Any, Option[int]])
-    _b = assert_type(b.transpose(), Option[Result[Any, Option[int]]])  # ty: ignore[type-assertion-failure]
-    # pyrefly: ignore [assert-type]
-    _b_ty = assert_type(b.transpose(), Option[Result[Any, Option[Literal[10]]]])  # pyright: ignore[reportAssertTypeFailure]
+    a = assert_type(Ok(Some(Dog())), Result[Option[Dog], Any])
+    _a = assert_type(a.transpose(), Option[Result[Dog, Any]])
+    b = assert_type(Err(Some(Dog())), Result[Any, Option[Dog]])
+    _b = assert_type(b.transpose(), Option[Result[Any, Option[Dog]]])
     c = assert_type(Ok[Option[int], int](NONE), Result[Option[int], int])
     _c = assert_type(c.transpose(), Option[Result[int, int]])
     d = Err[Option[int], Option[int]](Null())
     _ = assert_type(d, Result[Option[int], Option[int]])
     _d = assert_type(d.transpose(), Option[Result[int, Option[int]]])
+
+
+def check_result_literals() -> None:
+    """ty infer the `Literal`."""
+    # pyrefly: ignore [assert-type]
+    _lit_ok = assert_type(Ok(Some(10)).transpose(), Option[Result[LitNb, Any]])  # pyright: ignore[reportAssertTypeFailure]
+    # pyrefly: ignore [assert-type]
+    _lit_err = assert_type(
+        Err(Some(10)).transpose(),
+        Option[Result[Any, Option[LitNb]]],  # pyright: ignore[reportAssertTypeFailure]
+    )
+    # pyrefly: ignore [assert-type]
+    _ = assert_type(Err(Err("error")), Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
 
 
 def check_result_flatten() -> None:
@@ -76,16 +86,12 @@ def check_result_flatten() -> None:
     let _b: Result<&str, &str> = Ok(Err::<&str, &str>("error")).flatten();
     ```
     """
-    _a = assert_type(Ok(Ok[int, int](10)).flatten(), Result[int, int])
-    _b = assert_type(Ok(Err[str, str]("error")).flatten(), Result[str, str])
-    c: Result[Result[int, int], int] = Err(1)
+    _a = assert_type(Ok(Ok[Dog, Dog](Dog())).flatten(), Result[Dog, Dog])
+    _b = assert_type(Ok(Err[Dog, Dog](Dog())).flatten(), Result[Dog, Dog])
+    c: Result[Result[Dog, Dog], Dog] = Err(Dog())
     if isinstance(c, Err):
-        _c = assert_type(c.flatten(), Err[int, int])
-
-    _ = assert_type(Err(Err("error")), Result[Any, Result[Any, str]])  # ty: ignore[type-assertion-failure]
-    # ty infer the Literal
-    # pyrefly: ignore [assert-type]
-    _ = assert_type(Err(Err("error")), Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
+        _c = assert_type(c.flatten(), Err[Dog, Dog])
+    _ = assert_type(Err(Err(Dog())), Result[Any, Result[Any, Dog]])
 
 
 def check_and_then_result() -> None:
