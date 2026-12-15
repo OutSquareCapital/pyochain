@@ -353,8 +353,7 @@ impl PyoCounter {
                 CaseExact::PyoCounter(counter) => {
                     let o = counter.get();
                     for c in [self, o] {
-                        for elem in c.as_ref().bind(py).iter_py() {
-                            let e = elem?;
+                        for e in c.as_ref().bind(py).iter_keys() {
                             if self.__getitem__(&e)?.eq(o.__getitem__(&e)?)? {
                                 continue;
                             }
@@ -382,8 +381,7 @@ impl PyoCounter {
         let py = other.py();
         let o = other.get();
         for c in [self, o] {
-            for elem in c.as_ref().bind(py).iter_py() {
-                let e = elem?;
+            for e in c.as_ref().bind(py).iter_keys() {
                 if self.__getitem__(&e)?.le(o.__getitem__(&e)?)? {
                     continue;
                 }
@@ -403,8 +401,7 @@ impl PyoCounter {
         let py = other.py();
         let o = other.get();
         for c in [self, o] {
-            for elem in c.as_ref().bind(py).iter_py() {
-                let e = elem?;
+            for e in c.as_ref().bind(py).iter_keys() {
                 if self.__getitem__(&e)?.ge(o.__getitem__(&e)?)? {
                     continue;
                 }

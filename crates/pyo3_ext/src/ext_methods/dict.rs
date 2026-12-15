@@ -1,11 +1,13 @@
 use std::hint::unreachable_unchecked;
 
+use derive_new::new;
 use pyo3::{
     PyTypeInfo,
     call::PyCallArgs,
     exceptions::PyKeyError,
     ffi, intern,
     prelude::*,
+    sync::critical_section,
     types::{PyDict, PyDictItems, PyDictKeys, PyDictValues, PyMapping, PyTuple},
 };
 
@@ -66,6 +68,7 @@ pub trait PyDictExtMethods<'py>: Sized {
         key: K,
         value: V,
     ) -> PyResult<bool>;
+    fn iter_keys(&self) -> DictKeys<'py>;
 }
 impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     fn items_view(&self) -> Bound<'py, PyDictItems> {
@@ -119,5 +122,41 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
         let len = self.len();
         self.set_item(key, value)?;
         Ok(self.len() > len)
+    }
+    fn iter_keys(&self) -> DictKeys<'py> {
+        DictKeys::new(self.clone(), self.len())
+    }
+}
+#[derive(new)]
+pub struct DictKeys<'py> {
+    dict: Bound<'py, PyDict>,
+    #[new(default)]
+    pos: ffi::Py_ssize_t,
+    remaining: usize,
+}
+impl<'py> Iterator for DictKeys<'py> {
+    type Item = Bound<'py, PyAny>;
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        critical_section::with_critical_section(&self.dict, || {
+            let mut key = core::ptr::null_mut();
+            match unsafe {
+                ffi::PyDict_Next(
+                    self.dict.as_ptr(),
+                    &raw mut self.pos,
+                    &raw mut key,
+                    core::ptr::null_mut(),
+                )
+            } {
+                1 => Some(unsafe { Bound::from_borrowed_ptr(self.dict.py(), key) }),
+                0 => None,
+                _ => unsafe { unreachable_unchecked() },
+            }
+        })
+        .inspect(|_| self.remaining = self.remaining.saturating_sub(1))
+    }
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (self.remaining, None)
     }
 }

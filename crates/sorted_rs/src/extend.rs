@@ -134,9 +134,10 @@ impl<'py> IntoDict<'py> {
         self.0.map_or(Ok(()), |data| {
             let py = data.py();
             let dict = collection.data.bind(py);
-            if collection.list.is_empty() {
+            if 10 * data.len() > dict.len() {
                 dict.update(data.as_mapping())?;
-                dict.iter().map(get_key).collect::<IntoList>()
+                collection.list.clear();
+                dict.iter_keys().collect::<IntoList>()
             } else {
                 data.iter()
                     .try_filter(|(key, value)| dict.insert(key, value))
