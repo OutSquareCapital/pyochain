@@ -34,7 +34,7 @@ def test_mixed_args_and_kwargs() -> None:
 
 
 def test_map_supports_high_arity_callable() -> None:
-    def many_args(a: int, b: int, c: int, d: int, e: int, f: int) -> int:  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+    def many_args(a: int, b: int, c: int, d: int, e: int, f: int) -> int:  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
         return a + b + c + d + e + f
 
     assert Some(1).map(many_args, 2, 3, 4, 5, 6).unwrap() == 21

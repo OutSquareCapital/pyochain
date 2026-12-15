@@ -56,7 +56,7 @@ class SliceFn[T](Protocol):
         it: T,
         start: int,
         stop: int,
-        reverse: bool = False,  # ruff: ignore[boolean-default-value-positional-argument]
+        reverse: bool = False,  # ruff: ignore[boolean-positional-parameter-default]
     ) -> Iterator[object]: ...
 
 

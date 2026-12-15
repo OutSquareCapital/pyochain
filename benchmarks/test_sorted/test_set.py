@@ -66,7 +66,7 @@ class Op(ParamEnum):
 @pytest.mark.parametrize("update", (True, False))
 @SET_PARAMS
 @SC_SIZES
-def test_op(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def test_op(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     benchmark: BenchFixture, cls: type[Set], size: int, stop: Stop, op: Op, update: bool
 ) -> None:
     f = op.get(size, stop, update)

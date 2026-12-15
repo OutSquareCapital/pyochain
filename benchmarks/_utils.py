@@ -28,7 +28,7 @@ class BenchFixture(Protocol):
         **kwargs: P.kwargs,
     ) -> T: ...
 
-    def pedantic[*Ts, T](  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    def pedantic[*Ts, T](  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
         self,
         target: Callable[[*Ts], T],
         args: tuple[object, ...] = (),

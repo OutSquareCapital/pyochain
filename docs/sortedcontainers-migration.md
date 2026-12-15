@@ -146,6 +146,7 @@ For example, an `Iterator` reading a collection while the latter is being modifi
 
 ```python
 from pyochain.collections import SortedList
+
 sl = SortedList([1, 2, 3])
 sl.extend(x for x in (3, 4) if x not in sl)
 assert sl == [1, 2, 3, 4]

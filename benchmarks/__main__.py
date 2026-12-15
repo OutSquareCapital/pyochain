@@ -14,7 +14,7 @@ MethodArg = Annotated[str, tp.Argument(help="Benchmark method name")]
 
 
 @app.command()
-def run(  # ruff: ignore[too-many-arguments]
+def run(  # ruff: ignore[too-many-parameters]
     method: MethodArg,
     repeat: Annotated[int, tp.Option(help="How many times the benchmark is run")] = 1,
     k: Annotated[
