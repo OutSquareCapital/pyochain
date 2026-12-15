@@ -6,13 +6,15 @@ from typing import Annotated
 
 import typer as tp
 
+from benchmarks.cli.bench_run import BenchRunArgs
+
 app = tp.Typer(name="bench", help="Run pytest-benchmark and analyze the results.")
 
 MethodArg = Annotated[str, tp.Argument(help="Benchmark method name")]
 
 
 @app.command()
-def run(
+def run(  # ruff: ignore[too-many-arguments]
     method: MethodArg,
     repeat: Annotated[int, tp.Option(help="How many times the benchmark is run")] = 1,
     k: Annotated[
@@ -28,6 +30,16 @@ def run(
             help="Run `sortedcontainers` as well, even if its results are already saved."
         ),
     ] = False,
+    last: Annotated[
+        int,
+        tp.Option(help="Only show the last N runs of each parameter and size (0: all)"),
+    ] = 0,
+    max_time: Annotated[
+        float,
+        tp.Option(
+            help="Maximum time in seconds spent on each benchmark (lower is faster, but noisier)"
+        ),
+    ] = 0.5,
 ) -> None:
     """Run a benchmark x time.
 
@@ -35,12 +47,14 @@ def run(
 
     If you don't already have saved results for it, make sure to use the `--calibrate` option.
     """
-    from .cli import bench_run, check_method, display, query
+    from .cli import check_method, display, query
 
     return (
         check_method(method)
-        .and_then(lambda method: bench_run.run(method, repeat, k, calibrate))
-        .map(lambda _: query.run(method))
+        .and_then(
+            lambda method: BenchRunArgs(method, repeat, k, calibrate, max_time).run()
+        )
+        .map(lambda _: query.run(method, last=last))
         .map(display.terminal, raw=False)
         .unwrap()
     )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import subprocess
+from dataclasses import dataclass
 
 from pyochain import Err, Ok, Result
 
@@ -16,7 +17,6 @@ ARGS = (
     _bench_arg("only"),
     _bench_arg("warmup=true"),
     _bench_arg("disable-gc"),
-    _bench_arg("max-time=0.5"),
     _bench_arg("precision=0.02"),
     _bench_arg("autosave"),
     _bench_arg("quiet"),
@@ -25,29 +25,44 @@ ARGS = (
 )
 
 
-def run(method: str, repeat: int, k: str, calibrate: bool) -> Result[None, ValueError]:
-    match repeat:
-        case _ if repeat < 1:
-            txt = f"Repeat must be a positive integer, got {repeat}."
-            return Err(ValueError(txt))
-        case 1:
-            return Ok(_inner_run(method, k, calibrate))
-        case _:
-            for i in range(repeat):
-                CONSOLE.rule(f"Run {i + 1}/{repeat}", style="bold yellow")
-                _ = _inner_run(method, k, calibrate and i == 0)
-            return Ok(None)
+@dataclass(slots=True)
+class BenchRunArgs:
+    method: str
+    repeat: int
+    k: str
+    calibrate: bool
+    max_time: float
 
+    def run(self) -> Result[None, ValueError]:
+        match self.repeat:
+            case _ if self.repeat < 1:
+                txt = f"Repeat must be a positive integer, got {self.repeat}."
+                return Err(ValueError(txt))
+            case 1:
+                return Ok(self._inner_run())
+            case _:
+                for i in range(self.repeat):
+                    CONSOLE.rule(f"Run {i + 1}/{self.repeat}", style="bold yellow")
+                    _ = self._inner_run()
+                return Ok(None)
 
-def _inner_run(method: str, k: str, calibrate: bool) -> None:
-    args = ["pytest", RUN_PATH.joinpath(method).as_posix(), *ARGS]
-    match (k, calibrate):
-        case ("", True):
-            pass
-        case (_, True):
-            args.extend(("-k", k))
-        case ("", False):
-            args.extend(("-k", Lib.Pyochain))
-        case (_, False):
-            args.extend(("-k", f"({k}) and {Lib.Pyochain}"))
-    _ = subprocess.run(args, check=True)
+    def _inner_run(self) -> None:
+        args = self._args()
+        match (self.k, self.calibrate):
+            case ("", True):
+                pass
+            case (_, True):
+                args.extend(("-k", self.k))
+            case ("", False):
+                args.extend(("-k", Lib.Pyochain))
+            case (_, False):
+                args.extend(("-k", f"({self.k}) and {Lib.Pyochain}"))
+        _ = subprocess.run(args, check=True)
+
+    def _args(self) -> list[str]:
+        return [
+            "pytest",
+            RUN_PATH.joinpath(self.method).as_posix(),
+            *ARGS,
+            _bench_arg(f"max-time={self.max_time}"),
+        ]
