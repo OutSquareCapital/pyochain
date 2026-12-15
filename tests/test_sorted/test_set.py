@@ -10,7 +10,7 @@ import pytest
 from pyochain import Iter, Range
 from pyochain.collections import SortedKeySet, SortedSet
 
-from ._utils import DEADLOCKING, SET_CLASSES, SORTED_SET_CLS
+from ._utils import SET_CLASSES, SORTED_SET_CLS
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -83,20 +83,19 @@ def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
     assert a == expected
 
 
-@DEADLOCKING
 @pytest.mark.parametrize(
-    "method",
+    ("method", "expected"),
     (
-        SortedSet[int].update,
-        SortedSet[int].difference_update,
-        SortedSet[int].intersection_update,
-        SortedSet[int].symmetric_difference_update,
+        _param(SortedSet[int].update, {0, 1, 2, 3, 4, 5, 6}),
+        _param(SortedSet[int].difference_update, {0, 1, 2, 4}),
+        _param(SortedSet[int].intersection_update, {3}),
+        _param(SortedSet[int].symmetric_difference_update, {0, 1, 2, 4, 5, 6}),
     ),
 )
-def test_mut_reads_self(method: UpdateFn1[object]) -> None:
+def test_mut_reads_self(method: UpdateFn1[object], expected: set[int]) -> None:
     a = DATA_SET.copy()
     _ = method(a, Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in a))
-    assert a == PY_DATA_SET
+    assert a == expected
 
 
 @SET_CLASSES

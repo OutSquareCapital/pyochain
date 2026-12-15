@@ -1,6 +1,4 @@
-use crate::{
-    bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::List, sort::sorted::SortedVec,
-};
+use crate::{bisect::bisect, bounds::Loc, chunks::Chunks, item::Item, list::List};
 
 use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::prelude::PyAnyExtMethods;
@@ -21,7 +19,6 @@ impl<T, I: ExactSizeIterator<Item = T>> IntoChunked<T> for I {}
 pub(crate) struct Chunked<I>(I);
 impl<I: ExactSizeIterator> Chunked<I> {
     pub fn extend_into<C: Chunks<Item = I::Item>>(mut self, py: Python<'_>, list: &mut List<C>) {
-        list.clear();
         self.chunk_lens(list)
             .map(|len| self.0.by_ref().take(len).collect::<C::IntoChunk>())
             .for_each(|chunk| list.push_chunk(py, chunk));
@@ -63,7 +60,11 @@ pub(crate) struct Batch<C: Chunks> {
     idxs: Vec<Loc>,
 }
 impl<C: Chunks> Batch<C> {
-    pub(crate) fn find_in(list: &List<C>, items: SortedVec<C::Item>) -> PyResult<Self> {
+    pub(crate) fn find_in(
+        list: &List<C>,
+        items: impl ExactSizeIterator<Item = C::Item>,
+    ) -> PyResult<Self> {
+        debug_assert!(!list.is_empty());
         let capacity = items.len();
         let mut idxs = Vec::<Loc>::with_capacity(capacity);
         let chunk = items

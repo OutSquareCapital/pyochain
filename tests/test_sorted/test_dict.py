@@ -3,14 +3,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from sortedcontainers import SortedDict as PySorteDict
-
-from pyochain.collections import SortedDict
 
 from ._utils import DICT_CLASSES
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from sortedcontainers import SortedDict as PySorteDict
+
+    from pyochain.collections import SortedDict
 
     from ._utils import Dict
 
@@ -20,20 +19,6 @@ def test_or_existing_key(cls: type[Dict]) -> None:
     other = {1: 10}
     d = cls({1: 1, 2: 2}) | other  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
     assert tuple(d.items()) == ((1, 10), (2, 2))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
-
-
-@pytest.mark.parametrize(
-    "from_keys",
-    (
-        pytest.param(dict[str, None].fromkeys, id="dict"),
-        pytest.param(SortedDict[str, None].from_keys, id="pyochain"),
-        pytest.param(PySorteDict[str, None].fromkeys, id="sortedcontainers"),
-    ),
-)
-def test_from_keys_duplicates(
-    from_keys: Callable[[Iterable[str]], dict[str, None] | SortedDict[str, None]],
-) -> None:
-    assert list(from_keys("aab")) == ["a", "b"]
 
 
 @DICT_CLASSES

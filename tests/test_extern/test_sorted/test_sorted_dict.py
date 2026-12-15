@@ -218,12 +218,6 @@ def test_copy_copy() -> None:
     assert len(dup) == 0
 
 
-def test_from_keys() -> None:
-    mapping = [(val, pos) for pos, val in enumerate(string.ascii_lowercase)]
-    temp = SortedDict.from_keys(mapping, 1)
-    assert all(temp[key] == 1 for key in temp)
-
-
 def test_get() -> None:
     mapping = [(val, pos) for pos, val in enumerate(string.ascii_lowercase)]
     temp = SortedDict(mapping)

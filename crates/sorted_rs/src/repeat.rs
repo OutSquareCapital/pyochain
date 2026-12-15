@@ -15,7 +15,7 @@ impl Repeated {
         list.len()
             .checked_mul(self.0)
             .ok_or_else(|| PyMemoryError::new_err(()))
-            .map(|len| Groups::new(py, list, self.0, len))?
+            .map(|len| Groups::new(py, &list.chunks, self.0, len))?
             .into_chunked()
             .try_extend_into::<C>(py, &mut new_inst)
             .map(|()| new_inst)
@@ -46,8 +46,8 @@ impl<C: Chunks> Iterator for Groups<'_, '_, C> {
                 self.copies -= 1;
                 self.cur = self.start;
             }
-            let item = self.list.chunks.item_at(self.py, self.cur);
-            self.cur = self.list.chunks.keys().loc_after(self.cur);
+            let item = self.chunks.item_at(self.py, self.cur);
+            self.cur = self.chunks.keys().loc_after(self.cur).unwrap_or(self.end);
             self.len -= 1;
             Ok(item)
         })
@@ -62,7 +62,7 @@ impl<C: Chunks> ExactSizeIterator for Groups<'_, '_, C> {}
 #[derive(new)]
 struct Groups<'py, 'l, C: Chunks> {
     py: Python<'py>,
-    list: &'l List<C>,
+    chunks: &'l C,
     #[new(default)]
     copies: usize,
     #[new(default)]
@@ -76,8 +76,8 @@ struct Groups<'py, 'l, C: Chunks> {
 }
 impl<C: Chunks> Groups<'_, '_, C> {
     fn group_end(&self, start: Loc) -> PyResult<Loc> {
-        let keys = self.list.chunks.keys();
-        std::iter::successors(Some(start), |&loc| keys.checked_loc_after(loc))
+        let keys = self.chunks.keys();
+        keys.iter_locs(start)
             .tuple_windows()
             .try_find_map(|(a, b)| {
                 keys.get_at(a)

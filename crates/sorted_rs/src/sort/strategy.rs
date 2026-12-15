@@ -21,6 +21,11 @@ pub(super) enum SortBy {
 }
 /// `CPython`'s pre-sort check: the properties of the keys, proven on every item.\
 /// The compare strategy is only chosen once they are all known, by converting into [`SortBy`].
+///
+/// Citation from `CPython`'s listobject.c for the first phase of the sort:\
+/// > The pre-sort check: here's where we decide which compare function to use.\
+/// > How much optimization is safe?\
+/// > We test for homogeneity with respect to  several properties that are expensive to check at compare-time.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct KeysCheck {
     /// Type of the first key, assumed to be representative of the whole list.

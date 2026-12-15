@@ -1,17 +1,12 @@
 use either::Either;
-use pyo3::{
-    basic::CompareOp,
-    prelude::*,
-    types::{PyBool, PyFrozenSet, PyNotImplemented, PySet},
-};
+use pyo3::{basic::CompareOp, prelude::*, types::PyNotImplemented};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
-use pyochain_macros::try_cast_into;
 use tap::prelude::*;
 
 use crate::{
-    IntoList, SetOp, SetPred,
+    SetOp, SetPred,
+    extend::IntoSet,
     pyclasses::CollectionLocked,
-    set::Args,
     types::{IndexOut, IntoIndex, Set},
 };
 
@@ -19,35 +14,21 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     #[inline(always)]
     fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
-        let set = self.read(py).data.clone_ref(py).into_bound(py);
-        try_cast_into! {
-            match value {
-                CaseExact::Self(sorted) if std::ptr::eq(sorted.get(), self) => {
-                    op.on_identity().pipe(Either::Left).pipe(Ok)
-                }
-                CaseExact::Self(sorted) => set
-                    .rich_compare_bool(sorted.get().read(py).data.bind(py), op)
-                    .map(Either::Left),
-                Case::PySet(pyset) | Case::PyFrozenSet(pyset) => set.rich_compare_bool(pyset, op).map(Either::Left),
-                _ => PyNotImplemented::from_cmp(py),
-            }
+        match IntoSet::try_new::<Self>(&value)? {
+            Some(pyset) => self
+                .read(py)
+                .data
+                .bind(py)
+                .rich_compare_bool(&*pyset, op)
+                .map(Either::Left),
+            None => PyNotImplemented::from_cmp(py),
         }
     }
     #[inline]
     fn op<'py>(&self, other: Bound<'py, PyAny>, op: SetOp) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
-        let other_set = Args::new(self, other);
-        let slf = self.read(py);
-        op.call(slf.data.bind(py), other_set)
-            .and_then(|values| {
-                values
-                    .iter()
-                    .map(Bound::unbind)
-                    .collect::<Vec<_>>()
-                    .conv::<IntoList>()
-                    .into_new_list(py, &slf.list)
-                    .map(|list| Set::<Self::C>::new(list, values.unbind()))
-            })?
+        IntoSet::new::<Self>(other)?
+            .op(&self.read(py), op)?
             .conv::<Self>()
             .init()
             .into_bound(py)
@@ -55,21 +36,12 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     #[inline]
     fn op_mut(&self, other: Bound<'_, PyAny>, op: SetOp) -> PyResult<()> {
         let py = other.py();
-        let args = Args::new(self, other);
-        let mut slf = self.write(py);
-        let set = &slf.data.clone_ref(py).into_bound(py);
-        op.call_mut(set, args)?;
-        slf.list.clear();
-        set.iter_py()
-            .unbind()
-            .conv::<IntoList>()
-            .extend_into(py, &mut slf.list)
+        IntoSet::new::<Self>(other)?.op_mut(&mut self.write(py), op)
     }
     #[inline]
-    fn map_pred<'py>(&self, other: Bound<'py, PyAny>, op: SetPred) -> PyResult<Bound<'py, PyBool>> {
+    fn op_pred(&self, other: Bound<'_, PyAny>, op: SetPred) -> PyResult<bool> {
         let py = other.py();
-        let args = Args::new(self, other);
-        op.call(self.read(py).data.bind(py), args)
+        IntoSet::new::<Self>(other)?.pred(&self.read(py), op)
     }
     fn __contains__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         let py = value.py();
@@ -82,7 +54,16 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
         self.write(index.py()).del_item_or_slice(index)
     }
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.write(value.py()).add(value)
+        let mut slf = self.write(value.py());
+        let set = slf.data.bind(value.py());
+        match set.contains(&value) {
+            Ok(true) => Ok(()),
+            Ok(false) => {
+                set.add(&value)?;
+                slf.append(value)
+            }
+            Err(e) => Err(e),
+        }
     }
     fn discard(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         self.write(value.py()).discard(&value)

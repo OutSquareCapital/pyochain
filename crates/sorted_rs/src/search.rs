@@ -23,7 +23,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
     pub(super) fn matches(&self, chunks: &C) -> impl Iterator<Item = PyResult<Loc>> {
         let keys = chunks.keys();
         let values = chunks.values();
-        std::iter::successors(Some(self.loc), move |&loc| keys.checked_loc_after(loc))
+        keys.iter_locs(self.loc)
             .map_while(move |loc| match keys.eq_at(loc, self.key.borrow()) {
                 Ok(true) => Some(Ok(loc)),
                 Ok(false) => None,
@@ -47,6 +47,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
             match Bisect::right(list, self.value)? {
                 Bisect::MaxesLen(_) => Ok(list.len() - list.lengths.index_of(self.loc)),
                 Bisect::AtLoc(right) => {
+                    debug_assert!(right >= self.loc);
                     if self.loc.pos == right.pos {
                         Ok(right.idx - self.loc.idx)
                     } else {

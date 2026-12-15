@@ -64,16 +64,31 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 
 ### SortedDict/SortedKeyDict
 
-| Method                                          | ABC                 | builtin         | sortedcontainers | pyochain                       |
-| ----------------------------------------------- | ------------------- | --------------- | ---------------- | ------------------------------ |
-| `fromkeys`                                      | —                   | `fromkeys`      | `fromkeys`       | `AttributeError` → `from_keys` |
-| `iloc`                                          | —                   | —               | deprecated       | `AttributeError` → `keys`      |
-| `index`                                         | —                   | —               | accepts keywords | positional-only                |
-| `pop`                                           | positional-only[^1] | positional-only | accepts keywords | positional-only                |
-| `setdefault`                                    | positional-only[^1] | positional-only | accepts keywords | positional-only                |
-| `keys`/`values`/`items` `__getitem__` (slicing) | —                   | —               | `list`           | `Vec`                          |
+| Method                                          | ABC                 | builtin         | sortedcontainers | pyochain                  |
+| ----------------------------------------------- | ------------------- | --------------- | ---------------- | ------------------------- |
+| `fromkeys`                                      | —                   | `fromkeys`      | `fromkeys`       | `AttributeError`[^2]      |
+| `iloc`                                          | —                   | —               | deprecated       | `AttributeError` → `keys` |
+| `index`                                         | —                   | —               | accepts keywords | positional-only           |
+| `pop`                                           | positional-only[^1] | positional-only | accepts keywords | positional-only           |
+| `setdefault`                                    | positional-only[^1] | positional-only | accepts keywords | positional-only           |
+| `keys`/`values`/`items` `__getitem__` (slicing) | —                   | —               | `list`           | `Vec`                     |
 
 [^1]: As declared by the `typeshed` stubs. At runtime, the `collections.abc` implementations also accept these arguments as keywords.
+
+[^2]: The mappings protocol don't support this method, who's specific to `builtins::dict`. You can replace it by the equivalent iterators:
+
+```python
+from pyochain import Seq
+from pyochain.collections import SortedDict, StableSet
+import sortedcontainers as sc
+
+data = Seq("a", "b", "c")
+val = 1
+pyo_dct = data.iter().map(lambda k: (k, val)).collect(SortedDict)
+sorted_dct = sc.SortedDict.fromkeys(data, val)
+builtin_dct = dict.fromkeys(data, val)
+assert pyo_dct == sorted_dct == builtin_dct == SortedDict((k, 1) for k in data)
+```
 
 ## Thread safety
 

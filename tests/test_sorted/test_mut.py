@@ -74,8 +74,14 @@ def test_extend_self(cls: type[List]) -> None:
             assert x == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
 
 
-@DEADLOCKING
-@pytest.mark.parametrize("cls", (SortedList, SortedDict, SortedSet))
+@pytest.mark.parametrize(
+    "cls",
+    (
+        pytest.param(SortedList, marks=DEADLOCKING),
+        SortedDict,
+        SortedSet,
+    ),
+)
 @pytest.mark.parametrize(
     ("data", "expected"), (((), (3, 4)), ((1, 2, 3), (1, 2, 3, 4)))
 )

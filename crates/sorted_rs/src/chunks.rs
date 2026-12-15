@@ -1,16 +1,20 @@
 use derive_more::{Constructor, Deref, DerefMut, From, IntoIterator};
 use pyo3::prelude::*;
+use std::iter::{FlatMap, Flatten, Zip};
 use std_tools::collections::WithCapacity;
 
 use crate::{
     bounds::{At, AtRange, Loc, LocIdx},
-    item::{Item, KeyFunc},
+    item::{Item, ItemRef, KeyFunc},
     types::{Pair, VecPy},
 };
-pub trait Chunks: Default {
-    type Item: Item;
+pub trait Chunks: Default + IntoIterator<Item: Item> {
+    type Ref<'a>: ItemRef<'a, Owned = Self::Item>
+    where
+        Self: 'a;
     type Func: KeyFunc<Item = Self::Item>;
     type IntoChunk: WithCapacity<Self::Item>;
+    fn iter(&self) -> impl DoubleEndedIterator<Item = Self::Ref<'_>> + Clone;
     /// Returns a reference to the "keys" of the collection.\
     /// For collections sorted by *values*, this is equivalent to `InnerData::values`.\
     /// For collections sorted by *key*, this is equivalent to `KeysListsData::1`.
@@ -75,18 +79,45 @@ pub trait Chunks: Default {
         self.keys()[self.len() - 1].len()
     }
 }
-#[derive(Deref, DerefMut, From, Debug, Default, IntoIterator)]
+#[derive(Deref, DerefMut, From, Debug, Default)]
 pub struct ChunksByVal(Vec<Chunk>);
+impl IntoIterator for ChunksByVal {
+    type Item = Py<PyAny>;
+    type IntoIter = Flatten<std::vec::IntoIter<Chunk>>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.into_iter().flatten()
+    }
+}
 
 #[derive(Default)]
 pub struct ChunksByKey {
     keys: ChunksByVal,
     values: ChunksByVal,
 }
+type ChunkPairIter = Zip<std::vec::IntoIter<Py<PyAny>>, std::vec::IntoIter<Py<PyAny>>>;
+impl IntoIterator for ChunksByKey {
+    type Item = Pair<Py<PyAny>>;
+    type IntoIter = FlatMap<
+        Zip<std::vec::IntoIter<Chunk>, std::vec::IntoIter<Chunk>>,
+        ChunkPairIter,
+        fn(Pair<Chunk>) -> ChunkPairIter,
+    >;
+    fn into_iter(self) -> Self::IntoIter {
+        self.keys
+            .0
+            .into_iter()
+            .zip(self.values.0)
+            .flat_map(|(keys, values)| keys.0.into_iter().zip(values.0))
+    }
+}
 impl Chunks for ChunksByVal {
-    type Item = Py<PyAny>;
+    type Ref<'a> = &'a Py<PyAny>;
     type Func = ();
     type IntoChunk = VecPy;
+    #[inline(always)]
+    fn iter(&self) -> impl DoubleEndedIterator<Item = Self::Ref<'_>> + Clone {
+        self.0.iter().flatten()
+    }
     #[inline(always)]
     fn values(&self) -> &ChunksByVal {
         self
@@ -207,9 +238,17 @@ impl Chunks for ChunksByVal {
     }
 }
 impl Chunks for ChunksByKey {
-    type Item = Pair<Py<PyAny>>;
+    type Ref<'a> = Pair<&'a Py<PyAny>>;
     type Func = Py<PyAny>;
     type IntoChunk = ChunkKey;
+    #[inline(always)]
+    fn iter(&self) -> impl DoubleEndedIterator<Item = Self::Ref<'_>> + Clone {
+        self.keys
+            .0
+            .iter()
+            .zip(&self.values.0)
+            .flat_map(|(keys, values)| keys.iter().zip(values.iter()))
+    }
     #[inline(always)]
     fn keys(&self) -> &ChunksByVal {
         &self.keys
@@ -287,14 +326,6 @@ impl ChunksByVal {
     pub(super) fn eq_at(&self, loc: Loc, x: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.get_at(loc).bind(x.py()).eq(x)
     }
-    #[inline(always)]
-    pub(super) fn iter_owned(&self, py: Python<'_>) -> impl DoubleEndedIterator<Item = Py<PyAny>> {
-        self.iter().map(move |x| x.clone_ref(py))
-    }
-    #[inline(always)]
-    pub(super) fn iter(&self) -> impl DoubleEndedIterator<Item = &Py<PyAny>> + Clone {
-        self.0.iter().flatten()
-    }
     pub(super) fn iter_chunks(&self) -> impl DoubleEndedIterator<Item = &Chunk> + Clone {
         self.0.iter()
     }
@@ -302,14 +333,12 @@ impl ChunksByVal {
     pub(super) fn get_at(&self, loc: Loc) -> &Py<PyAny> {
         &self[loc.pos][loc.idx]
     }
-    pub(super) fn loc_after(&self, loc: Loc) -> Loc {
-        if loc.idx + 1 < self.len_at_pos(loc.pos) {
-            Loc::new(loc.pos, loc.idx + 1)
-        } else {
-            Loc::with_pos(loc.pos + 1)
-        }
+    pub(super) fn iter_locs(&self, start: Loc) -> impl Iterator<Item = Loc> + '_ {
+        std::iter::successors((!self.is_empty()).then_some(start), |&loc| {
+            self.loc_after(loc)
+        })
     }
-    pub(super) fn checked_loc_after(&self, loc: Loc) -> Option<Loc> {
+    pub(super) fn loc_after(&self, loc: Loc) -> Option<Loc> {
         if loc.idx + 1 < self.len_at_pos(loc.pos) {
             Some(Loc::new(loc.pos, loc.idx + 1))
         } else {
@@ -360,9 +389,6 @@ impl From<VecPy> for Chunk {
 impl Chunk {
     pub fn new(first: Py<PyAny>) -> Self {
         Self(vec![first])
-    }
-    pub fn iter(&self) -> std::slice::Iter<'_, Py<PyAny>> {
-        self.0.iter()
     }
     pub fn last(&self) -> &Py<PyAny> {
         // SAFETY: the sublist is never empty, so `last` always returns `Some`.

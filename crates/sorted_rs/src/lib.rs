@@ -6,6 +6,7 @@ mod core;
 pub mod debug;
 mod dict;
 mod errors;
+mod exact_len;
 mod extend;
 mod get_item;
 mod item;

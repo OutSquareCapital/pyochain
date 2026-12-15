@@ -3,7 +3,7 @@
 
 from abc import ABC
 from collections.abc import Callable, Hashable, Iterable, Mapping, MutableMapping
-from typing import Any, Self, final, overload, override, type_check_only
+from typing import Self, final, overload, override, type_check_only
 
 from _typeshed import SupportsGetItem, SupportsKeysAndGetItem
 
@@ -110,34 +110,6 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
         self, other: Iterable[tuple[K, V]] | SupportsKeysAndGetItem[K, V]
     ) -> Self: ...
     def __copy__(self) -> Self: ...
-    @classmethod
-    @overload
-    def from_keys[OT: SupportsHashableAndRichComparison](
-        cls, iterable: Iterable[OT], value: None = None, /
-    ) -> SortedDict[OT, Any | None]: ...
-    @classmethod
-    @overload
-    def from_keys[OT: SupportsHashableAndRichComparison, S](
-        cls, iterable: Iterable[OT], value: S, /
-    ) -> SortedDict[OT, S]: ...
-    @classmethod
-    def from_keys[OT: SupportsHashableAndRichComparison, S](
-        cls, iterable: Iterable[OT], value: S | None = None, /
-    ) -> SortedDict[OT, S | Any | None]:
-        """Return a new `SortedDict` initialized from *iterable* and *value*.
-
-        Items in the sorted dict have keys from *iterable* and values equal to *value*.
-
-        Runtime complexity: `O(n*log(n))`
-
-        Args:
-            iterable (Iterable[OT]): keys for items
-            value (S | None): value for items (default None)
-
-        Returns:
-            SortedDict[OT, S | Any | None]: new sorted dict
-
-        """
     def copy(self) -> Self:
         """Return a shallow copy of the sorted dict.
 

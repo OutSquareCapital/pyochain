@@ -163,7 +163,12 @@ impl<C: Chunks> List<C> {
     pub fn clear(&mut self) {
         self.chunks.clear();
         self.maxes.clear();
-        self.build_lengths(0);
+        self.lengths.inner.clear();
+        self.lengths.offset = 0;
+    }
+    #[inline]
+    pub(crate) fn take_chunks(&mut self) -> C {
+        std::mem::take(&mut self.chunks).tap(|_| self.clear())
     }
     #[inline]
     pub fn cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
@@ -201,7 +206,12 @@ impl<C: Chunks> List<C> {
     }
     pub fn reset(&mut self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = load.py();
-        let values = self.chunks.values().iter_owned(py).collect_vec();
+        let values = self
+            .chunks
+            .values()
+            .iter()
+            .map(|x| x.clone_ref(py))
+            .collect_vec();
         self.load = load.try_into()?;
         self.clear();
         values.conv::<IntoList>().extend_into(py, self)

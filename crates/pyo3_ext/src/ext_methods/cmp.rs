@@ -16,18 +16,11 @@ impl<'py, T> FromCmp<'py, T> for PyNotImplemented {
 }
 
 pub trait CompareOpExtMethods {
-    /// If two objects are the same, we know that they are equal.
-    /// Return `true` if the comparison operator is one of `Eq`, `Le`, or `Ge`.
-    fn on_identity(&self) -> bool;
     /// Return the corresponding comparison function for the given `CompareOp`.\
     /// Allow to handle both Rust and Python values with the same variant of `CompareOp`.
     fn as_fn<T: PartialOrd + PartialEq>(&self) -> impl Fn(&T, &T) -> bool;
 }
 impl CompareOpExtMethods for CompareOp {
-    #[inline]
-    fn on_identity(&self) -> bool {
-        matches!(self, Self::Eq | Self::Le | Self::Ge)
-    }
     #[inline]
     fn as_fn<T: PartialOrd + PartialEq>(&self) -> impl Fn(&T, &T) -> bool {
         match self {

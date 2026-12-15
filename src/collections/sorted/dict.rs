@@ -28,7 +28,7 @@ impl SortedDict {
     #[pyo3(signature = (iterable=None, **kwargs))]
     fn py_new(
         iterable: Option<&Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::Dict::<ChunksByVal>::try_new::<Self>((), iterable, kwargs)
     }
@@ -50,7 +50,7 @@ impl SortedKeyDict {
     fn py_new(
         key: Bound<'_, PyAny>,
         iterable: Option<&Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         types::Dict::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable, kwargs)
     }
@@ -108,17 +108,6 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn clear(&self, py: Python<'_>) {
         DictLocked::clear(self, py);
     }
-    #[staticmethod]
-    #[pyo3(signature = (iterable, value = None, /))]
-    fn from_keys<'py>(
-        iterable: &Bound<'py, PyAny>,
-        value: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, SortedDict>> {
-        types::Dict::<ChunksByVal>::from_keys(iterable, value)?
-            .conv::<SortedDict>()
-            .init()
-            .into_bound(iterable.py())
-    }
     #[pyo3(signature = (key, default = Sentinel::default(), /))]
     fn pop<'py>(
         &self,
@@ -155,7 +144,7 @@ pub(super) trait SortedDictMethods: DictLocked {
     fn update(
         &self,
         m: Option<&Bound<'_, PyAny>>,
-        kwargs: Option<Bound<'_, PyDict>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<()> {
         DictLocked::update(self, m, kwargs)
     }

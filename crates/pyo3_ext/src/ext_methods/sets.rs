@@ -1,7 +1,7 @@
 pub use pyo3::prelude::*;
 use pyo3::{
     PyTypeInfo, intern,
-    types::{DerefToPyAny, PyBool, PyFrozenSet, PySet},
+    types::{DerefToPyAny, PyFrozenSet, PySet},
 };
 
 use crate::ext_methods::{copy_method, pyany::PyAnyExtMethods};
@@ -12,10 +12,10 @@ pub trait PySetExtMethods<'py>: Sized {
     fn copy(&self) -> PyResult<Self>;
     fn difference<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Self>;
     fn difference_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
-    fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>>;
-    fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
+    fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<bool>;
+    fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<bool>;
     fn issubset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool>;
-    fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>>;
+    fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<bool>;
     fn issuperset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool>;
     fn intersection<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Self>;
     fn intersection_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<Self>;
@@ -81,17 +81,20 @@ impl<'py, U: BuiltinSet> PySetExtMethods<'py> for Bound<'py, U> {
     fn copy(&self) -> PyResult<Self> {
         copy_method(self)
     }
-    fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<Bound<'py, PyBool>> {
+    fn isdisjoint<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<bool> {
         self.call_method1(intern!(self.py(), "isdisjoint"), (s,))
             .map(|x| unsafe { x.cast_into_unchecked() })
+            .map(|x| x.is_true())
     }
-    fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
+    fn issubset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<bool> {
         self.call_method1(intern!(self.py(), "issubset"), (other,))
             .map(|x| unsafe { x.cast_into_unchecked() })
+            .map(|x| x.is_true())
     }
-    fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<Bound<'py, PyBool>> {
+    fn issuperset<T: IntoPyObject<'py>>(&self, other: T) -> PyResult<bool> {
         self.call_method1(intern!(self.py(), "issuperset"), (other,))
             .map(|x| unsafe { x.cast_into_unchecked() })
+            .map(|x| x.is_true())
     }
     fn issubset_fast<S: BuiltinSet>(&self, other: &Bound<'py, S>) -> PyResult<bool> {
         self.le(other)

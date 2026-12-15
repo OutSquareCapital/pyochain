@@ -119,7 +119,12 @@ pub(super) enum NoStep {
 impl NoStep {
     fn extract<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> VecPy {
         match self {
-            Self::Full => list.chunks.values().iter_owned(py).collect(),
+            Self::Full => list
+                .chunks
+                .values()
+                .iter()
+                .map(|x| x.clone_ref(py))
+                .collect(),
             Self::Partial(idxs) => list.fwd_extract::<false>(py, idxs),
             Self::ToEnd(idxs) => list.fwd_extract::<true>(py, idxs),
         }
@@ -182,6 +187,10 @@ impl DelRange {
     fn find_in(list: &List<impl Chunks>, idxs: SliceIdxs) -> Self {
         debug_assert!(0 < idxs.len && idxs.end <= list.len() && idxs.len < list.len());
         let bounds = Bounds::from_idx(list, idxs, idxs.len);
+        debug_assert!(
+            bounds.stop.pos == list.chunks.len()
+                || bounds.stop.idx < list.chunks.len_at_pos(bounds.stop.pos)
+        );
         let start_len = list.chunks.keys().len_at_pos(bounds.start.pos);
         let left = || At::new(bounds.start.pos, (bounds.start.idx..start_len).into());
         let right = || At::new(bounds.stop.pos, (0..bounds.stop.idx).into());
