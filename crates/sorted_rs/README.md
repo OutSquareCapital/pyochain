@@ -36,6 +36,7 @@ No benchmark uses a real key function yet.
 ### Rebuilding the list
 
 - `reset` clones every item, clears the list and sorts again, although the items are already sorted. Moving the chunks out (`IntoIterator` of `Chunks`) into `Chunked::extend_into` with the new `load` would need neither a sort nor a key call.
+- The large batch of `IntoList::extend_into` sorts the `n` items of the list again together with the `m` new ones, although the `n` are already sorted. A linear merge of both straight into `Chunked` would need neither the `Vec` of `n + m` items nor the sort.
 - `x.extend(x)` sorts the whole list twice its size.
 - `__add__` (`IntoList::concat_into`) always sorts the whole list again, even for a small `x`. Copying the list then going through `IntoList::extend_into` would insert a small `x` as a batch.
 
@@ -52,6 +53,8 @@ No benchmark uses a real key function yet.
 ### Minor
 
 - The batch insertion of `IntoList::extend_into` expands for each item. Its threshold `4 * m >= n` is not proven to be the best one.
+- `IntoList::try_new` goes through the iterator protocol for a `list` or a `tuple` argument, instead of reading its items directly.
+- `DelStepped::apply_on` refreshes the max of every touched chunk, even when its last item is kept.
 
 ## Known gaps
 
