@@ -34,8 +34,11 @@ class Cols(PlEnum):
 GROUP = (Cols.Name, Cols.Param, Cols.Size)
 
 
-def run(*methods: str, agg_by_commit: bool = False) -> pl.DataFrame:
+def run(
+    *methods: str, agg_by_commit: bool = False, param_filter: str = "", last: int = 0
+) -> pl.DataFrame:
     param = Cols.Param.pl().list
+    run_nb = Cols.Run.pl()
     return (
         read_jsons(True)
         .filter(Cols.Name.pl().is_in(methods))
@@ -78,8 +81,16 @@ def run(*methods: str, agg_by_commit: bool = False) -> pl.DataFrame:
             Lib.Pyochain.pl().mul(SEC_TO_MS_FACTOR),
             Lib.SortedContainers.pl().mul(SEC_TO_MS_FACTOR),
         )
+        .filter(Cols.Param.pl().str.contains(param_filter, literal=True))
         .sort(Cols.TimeStamp, Cols.Size)
         .pipe(maybe_agg_by_commit, agg_by_commit)
+        .pipe(
+            lambda lf: (
+                lf.filter(run_nb.gt(run_nb.max().over(GROUP).sub(last)))
+                if last and not agg_by_commit
+                else lf
+            )
+        )
         .collect()
     )
 

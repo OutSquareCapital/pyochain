@@ -10,6 +10,7 @@ cfg = pl.Config(
     fmt_str_lengths=200,
     tbl_hide_dataframe_shape=True,
     set_tbl_rows=1000,
+    tbl_width_chars=-1,
 )
 
 

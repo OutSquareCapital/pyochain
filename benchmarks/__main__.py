@@ -69,12 +69,24 @@ def show(
         bool,
         tp.Option(help="Render the table as raw markdown instead of pretty printing"),
     ] = False,
+    param: Annotated[
+        str, tp.Option(help="Only show the parameters containing this text")
+    ] = "",
+    last: Annotated[
+        int,
+        tp.Option(help="Only show the last N runs of each parameter and size (0: all)"),
+    ] = 0,
 ) -> None:
     """Show the benchmark results in the terminal for a given method."""
 
     from .cli import check_method, display, query
 
-    return check_method(method).map(query.run).map(display.terminal, raw=raw).unwrap()
+    return (
+        check_method(method)
+        .map(lambda method: query.run(method, param_filter=param, last=last))
+        .map(display.terminal, raw=raw)
+        .unwrap()
+    )
 
 
 @app.command()
