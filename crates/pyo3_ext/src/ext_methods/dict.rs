@@ -59,8 +59,7 @@ pub trait PyDictExtMethods<'py>: Sized {
     /// Raise `KeyError` if the *key* is missing, just like python's `dict.pop(key)` method.\
     #[inline]
     fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-        self.try_pop(key)?
-            .ok_or_else(|| PyKeyError::missing(key))
+        self.try_pop(key)?.ok_or_else(|| PyKeyError::missing(key))
     }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
     fn update_from_sequence<T>(&self, seq: &Bound<'py, T>) -> PyResult<()>;
