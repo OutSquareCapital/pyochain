@@ -22,7 +22,7 @@ impl<C: Chunks> List<C> {
             .init()
             .pipe(Ok)
     }
-    fn into_collection<T: NewEmpty>(self, py: Python<'_>) -> Collection<C, T> {
+    pub(crate) fn into_collection<T: NewEmpty>(self, py: Python<'_>) -> Collection<C, T> {
         Collection::new(self, T::new_empty(py))
     }
     #[inline(always)]
@@ -69,7 +69,7 @@ impl<C: Chunks> Dict<C> {
         iterable: Iterable<'_>,
         kwargs: Kwargs<'_>,
     ) -> PyResult<Self> {
-        IntoDict::try_new::<T>(iterable)?.extend_into(kwargs, &mut self)?;
+        IntoDict::try_new::<T>(iterable, kwargs)?.extend_into(&mut self)?;
         Ok(self)
     }
 }

@@ -1,9 +1,9 @@
-use derive_more::{Deref, From};
+use derive_more::{Deref, DerefMut, From, IntoIterator};
 use either::{Either, for_both};
 use itertools::Itertools;
 use pyo3::{
     prelude::*,
-    types::{PyDict, PyFrozenSet, PyIterator, PyMapping, PySet},
+    types::{PyDict, PyFrozenSet, PyMapping, PySet},
 };
 use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
@@ -20,12 +20,8 @@ use crate::{
     sort::{Batch, IntoChunked, IntoSorted},
     types::{Dict, Pair, Set, VecPy},
 };
-
-#[derive(From)]
-pub enum IntoList {
-    Vec(VecPy),
-    PyIter(Py<PyIterator>),
-}
+#[derive(IntoIterator, DerefMut, Deref, From)]
+pub struct IntoList(VecPy);
 impl<T: Into<Py<PyAny>>> FromIterator<T> for IntoList {
     fn from_iter<I: IntoIterator<Item = T>>(it: I) -> Self {
         it.into_iter().map(Into::into).collect::<VecPy>().into()
@@ -44,7 +40,11 @@ impl IntoList {
                 .map(|x| x.clone_ref(py))
                 .collect::<Self>()
                 .pipe(Ok),
-            None => right.try_iter().map(Bound::unbind).map(Into::into),
+            None => right
+                .try_iter()?
+                .map_ok(Bound::unbind)
+                .try_collect_with_size_hint_capacity::<PyResult<VecPy>>()
+                .map(Into::into),
         }
     }
     pub fn into_new_list<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
@@ -54,174 +54,99 @@ impl IntoList {
     }
     pub fn concat_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
         let mut new_inst = list.new_empty(py);
-        let slf = list.chunks.iter().map(|item| Ok(item.clone_ref(py)));
-        match self {
-            Self::PyIter(it) => slf
-                .chain(it.into_bound(py).map(|value| list.func.val_to_item(value?)))
-                .into_sorted(),
-            Self::Vec(vec) => slf
-                .chain(
-                    vec.into_iter()
-                        .map(|value| list.func.val_to_item(value.into_bound(py))),
-                )
-                .into_sorted(),
-        }?
-        .into_chunked()
-        .extend_into(py, &mut new_inst);
+        list.chunks
+            .iter()
+            .map(|item| Ok(item.clone_ref(py)))
+            .chain(
+                self.into_iter()
+                    .map(|value| list.func.val_to_item(value.into_bound(py))),
+            )
+            .into_sorted()?
+            .into_chunked()
+            .extend_into(py, &mut new_inst);
         Ok(new_inst)
     }
     #[inline]
-    pub fn extend_into(self, py: Python<'_>, list: &mut List<impl Chunks>) -> PyResult<()> {
-        //TODO: Check `itertools::merge` to see if it can be beneficial here.
-        match self {
-            _ if list.is_empty() => Strategy::Empty(self),
-            Self::Vec(vec) => Strategy::new(vec, list),
-            Self::PyIter(it) => it
-                .into_bound(py)
-                .map_ok(Bound::unbind)
-                .try_collect_with_size_hint_capacity::<PyResult<VecPy>>()
-                .map(|vec| Strategy::new(vec, list))?,
-        }
-        .extend_into(py, list)
-    }
-}
-enum Strategy {
-    Empty(IntoList),
-    Small(VecPy),
-    Big(VecPy),
-}
-impl Strategy {
-    fn new(vec: VecPy, list: &List<impl Chunks>) -> Self {
-        if 4 * vec.len() >= list.len() {
-            Self::Big(vec)
-        } else {
-            Self::Small(vec)
-        }
-    }
-    fn extend_into<C: Chunks>(self, py: Python<'_>, list: &mut List<C>) -> PyResult<()> {
-        match self {
-            Self::Empty(IntoList::Vec(vec)) => list
-                .func
-                .to_items(py, vec)
+    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &mut List<C>) -> PyResult<()> {
+        if list.is_empty() {
+            list.func
+                .to_items(py, self.0)
                 .into_sorted()?
                 .into_chunked()
-                .extend_into(py, list),
-            Self::Empty(IntoList::PyIter(it)) => it
-                .into_bound(py)
-                .map(|value| list.func.val_to_item(value?))
-                .into_sorted()?
-                .into_chunked()
-                .extend_into(py, list),
-            Self::Big(vec) => list
-                .take_chunks()
+                .extend_into(py, list);
+        } else if 4 * self.len() >= list.len() {
+            list.take_chunks()
                 .into_iter()
                 .map(Ok)
                 .chain(
-                    vec.into_iter()
+                    self.into_iter()
                         .map(|value| list.func.val_to_item(value.into_bound(py))),
                 )
                 .into_sorted()?
                 .into_chunked()
-                .extend_into(py, list),
-            Self::Small(vec) => list
-                .func
-                .to_items(py, vec)
+                .extend_into(py, list);
+        } else {
+            list.func
+                .to_items(py, self.0)
                 .into_sorted()
                 .and_then(|v| Batch::find_in(list, v))?
-                .extend_into(py, list),
+                .extend_into(py, list);
         }
         Ok(())
     }
 }
-pub(crate) enum IntoDict<'py> {
-    Dict(Bound<'py, PyDict>),
-    Mapping(Bound<'py, PyMapping>),
-    None,
-}
+#[derive(From)]
+pub(crate) struct IntoDict<'py>(Option<Bound<'py, PyDict>>);
+
 impl<'py> IntoDict<'py> {
     #[inline]
-    pub fn try_new<D: DictLocked>(value: Option<&Bound<'py, PyAny>>) -> PyResult<Self> {
-        value.map_or_else(|| Ok(Self::None), Self::new::<D>)
+    pub fn try_new<D: DictLocked>(
+        value: Option<&Bound<'py, PyAny>>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> PyResult<Self> {
+        match (value, kwargs) {
+            (None, None) => None,
+            (None, Some(kw)) => Some(kw.clone()),
+            (Some(value), None) => Some(Self::to_dict::<D>(value)?),
+            (Some(value), Some(kw)) => {
+                let merged = Self::to_dict::<D>(value)?.copy()?;
+                merged.update(kw.as_mapping())?;
+                Some(merged)
+            }
+        }
+        .conv::<Self>()
+        .pipe(Ok)
     }
     #[inline]
-    pub fn new<D: DictLocked>(value: &Bound<'py, PyAny>) -> PyResult<Self> {
+    pub fn to_dict<D: DictLocked>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {
         let py = value.py();
         try_cast! {
             match value {
-                CaseExact::D(d) => Ok(Self::Dict(d.get().read(py).data.bind(py).clone())),
-                CaseExact::PyDict(d) => Ok(Self::Dict(d.clone())),
-                Case::PyMapping(m) => Ok(Self::Mapping(m.clone())),
-                obj => obj.clone().try_into_py::<PyDict>().map(Self::Dict),
+                CaseExact::D(d) => d.get().read(py).data.bind(py).clone().pipe(Ok),
+                CaseExact::PyDict(d) => d.clone().pipe(Ok),
+                Case::PyMapping(m) => PyDict::from_mapping(m),
+                any => PyDict::from_sequence(any),
             }
         }
     }
     #[inline]
-    pub fn extend_into<C: Chunks>(
-        self,
-        kwargs: Option<&Bound<'_, PyDict>>,
-        collection: &mut Dict<C>,
-    ) -> PyResult<()> {
-        let py = kwargs.py();
-        let dict = collection.data.bind(py);
-        match (self, kwargs, collection.list.is_empty()) {
-            (Self::None, None, _) => return Ok(()),
-            (Self::Dict(d), None, true) => {
-                dict.update(d.as_mapping())?;
+    pub fn extend_into<C: Chunks>(self, collection: &mut Dict<C>) -> PyResult<()> {
+        self.0.map_or(Ok(()), |data| {
+            let py = data.py();
+            let dict = collection.data.bind(py);
+            if collection.list.is_empty() {
+                dict.update(data.as_mapping())?;
                 dict.iter().map(get_key).collect::<IntoList>()
+            } else {
+                data.iter()
+                    .try_filter(|(key, value)| dict.insert(key, value))
+                    .map_ok(get_key)
+                    .collect::<PyResult<_>>()?
             }
-            (Self::Dict(d), Some(kw), true) => {
-                dict.update(d.as_mapping())?;
-                dict.update(kw.as_mapping())?;
-                dict.iter().map(get_key).collect()
-            }
-            (Self::Dict(d), Some(kw), false) => d
-                .iter()
-                .chain(kw.iter())
-                .try_filter(|(key, value)| dict.insert(key, value))
-                .map_ok(get_key)
-                .collect::<PyResult<_>>()?,
-            (Self::Dict(d), None, false) => d
-                .iter()
-                .try_filter(|(key, value)| dict.insert(key, value))
-                .map_ok(get_key)
-                .collect::<PyResult<_>>()?,
-
-            (Self::Mapping(mapping), None, true) => {
-                dict.update(&mapping)?;
-                dict.iter().map(get_key).collect()
-            }
-            (Self::Mapping(mapping), Some(kw), true) => {
-                dict.update(&mapping)?;
-                dict.update(kw.as_mapping())?;
-                dict.iter().map(get_key).collect()
-            }
-            (Self::None, Some(kw), true) => {
-                dict.update(kw.as_mapping())?;
-                dict.iter().map(get_key).collect()
-            }
-            (Self::Mapping(mapping), Some(kw), false) => mapping
-                .items_view()?
-                .iter()
-                .chain(kw.iter().map(Ok))
-                .try_filter_ok(|(key, value)| dict.insert(key, value))
-                .map_ok(get_key)
-                .collect::<PyResult<_>>()?,
-            (Self::Mapping(mapping), None, false) => mapping
-                .items_view()?
-                .iter()
-                .try_filter_ok(|(key, value)| dict.insert(key, value))
-                .map_ok(get_key)
-                .collect::<PyResult<_>>()?,
-            (Self::None, Some(kw), false) => kw
-                .iter()
-                .try_filter(|(key, value)| dict.insert(key, value))
-                .map_ok(get_key)
-                .collect::<PyResult<_>>()?,
-        }
-        .extend_into(py, &mut collection.list)
+            .extend_into(py, &mut collection.list)
+        })
     }
 }
-
 #[inline(always)]
 fn get_key<T>(pair: Pair<T>) -> T {
     pair.0
@@ -251,8 +176,8 @@ impl<'py> IntoSet<'py> {
                     .pipe(BuiltinSet::Left)
                     .conv::<Self>()
                     .pipe(Some),
-                Case::PySet(set) => set.clone().pipe(BuiltinSet::Left).conv::<Self>().pipe(Some),
-                Case::PyFrozenSet(frozenset) => frozenset
+                CaseExact::PySet(set) => set.clone().pipe(BuiltinSet::Left).conv::<Self>().pipe(Some),
+                CaseExact::PyFrozenSet(frozenset) => frozenset
                     .clone()
                     .pipe(BuiltinSet::Right)
                     .conv::<Self>()
