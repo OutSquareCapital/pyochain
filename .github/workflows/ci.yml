@@ -29,7 +29,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Sync development environment
-        run: uv sync --dev
+        run: uv sync --dev --group bench
 
       - name: Run checks
         run: uv run -m scripts ci --slow

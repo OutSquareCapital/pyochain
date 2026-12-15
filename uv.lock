@@ -1056,17 +1056,19 @@ wheels = [
 
 [[package]]
 name = "pyochain"
-version = "0.29.0"
+version = "0.30.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
-dev = [
-    { name = "basedpyright" },
+bench = [
     { name = "marimo", extra = ["lsp"] },
-    { name = "maturin" },
     { name = "plotly", extra = ["express"] },
     { name = "plotly-stubs" },
     { name = "polars" },
+]
+dev = [
+    { name = "basedpyright" },
+    { name = "maturin" },
     { name = "pydoclint" },
     { name = "pytest" },
     { name = "pytest-benchmark" },
@@ -1090,13 +1092,15 @@ typing = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "basedpyright", specifier = ">=1.39.10" },
+bench = [
     { name = "marimo", extras = ["lsp"], specifier = ">=0.26.1" },
-    { name = "maturin", specifier = ">=1.15.0" },
     { name = "plotly", extras = ["express"], specifier = ">=7.0.0" },
     { name = "plotly-stubs", specifier = ">=0.1.4" },
     { name = "polars", specifier = ">=1.44.1" },
+]
+dev = [
+    { name = "basedpyright", specifier = ">=1.39.10" },
+    { name = "maturin", specifier = ">=1.15.0" },
     { name = "pydoclint", specifier = ">=0.9.1" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "pytest-benchmark", specifier = ">=5.2.3" },

@@ -15,13 +15,15 @@ Issues = "https://github.com/OutSquareCapital/pyochain/issues"
 Repository = "https://github.com/OutSquareCapital/pyochain"
 
 [dependency-groups]
-dev = [
-  "basedpyright>=1.39.10",
+bench = [
   "marimo[lsp]>=0.26.1",
-  "maturin>=1.15.0",
   "plotly-stubs>=0.1.4",
   "plotly[express]>=7.0.0",
   "polars>=1.44.1",
+]
+dev = [
+  "basedpyright>=1.39.10",
+  "maturin>=1.15.0",
   "pydoclint>=0.9.1",
   "pytest-benchmark>=5.2.3",
   "pytest-docflex",
