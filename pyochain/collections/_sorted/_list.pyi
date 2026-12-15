@@ -17,222 +17,268 @@ from ._core import BaseSortedListSet
 class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
     @abstractmethod
     def __add__(self, other: Iterable[T]) -> Self:
-        """Return new sorted list containing all values in both sequences.
-
-        ``sl.__add__(other)`` <==> ``sl + other``
+        """Return a new `BaseSortedList` containing the values of both `self` and `other`.
 
         Values in `other` do not need to be in sorted order.
 
         Runtime complexity: `O(n*log(n))`
 
         Args:
-            other (Iterable[T]): other iterable
+            other (Iterable[T]): Values to add.
 
         Returns:
-            Self: new sorted list
+            Self: A new `BaseSortedList`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl1 = SortedList("bat")
-        sl2 = SortedList("cat")
-        added = sl1 + sl2
-        assert added == SortedList(["a", "a", "b", "c", "t", "t"])
+            sl1 = SortedList("bat")
+            sl2 = SortedList("cat")
+            added = sl1 + sl2
+            assert added == SortedList(["a", "a", "b", "c", "t", "t"])
 
-        skl1 = SortedKeyList(neg, [5, 4, 3])
-        skl2 = SortedKeyList(neg, [2, 1, 0])
-        new = skl1 + skl2
-        assert new == [5, 4, 3, 2, 1, 0]
-        ```
+            skl1 = SortedKeyList(neg, [5, 4, 3])
+            skl2 = SortedKeyList(neg, [2, 1, 0])
+            new = skl1 + skl2
+            assert new == [5, 4, 3, 2, 1, 0]
+            ```
         """
 
     @abstractmethod
     def __mul__(self, num: int) -> Self:
-        """Return new sorted list with `num` shallow copies of values.
-
-        ``sl.__mul__(num)`` <==> ``sl * num``
+        """Return a new `BaseSortedList` with `num` shallow copies of each value.
 
         Runtime complexity: `O(n*log(n))`
 
         Args:
-            num (int): count of shallow copies
+            num (int): Count of shallow copies.
 
         Returns:
-            Self: new sorted list
+            Self: A new `BaseSortedList`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList("abc")
-        new = sl * 3
-        assert new == SortedList(["a", "a", "a", "b", "b", "b", "c", "c", "c"])
+            sl = SortedList("abc")
+            new = sl * 3
+            assert new == SortedList(["a", "a", "a", "b", "b", "b", "c", "c", "c"])
 
-        skl = SortedKeyList(neg, [3, 2, 1])
-        new = skl * 2
-        assert new == [3, 3, 2, 2, 1, 1]
-        ```
+            skl = SortedKeyList(neg, [3, 2, 1])
+            new = skl * 2
+            assert new == [3, 3, 2, 2, 1, 1]
+            ```
         """
 
     @override
     def __iter__(self) -> PyoIterator[T]:
-        """Return an iterator over the sorted list.
+        """Return an `Iterator` over the `BaseSortedList`.
 
-        ``sl.__iter__()`` <==> ``iter(sl)``
-
-        Iterating the `BaseSortedList` while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
-
+        Adding or deleting values while iterating may skip or repeat values.
         """
 
     @override
     def __contains__(self, value: object) -> bool:
-        """Return true if `value` is an element of the sorted list.
-
-        ``sl.__contains__(value)`` <==> ``value in sl``
+        """Return `True` if `value` is an element of the `BaseSortedList`.
 
         Runtime complexity: `O(log(n))`
 
         Args:
-            value (object): search for value in sorted list
+            value (object): Value to search for.
 
         Returns:
-            bool: `True` if `value` in sorted list.
+            bool: `True` if `value` is in the `BaseSortedList`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList([1, 2, 3, 4, 5])
-        assert 3 in sl
+            sl = SortedList([1, 2, 3, 4, 5])
+            assert 3 in sl
 
-        skl = SortedKeyList(neg, [1, 2, 3, 4, 5])
-        assert 3 in skl
-        ```
-
+            skl = SortedKeyList(neg, [1, 2, 3, 4, 5])
+            assert 3 in skl
+            ```
         """
 
     @override
     def __eq__(self, other: object) -> bool:
-        """Return `True` if and only if sorted list is equal to `other`.
+        """Return `True` if and only if the `BaseSortedList` is equal to `other`.
 
-        ``sl.__eq__(other)`` <==> ``sl == other``
+        Comparisons use lexicographical order, as with any `Sequence`.
 
-        Comparisons use lexicographical order as with sequences.
+        If `other` is not a `Sequence`, return `NotImplemented`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
+            other (object): `Sequence` to compare with.
 
         Returns:
-            bool: true if sorted list is equal to `other`
+            bool: `True` if the `BaseSortedList` is equal to `other`.
 
+        Example:
+            ```python
+            from pyochain import Vec
+            from pyochain.collections import SortedList, SortedSet
+
+            sl = SortedList([3, 1, 2])
+            assert sl == [1, 2, 3]
+            assert sl == (1, 2, 3)
+            assert sl == range(1, 4)
+            assert sl == Vec(1, 2, 3)
+            assert sl == SortedList([1, 2, 3])
+            assert sl == SortedSet([1, 2, 3])
+            assert not sl == {1, 2, 3}
+            ```
         """
 
     @override
     def __ne__(self, other: object) -> bool:
-        """Return `True` if and only if sorted list is not equal to `other`.
+        """Return `True` if and only if the `BaseSortedList` is not equal to `other`.
 
-        ``sl.__ne__(other)`` <==> ``sl != other``
+        Comparisons use lexicographical order, as with any `Sequence`.
 
-        Comparisons use lexicographical order as with sequences.
+        If `other` is not a `Sequence`, return `NotImplemented`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
+            other (object): `Sequence` to compare with.
 
         Returns:
-            bool: `True` if sorted list is not equal to `other`
+            bool: `True` if the `BaseSortedList` is not equal to `other`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([3, 1, 2])
+            assert sl != [1, 2]
+            assert sl != (1, 2, 4)
+            assert sl != {1, 2, 3}
+            ```
         """
 
     def __lt__(self, other: object) -> NotImplementedType | bool:
-        """Return `True` if and only if sorted list is less than `other`.
+        """Return `True` if and only if the `BaseSortedList` is less than `other`.
 
-        ``sl.__lt__(other)`` <==> ``sl < other``
-
-        Comparisons use lexicographical order as with sequences.
+        Comparisons use lexicographical order, as with any `Sequence`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
-        Returns:
-            NotImplementedType | bool: `True` if sorted list is less than `other`
+            other (object): `Sequence` to compare with.
 
+        Returns:
+            NotImplementedType | bool: `True` if the `BaseSortedList` is less than `other`, `NotImplemented` if `other` is not a `Sequence`.
+
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeySet
+            import pytest
+
+            sl = SortedList([1, 2, 3])
+            assert sl < [1, 2, 4]
+            assert sl < (1, 2, 3, 0)
+            assert sl < SortedKeySet(abs, [1, 2, 4])
+            assert not sl < [1, 2, 3]
+            with pytest.raises(TypeError):
+                sl < {1, 2, 3}
+            ```
         """
 
     def __gt__(self, other: object) -> NotImplementedType | bool:
-        """Return `True` if and only if sorted list is greater than `other`.
+        """Return `True` if and only if the `BaseSortedList` is greater than `other`.
 
-        ``sl.__gt__(other)`` <==> ``sl > other``
-
-        Comparisons use lexicographical order as with sequences.
+        Comparisons use lexicographical order, as with any `Sequence`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
+            other (object): `Sequence` to compare with.
 
         Returns:
-            NotImplementedType | bool: `True` if sorted list is greater than `other`
+            NotImplementedType | bool: `True` if the `BaseSortedList` is greater than `other`, `NotImplemented` if `other` is not a `Sequence`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([1, 2, 3])
+            assert sl > [1, 2, 2, 9]
+            assert sl > (1, 2)
+            assert not sl > [1, 2, 3]
+            ```
         """
 
     def __le__(self, other: object) -> NotImplementedType | bool:
-        """Return `True` if and only if sorted list is less than or equal to `other`.
+        """Return `True` if and only if the `BaseSortedList` is less than or equal to `other`.
 
-        ``sl.__le__(other)`` <==> ``sl <= other``
-
-        Comparisons use lexicographical order as with sequences.
+        Comparisons use lexicographical order, as with any `Sequence`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
+            other (object): `Sequence` to compare with.
 
         Returns:
-            NotImplementedType | bool: `True` if sorted list is less than or equal to `other`
+            NotImplementedType | bool: `True` if the `BaseSortedList` is less than or equal to `other`, `NotImplemented` if `other` is not a `Sequence`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([1, 2, 3])
+            assert sl <= [1, 2, 3]
+            assert sl <= (1, 3)
+            assert not sl <= [1, 2]
+            ```
         """
 
     def __ge__(self, other: object) -> NotImplementedType | bool:
-        """Return `True` if and only if sorted list is greater than or equal to `other`.
+        """Return `True` if and only if the `BaseSortedList` is greater than or equal to `other`.
 
-        ``sl.__ge__(other)`` <==> ``sl >= other``
-
-        Comparisons use lexicographical order as with sequences.
+        Comparisons use lexicographical order, as with any `Sequence`.
 
         Runtime complexity: `O(n)`
 
         Args:
-            other (object): `other` sequence
+            other (object): `Sequence` to compare with.
 
         Returns:
-            NotImplementedType | bool: `True` if sorted list is greater than or equal to `other`
+            NotImplementedType | bool: `True` if the `BaseSortedList` is greater than or equal to `other`, `NotImplemented` if `other` is not a `Sequence`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([1, 2, 3])
+            assert sl >= [1, 2, 3]
+            assert sl >= (1, 2)
+            assert not sl >= [1, 3]
+            ```
         """
 
     @override
     def __delitem__(self, index: int | slice) -> None:
-        """Remove value at `index` from sorted list.
+        """Remove the value at `index` from the `BaseSortedList`.
 
-        ``sl.__delitem__(index)`` <==> ``del sl[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
-
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
-        Examples:
+        Raises:
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
             from pyochain.collections import SortedList
 
@@ -248,13 +294,10 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
     @override
     def __len__(self) -> int:
-        """Return the size of the sorted list.
-
-        ``sl.__len__()`` <==> ``len(sl)``
+        """Return the size of the `BaseSortedList`.
 
         Returns:
-            int: size of sorted list
-
+            int: Size of the `BaseSortedList`.
         """
 
     @overload
@@ -263,93 +306,86 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
     def __getitem__(self, index: slice) -> Vec[T]: ...
     @override
     def __getitem__(self, index: int | slice) -> T | Vec[T]:
-        """Lookup value at `index` in sorted list.
+        """Return the value at `index` in the `BaseSortedList`.
 
-        ``sl.__getitem__(index)`` <==> ``sl[index]``
-
-        Supports slicing.
+        Supports `slice`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            index (int | slice): integer or slice for indexing
+            index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            T | Vec[T]: value or list of values
+            T | Vec[T]: The value, or a `Vec` of values for a `slice`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList
-        from pyochain import Vec
+        Raises:
+            IndexError: If `index` is out of range.
 
-        sl = SortedList("abcde")
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+            from pyochain import Vec
 
-        assert sl[1] == "b"
-        assert sl[-1] == "e"
-        assert sl[2:5] == Vec("c", "d", "e")
-        ```
+            sl = SortedList("abcde")
+
+            assert sl[1] == "b"
+            assert sl[-1] == "e"
+            assert sl[2:5] == Vec("c", "d", "e")
+            ```
         """
 
     @override
     def __iadd__(self, other: Iterable[T]) -> Self:
-        """In-place update of the sorted list with values from `other`.
-
-        ``sl.__iadd__(other)`` <==> ``sl += other``
+        """Add the values from `other` to the `BaseSortedList`, in place.
 
         Values in `other` do not need to be in sorted order.
 
         Runtime complexity: `O(k*log(n))` -- approximate.
 
         Args:
-            other (Iterable[T]): other iterable
+            other (Iterable[T]): Values to add.
 
         Returns:
-            Self: existing sorted list
+            Self: The same `BaseSortedList`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList
+        Example:
+            ```python
+            from pyochain.collections import SortedList
 
-        sl = SortedList("bat")
-        sl += "cat"
-        assert sl == SortedList(["a", "a", "b", "c", "t", "t"])
-        ```
+            sl = SortedList("bat")
+            sl += "cat"
+            assert sl == SortedList(["a", "a", "b", "c", "t", "t"])
+            ```
         """
 
     def __imul__(self, num: int) -> Self:
-        """In-place update of the sorted list with `num` shallow copies of values.
-
-        ``sl.__imul__(num)`` <==> ``sl *= num``
+        """Replace the values of the `BaseSortedList` with `num` shallow copies of each value, in place.
 
         Runtime complexity: `O(n*log(n))`
 
         Args:
-            num (int): count of shallow copies
+            num (int): Count of shallow copies.
 
         Returns:
-            Self: existing sorted list
+            Self: The same `BaseSortedList`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList
+        Example:
+            ```python
+            from pyochain.collections import SortedList
 
-        sl = SortedList("abc")
-        sl *= 3
-        assert sl == SortedList(["a", "a", "a", "b", "b", "b", "c", "c", "c"])
-        ```
+            sl = SortedList("abc")
+            sl *= 3
+            assert sl == SortedList(["a", "a", "a", "b", "b", "b", "c", "c", "c"])
+            ```
         """
 
     def __radd__(self, other: Iterable[T]) -> Self: ...
     def __rmul__(self, num: int) -> Self: ...
     @override
     def __reversed__(self) -> PyoIterator[T]:
-        """Return a reverse iterator over the sorted list.
+        """Return a reverse `Iterator` over the `BaseSortedList`.
 
-        ``sl.__reversed__()`` <==> ``reversed(sl)``
-
-        Iterating the sorted list while adding or deleting values may raise a
-        :exc:`RuntimeError` or fail to iterate over all values.
-
+        Adding or deleting values while iterating may skip or repeat values.
         """
 
     @overload
@@ -358,88 +394,89 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
     def __setitem__(self, index: slice, value: Iterable[T]) -> Never: ...
     @override
     def __setitem__(self, index: int | slice, value: T | Iterable[T]) -> None:
-        """Delete the element at `index` and add *value* to the sorted list.
+        """Delete the value at `index` and add `value` to the `BaseSortedList`.
 
-        Unlike most `MutableSequence` implementations, there's no guarantee for `.[index] == value` after this operation.
+        Unlike most `MutableSequence` implementations, there's no guarantee that `sl[index] == value` after this operation.
 
         Warning:
-            Currently not implemented for slices.
+            `slice` assignment is not supported and raises a `TypeError`.
 
         Args:
-            index (int | slice): integer or slice for indexing
-            value (T | Iterable[T]): value or iterable of values
-        Examples:
-        ```python
-        from pyochain.collections import SortedList
+            index (int | slice): Index of the value to replace.
+            value (T | Iterable[T]): Value to add.
 
-        sl = SortedList("abcde")
+        Example:
+            ```python
+            from pyochain.collections import SortedList
 
-        sl[2] = "f"
-        assert sl == SortedList(["a", "b", "d", "e", "f"])
-        ```
+            sl = SortedList("abcde")
+
+            sl[2] = "f"
+            assert sl == SortedList(["a", "b", "d", "e", "f"])
+            ```
         """
     @override
     def append(self, value: T) -> None:
-        """Add `value` to the `SortedList`.
+        """Add `value` to the `BaseSortedList`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Warning:
-            Unlike `list.append`, this method does not add the value to the end of the sorted list.
+            Unlike `list.append`, this method does not add the value to the end of the `BaseSortedList`.
 
             The value is added in sorted order.
 
         Args:
-            value (T): value to add to the `SortedList`
+            value (T): Value to add.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList()
-        sl.append(3)
-        sl.append(1)
-        sl.append(2)
-        assert sl == [1, 2, 3]
+            sl = SortedList()
+            sl.append(3)
+            sl.append(1)
+            sl.append(2)
+            assert sl == [1, 2, 3]
 
-        skl = SortedKeyList(neg)
-        skl.append(3)
-        skl.append(1)
-        skl.append(2)
-        assert skl == [3, 2, 1]
-        ```
+            skl = SortedKeyList(neg)
+            skl.append(3)
+            skl.append(1)
+            skl.append(2)
+            assert skl == [3, 2, 1]
+            ```
         """
     @override
     def count(self, value: T) -> int:
-        """Return number of occurrences of `value` in the sorted list.
+        """Return the number of occurrences of `value` in the `BaseSortedList`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            value (T): value to count in sorted list
+            value (T): Value to count.
 
         Returns:
-            int: count of occurrences of `value` in sorted list
+            int: Number of occurrences of `value`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
-        from operator import neg
+        Example:
+            ```python
+            from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
-        sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
-        assert sl.count(3) == 3
+            sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
+            assert sl.count(3) == 3
 
-        skl = SortedKeyList(neg, [4, 4, 4, 4, 3, 3, 3, 2, 2, 1])
-        assert skl.count(2) == 2
-        ```
+            skl = SortedKeyList(neg, [4, 4, 4, 4, 3, 3, 3, 2, 2, 1])
+            assert skl.count(2) == 2
+            ```
         """
 
     @override
     def clear(self) -> None: ...
     @override
     def insert(self, index: int, value: T) -> None:
-        """Add `value` to the `SortedList`. Prefer using `append` instead.
+        """Add `value` to the `BaseSortedList`. Prefer [`append`][] instead.
 
         Warning:
             Unlike `list.insert`, this method does not add the value at the specified index, the latter is ignored.
@@ -447,61 +484,68 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
             The value is added in sorted order.
 
         Args:
-            index (int): ignored, only here for compatibility with `MutableSequence` protocol.
-            value (T): value to insert
+            index (int): Ignored, only here for compatibility with the `MutableSequence` protocol.
+            value (T): Value to add.
+
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList([1, 2, 3])
+            sl.insert(0, 4)
+            assert sl == [1, 2, 3, 4]
+            ```
         """
 
     @override
     def pop(self, index: int = -1) -> T:
-        """Remove and return value at `index` in sorted list.
-
-        Raise :exc:`IndexError` if the sorted list is empty or index is out of
-        range.
+        """Remove and return the value at `index` in the `BaseSortedList`.
 
         Negative indices are supported.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
-
         Args:
-            index (int): index of value (default -1)
+            index (int): Index of the value.
 
         Returns:
-            T: value at `index` in sorted list
+            T: Value at `index`.
 
-        Examples:
-        ```python
-        from pyochain.collections import SortedList, SortedKeyList
+        Raises:
+            IndexError: If the `BaseSortedList` is empty or `index` is out of range.
 
-        sl = SortedList("abcde")
-        assert sl.pop() == "e"
-        assert sl.pop(2) == "c"
-        assert sl == SortedList(["a", "b", "d"])
-        ```
+        Example:
+            ```python
+            from pyochain.collections import SortedList
+
+            sl = SortedList("abcde")
+            assert sl.pop() == "e"
+            assert sl.pop(2) == "c"
+            assert sl == SortedList(["a", "b", "d"])
+            ```
         """
     @override
     def extend(self, iterable: Iterable[T]) -> None:
-        """Add all the values from *iterable* to the `BaseSortedList`.
+        """Add all the values from `iterable` to the `BaseSortedList`.
 
         Runtime complexity: `O(k*log(n))` -- approximate.
 
         Warning:
-            Unlike `list.extend`, this method does not add the values to the end of the sorted list.
+            Unlike `list.extend`, this method does not add the values to the end of the `BaseSortedList`.
 
             The values are added in sorted order.
 
         Args:
-            iterable (Iterable[T]): iterable of values to add
+            iterable (Iterable[T]): Values to add.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedList, SortedKeyList
+            from operator import neg
 
             sl = SortedList()
             sl.extend([3, 1, 2])
             assert sl == SortedList([1, 2, 3])
-
-            from operator import neg
 
             skl = SortedKeyList(neg)
             skl.extend([3, 1, 2])
@@ -511,42 +555,53 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
     @override
     def reverse(self) -> None:
-        """Warning: raise not-implemented error.
+        """Not supported: a `BaseSortedList` maintains its values in sorted order, they may not be reversed in place.
 
-        Sorted list maintains values in ascending sort order.
+        Use `sl.rev()` or `reversed(sl)` for an `Iterator` over values in descending order.
 
-        Values may not be reversed in-place.
+        Implemented to override `MutableSequence.reverse`, which provides an erroneous default implementation.
 
-        Use ``reversed(sl)`` for an iterator over values in descending sort order.
+        Raises:
+            NotImplementedError: Always.
 
-        Implemented to override `MutableSequence.reverse` which provides an erroneous default implementation.
+        Example:
+            ```python
+            from pyochain import Seq
+            from pyochain.collections import SortedList
+            import pytest
+
+            sl = SortedList([1, 2, 3])
+            with pytest.raises(NotImplementedError):
+                sl.reverse()
+            assert sl.rev().collect(Seq) == (3, 2, 1)
+            ```
         """
 
 @final
 class SortedList[T: SupportsRichComparison](BaseSortedList[T]):
-    """Sorted list is a sorted `MutableSequence`.
+    """A `MutableSequence` that maintains its values in sorted order.
 
-    Sorted list values are maintained in sorted order and must be comparable.
+    Values must be comparable.
 
     The total ordering of values must not change while they are stored in the `SortedList`.
 
-    Sorted lists use lexicographical ordering semantics when compared to other sequences.
+    A `SortedList` uses lexicographical ordering semantics when compared to any other `Sequence`.
 
-    Some methods of `MutableSequence` are not supported and will raise not-implemented error.
+    Some methods of `MutableSequence` are not supported: `reverse` and `slice` assignment.
 
-    Optional `iterable` argument provides an initial iterable of values to initialize the sorted list.
+    Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedList`.
 
     Runtime complexity: `O(n*log(n))`
 
-    ```python
-    from pyochain.collections import SortedList
+    Example:
+        ```python
+        from pyochain.collections import SortedList
 
-    sl = SortedList()
-    assert repr(sl) == "SortedList([])"
-    sl = SortedList([3, 1, 2, 5, 4])
-    assert repr(sl) == "SortedList([1, 2, 3, 4, 5])"
-    ```
-
+        sl = SortedList()
+        assert repr(sl) == "SortedList([])"
+        sl = SortedList([3, 1, 2, 5, 4])
+        assert repr(sl) == "SortedList([1, 2, 3, 4, 5])"
+        ```
     """
 
     def __new__(cls, iterable: Iterable[T] | None = None) -> Self: ...

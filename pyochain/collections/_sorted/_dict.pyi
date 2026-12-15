@@ -35,16 +35,17 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     def __getitem__(self, key: K) -> V: ...
     @override
     def __delitem__(self, key: K) -> None:
-        """Remove item from sorted dict identified by `key`.
-
-        ``sd.__delitem__(key)`` <==> ``del sd[key]``
+        """Remove the item identified by `key` from the `BaseSortedDict`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            key (K): `key` for item lookup
+            key (K): Key of the item.
 
-        Examples:
+        Raises:
+            KeyError: If `key` is not in the `BaseSortedDict`.
+
+        Example:
             ```python
             import pytest
             from pyochain.collections import SortedDict
@@ -60,40 +61,29 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
     @override
     def __iter__(self) -> PyoIterator[K]:
-        """Return an iterator over the keys of the sorted dict.
+        """Return an `Iterator` over the keys of the `BaseSortedDict`.
 
-        ``sd.__iter__()`` <==> ``iter(sd)``
-
-        Iterating the sorted dict while adding or deleting items may raise a
-        :exc:`RuntimeError` or fail to iterate over all keys.
-
+        Adding or deleting items while iterating may skip or repeat keys.
         """
 
     @override
     def __reversed__(self) -> PyoIterator[K]:
-        """Return a reverse iterator over the keys of the sorted dict.
+        """Return a reverse `Iterator` over the keys of the `BaseSortedDict`.
 
-        ``sd.__reversed__()`` <==> ``reversed(sd)``
-
-        Iterating the sorted dict while adding or deleting items may raise a
-        :exc:`RuntimeError` or fail to iterate over all keys.
-
+        Adding or deleting items while iterating may skip or repeat keys.
         """
 
     @override
     def __setitem__(self, key: K, value: V) -> None:
-        """Store item in sorted dict with `key` and corresponding `value`.
-
-        ``sd.__setitem__(key, value)`` <==> ``sd[key] = value``
+        """Store `value` under `key` in the `BaseSortedDict`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
-
         Args:
-            key (K): key for item
-            value (V): value for item
+            key (K): Key of the item.
+            value (V): Value of the item.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedDict
 
@@ -111,55 +101,91 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     ) -> Self: ...
     def __copy__(self) -> Self: ...
     def copy(self) -> Self:
-        """Return a shallow copy of the sorted dict.
+        """Return a shallow copy of the `BaseSortedDict`.
 
         Runtime complexity: `O(n)`
 
         Returns:
-            Self: new sorted dict
+            Self: A new `BaseSortedDict` with the same items.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            sd = SortedDict(b=2, a=1)
+            copied = sd.copy()
+            copied["c"] = 3
+            assert sd == SortedDict(a=1, b=2)
+            assert copied == SortedDict(a=1, b=2, c=3)
+            ```
         """
     @override
     def clear(self) -> None:
-        """Remove all items from sorted dict.
+        """Remove all items from the `BaseSortedDict`.
 
         Runtime complexity: `O(n)`
 
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            sd = SortedDict(a=1, b=2)
+            sd.clear()
+            assert sd.len() == 0
+            ```
         """
 
     @override
     def keys(self) -> SortedKeysView[K]:
-        """Return new sorted keys view of the sorted dict's keys.
+        """Return a dynamic view of the `BaseSortedDict`'s keys.
 
-        See :class:`SortedKeysView` for details.
+        See [`SortedKeysView`][] for details.
 
         Returns:
-            SortedKeysView[K]: new sorted keys view
+            SortedKeysView[K]: A new `SortedKeysView`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            assert SortedDict(b=2, a=1).keys()[0] == "a"
+            ```
         """
 
     @override
     def items(self) -> SortedItemsView[K, V]:
-        """Return new sorted items view of the sorted dict's items.
+        """Return a dynamic view of the `BaseSortedDict`'s items.
 
-        See :class:`SortedItemsView` for details.
+        See [`SortedItemsView`][] for details.
 
         Returns:
-            SortedItemsView[K, V]: new sorted items view
+            SortedItemsView[K, V]: A new `SortedItemsView`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            assert SortedDict(b=2, a=1).items()[0] == ("a", 1)
+            ```
         """
 
     @override
     def values(self) -> SortedValuesView[V]:
-        """Return new sorted values view of the sorted dict's values.
+        """Return a dynamic view of the `BaseSortedDict`'s values.
 
-        Note that the values view is sorted by key.
+        The values are ordered by their keys.
 
-        See :class:`SortedValuesView` for details.
+        See [`SortedValuesView`][] for details.
 
         Returns:
-            SortedValuesView[V]: new sorted values view
+            SortedValuesView[V]: A new `SortedValuesView`.
 
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            assert SortedDict(b=1, a=2).values()[0] == 2
+            ```
         """
 
     @overload
@@ -170,21 +196,23 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     def pop[T](self, key: K, default: T, /) -> V | T: ...
     @override
     def pop[T](self, key: K, default: T = ..., /) -> V | T:
-        """Remove and return value for item identified by `key`.
+        """Remove the item identified by `key` and return its value.
 
-        If the `key` is not found then return `default` if given. If `default`
-        is not given then raise :exc:`KeyError`.
+        If `key` is not found, return `default` if given.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            key (K): `key` for item
-            default (T): `default` value if key not found (optional)
+            key (K): Key of the item.
+            default (T): Value to return if `key` is not found.
 
         Returns:
-            V | T: value for item
+            V | T: Value of the item, or `default`.
 
-        Examples:
+        Raises:
+            KeyError: If `key` is not found and `default` is not given.
+
+        Example:
             ```python
             from pyochain.collections import SortedDict
             import pytest
@@ -199,26 +227,23 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
     @override
     def popitem(self, index: int = -1) -> tuple[K, V]:
-        """Remove and return ``(key, value)`` pair at `index` from sorted dict.
+        """Remove and return the `(key, value)` pair at `index` in the `BaseSortedDict`.
 
-        Optional argument `index` defaults to -1, the last item in the sorted dict.
-
-        Specify ``index=0`` for the first item in the sorted dict.
-
-        If the sorted dict is empty, raises :exc:`KeyError`.
-
-        If the `index` is out of range, raises :exc:`IndexError`.
+        `index` defaults to -1, the last item in the `BaseSortedDict`. Specify `index=0` for the first item.
 
         Runtime complexity: `O(log(n))`
 
-
         Args:
-            index (int): `index` of item (default -1)
+            index (int): Index of the item.
 
         Returns:
-            tuple[K, V]: key and value pair
+            tuple[K, V]: Key and value pair.
 
-        Examples:
+        Raises:
+            KeyError: If the `BaseSortedDict` is empty.
+            IndexError: If `index` is out of range.
+
+        Example:
             ```python
             from pyochain.collections import SortedDict
             import pytest
@@ -233,23 +258,26 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
         """
 
     def peekitem(self, index: int = -1) -> tuple[K, V]:
-        """Return ``(key, value)`` pair at `index` in sorted dict.
+        """Return the `(key, value)` pair at `index` in the `BaseSortedDict`.
 
-        Optional argument `index` defaults to -1, the last item in the sorted
-        dict. Specify ``index=0`` for the first item in the sorted dict.
+        `index` defaults to -1, the last item in the `BaseSortedDict`.
 
-        Unlike :func:`SortedDict.popitem`, the sorted dict is not modified.
+        Specify `index=0` for the first item.
 
-        If the `index` is out of range, raises :exc:`IndexError`.
+        Unlike [`popitem`][], the `BaseSortedDict` is not modified.
 
         Runtime complexity: `O(log(n))`
+
         Args:
-            index (int): index of item (default -1)
+            index (int): Index of the item.
 
         Returns:
-            tuple[K, V]: key and value pair
+            tuple[K, V]: Key and value pair.
 
-        Examples:
+        Raises:
+            IndexError: If the `BaseSortedDict` is empty or `index` is out of range.
+
+        Example:
             ```python
             from pyochain.collections import SortedDict
             import pytest
@@ -270,24 +298,22 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     def setdefault(self, key: K, default: V, /) -> V: ...
     @override
     def setdefault[T](self, key: K, default: V | T | None = None, /) -> V | T | None:
-        """Return value for item identified by `key` in sorted dict.
+        """Return the value of the item identified by `key`, inserting `default` if `key` is missing.
 
-        If `key` is in the sorted dict then return its value.
+        If `key` is in the `BaseSortedDict`, return its value.
 
-        If `key` is not in the sorted dict then insert `key` with value `default` and return `default`.
-
-        Optional argument `default` defaults to none.
+        Otherwise, insert `key` with value `default` and return `default`.
 
         Runtime complexity: `O(log(n))` -- approximate.
 
         Args:
-            key (K): key for item
-            default (V | T | None): value for item (default None)
+            key (K): Key of the item.
+            default (V | T | None): Value to insert if `key` is missing.
 
         Returns:
-            V | T | None: value for item identified by `key`
+            V | T | None: Value of the item identified by `key`.
 
-        Examples:
+        Example:
             ```python
             from pyochain.collections import SortedDict
 
@@ -319,44 +345,58 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
         /,
         **kwargs: V,
     ) -> None:
-        """In-place update sorted dict with items from `args` and `kwargs`.
+        """Update the `BaseSortedDict` in place with items from `m` and `kwargs`.
 
         Overwrites existing items.
 
-        Optional arguments `args` and `kwargs` may be:
+        `m` may be:
 
-        - a `Mapping` object
-        - an `Iterable` of pairs
-        - keyword arguments of value `V`, converting to a `dict[str, V]`.
+        - a `Mapping`
+        - an `Iterable` of `(key, value)` pairs
 
-        See :func:`SortedDict.__init__` for details.
+        Keyword arguments are added as items with `str` keys.
+
+        See [`SortedDict`][] for details.
 
         Args:
-            m (SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]]): mapping or iterable of pairs
-            **kwargs (V): keyword arguments mapping
+            m (SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]]): `Mapping` or `Iterable` of `(key, value)` pairs.
+            **kwargs (V): Items with `str` keys.
+
+        Example:
+            ```python
+            from pyochain.collections import SortedDict
+
+            sd = SortedDict(a=1)
+            sd.update({"c": 3}, b=2)
+            sd.update([("a", 0)])
+            assert sd == SortedDict(a=0, b=2, c=3)
+            ```
         """
 
 @final
 class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
-    """Sorted dict is a `MutableMapping` whose keys are maintained in sorted order.
+    """A `MutableMapping` whose keys are maintained in sorted order.
 
-    The design of sorted dict is simple: a `SortedDict` uses an internal `dict` to store items and maintains a sorted list of keys.
+    A `SortedDict` uses an internal `dict` to store items and maintains a `SortedList` of keys.
 
-    Sorted dict keys must be hashable and comparable.
+    Keys must be hashable and comparable.
 
-    The hash and total ordering of keys must not change while they are stored in the sorted dict.
+    The hash and total ordering of keys must not change while they are stored in the `SortedDict`.
 
-    Sorted dicts may only be compared for equality and inequality.
+    A `SortedDict` may only be compared for equality and inequality, with any other `Mapping`.
 
-    Optional iterable argument provides an initial sequence of pairs to initialize the sorted dict.
+    Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedDict`.
 
-    Each pair in the sequence defines the key and corresponding value.
+    If a key is seen more than once, the last value associated with it is stored.
 
-    If a key is seen more than once, the last value associated with it is stored in the new sorted dict.
+    Keyword arguments are added as items with `str` keys.
 
-    Optional mapping argument provides an initial mapping of items to initialize the sorted dict.
+    If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
 
-    If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.
+    Example:
+        ```python
+        from pyochain.collections import SortedDict
+        import pytest
 
     If a key is specified both in the positional argument and as a keyword argument,
     the value associated with the keyword is stored in the `SortedDict`.
@@ -375,6 +415,14 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
     assert SortedDict(a=1, b=2) == d
     ```
 
+        assert SortedDict([("a", 1), ("b", 2)]) == d
+        assert SortedDict({"a": 1, "b": 2}) == d
+        assert SortedDict(a=1, b=2) == d
+        assert SortedDict([("a", 0), ("a", 1)], b=2) == d
+        assert SortedDict(a=1) != d
+        with pytest.raises(TypeError):
+            SortedDict(a=1) < SortedDict(a=1, b=2)
+        ```
     """
 
     def __new__(
@@ -389,38 +437,30 @@ class SortedKeyDict[
     V,
     OT: SupportsHashableAndRichComparison,
 ](BaseSortedDict[K, V], KeyedCollection[K, OT]):
-    """Sorted dict with key-function for sorting keys.
+    """A `MutableMapping` whose keys are maintained in sorted order based on a key function.
 
-    *key* argument defines a `Callable` that, like the `key`
-    argument to the built-in `sorted` function, extracts a comparison key from each dictionary key.
+    The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each dictionary key.
 
-    The key-function argument must be provided as a positional argument and must come before all other arguments.
+    It must be passed positionally, before all other arguments.
 
-    Optional *iterable* argument provides an initial `Iterable` of pairs to initialize the sorted dict.
+    Keys must be hashable, and the results of the key function must be comparable.
 
-    Each pair in the `Iterable` defines the key and corresponding value.
+    Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedKeyDict`.
 
-    If a key is seen more than once, the last value associated with it is stored in the new sorted dict.
+    If a key is seen more than once, the last value associated with it is stored.
 
-    Optional mapping argument provides an initial mapping of items to initialize the sorted dict.
+    Keyword arguments are added as items with `str` keys. If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
 
-    If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.
+    Example:
+        ```python
+        from pyochain.collections import SortedKeyDict
+        from operator import neg
 
-    If a key is specified both in the positional argument and as a keyword argument,
-    the value associated with the keyword is stored in the sorted dict.
-
-    Sorted dict keys must be hashable, per the requirement for Python's dictionaries.
-
-    The result of the key-function must also be comparable, per the requirement for sorted lists.
-
-    ```python
-    from pyochain.collections import SortedDict
-
-    d = {"alpha": 1, "beta": 2}
-    assert SortedDict([("alpha", 1), ("beta", 2)]) == d
-    assert SortedDict({"alpha": 1, "beta": 2}) == d
-    assert SortedDict(alpha=1, beta=2) == d
-    ```
+        skd = SortedKeyDict(neg, [(1, "a"), (2, "b")])
+        assert skd == {1: "a", 2: "b"}
+        assert repr(skd) == "SortedKeyDict(<built-in function neg>, {2: 'b', 1: 'a'})"
+        assert skd.peekitem(0) == (2, "b")
+        ```
     """
 
     def __new__(
