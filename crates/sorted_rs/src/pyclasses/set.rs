@@ -55,13 +55,9 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     }
     fn add(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         let mut slf = self.write(value.py());
-        let set = slf.data.bind(value.py());
-        match set.contains(&value) {
-            Ok(true) => Ok(()),
-            Ok(false) => {
-                set.add(&value)?;
-                slf.append(value)
-            }
+        match slf.data.bind(value.py()).insert(&value) {
+            Ok(true) => slf.append(value),
+            Ok(false) => Ok(()),
             Err(e) => Err(e),
         }
     }

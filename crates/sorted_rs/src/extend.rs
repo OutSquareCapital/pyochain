@@ -47,7 +47,6 @@ impl IntoList {
             None => right.try_iter().map(Bound::unbind).map(Into::into),
         }
     }
-
     pub fn into_new_list<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
         let mut new_inst = list.new_empty(py);
         self.extend_into(py, &mut new_inst)?;
@@ -178,12 +177,12 @@ impl<'py> IntoDict<'py> {
             (Self::Dict(d), Some(kw), false) => d
                 .iter()
                 .chain(kw.iter())
-                .try_filter(|item| insert(dict, item))
+                .try_filter(|(key, value)| dict.insert(key, value))
                 .map_ok(get_key)
                 .collect::<PyResult<_>>()?,
             (Self::Dict(d), None, false) => d
                 .iter()
-                .try_filter(|item| insert(dict, item))
+                .try_filter(|(key, value)| dict.insert(key, value))
                 .map_ok(get_key)
                 .collect::<PyResult<_>>()?,
 
@@ -204,18 +203,18 @@ impl<'py> IntoDict<'py> {
                 .items_view()?
                 .iter()
                 .chain(kw.iter().map(Ok))
-                .try_filter_ok(|item| insert(dict, item))
+                .try_filter_ok(|(key, value)| dict.insert(key, value))
                 .map_ok(get_key)
                 .collect::<PyResult<_>>()?,
             (Self::Mapping(mapping), None, false) => mapping
                 .items_view()?
                 .iter()
-                .try_filter_ok(|item| insert(dict, item))
+                .try_filter_ok(|(key, value)| dict.insert(key, value))
                 .map_ok(get_key)
                 .collect::<PyResult<_>>()?,
             (Self::None, Some(kw), false) => kw
                 .iter()
-                .try_filter(|item| insert(dict, item))
+                .try_filter(|(key, value)| dict.insert(key, value))
                 .map_ok(get_key)
                 .collect::<PyResult<_>>()?,
         }
@@ -223,12 +222,6 @@ impl<'py> IntoDict<'py> {
     }
 }
 
-/// Insert the item into the dict, returning whether its key was newly inserted.
-fn insert(dict: &Bound<'_, PyDict>, item: &Pair<Bound<'_, PyAny>>) -> PyResult<bool> {
-    let len = dict.len();
-    dict.set_item(&item.0, &item.1)?;
-    Ok(dict.len() > len)
-}
 #[inline(always)]
 fn get_key<T>(pair: Pair<T>) -> T {
     pair.0
@@ -346,11 +339,7 @@ impl<'py> IntoSet<'py> {
             }),
             SetOp::Union => other
                 .iter()
-                .try_filter(|value| {
-                    let len = set.len();
-                    set.add(value)?;
-                    Ok(set.len() > len)
-                })
+                .try_filter(|value| set.insert(value))
                 .collect::<PyResult<IntoList>>()?
                 .extend_into(py, &mut collection.list),
             SetOp::SymmetricDifference => other

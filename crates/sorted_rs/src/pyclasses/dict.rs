@@ -32,10 +32,10 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     fn __setitem__(&self, key: Bound<'_, PyAny>, value: Bound<'_, PyAny>) -> PyResult<()> {
         let py = key.py();
         let mut slf = self.write(py);
-        if !slf.data.bind(py).contains(&key)? {
-            slf.list.append(key.clone())?;
+        if slf.data.bind(py).insert(&key, value)? {
+            slf.list.append(key)?;
         }
-        slf.data.bind(py).set_item(key, value)
+        Ok(())
     }
     fn __or__<'py>(&self, value: &Bound<'py, PyMapping>) -> PyResult<Bound<'py, Self>> {
         let py = value.py();
@@ -98,13 +98,11 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
     ) -> PyResult<Option<Bound<'py, PyAny>>> {
         let py = key.py();
         let mut slf = self.write(py);
-        if slf.data.bind(py).contains(&key)? {
-            slf.get_item(&key).map(Some)
-        } else {
-            slf.data.bind(py).set_item(&key, &default)?;
+        let (inserted, value) = slf.data.bind(py).set_default_with_result(&key, default)?;
+        if inserted {
             slf.list.append(key)?;
-            Ok(default)
         }
+        Ok(Some(value))
     }
     fn update(
         &self,

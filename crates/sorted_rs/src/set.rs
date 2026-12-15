@@ -14,12 +14,8 @@ impl<C: Chunks> Set<C> {
         Getter::new(index).del_from_set(self)
     }
     pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        let set = self.data.bind(value.py());
-        match set.contains(value) {
-            Ok(true) => {
-                set.remove(value)?;
-                self.list.remove(value)
-            }
+        match self.data.bind(value.py()).discard(value) {
+            Ok(true) => self.list.remove(value),
             Ok(false) => Ok(()),
             Err(err) => Err(err),
         }

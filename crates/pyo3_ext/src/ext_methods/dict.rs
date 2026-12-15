@@ -60,6 +60,12 @@ pub trait PyDictExtMethods<'py>: Sized {
     }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
     fn update_from_sequence<T>(&self, seq: &Bound<'py, T>) -> PyResult<()>;
+    /// Insert the item into the dict, returning whether its key was newly inserted.
+    fn insert<K: IntoPyObject<'py>, V: IntoPyObject<'py>>(
+        &self,
+        key: K,
+        value: V,
+    ) -> PyResult<bool>;
 }
 impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     fn items_view(&self) -> Bound<'py, PyDictItems> {
@@ -104,5 +110,14 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
             // Return code is -1 here, hence error
             _ => Err(PyErr::fetch(seq.py())),
         }
+    }
+    fn insert<K: IntoPyObject<'py>, V: IntoPyObject<'py>>(
+        &self,
+        key: K,
+        value: V,
+    ) -> PyResult<bool> {
+        let len = self.len();
+        self.set_item(key, value)?;
+        Ok(self.len() > len)
     }
 }

@@ -29,6 +29,7 @@ pub trait PySetExtMethodsMut<'py>: PySetExtMethods<'py> {
     fn difference_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()>;
     fn intersection_update<O: IntoPyObject<'py>>(&self, s: O) -> PyResult<()>;
     fn intersection_update_fast(&self, other: &Bound<'py, impl BuiltinSet>) -> PyResult<()>;
+    fn insert<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<bool>;
     fn remove<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<()>;
     fn symmetric_difference_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()>;
     fn symmetric_difference_update_fast(&self, other: &Bound<'py, impl BuiltinSet>)
@@ -44,6 +45,11 @@ impl<'py> PySetExtMethodsMut<'py> for Bound<'py, PySet> {
     fn intersection_update<T: IntoPyObject<'py>>(&self, s: T) -> PyResult<()> {
         self.call_method1(intern!(self.py(), "intersection_update"), (s,))?;
         Ok(())
+    }
+    fn insert<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<bool> {
+        let len = self.len();
+        self.add(element)?;
+        Ok(self.len() > len)
     }
     fn remove<T: IntoPyObject<'py>>(&self, element: T) -> PyResult<()> {
         self.call_method1(intern!(self.py(), "remove"), (element,))?;
