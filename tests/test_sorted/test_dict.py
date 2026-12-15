@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from collections import ChainMap
+from collections.abc import Callable, Mapping, MutableMapping
 from typing import TYPE_CHECKING
 
 import pytest
+
+from pyochain.collections import SortedDict
 
 from ._utils import DICT_CLASSES
 
 if TYPE_CHECKING:
     from sortedcontainers import SortedDict as PySorteDict
-
-    from pyochain.collections import SortedDict
 
     from ._utils import Dict
 
@@ -35,3 +37,19 @@ def test_pop_key_error_args(cls: type[Dict]) -> None:
     with pytest.raises(KeyError) as exc:
         _ = cls({1: 1}).pop(2)
     assert exc.value.args == (2,)
+
+
+Map = Mapping[str, int]
+type FromMap[T] = Callable[[Map], T]
+
+
+@DICT_CLASSES
+@pytest.mark.parametrize("into_arg", (dict, SortedDict, ChainMap, Map.items))
+def test_update_with_kwargs(
+    cls: FromMap[MutableMapping[str, int]], into_arg: FromMap[Map]
+) -> None:
+    arg = into_arg({"b": 2})
+    d = cls({"a": 1})
+    d.update(arg, b=3, c=4)
+    assert dict(d) == {"a": 1, "b": 3, "c": 4}
+    assert dict(arg) == {"b": 2}
