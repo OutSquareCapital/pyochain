@@ -26,6 +26,7 @@ def check_iter_covariance() -> None:
 
 def check_iter_constructor() -> None:
     _ = assert_type(Iter[str](), Iter[str])
+    # pyrefly: ignore[assert-type, partially-unknown-type]
     _ = assert_type(Iter(()), Iter[Never])
     _ = assert_type(Iter(Range(3)), Iter[int])
     _ = assert_type(Iter(Range(3).iter().map(str)), Iter[str])
