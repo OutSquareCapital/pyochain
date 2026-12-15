@@ -22,7 +22,7 @@ The main takeaways are:
 - `load` is fully private and can not be accessed from Python. You can however change the load factor by calling `reset` with a new value. If the provided `int` is less than 1, a value error will be raised at runtime. Note that passing a load of `0` will also crash the original `sortedcontainers`, but with more obscure errors due to downstream incorrect internal state.
 - All classes are explicit: There's no implicit dynamic dispatch from a `SortedList` to a `SortedKeyList` if a `key` is provided. `SortedKeySet` and `SortedKeyDict` are also not "hidden".
 - Method aliases, such as `bisect` for `bisect_left`, are not provided.
-- Mutability and iteration edge cases are a bit different. Expect `pyochain::SortedList` to be closer to python `list` than `sortedcontainers::SortedList` in some cases. Tests at [tests\test_sorted] demonstrate the differences.
+- Mutability and iteration edge cases are a bit different. Expect `pyochain::SortedList` to be closer to python `list` than `sortedcontainers::SortedList` in some cases. Tests at `tests/test_sorted` demonstrate the differences.
 - `SortedKeyList` and `SortedKeySet` constructor arguments order is flipped: They take the `key` argument first, and the `iterable` second. The `key` must be provided explicitly as a _positional-only_ argument, instead of defaulting to an identity function (`SortedKeyList`) or to `None` (`SortedKeySet`).
 - `SortedKeyList`, `SortedKeySet` and `SortedKeyDict` do not expose their `key` attribute anymore, as this is an implementation detail.
 - Instances can not be pickled (hence not deep-copied with `copy.deepcopy`), nor weakly referenced.
@@ -92,33 +92,101 @@ assert pyo_dct == sorted_dct == builtin_dct == SortedDict((k, 1) for k in data)
 
 ## Thread safety
 
-Every collection is guarded by a read-write lock: reads run concurrently, writes are exclusive.
+The classes are **thread-safe** by design, and can be used concurrently in no-GIL Python builds, multi-threaded applications, or even in Pyo3 extensions.
 
-They can be shared between threads without external locking.
+`sortedcontainers` is **not** thread-safe, and [doesn't plan to support it, see the related issue](https://github.com/grantjenks/python-sortedcontainers/issues/105). Currently, using `sortedcontainers` in a multi-threaded application may lead to incoherent results or runtime errors (like the second comment in the aforementioned issue).
 
-Free-threaded builds (`3.14t` and later) are supported, and wheels are provided for them.
+`pyochain` explicitly compiles and provides wheels for `3.14t` and later.
 
-Iterators take the read lock on each step, so iterating while another thread writes is safe.
+See below for more details on the design and implementation of thread safety in `pyochain`, and the edge cases that are not supported.
 
-In-place updates (`extend`, `update`, `|=`, ...) hold the write lock while consuming their argument.
+### Behavior
 
-If that argument reads the same collection, the call hangs forever, where `sortedcontainers` and equivalents `builtins` accept it.
+An operation on a collection can either be a **read** (`__contains__`, `__getitem__`, `.index()`, ...) or a **write** (`.append()`, `.update()`, ...).
 
-Collect the argument into a new collection first, then pass it to the update method.
+If an operation is currently running, and another piece of code tries to access the same collection, it will be considered a **new operation**.
+
+It can come from:
+
+- The same thread, by the Python code that `pyochain` calls during the operation: `__lt__`, `__eq__` and `__hash__` of the elements, the key function, ...
+- Another thread, by any code.
+
+In these situations, both operations can either be executed immediately (**parallel** execution), one after the other (**sequential** execution), or hang forever (**deadlock**).
+
+Note that in the same thread, the current operation will be stopped by the new one, and will wait for the latter to finish before resuming.
+
+In multi-thread, it's the opposite: the new operation waits for the current one to finish.
+
+In other words: single-thread -> new takes priority, multi-thread -> current takes priority.
+
+#### Summary table
+
+| Current operation | New operation | From the same thread | From another thread |
+| ----------------- | ------------- | -------------------- | ------------------- |
+| read              | read          | sequential           | parallel            |
+| read              | write         | **deadlock**         | sequential          |
+| write             | read          | **deadlock**         | sequential          |
+| write             | write         | **deadlock**         | sequential          |
+
+For deadlock situations, see the sections below for examples of unsupported edge cases.
+
+### Design
+
+Every collection is guarded by a read-write lock, using [`parking_lot::RwLock`](https://docs.rs/parking_lot/latest/parking_lot/type.RwLock.html).
+
+This means that reads run concurrently and writes are exclusive, or, in other words, **multiple threads can read the same collection at the same time, but only one thread can write to it at a time**.
+
+This also implies that a collection can't be read by the thread that is modifying it, and vice-versa.
+
+If this is not respected, the program will deadlock, and the runtime will hang forever.
+
+For convenience, a few common situations like those are explicitly handled by `pyochain` (but not all of them, see section below).
+
+For example, an `Iterator` reading a collection while the latter is being modified will work (which would deadlock otherwise, even in single-threaded applications!)
 
 ```python
-from pyochain import Seq
-from pyochain.collections import SortedDict, SortedList
-
-new = Seq(3, 4)
-sl = SortedList((1, 2, 3))
-sd = SortedDict({1: 1, 2: 2})
-# Without the `collect` calls, this code would hang forever.
-sl.extend(new.iter().filter(lambda x: x not in sl).collect(Seq))
-assert sl == (1, 2, 3, 4)
-sd.update(sd.items().iter().map_star(lambda k, v: (k, v * 2)).collect(Seq))
-assert sd == {1: 2, 2: 4}
+from pyochain.collections import SortedList
+sl = SortedList([1, 2, 3])
+sl.extend(x for x in (3, 4) if x not in sl)
+assert sl == [1, 2, 3, 4]
 ```
+
+### Unsupported edge cases
+
+**TLDR**: Avoid code like `x = SortedSet[T](...)` where `T.__lt__()/T.__hash__()` reads `x`.
+
+---
+
+`pyochain` doesn't plan to support every case of potential deadlock situations, especially the ones who would entail trade-offs in performance and code complexity for the common case, and are, by the maintainer's opinion, poor design choices in the first place.
+
+Performance for common case over convenience in rare cases is, and will stay, the design philosophy of `pyochain`, and it's also why, for example, code accessing a collection while modifying it will deadlock instead of raising runtime errors.
+
+#### Example with key function
+
+```python
+import sortedcontainers as sc
+from pyochain.collections import SortedKeyList
+
+MAX_SIZE = 100
+
+
+def key(x: int) -> int:
+    if len(REGISTRY) >= MAX_SIZE:
+        raise OverflowError("registry is full")
+    return x
+
+
+REGISTRY = sc.SortedKeyList(key=key)
+REGISTRY.add(5)
+REGISTRY.add(3)
+assert REGISTRY == [3, 5]
+
+# deadlock: `key` reads `REGISTRY` while `append` modifies it
+# REGISTRY = SortedKeyList(key)
+# REGISTRY.append(5)
+```
+
+The same applies to `__lt__`, `__eq__` and `__hash__` of the elements: they are called by `pyochain` during the operation, so they must not access the collection either.
 
 ## Implementation details
 
@@ -129,3 +197,11 @@ assert sd == {1: 2, 2: 4}
 This means that read-only operations like `__getitem__` don't implicitly mutate the collection.
 
 It also means that `SortedList::len` doesn't exist anymore as a manually maintained attribute, but is instead simply the value of the first element of the `_index` tree.
+
+### Iterators
+
+To maximize performance, `Iterator`s have different implementations depending on how the interpreter supports the GIL.
+
+On "normal" builds, it skips the "unwrapping" of the locks wrapping the collections, and directly accesses raw pointers to get the next item.
+
+On no-GIL builds, it uses the `RwLock` read guard, which entails some overhead at each `__next__` call.

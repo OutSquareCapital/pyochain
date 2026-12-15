@@ -16,7 +16,7 @@ Creating a sorted container from a partially sorted input (e.g a list of ranges)
 
 - Every comparison of `bisect` calls `__lt__` through Python, about 20 times per operation (one bisect over `maxes`, one over the chunk). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
   - Idea: store the type of the keys in `List`. It is set by the first insertion, and dropped for good as soon as one item doesn't match. `bisect` then matches on it, like `SortBy::sort`.
-  - It has to be kept up to date by `append`, the three `Strategy` variants and `insert_in_chunk`.
+  - It has to be kept up to date by `append`, the three branches of `IntoList::extend_into` and `insert_in_chunk`.
   - The same knowledge would decide, for set operations, between filtering the existing list (`Set::retain`, `Set::filtered`) and sorting the result again (`Set::rebuild`): sorting again is almost free on ints, not on keys without a fast path.
 - `List::count` restarts its right bisect from the start of `maxes`, instead of from the left result.
 
@@ -39,9 +39,9 @@ No benchmark uses a real key function yet.
 - `x.extend(x)` sorts the whole list twice its size.
 - `__add__` (`IntoList::concat_into`) always sorts the whole list again, even for a small `x`. Copying the list then going through `IntoList::extend_into` would insert a small `x` as a batch.
 
-### `Dict::ror`
+### `DictLocked::__ror__`
 
-- `Dict::ror` inserts the argument into an empty dict, then `self.data` with a second sort, its keys coming in insertion order. Copying `self` like `Dict::or`, then adding only the missing keys of the argument (`update_if_missing`, `set_default` instead of `update`, `insert`) would sort only the new keys.
+- `DictLocked::__ror__` inserts the argument into an empty dict, then `self.data` with a second sort, its keys coming in insertion order. Copying `self` like `DictLocked::__or__`, then adding only the missing keys of the argument (`update_if_missing`, `set_default` instead of `update`, `insert`) would sort only the new keys.
 
 ### Set operations
 
@@ -51,13 +51,11 @@ No benchmark uses a real key function yet.
 
 ### Minor
 
-- `Small` expands for each item. The threshold `4 * m >= n` of `Strategy::new` is not proven to be the best one.
+- The batch insertion of `IntoList::extend_into` expands for each item. Its threshold `4 * m >= n` is not proven to be the best one.
 
 ## Known gaps
 
-- `pyclasses/collection.rs`: `read` is recursive and never queues behind a waiting writer: under free-threading, a steady flow of overlapping reads can starve a writer.
-- `IntoList::PyIter` is consumed lazily, inside `List::extend`. The Python code of the iterable therefore runs while the write lock is held: an iterable that reads the container it's extending deadlocks.
-- Some updates aren't atomic: `reset`, `Set::rebuild` and `Big` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `rebuild`, with the Python set already updated).
+- Some updates aren't atomic: `reset`, `Set::rebuild` and the full re-sort of `IntoList::extend_into` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `rebuild`, with the Python set already updated).
 
 ## Statically known runtime checks
 
