@@ -15,12 +15,6 @@ Issues = "https://github.com/OutSquareCapital/pyochain/issues"
 Repository = "https://github.com/OutSquareCapital/pyochain"
 
 [dependency-groups]
-bench = [
-  "marimo[lsp]>=0.26.1",
-  "plotly-stubs>=0.1.4",
-  "plotly[express]>=7.0.0",
-  "polars>=1.44.1",
-]
 dev = [
   "basedpyright>=1.39.10",
   "maturin>=1.15.0",
@@ -34,6 +28,12 @@ dev = [
   "sortedcontainers-stubs>=2.4.3",
   "tombi>=1.5.4",
   "typer>=0.27.2",
+]
+bench = [
+  "marimo[lsp]>=0.26.1",
+  "plotly-stubs>=0.1.4",
+  "plotly[express]>=7.0.0",
+  "polars>=1.44.1",
 ]
 doc = ["mkdocstrings-python>=2.0.7", "zensical>=0.0.57"]
 typing = ["pyrefly>=1.4.0", "ty>=0.0.88"]
