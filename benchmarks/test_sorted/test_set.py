@@ -7,12 +7,30 @@ import pytest
 
 from pyochain import Range
 
-from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, Set, Stop, run_pedantic
+from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, Set, run_pedantic
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from .._utils import BenchFixture
+
+
+class Stop(ParamEnum):
+    Tiny = auto()
+    Small = auto()
+    Medium = auto()
+    Large = auto()
+
+    def get(self, size: int) -> int:
+        match self:
+            case self.Tiny:
+                return min(10, size)
+            case self.Small:
+                return size // 10
+            case self.Medium:
+                return size * 5 // 10
+            case self.Large:
+                return size * 9 // 10
 
 
 class Op(ParamEnum):

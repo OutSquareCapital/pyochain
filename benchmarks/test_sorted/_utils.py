@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
-from enum import Enum, auto
+from enum import Enum
 from functools import cache
 from random import Random
 from typing import TYPE_CHECKING, Final, TypeIs
@@ -49,24 +49,6 @@ class ParamEnum(Enum):
             .collect(Seq)
             .pipe(lambda params: pytest.mark.parametrize(cls.__name__.lower(), params))
         )
-
-
-class Stop(ParamEnum):
-    Tiny = auto()
-    Small = auto()
-    Medium = auto()
-    Large = auto()
-
-    def get(self, size: int) -> int:
-        match self:
-            case self.Tiny:
-                return min(10, size)
-            case self.Small:
-                return size // 10
-            case self.Medium:
-                return size * 5 // 10
-            case self.Large:
-                return size * 9 // 10
 
 
 def make_params(pyochain: type, sortedcontainers: type) -> Seq[ParameterSet]:

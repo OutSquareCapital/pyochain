@@ -19,9 +19,9 @@ from ._utils import (
     List,
     SortedCollection,
     SortedSequence,
-    Stop,
     into_sorted,
     run_pedantic,
+    shuffled,
     shuffled_pairs,
     update,
 )
@@ -195,30 +195,24 @@ def test_update_dict(
     run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
 
 
-@Stop.as_params()
+@pytest.mark.parametrize(
+    "step", (pytest.param(2, id="large"), pytest.param(20, id="small"))
+)
 @DICT_PARAMS
 @SC_SIZES
 def test_or_dict(
-    benchmark: BenchFixture, cls: type[Dict], size: int, stop: Stop
+    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
 ) -> None:
-    start = size // 2
-    other = (
-        Range(start, start + stop.get(size))
-        .iter()
-        .map(lambda key: (key, -key))
-        .collect(dict)
-    )
-    dct = into_sorted(Range(size), cls)
-    _ = benchmark(operator.or_, dct, other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
+    other = dict(shuffled_pairs(2 * size, step))
+    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
 
 
-@Stop.as_params()
+@pytest.mark.parametrize(
+    "step", (pytest.param(1, id="large"), pytest.param(10, id="small"))
+)
 @LST_PARAMS
 @SC_SIZES
 def test_add_list(
-    benchmark: BenchFixture, cls: type[List], size: int, stop: Stop
+    benchmark: BenchFixture, cls: type[List], size: int, step: int
 ) -> None:
-    start = size // 2
-    slf = cls(Range(size))
-    other = Range(start, start + stop.get(size))
-    _ = benchmark(operator.add, slf, other)
+    _ = benchmark(operator.add, cls(Range(size)), shuffled(size, step))
