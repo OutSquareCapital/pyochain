@@ -210,3 +210,15 @@ def test_or_dict(
     )
     dct = into_sorted(Range(size), cls)
     _ = benchmark(operator.or_, dct, other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
+
+
+@Stop.as_params()
+@LST_PARAMS
+@SC_SIZES
+def test_add_list(
+    benchmark: BenchFixture, cls: type[List], size: int, stop: Stop
+) -> None:
+    start = size // 2
+    slf = cls(Range(size))
+    other = Range(start, start + stop.get(size))
+    _ = benchmark(operator.add, slf, other)
