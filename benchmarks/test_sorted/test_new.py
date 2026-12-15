@@ -29,7 +29,7 @@ from ._utils import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from _pytest.mark import ParameterSet
+    from _pytest.mark import MarkDecorator, ParameterSet
 
     from pyochain.abc import PyoIterable, PyoIterator
 
@@ -59,6 +59,9 @@ NUM: Final[int] = 3
 """Number of times to multiply the list in `test_mul` and `test_imul`."""
 GROUP_LEN: Final[int] = 10
 """Number of equal items per group in the `grouped` inputs of `test_mul`."""
+DICT_STEPS: Final[MarkDecorator] = pytest.mark.parametrize(
+    "step", (pytest.param(1, id="rebuild"), pytest.param(100, id="per_key"))
+)
 
 
 def partition(size: int) -> Seq[int]:
@@ -183,9 +186,7 @@ def test_update_interleaved(
     update(benchmark, cls, size, values)
 
 
-@pytest.mark.parametrize(
-    "step", (pytest.param(1, id="rebuild"), pytest.param(100, id="per_key"))
-)
+@DICT_STEPS
 @DICT_PARAMS
 @SC_SIZES
 def test_update_dict(
@@ -195,9 +196,7 @@ def test_update_dict(
     run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
 
 
-@pytest.mark.parametrize(
-    "step", (pytest.param(2, id="large"), pytest.param(20, id="small"))
-)
+@DICT_STEPS
 @DICT_PARAMS
 @SC_SIZES
 def test_or_dict(
@@ -207,12 +206,7 @@ def test_or_dict(
     _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
 
 
-@pytest.mark.parametrize(
-    "step", (pytest.param(1, id="large"), pytest.param(10, id="small"))
-)
 @LST_PARAMS
 @SC_SIZES
-def test_add_list(
-    benchmark: BenchFixture, cls: type[List], size: int, step: int
-) -> None:
-    _ = benchmark(operator.add, cls(Range(size)), shuffled(size, step))
+def test_add_list(benchmark: BenchFixture, cls: type[List], size: int) -> None:
+    _ = benchmark(operator.add, cls(Range(size)), shuffled(size))
