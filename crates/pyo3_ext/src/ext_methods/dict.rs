@@ -11,6 +11,8 @@ use pyo3::{
     types::{PyDict, PyDictItems, PyDictKeys, PyDictValues, PyMapping, PyTuple},
 };
 
+use crate::ext_methods::exceptions::KeyErrorExt;
+
 pub trait PyDictExtConstructors: PyTypeInfo {
     fn from_keys<'py, T: PyTypeInfo>(keys: &Bound<'py, T>) -> PyResult<Bound<'py, Self>>;
     fn from_keys_with_default<'py, T: PyTypeInfo>(
@@ -58,7 +60,7 @@ pub trait PyDictExtMethods<'py>: Sized {
     #[inline]
     fn pop(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         self.try_pop(key)?
-            .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
+            .ok_or_else(|| PyKeyError::missing(key))
     }
     fn popitem(&self) -> PyResult<Bound<'py, PyTuple>>;
     fn update_from_sequence<T>(&self, seq: &Bound<'py, T>) -> PyResult<()>;

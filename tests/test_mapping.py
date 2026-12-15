@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class _Custom(ImplMutableMapping, PyoMutableMapping[int, int]): ...
 
 
-@pytest.mark.parametrize(
+MAPPING_CLASSES = pytest.mark.parametrize(
     "cls",
     Iter(DICT_CLS)
     .chain(
@@ -28,5 +28,18 @@ class _Custom(ImplMutableMapping, PyoMutableMapping[int, int]): ...
     )
     .collect(Seq),
 )
+
+
+@MAPPING_CLASSES
 def test_pop_default_none(cls: Callable[[], MutableMapping[int, object]]) -> None:
     assert cls().pop(5, None) is None
+
+
+@MAPPING_CLASSES
+@pytest.mark.parametrize("key", (5, (1, 2)))
+def test_pop_key_error_args(
+    cls: Callable[[], MutableMapping[object, object]], key: object
+) -> None:
+    with pytest.raises(KeyError) as exc:
+        _ = cls().pop(key)
+    assert exc.value.args == (key,)

@@ -6,6 +6,7 @@ pub use super::ext_methods::{
     cmp::{CompareOpExtMethods, FromCmp},
     dict::{PyDictExtConstructors, PyDictExtMethods},
     enums::BoundedEnum,
+    exceptions::KeyErrorExt,
     iterator::PyIteratorExtMethods,
     list::PyListExtMethods,
     mapping::PyMappingExtMethods,

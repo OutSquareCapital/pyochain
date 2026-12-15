@@ -28,7 +28,7 @@ trait DictPop: AsRef<Py<PyDict>> {
             .bind(py)
             .try_pop(key)?
             .or_else(|| Option::from(default))
-            .ok_or_else(|| PyKeyError::new_err(key.clone().unbind()))
+            .ok_or_else(|| PyKeyError::missing(key))
     }
 }
 

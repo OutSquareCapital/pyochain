@@ -83,8 +83,7 @@ pub trait DictLocked: CollectionLocked<T = Dict<<Self as CollectionLocked>::C>> 
             })
             .transpose()?
             .or(default)
-            .ok_or_else(|| key.clone().unbind())
-            .map_err(PyKeyError::new_err)
+            .ok_or_else(|| PyKeyError::missing(key))
     }
     fn popitem<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Pair<Bound<'py, PyAny>>> {
         let mut slf = self.write(py);

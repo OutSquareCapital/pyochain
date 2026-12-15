@@ -58,7 +58,7 @@ impl PyoMutableSet {
         if slf.contains(value)? {
             slf.as_abstract().discard(value)
         } else {
-            Err(PyKeyError::new_err(format!("{value}")))
+            Err(PyKeyError::missing(value))
         }
     }
     fn pop<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {

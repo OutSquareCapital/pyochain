@@ -32,13 +32,6 @@ def test_update_keeps_argument(
     assert arg == {"b": 2}
 
 
-@DICT_CLASSES
-def test_pop_key_error_args(cls: type[Dict]) -> None:
-    with pytest.raises(KeyError) as exc:
-        _ = cls({1: 1}).pop(2)
-    assert exc.value.args == (2,)
-
-
 Map = Mapping[str, int]
 type FromMap[T] = Callable[[Map], T]
 

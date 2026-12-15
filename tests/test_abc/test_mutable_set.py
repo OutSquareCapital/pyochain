@@ -92,6 +92,15 @@ def test_mutable_set() -> None:
     assert pyo_ok == py_ok
 
 
+@pytest.mark.parametrize("cls", (_PyOk, _PyoOk, SetMut, SortedSet))
+def test_remove_key_error_args(
+    cls: Callable[[Iterable[int]], AbstractMutableSet[int]],
+) -> None:
+    with pytest.raises(KeyError) as exc:
+        cls((1, 2, 3)).remove(5)
+    assert exc.value.args == (5,)
+
+
 @pytest.mark.parametrize("cls", (_PyoOk, SetMut, SortedSet))
 def test_clear(cls: Callable[[Iterable[int]], PyoMutableSet[int]]) -> None:
     data = (1, 2, 3)
