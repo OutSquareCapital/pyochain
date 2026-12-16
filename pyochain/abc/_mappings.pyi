@@ -19,9 +19,9 @@ _V_co = TypeVar("_V_co", covariant=True)
 
 # pyrefly: ignore [implicit-abstract-class]
 class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # pyright: ignore[reportImplicitAbstractClass]  # ruff:ignore[non-pep695-generic-class]
-    """Extends `PyoCollection[K]` and `collections.abc.Mapping[K, V]`.
+    """Extends [`PyoCollection[K]`][PyoCollection] and `collections.abc.Mapping[K, V]`.
 
-    Serves as a base class for pyochain mappings, such as `Dict`.
+    Serves as a base class for pyochain mappings, such as [`Dict`][].
 
     Any concrete subclass must implement the required `Mapping` dunder methods:
 
@@ -114,7 +114,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
     def get_item(self, key: _K) -> Option[_V_co]:
         """Retrieve a value from the `MutableMapping`.
 
-        Returns `Some(value)` if the **key** exists, or `Null` if it does not.
+        Returns `Some(value)` if the **key** exists, or [`Null`][] if it does not.
 
         Args:
             key (_K): The key to look up.
@@ -135,9 +135,9 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
 # pyrefly: ignore [implicit-abstract-class]
 class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyright: ignore[reportImplicitAbstractClass]
-    """Extends `PyoMapping[K, V]` and `collections.abc.MutableMapping[K, V]`.
+    """Extends [`PyoMapping[K, V]`][PyoMapping] and `collections.abc.MutableMapping[K, V]`.
 
-    Serves as a base class for pyochain mutable mappings, such as `Dict`.
+    Serves as a base class for pyochain mutable mappings, such as [`Dict`][].
 
     Any concrete subclass must implement the required `MutableMapping` dunder methods:
 
@@ -222,7 +222,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         If a key already exists in *self*, its value will be overwritten.
 
-        If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting `Dict`.
+        If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting [`Dict`][].
 
         Args:
             m (object): The `Mapping` or `Iterable` to update *self* from.
@@ -274,7 +274,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
     def insert(self, key: K, value: V) -> Option[V]:
         """Insert a key-value pair into the `MutableMapping`.
 
-        If the `MutableMapping` did not have this **key** present, `NONE` is returned.
+        If the `MutableMapping` did not have this **key** present, [`NONE`][] is returned.
 
         If the `MutableMapping` did have this **key** present, the **value** is updated, and the old value is returned.
 
@@ -301,7 +301,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
             ```
         """
     def try_insert(self, key: K, value: V) -> Result[V, KeyError]:
-        """Tries to insert a key-value pair into the `MutableMapping`, and returns a `Result[V, KeyError]` containing the value in the entry (if successful).
+        """Tries to insert a key-value pair into the `MutableMapping`, and returns a [`Result[V, KeyError]`][Result] containing the value in the entry (if successful).
 
         If the `MutableMapping` already had this **key** present, nothing is updated, and an error containing the occupied entry and the value is returned.
 
@@ -310,7 +310,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
             value (V): The value associated with the key.
 
         Returns:
-            Result[V, KeyError]: `Ok` containing the value if the **key** was not present, or `Err` containing a `KeyError` if the **key** already existed.
+            Result[V, KeyError]: [`Ok`][] containing the value if the **key** was not present, or [`Err`][] containing a `KeyError` if the **key** already existed.
 
         Example:
             ```python
@@ -332,7 +332,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
     def remove(self, key: K) -> Option[V]:
         """Remove a **key** from the `MutableMapping` and return its value if it existed.
 
-        Equivalent to `dict.pop(key, None)`, with an `Option` return type.
+        Equivalent to `dict.pop(key, None)`, with an [`Option`][] return type.
 
         Args:
             key (K): The key to remove.
@@ -353,7 +353,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
     def remove_entry(self, key: K) -> Option[tuple[K, V]]:
         """Remove a key from the `MutableMapping` and return the item if it existed.
 
-        Return an `Option[tuple[K, V]]` containing the (key, value) pair if the key was present.
+        Return an [`Option[tuple[K, V]]`][Option] containing the (key, value) pair if the key was present.
 
         Args:
             key (K): The key to remove.

@@ -15,14 +15,14 @@ from pyochain.abc import PyoIterator
 from pyochain.mixins import Pipe
 
 def then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -> Option[T]:
-    """Creates an `Option[T]` based on a **predicate** condition on the provided **value**.
+    """Creates an [`Option[T]`][Option] based on a **predicate** condition on the provided **value**.
 
     Args:
-        value (T): The value to wrap in `Some` if the condition is `True`.
+        value (T): The value to wrap in [`Some`][] if the condition is `True`.
         predicate (Callable[[T], bool]): The condition to evaluate.
 
     Returns:
-        Option[T]: `Some(value)` if the condition is `True`, otherwise `NONE`.
+        Option[T]: `Some(value)` if the condition is `True`, otherwise [`NONE`][].
 
     Example:
         ```python
@@ -39,13 +39,13 @@ def then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -> Option[T]:
     """
 
 def then_if_some[T](value: T) -> Option[T]:
-    """Creates an `Option[T]` based on the truthiness of a value.
+    """Creates an [`Option[T]`][Option] based on the truthiness of a value.
 
     Args:
         value (T): The value to evaluate.
 
     Returns:
-        Option[T]: `Some(value)` if the value is truthy, otherwise `NONE`.
+        Option[T]: `Some(value)` if the value is truthy, otherwise [`NONE`][].
 
     Example:
         ```python
@@ -62,19 +62,19 @@ def then_if_some[T](value: T) -> Option[T]:
 class ResultUnwrapError(RuntimeError): ...
 
 type Result[T, E] = Ok[T, E] | Err[T, E]
-"""Type union representing the two variants of `Result`, `Ok` and `Err`.
+"""Type union representing the two variants of `Result`, [`Ok`][] and [`Err`][].
 
-See the `ResultType` Protocol for documentation on the methods available on `Result`, and the behavior of each variant.
+See the [`ResultType`][] Protocol for documentation on the methods available on `Result`, and the behavior of each variant.
 """
 
 @type_check_only
 class ResultType[T, E](Pipe, Protocol):
     """This is the base Protocol defined for returning and propagating errors.
 
-    `Result[T, E]` is a the type union of the two possibles variants of the Protocol:
+    [`Result[T, E]`][Result] is a the type union of the two possibles variants of the Protocol:
 
-    - `Ok[T, E]`, representing success and containing a value
-    - `Err[T, E]`, representing error and containing an error value
+    - [`Ok[T, E]`][Ok], representing success and containing a value
+    - [`Err[T, E]`][Err], representing error and containing an error value
 
     Functions return `Result` whenever errors are expected and recoverable.
 
@@ -157,7 +157,7 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
     def swap(self) -> Result[E, T]:
-        """Swaps the `Ok` and `Err` variants.
+        """Swaps the [`Ok`][] and [`Err`][] variants.
 
         Converts an `Ok[T]` into an `Err[T]` and an `Err[E]` into an `Ok[E]`.
 
@@ -181,7 +181,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Converts from `Result[Result[T1, E1], E1]` to `Result[T1, E1]`.
 
-        Equivalent to calling `Result.and_then(lambda x: x)`, but more convenient when there's no need to process the inner `Ok` value.
+        Equivalent to calling `Result.and_then(lambda x: x)`, but more convenient when there's no need to process the inner [`Ok`][] value.
 
         Returns:
             Result[T1, E1]: The flattened result.
@@ -207,7 +207,7 @@ class ResultType[T, E](Pipe, Protocol):
         """Returns an `Iterator` over the possibly contained value.
 
         Returns:
-            PyoIterator[T]: An `Iterator` over the `Ok` value, or empty if `Err`.
+            PyoIterator[T]: An `Iterator` over the [`Ok`][] value, or empty if [`Err`][].
 
         Example:
             ```python
@@ -223,13 +223,13 @@ class ResultType[T, E](Pipe, Protocol):
     ) -> Result[R, E1]:
         """Maps a `Result[tuple[*U], E1]` to `Result[R, E1]` by unpacking the tuple.
 
-        Done by applying a function to a contained `Ok` value (which is expected to be a `tuple`).
+        Done by applying a function to a contained [`Ok`][] value (which is expected to be a `tuple`).
 
         Args:
             func (Callable[[*U], R]): The function to apply to the unpacked `Ok` value.
 
         Returns:
-            Result[R, E1]: A new `Result` with the mapped value if `Ok`, otherwise the original `Err`.
+            Result[R, E1]: A new `Result` with the mapped value if `Ok`, otherwise the original [`Err`][].
 
         Example:
             ```python
@@ -244,7 +244,7 @@ class ResultType[T, E](Pipe, Protocol):
     def and_then_star[*U, E1, R](
         self: Result[tuple[*U], E1], func: Callable[[*U], Result[R, E1]]
     ) -> Result[R, E1]:
-        """Calls a function if the result is `Ok`, unpacking the tuple.
+        """Calls a function if the result is [`Ok`][], unpacking the tuple.
 
         Done by applying a function to a contained `Ok` value (which is expected to be a tuple).
 
@@ -252,7 +252,7 @@ class ResultType[T, E](Pipe, Protocol):
             func (Callable[[*U], Result[R, E1]]): The function to call with the unpacked `Ok` value.
 
         Returns:
-            Result[R, E1]: The result of the function if `Ok`, otherwise the original `Err`.
+            Result[R, E1]: The result of the function if `Ok`, otherwise the original [`Err`][].
 
         Example:
             ```python
@@ -267,7 +267,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def is_ok(self) -> bool:
-        """Returns `True` if the result is `Ok`.
+        """Returns `True` if the result is [`Ok`][].
 
         Returns:
             bool: `True` if the result is an `Ok` variant, `False` otherwise.
@@ -285,7 +285,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def is_err(self) -> bool:
-        """Returns `True` if the result is `Err`.
+        """Returns `True` if the result is [`Err`][].
 
         Returns:
             bool: `True` if the result is an `Err` variant, `False` otherwise.
@@ -303,9 +303,9 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def unwrap(self) -> T:
-        """Returns the contained `Ok` value.
+        """Returns the contained [`Ok`][] value.
 
-        raises `ResultUnwrapError` if the result is `Err`.
+        raises `ResultUnwrapError` if the result is [`Err`][].
 
         Returns:
             T: The contained `Ok` value.
@@ -324,9 +324,9 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def unwrap_err(self) -> E:
-        """Returns the contained `Err` value.
+        """Returns the contained [`Err`][] value.
 
-        raises `ResultUnwrapError` if the result is `Ok`.
+        raises `ResultUnwrapError` if the result is [`Ok`][].
 
         Returns:
             E: The contained `Err` value.
@@ -350,8 +350,8 @@ class ResultType[T, E](Pipe, Protocol):
     def map_or_else[U](self, ok: Callable[[T], U], err: Callable[[E], U]) -> U:
         """Maps a `Result[T, E]` to `U`.
 
-        Done by applying a fallback function to a contained `Err` value,
-        or a default function to a contained `Ok` value.
+        Done by applying a fallback function to a contained [`Err`][] value,
+        or a default function to a contained [`Ok`][] value.
 
         Args:
             ok (Callable[[T], U]): The function to apply to the `Ok` value.
@@ -371,9 +371,9 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def expect(self, msg: str) -> T:
-        """Returns the contained `Ok` value.
+        """Returns the contained [`Ok`][] value.
 
-        raises `ResultUnwrapError` with a provided message if the value is an `Err`.
+        raises `ResultUnwrapError` with a provided message if the value is an [`Err`][].
 
         Args:
             msg (str): The message to include in the exception if the result is `Err`.
@@ -394,9 +394,9 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def expect_err(self, msg: str) -> E:
-        """Returns the contained `Err` value.
+        """Returns the contained [`Err`][] value.
 
-        raises `ResultUnwrapError` with a provided message if the value is an `Ok`.
+        raises `ResultUnwrapError` with a provided message if the value is an [`Ok`][].
 
         Args:
             msg (str): The message to include in the exception if the result is `Ok`.
@@ -418,10 +418,10 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def unwrap_or[D](self, default: D) -> T | D:
-        """Returns the contained `Ok` value or a provided default.
+        """Returns the contained [`Ok`][] value or a provided default.
 
         Args:
-            default (D): The value to return if the result is `Err`.
+            default (D): The value to return if the result is [`Err`][].
 
         Returns:
             T | D: The contained `Ok` value or the provided default.
@@ -456,10 +456,10 @@ class ResultType[T, E](Pipe, Protocol):
     def unwrap_or_else[**P, O](
         self, fn: Callable[Concatenate[E, P], O], *args: P.args, **kwargs: P.kwargs
     ) -> T | O:
-        """Returns the contained `Ok` value or computes it from a function.
+        """Returns the contained [`Ok`][] value or computes it from a function.
 
         Args:
-            fn (Callable[Concatenate[E, P], O]): A function that takes the `Err` value and returns a default value.
+            fn (Callable[Concatenate[E, P], O]): A function that takes the [`Err`][] value and returns a default value.
             *args (P.args): Additional positional arguments to pass to fn.
             **kwargs (P.kwargs): Additional keyword arguments to pass to fn.
 
@@ -480,7 +480,7 @@ class ResultType[T, E](Pipe, Protocol):
     ) -> Result[R, E]:
         """Maps a `Result[T, E]` to `Result[U, E]`.
 
-        Done by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+        Done by applying a function to a contained [`Ok`][] value, leaving an [`Err`][] value untouched.
 
         Args:
             fn (Callable[Concatenate[T, P], R]): The function to apply to the `Ok` value.
@@ -522,7 +522,7 @@ class ResultType[T, E](Pipe, Protocol):
     ) -> Result[T, R]:
         """Maps a `Result[T, E]` to `Result[T, R]`.
 
-        Done by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+        Done by applying a function to a contained [`Err`][] value, leaving an [`Ok`][] value untouched.
 
         Args:
             fn (Callable[Concatenate[E, P], R]): The function to apply to the `Err` value.
@@ -562,7 +562,7 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect[**P](
         self, fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
     ) -> Result[T, E]:
-        """Applies a function to the contained `Ok` value, returning the original `Result`.
+        """Applies a function to the contained [`Ok`][] value, returning the original `Result`.
 
         This is primarily useful for debugging or logging, allowing side effects to be performed on the `Ok` value without changing the result.
 
@@ -605,9 +605,9 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect_err[**P](
         self, fn: Callable[Concatenate[E, P], object], *args: P.args, **kwargs: P.kwargs
     ) -> Result[T, E]:
-        """Applies a function to the contained `Err` value, returning the original `Result`.
+        """Applies a function to the contained [`Err`][] value, returning the original `Result`.
 
-        This mirrors :meth:`inspect` but operates on the error value.
+        This mirrors [`inspect`][] but operates on the error value.
 
         It is useful for logging or debugging error paths while keeping the `Result` unchanged.
 
@@ -635,7 +635,7 @@ class ResultType[T, E](Pipe, Protocol):
     @overload
     def and_[O, U](self: Err[T, E], res: Result[U, O]) -> Err[T, O]: ...
     def and_[O, U](self, res: Result[U, O]) -> Result[U, E | O]:
-        """Returns `res` if the result is `Ok`, otherwise returns the `Err` value.
+        """Returns `res` if the result is [`Ok`][], otherwise returns the [`Err`][] value.
 
         This is often used for chaining operations that might fail.
 
@@ -684,7 +684,7 @@ class ResultType[T, E](Pipe, Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[R, E1 | E2]:
-        """Calls `fn` if the result is [`Ok`], otherwise returns the [`Err`] value of `self`.
+        """Calls `fn` if the result is [`Ok`][], otherwise returns the [`Err`][] value of `self`.
 
         This function can be used for control flow based on `Result` values.
 
@@ -711,7 +711,7 @@ class ResultType[T, E](Pipe, Protocol):
             assert Err("hi").and_then(try_mul_to_str) == Err("hi")
             ```
 
-            Often used to chain fallible operations that may return [`Err`].
+            Often used to chain fallible operations that may return `Err`.
 
             ```python
             from pyochain import Option, Some, NONE
@@ -781,7 +781,7 @@ class ResultType[T, E](Pipe, Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[T, R]:
-        """Calls a function if the result is `Err`, otherwise returns the `Ok` value.
+        """Calls a function if the result is [`Err`][], otherwise returns the [`Ok`][] value.
 
         This is often used for handling errors by trying an alternative operation.
 
@@ -810,12 +810,12 @@ class ResultType[T, E](Pipe, Protocol):
     @overload
     def ok(self: Err[T, E]) -> Null[T]: ...
     def ok(self) -> Option[T]:
-        """Converts from `Result[T, E]` to `Option[T]`.
+        """Converts from `Result[T, E]` to [`Option[T]`][Option].
 
         `Ok(v)` becomes `Some(v)`, and `Err(e)` becomes `None`.
 
         Returns:
-            Option[T]: An `Option` containing the `Ok` value, or `None` if the result is `Err`.
+            Option[T]: An `Option` containing the [`Ok`][] value, or `None` if the result is [`Err`][].
 
         Example:
                 ```python
@@ -831,12 +831,12 @@ class ResultType[T, E](Pipe, Protocol):
     @overload
     def err(self: Err[T, E]) -> Some[E]: ...
     def err(self) -> Option[E]:
-        """Converts from `Result[T, E]` to `Option[E]`.
+        """Converts from `Result[T, E]` to [`Option[E]`][Option].
 
         `Err(e)` becomes `Some(e)`, and `Ok(v)` becomes `None`.
 
         Returns:
-            Option[E]: An `Option` containing the `Err` value, or `None` if the result is `Ok`.
+            Option[E]: An `Option` containing the [`Err`][] value, or `None` if the result is [`Ok`][].
 
         Example:
             ```python
@@ -850,7 +850,7 @@ class ResultType[T, E](Pipe, Protocol):
     def is_ok_and[**P](
         self, pred: Callable[Concatenate[T, P], bool], *args: P.args, **kwargs: P.kwargs
     ) -> bool:
-        """Returns True if the result is `Ok` and the predicate is true for the contained value.
+        """Returns True if the result is [`Ok`][] and the predicate is true for the contained value.
 
         Args:
             pred (Callable[Concatenate[T, P], bool]): Predicate function to apply to the `Ok` value.
@@ -900,7 +900,7 @@ class ResultType[T, E](Pipe, Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> R:
-        """Applies a function to the `Ok` value if present, otherwise returns the default value.
+        """Applies a function to the [`Ok`][] value if present, otherwise returns the default value.
 
         Args:
             default (R): Value to return if the result is Err.
@@ -923,12 +923,12 @@ class ResultType[T, E](Pipe, Protocol):
     def transpose[S](self: ResultType[Option[S], E]) -> Option[Result[S, E]]:
         """Transposes a Result containing an Option into an Option containing a Result.
 
-        Can only be called if the inner type is `Option[S, E]`.
+        Can only be called if the inner type is [`Option[S, E]`][Option].
 
         The mapping is as follows:
 
         - `Ok(Some(v))` becomes `Some(Ok(v))`
-        - `Ok(NONE)` becomes `NONE`
+        - `Ok(NONE)` becomes [`NONE`][]
         - `Err(e)` becomes `Some(Err(e))`
 
         Returns:
@@ -949,7 +949,7 @@ class ResultType[T, E](Pipe, Protocol):
     @overload
     def or_[S, F](self: Err[T, E], res: Result[S, F]) -> Result[S, F]: ...
     def or_[S, F](self, res: Result[S, F]) -> Result[T | S, F]:
-        """Returns res if the result is `Err`, otherwise returns the `Ok` value of **self**.
+        """Returns res if the result is [`Err`][], otherwise returns the [`Ok`][] value of **self**.
 
         Args:
             res (Result[S, F]): The result to return if the original result is `Err`.
@@ -972,9 +972,9 @@ class ResultType[T, E](Pipe, Protocol):
 class Ok[T = Any, E = Any](ResultType[T, E]):
     """Represents a successful value.
 
-    One of the two variants of `Result[T, E]`, where `T` is the type of the value in `Ok`.
+    One of the two variants of [`Result[T, E]`][Result], where `T` is the type of the value in `Ok`.
 
-    For more documentation, see the `ResultType[T, E]` Protocol.
+    For more documentation, see the [`ResultType[T, E]`][ResultType] Protocol.
     """
 
     value: Final[T]
@@ -988,9 +988,9 @@ class Ok[T = Any, E = Any](ResultType[T, E]):
 class Err[T = Any, E = Any](ResultType[T, E]):
     """Represents an error value.
 
-    One of the two variants of `Result[T, E]`, where `E` is the type of the value in `Err`.
+    One of the two variants of [`Result[T, E]`][Result], where `E` is the type of the value in `Err`.
 
-    For more documentation, see the `ResultType[T, E]` Protocol.
+    For more documentation, see the [`ResultType[T, E]`][ResultType] Protocol.
     """
 
     error: Final[E]

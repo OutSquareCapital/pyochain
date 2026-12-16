@@ -118,10 +118,10 @@ class Peekable[T](PyoIterator[T]):
     def __next__(self) -> T: ...
     def __bool__(self) -> bool: ...
     def peek(self) -> Option[T]:
-        """Returns the `next()` value without advancing the `Iterator`.
+        """Returns the [`next()`][abc.PyoIterator.next] value without advancing the `Iterator`.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if available, or `NONE` if the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if available, or [`NONE`][] if the iteration is over.
 
         Examples:
             Peek at the next value of an iterator without consuming it.
@@ -147,7 +147,7 @@ class Peekable[T](PyoIterator[T]):
             func (Callable[[T], bool]): A function that takes the next value and returns a boolean.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if the condition is true, or `NONE` if the condition is false or the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if the condition is true, or [`NONE`][] if the condition is false or the iteration is over.
 
         Examples:
             Consume a number if it's equal to 0.
@@ -184,7 +184,7 @@ class Peekable[T](PyoIterator[T]):
             expected (object): The value to compare the next item against.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if it is equal to expected, or `NONE` if it is not equal or the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if it is equal to expected, or [`NONE`][] if it is not equal or the iteration is over.
 
         Example:
             Consume a number if it's equal to 0.
@@ -207,19 +207,19 @@ class Peekable[T](PyoIterator[T]):
     def next_if_map[S, R](
         self: Peekable[S], f: Callable[[S], Result[R, S]]
     ) -> Option[R]:
-        """Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns `Ok`.
+        """Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`][].
 
-        Otherwise if the closure returns `Err` the value is put back for the next iteration.
+        Otherwise if the closure returns [`Err`][] the value is put back for the next iteration.
 
         The content of the `Err` variant is typically the original value of the closure, but this is not required.
 
-        If a different value is returned, the next `peek()` or `next()` call will result in this new value.
+        If a different value is returned, the next [`peek()`][peek] or [`next()`][abc.PyoIterator.next] call will result in this new value.
 
         Args:
             f (Callable[[S], Result[R, S]]): A function that takes the next value and returns a Result.
 
         Returns:
-            Option[R]: The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or `NONE` if the function returns `Err(S)` or the iteration is over.
+            Option[R]: The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or [`NONE`][] if the function returns `Err(S)` or the iteration is over.
 
         Examples:
             Parse the leading decimal number from an iterator of characters.

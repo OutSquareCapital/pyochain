@@ -11,7 +11,7 @@ class PyoIterable[T](Checkable, Fluent, Protocol):
 
     It's the common API surface shared by:
 
-    - eager `Collections`: `Seq`, `Vec`, `Set`, `SetMut`, `Dict`
+    - eager `Collections`: [`Seq`][], [`Vec`][], [`Set`][], [`SetMut`][], [`Dict`][]
     - lazy `Iterator`: [`Iter`][]
 
     It extends the standard `Iterable[T]` protocol, as well as [`Fluent`][] and [`Checkable`][].

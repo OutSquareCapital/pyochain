@@ -53,7 +53,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
             index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            T | Vec[T]: The value, or a `Vec` of values for a `slice`.
+            T | Vec[T]: The value, or a [`Vec`][] of values for a `slice`.
 
         Raises:
             IndexError: If `index` is out of range.
@@ -474,7 +474,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
     """A `MutableSet` whose values are maintained in sorted order.
 
-    A `SortedSet` uses a `set` for membership tests and set operations, and maintains an internal `SortedList` of values.
+    A `SortedSet` uses a `set` for membership tests and set operations, and maintains an internal [`SortedList`][] of values.
 
     Values must be hashable and comparable.
 

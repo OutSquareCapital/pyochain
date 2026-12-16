@@ -21,14 +21,14 @@ class OptionUnwrapError(RuntimeError): ...
 type Option[T] = Some[T] | Null[T]
 """Type `Option[T]` represents an optional value.
 
-See `OptionType` for more details.
+See [`OptionType`][] for more details.
 """
 
 @type_check_only
 class OptionType[T](Pipe, Protocol):
     """OptionType is the common interface for an optional value.
 
-    `Option[T]` is the union of `Some[T]` and `Null[T]`, and represents a value that can only have two states:
+    `Option[T]` is the union of [`Some[T]`][Some] and [`Null[T]`][Null], and represents a value that can only have two states:
 
     - `Some(value)`
     - `Null()`.
@@ -147,7 +147,7 @@ class OptionType[T](Pipe, Protocol):
     def map_star[*U, R](self: Option[tuple[*U]], func: Callable[[*U], R]) -> Option[R]:
         """Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function.
 
-        Done by applying a function to a contained `Some` value,
+        Done by applying a function to a contained [`Some`][] value,
         leaving a `None` value untouched.
 
         Args:
@@ -167,7 +167,7 @@ class OptionType[T](Pipe, Protocol):
     def and_then_star[*U, R](
         self: Option[tuple[*U]], func: Callable[[*U], Option[R]]
     ) -> Option[R]:
-        """Calls a function if the option is `Some`, unpacking the iterable into the function.
+        """Calls a function if the option is [`Some`][], unpacking the iterable into the function.
 
         Args:
             func (Callable[[*U], Option[R]]): The function to call with the unpacked `Some` value.
@@ -233,7 +233,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def is_some(self: Null[T]) -> Literal[False]: ...
     def is_some(self) -> bool:
-        """Returns `True` if the option is a `Some` value.
+        """Returns `True` if the option is a [`Some`][] value.
 
         Returns:
             bool: `True` if the option is a `Some` variant, `False` otherwise.
@@ -261,7 +261,7 @@ class OptionType[T](Pipe, Protocol):
             **kwargs (P.kwargs): Additional keyword arguments to pass to predicate.
 
         Returns:
-            bool: `True` if the option is `Some` and the predicate returns `True` for the contained value, `False` otherwise.
+            bool: `True` if the option is [`Some`][] and the predicate returns `True` for the contained value, `False` otherwise.
 
         Example:
             ```python
@@ -330,7 +330,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def unwrap(self: Some[T]) -> T: ...
     def unwrap(self) -> T:
-        """Returns the contained `Some` value.
+        """Returns the contained [`Some`][] value.
 
         raises `OptionUnwrapError` if the option is `None`.
 
@@ -351,7 +351,7 @@ class OptionType[T](Pipe, Protocol):
         """
 
     def expect(self, msg: str) -> T:
-        """Returns the contained `Some` value.
+        """Returns the contained [`Some`][] value.
 
         Raises an exception with a provided message if the value is `None`.
 
@@ -378,7 +378,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def unwrap_or[S](self: Null[T], default: S) -> S: ...
     def unwrap_or[S](self, default: S) -> T | S:
-        """Returns the contained `Some` value or a provided default.
+        """Returns the contained [`Some`][] value or a provided default.
 
         Args:
             default (S): The value to return if the result is `None`.
@@ -400,7 +400,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def unwrap_or_else[S](self: Null[T], f: Callable[[], S]) -> S: ...
     def unwrap_or_else[S](self, f: Callable[[], S]) -> T | S:
-        """Returns the contained `Some` value or computes it from a function.
+        """Returns the contained [`Some`][] value or computes it from a function.
 
         Args:
             f (Callable[[], S]): A function that returns a default value if the result is `None`.
@@ -442,7 +442,7 @@ class OptionType[T](Pipe, Protocol):
     ) -> Option[R]:
         """Maps an `Option[T]` to `Option[U]`.
 
-        Done by applying a function to a contained `Some` value,
+        Done by applying a function to a contained [`Some`][] value,
         leaving a `None` value untouched.
 
         Args:
@@ -467,9 +467,9 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def and_[U](self: Null[T], optb: Option[U]) -> Null[U]: ...
     def and_[U](self, optb: Option[U]) -> Option[U]:
-        """Returns `NONE` if the option is `NONE`, otherwise returns optb.
+        """Returns [`NONE`][] if the option is `NONE`, otherwise returns optb.
 
-        This is similar to `and_then`, except that the value is passed directly instead of through a closure.
+        This is similar to [`and_then`][], except that the value is passed directly instead of through a closure.
 
         Args:
             optb (Option[U]): The option to return if the original option is `NONE`
@@ -496,10 +496,10 @@ class OptionType[T](Pipe, Protocol):
         """Returns the option if it contains a value, otherwise returns optb.
 
         Args:
-            optb (Option[S]): The option to return if the original option is `NONE`.
+            optb (Option[S]): The option to return if the original option is [`NONE`][].
 
         Returns:
-            Option[T | S]: The original option if it is `Some`, otherwise `optb`.
+            Option[T | S]: The original option if it is [`Some`][], otherwise `optb`.
 
         Example:
             ```python
@@ -539,7 +539,7 @@ class OptionType[T](Pipe, Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[R]:
-        """Calls a function if the option is `Some`, otherwise returns `None`.
+        """Calls a function if the option is [`Some`][], otherwise returns `None`.
 
         Args:
             f (Callable[Concatenate[T, P], Option[R]]): The function to call with the `Some` value.
@@ -577,7 +577,7 @@ class OptionType[T](Pipe, Protocol):
             f (Callable[[], Option[S]]): The function to call if the option is `None`.
 
         Returns:
-            Option[T | S]: The original `Option` if it is `Some`, otherwise the result of the function.
+            Option[T | S]: The original `Option` if it is [`Some`][], otherwise the result of the function.
 
         Example:
             ```python
@@ -600,10 +600,10 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def ok_or[E](self: Null[T], err: E) -> Err[T, E]: ...
     def ok_or[E](self, err: E) -> Result[T, E]:
-        """Converts the option to a `Result`.
+        """Converts the option to a [`Result`][].
 
         Args:
-            err (E): The error value to use if the option is `NONE`.
+            err (E): The error value to use if the option is [`NONE`][].
 
         Returns:
             Result[T, E]: `Ok(v)` if `Some(v)`, otherwise `Err(err)`.
@@ -691,9 +691,9 @@ class OptionType[T](Pipe, Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[T]:
-        """Returns `NONE` if the option is `NONE`, otherwise calls predicate with the wrapped value.
+        """Returns [`NONE`][] if the option is `NONE`, otherwise calls predicate with the wrapped value.
 
-        This function works similar to `PyoIterator::filter` in the sense that we only keep the value if it matches a predicate.
+        This function works similar to [`PyoIterator::filter`][abc.PyoIterator.filter] in the sense that we only keep the value if it matches a predicate.
 
         You can imagine the `Option[T]` being an iterator over one or zero elements.
 
@@ -703,7 +703,7 @@ class OptionType[T](Pipe, Protocol):
             **kwargs (P.kwargs): Additional keyword arguments to pass to predicate.
 
         Returns:
-            Option[T]: `Some[T]` if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false.
+            Option[T]: [`Some[T]`][Some] if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false.
 
 
         Example:
@@ -723,9 +723,9 @@ class OptionType[T](Pipe, Protocol):
         """Creates an `Iterator` over the optional value.
 
         - If the option is `Some(value)`, the iterator yields `value`.
-        - If the option is `NONE`, the iterator yields nothing.
+        - If the option is [`NONE`][], the iterator yields nothing.
 
-        Equivalent to `Iter(self.unwrap())` if `Some`, or `Iter()` if `NONE`.
+        Equivalent to `Iter(self.unwrap())` if [`Some`][], or `Iter()` if `NONE`.
 
         Returns:
             PyoIterator[T]: An `Iterator` over the optional value.
@@ -760,7 +760,7 @@ class OptionType[T](Pipe, Protocol):
     def inspect[**P](
         self, f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
     ) -> Option[T]:
-        """Applies a function to the contained `Some` value, returning the original `Option`.
+        """Applies a function to the contained [`Some`][] value, returning the original `Option`.
 
         This allows side effects (logging, debugging, metrics, etc.) on the wrapped value without changing it.
 
@@ -794,7 +794,7 @@ class OptionType[T](Pipe, Protocol):
         """Unzips an `Option` of a tuple into a tuple of `Option`s.
 
         If the option is `Some((a, b))`, this method returns `(Some(a), Some(b))`.
-        If the option is `NONE`, it returns `(NONE, NONE)`.
+        If the option is [`NONE`][], it returns `(NONE, NONE)`.
 
         Returns:
             tuple[Option[S], Option[U]]: A tuple containing two options.
@@ -813,7 +813,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def zip[U](self: Option[T], other: Option[U]) -> Option[tuple[T, U]]: ...
     def zip[U](self, other: Option[U]) -> Option[tuple[T, U]]:
-        """Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are `Some`, otherwise returns `NONE`.
+        """Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`][], otherwise returns [`NONE`][].
 
         Args:
             other (Option[U]): The other option to zip with.
@@ -844,7 +844,7 @@ class OptionType[T](Pipe, Protocol):
 
         If `self` is `Some(s)` and other is `Some(o)`, this method returns `Some(f(s, o))`.
 
-        Otherwise, `NONE` is returned.
+        Otherwise, [`NONE`][] is returned.
 
         Args:
             other (Option[U]): The second option.
@@ -897,9 +897,9 @@ class OptionType[T](Pipe, Protocol):
 
         If **self** is `Some(s)` and **other** is `Some(o)`, this method returns `Some(func(s, o))`.
 
-        Otherwise, if only one of **self** and **other** is `Some`, that value is returned.
+        Otherwise, if only one of **self** and **other** is [`Some`][], that value is returned.
 
-        If both **self** and **other** are `NONE`, `NONE` is returned.
+        If both **self** and **other** are [`NONE`][], `NONE` is returned.
 
         Args:
             other (Option[O]): The second option.
@@ -934,13 +934,13 @@ class OptionType[T](Pipe, Protocol):
         """
 
     def transpose[S, E](self: Option[Result[S, E]]) -> Result[Option[S], E]:
-        """Transposes an `Option` of a `Result` into a `Result` of an `Option`.
+        """Transposes an `Option` of a [`Result`][] into a `Result` of an `Option`.
 
         The mapping is as follows:
 
         - `Some(Ok[T])` is mapped to `Ok(Some[T])`
         - `Some(Err[E])` is mapped to `Err[E]`
-        - `NONE` is mapped to `Ok(NONE)`
+        - [`NONE`][] is mapped to `Ok(NONE)`
 
         Returns:
             Result[Option[S], E]: The transposed result.
@@ -966,7 +966,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def xor[O](self, optb: Option[object]) -> Option[T]: ...
     def xor[O](self, optb: Option[object]) -> Option[T]:
-        """Returns `Some` if exactly one of **self**, optb is `Some`, otherwise returns `NONE`.
+        """Returns [`Some`][] if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`][].
 
         Args:
             optb (Option[object]): The other option to compare with.
@@ -990,7 +990,7 @@ class OptionType[T](Pipe, Protocol):
     @overload
     def unwrap_or_none(self: Null[T]) -> None: ...
     def unwrap_or_none(self) -> T | None:
-        """Returns the contained `Some` value or `None`.
+        """Returns the contained [`Some`][] value or `None`.
 
         This is a convenience method for interoperability with APIs that use `None` to represent the absence of a value,
 
@@ -1014,7 +1014,7 @@ class OptionType[T](Pipe, Protocol):
 class Some[T = Any](OptionType[T]):
     """Option variant representing the presence of a value.
 
-    For more documentation, see the `Option[T]` class.
+    For more documentation, see the [`Option[T]`][Option] class.
 
     Example:
         ```python
@@ -1041,11 +1041,11 @@ class Some[T = Any](OptionType[T]):
 class Null[T = Any](OptionType[T]):
     """Option variant representing the absence of a value.
 
-    This class or `NONE` can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
+    This class or [`NONE`][] can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
 
     For pattern matching, you must use `Null`, as `NONE` isn't special cased by type checkers the same way python `None` is, and thus can't be narrowed to `Null`.
 
-    For more documentation, see the `Option[T]` class.
+    For more documentation, see the [`Option[T]`][Option] class.
 
     Example:
         ```python
@@ -1070,7 +1070,7 @@ class Null[T = Any](OptionType[T]):
 NONE: Final[Null[Any]] = ...  # pyright: ignore[reportAny]
 """Singleton instance representing the absence of a value.
 
-This is the only instance of `Null` who exists, and is similar to the logic used by `None` in standard Python.
+This is the only instance of [`Null`][] who exists, and is similar to the logic used by `None` in standard Python.
 
 This allows you to improve performance by avoiding unnecessary calls to `Null::__new__`.
 
@@ -1079,11 +1079,11 @@ Warning:
 """
 
 def option[T](value: T | None) -> Option[T]:
-    """Creates an `Option[V]` from a value that may be `None`.
+    """Creates an [`Option[V]`][Option] from a value that may be `None`.
 
     When calling `Option(value)`, this method automatically redirects to:
     - `Some(value)` if the value is not `None`
-    - `NONE` if the value is `None`
+    - [`NONE`][] if the value is `None`
 
     Args:
         value (T | None): The value to convert into an `Option[T]`.

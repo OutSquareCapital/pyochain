@@ -6,7 +6,7 @@ from typing import Concatenate, Protocol, Self
 from pyochain import Option, Result
 
 class Pipe(Protocol):
-    """Mixin class providing the `pipe` method for fluent chaining."""
+    """Mixin class providing the [`pipe`][Pipe.pipe] method for fluent chaining."""
     def pipe[**P, R](
         self,
         func: Callable[Concatenate[Self, P], R],
@@ -50,7 +50,7 @@ class Pipe(Protocol):
         """
 
 class Tap(Protocol):
-    """Mixin class providing the `tap` method."""
+    """Mixin class providing the [`tap`][Tap.tap] method."""
     def tap[**P](
         self,
         func: Callable[Concatenate[Self, P], object],
@@ -85,13 +85,13 @@ class Tap(Protocol):
         """
 
 class Fluent(Pipe, Tap, Protocol):
-    """Mixin class providing `pipe` and `tap` methods for fluent chaining."""
+    """Mixin class providing [`pipe`][Pipe.pipe] and [`tap`][Tap.tap] methods for fluent chaining."""
 
 class Checkable(Protocol):
     """Mixin class providing conditional chaining methods based on truthiness.
 
     This class provides methods inspired by Rust's `bool` type for conditional
-    execution and wrapping in `Option` or `Result` types.
+    execution and wrapping in [`Option`][] or [`Result`][] types.
 
     All methods evaluate the instance's truthiness to determine their behavior.
 
@@ -164,7 +164,7 @@ class Checkable(Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[R]:
-        """Wrap `Self` in an `Option[R]` based on its truthiness.
+        """Wrap `Self` in an [`Option[R]`][Option] based on its truthiness.
 
         `R` being the return type of **func**.
 
@@ -176,7 +176,7 @@ class Checkable(Protocol):
             **kwargs (P.kwargs): Keyword arguments to pass to **func**.
 
         Returns:
-            Option[R]: `Some(R)` if self is truthy, `NONE` otherwise.
+            Option[R]: `Some(R)` if self is truthy, [`NONE`][] otherwise.
 
         Example:
             ```python
@@ -188,10 +188,10 @@ class Checkable(Protocol):
         """
 
     def then_some(self) -> Option[Self]:
-        """Wraps `Self` in an `Option[Self]` based on its truthiness.
+        """Wraps `Self` in an [`Option[Self]`][Option] based on its truthiness.
 
         Returns:
-            Option[Self]: `Some(self)` if self is truthy, `NONE` otherwise.
+            Option[Self]: `Some(self)` if self is truthy, [`NONE`][] otherwise.
 
         Example:
             ```python
@@ -204,9 +204,9 @@ class Checkable(Protocol):
             ```
         """
     def ok_or[E](self, err: E) -> Result[Self, E]:
-        """Wrap `Self` in a `Result[Self, E]` based on its truthiness.
+        """Wrap `Self` in a [`Result[Self, E]`][Result] based on its truthiness.
 
-        This method is the inverse of `err_or`.
+        This method is the inverse of [`err_or`][].
 
         Args:
             err (E): The error value to wrap in Err if self is falsy.
@@ -226,9 +226,9 @@ class Checkable(Protocol):
             ```
         """
     def err_or[T](self, ok: T) -> Result[T, Self]:
-        """Wrap `Self` in a `Result[T, Self]` based on its truthiness.
+        """Wrap `Self` in a [`Result[T, Self]`][Result] based on its truthiness.
 
-        This method is the inverse of `ok_or`.
+        This method is the inverse of [`ok_or`][].
 
         Args:
             ok (T): The ok value to wrap in Ok if self is falsy.
@@ -254,7 +254,7 @@ class Checkable(Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[Self, E]:
-        """Wrap `Self` in a `Result[Self, E]` based on its truthiness.
+        """Wrap `Self` in a [`Result[Self, E]`][Result] based on its truthiness.
 
         `E` being the return type of **func**.
 
@@ -285,7 +285,7 @@ class Checkable(Protocol):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[T, Self]:
-        """Wrap `Self` in a `Result[T, Self]` based on its truthiness.
+        """Wrap `Self` in a [`Result[T, Self]`][Result] based on its truthiness.
 
         `T` being the return type of **func**.
 

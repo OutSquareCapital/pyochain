@@ -377,7 +377,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
     """A `MutableMapping` whose keys are maintained in sorted order.
 
-    A `SortedDict` uses an internal `dict` to store items and maintains a `SortedList` of keys.
+    A `SortedDict` uses an internal `dict` to store items and maintains a [`SortedList`][] of keys.
 
     Keys must be hashable and comparable.
 

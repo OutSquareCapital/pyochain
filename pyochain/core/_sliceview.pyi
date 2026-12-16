@@ -22,7 +22,7 @@ class SliceView[T](PyoSequence[T]):
 
         No major changes besides linter/type-checker/docstring related-changes were made, besides the name (titled `SliceView` here instead of `sliceview` in the original repos).
 
-        And of course the pyochain integration with `PyoSequence`.
+        And of course the pyochain integration with [`PyoSequence`][abc.PyoSequence].
 
     Examples:
         ```python

@@ -36,7 +36,7 @@ class PyoReversible[T](PyoIterable[T], Protocol):
 class DoubleEndedIterator[T](PyoIterator[T], Protocol):
     """An `Iterator` that can be reversed.
 
-    This is similar to `PyoReversible`, but for iterators instead of sequences.
+    This is similar to [`PyoReversible`][], but for iterators instead of sequences.
 
     Note:
         This currently is only provided for type checking purposes when using bounded sorted collections iterators.
@@ -52,9 +52,9 @@ class DoubleEndedIterator[T](PyoIterator[T], Protocol):
 # For some reason, `Sequence` is not a Protocol, so we have to "fake" heritance from it to make typing work.
 # pyrefly: ignore [implicit-abstract-class]
 class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyright: ignore[reportImplicitAbstractClass]
-    """Extends `PyoCollection[T]` and `collections.abc.Sequence[T]`.
+    """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Sequence[T]`.
 
-    Is the shared ABC for concrete sequences: `Seq`, `Range` and `Vec`.
+    Is the shared ABC for concrete sequences: [`Seq`][], [`Range`][] and [`Vec`][].
 
     Any concrete subclass must implement the required `Sequence` dunder methods:
 
@@ -164,9 +164,9 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
 # pyrefly: ignore [implicit-abstract-class]
 class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ignore[reportImplicitAbstractClass]
-    """Extends `PyoSequence[T]` and `collections.abc.MutableSequence[T]`.
+    """Extends [`PyoSequence[T]`][PyoSequence] and `collections.abc.MutableSequence[T]`.
 
-    This ABC is the base class for mutable sequence types in pyochain, such as `Vec`.
+    This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`][].
 
     This class notably provides various methods inspired from Rust's `Vec` type, which provides memory-efficient in-place operations.
 
@@ -317,7 +317,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
     def extract_if(
         self, predicate: Callable[[T], bool], start: int = 0, end: int | None = None
     ) -> PyoIterator[T]:
-        """Creates an `Iter` which uses a *predicate* to determine if an element in `Self` should be removed.
+        """Creates an [`Iter`][] which uses a *predicate* to determine if an element in `Self` should be removed.
 
         If the *predicate* returns `True`, the element is removed from `Self` and yielded.
 
@@ -353,7 +353,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
         """
 
     def drain(self, start: int | None = None, end: int | None = None) -> PyoIterator[T]:
-        """Removes the subslice indicated by the given *start* and *end* from the `Vec`, returning an `Iterator` over the removed subslice.
+        """Removes the subslice indicated by the given *start* and *end* from the [`Vec`][], returning an `Iterator` over the removed subslice.
 
         If the `Iterator` is dropped before being fully consumed, it drops the remaining removed elements.
 

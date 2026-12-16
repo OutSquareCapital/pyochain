@@ -20,9 +20,9 @@ _K_co = TypeVar("_K_co", covariant=True)
 _V_co = TypeVar("_V_co", covariant=True)
 
 class PyoMappingView(MappingView, PyoSized):
-    """Extends both `MappingView` from `collections.abc` and `PyoCollection[T]`.
+    """Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`][PyoCollection].
 
-    Is the base class shared by the views returned by `PyoMapping` methods.
+    Is the base class shared by the views returned by [`PyoMapping`][] methods.
     """
     def __init__(self, mapping: Sized) -> None: ...
     @override

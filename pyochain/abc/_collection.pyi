@@ -72,9 +72,9 @@ class PyoSized(Checkable, Protocol):
 
 @runtime_checkable
 class PyoCollection[T](PyoIterable[T], PyoContainer[Any], PyoSized, Protocol):
-    """`Extends `PyoIterable[T]` and `collections.abc.Collection[T]`.
+    """`Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Collection[T]`.
 
-    This includes `Seq`, `Vec`, `Set`, `SetMut`, `Dict`, etc...
+    This includes [`Seq`][], [`Vec`][], [`Set`][], [`SetMut`][], [`Dict`][], etc...
 
     Any concrete subclass must implement the required `Collection` dunder methods:
 
