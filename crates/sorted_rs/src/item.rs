@@ -174,8 +174,7 @@ impl Item for Py<PyAny> {
     const BY_KEY: bool = false;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
-        let py = unsafe { Python::assume_attached() };
-        self.bind(py).into()
+        unsafe { self.bind_unchecked() }.into()
     }
     #[inline(always)]
     fn value(&self) -> &Py<PyAny> {
@@ -186,8 +185,7 @@ impl Item for Pair<Py<PyAny>> {
     const BY_KEY: bool = true;
     #[inline(always)]
     fn as_key<'py>(&self) -> SortKey<'_, 'py> {
-        let py = unsafe { Python::assume_attached() };
-        self.0.bind(py).into()
+        unsafe { self.0.bind_unchecked() }.into()
     }
     #[inline(always)]
     fn value(&self) -> &Py<PyAny> {

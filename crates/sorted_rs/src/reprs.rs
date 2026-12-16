@@ -33,13 +33,13 @@ impl<C: Chunks> PyRepr<C> for List<C> {}
 impl<C: Chunks> PyRepr<C> for Set<C> {}
 impl<C: Chunks> PyRepr<C> for Dict<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        let dict = self.data.bind(py).as_any();
         self.chunks
             .values()
             .iter()
             .map(|x| x.bind(py))
             .map(|key| {
-                dict.get_item(key)
+                self.data
+                    .get(key)
                     .and_then(|value| Ok((key.repr()?, value.repr()?)))
                     .map(|(k, v)| format!("{k}: {v}"))
             })

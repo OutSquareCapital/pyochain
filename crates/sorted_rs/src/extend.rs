@@ -18,7 +18,8 @@ use crate::{
     list::List,
     pyclasses::{DictLocked, SetLocked},
     sort::{Batch, IntoChunked, IntoSorted},
-    types::{Dict, Pair, Set, VecPy},
+    table::Entry,
+    types::{Dict, Set, VecPy},
 };
 #[derive(IntoIterator, DerefMut, Deref, From)]
 pub struct IntoList(VecPy);
@@ -96,21 +97,23 @@ impl IntoList {
     }
 }
 #[derive(From)]
-pub(crate) struct IntoDict<'py>(Option<Bound<'py, PyDict>>);
+pub(crate) struct IntoDict(Option<Vec<Entry>>);
 
-impl<'py> IntoDict<'py> {
+impl IntoDict {
     #[inline]
     pub fn try_new<D: DictLocked>(
-        value: Option<&Bound<'py, PyAny>>,
-        kwargs: Option<&Bound<'py, PyDict>>,
+        value: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<Self> {
         match (value, kwargs) {
             (None, None) => None,
-            (None, Some(kw)) => Some(kw.clone()),
+            (None, Some(kw)) => Some(kw.iter().map(Entry::try_from).try_collect()?),
             (Some(value), None) => Some(Self::to_dict::<D>(value)?),
             (Some(value), Some(kw)) => {
-                let merged = Self::to_dict::<D>(value)?.copy()?;
-                merged.update(kw.as_mapping())?;
+                let mut merged = Self::to_dict::<D>(value)?;
+                kw.iter()
+                    .map(Entry::try_from)
+                    .process_results(|entries| merged.extend(entries))?;
                 Some(merged)
             }
         }
@@ -118,39 +121,35 @@ impl<'py> IntoDict<'py> {
         .pipe(Ok)
     }
     #[inline]
-    pub fn to_dict<D: DictLocked>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {
+    pub fn to_dict<D: DictLocked>(value: &Bound<'_, PyAny>) -> PyResult<Vec<Entry>> {
         let py = value.py();
         try_cast! {
             match value {
-                CaseExact::D(d) => d.get().read(py).data.bind(py).clone().pipe(Ok),
-                CaseExact::PyDict(d) => d.clone().pipe(Ok),
-                Case::PyMapping(m) => PyDict::from_mapping(m),
-                any => PyDict::from_sequence(any),
+                CaseExact::D(d) => d.get().read(py).data.iter().cloned().collect::<Vec<_>>().pipe(Ok),
+                CaseExact::PyDict(d) => d.iter().map(Entry::try_from).try_collect(),
+                Case::PyMapping(m) => m
+                    .keys()?
+                    .iter()
+                    .map(|key| m.get_item(&key).and_then(|value| Entry::try_from((key, value))))
+                    .try_collect(),
+                any => any
+                    .try_iter()?
+                    .map(|item| item?.extract::<(_, _)>().and_then(Entry::try_from))
+                    .try_collect(),
             }
         }
     }
     #[inline]
-    pub fn extend_into<C: Chunks>(self, collection: &mut Dict<C>) -> PyResult<()> {
-        self.0.map_or(Ok(()), |data| {
-            let py = data.py();
-            let dict = collection.data.bind(py);
-            if 10 * data.len() > dict.len() {
-                dict.update(data.as_mapping())?;
-                collection.list.clear();
-                dict.iter_keys().collect::<IntoList>()
-            } else {
-                data.iter()
-                    .try_filter(|(key, value)| dict.insert(key, value))
-                    .map_ok(get_key)
-                    .collect::<PyResult<_>>()?
-            }
-            .extend_into(py, &mut collection.list)
+    pub fn extend_into<C: Chunks>(self, py: Python<'_>, collection: &mut Dict<C>) -> PyResult<()> {
+        self.0.map_or(Ok(()), |entries| {
+            entries
+                .into_iter()
+                .map(|entry| collection.data.insert(py, entry))
+                .flatten_ok()
+                .collect::<PyResult<IntoList>>()?
+                .extend_into(py, &mut collection.list)
         })
     }
-}
-#[inline(always)]
-fn get_key<T>(pair: Pair<T>) -> T {
-    pair.0
 }
 
 type BuiltinSet<'py> = Either<Bound<'py, PySet>, Bound<'py, PyFrozenSet>>;

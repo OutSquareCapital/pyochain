@@ -34,17 +34,16 @@ impl<'py> Getter<'py> {
     pub fn get_from_values_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
         let mapping = view.get().read(py);
-        let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
                 .extract_from(py, &mapping.list)
                 .into_iter()
-                .map(|key| dict.get_item(key))
+                .map(|key| mapping.get_item(key.bind(py)))
                 .try_collect_bound(py)
                 .map(Either::Left),
-            Either::Right(int) => dict
+            Either::Right(int) => mapping
                 .get_item(
-                    mapping
+                    &mapping
                         .list
                         .get_item(py, int)
                         .ok_or_else(errors::out_of_range)?,
@@ -56,13 +55,12 @@ impl<'py> Getter<'py> {
     pub fn get_from_items_view(self, view: &impl ViewMethods) -> PyResult<IndexOut<'py>> {
         let py = self.0.py();
         let mapping = view.get().read(py);
-        let dict = mapping.data.clone_ref(py).into_bound(py).into_any();
         match self.0 {
             Either::Left(slice) => Slice::try_new(&slice, &mapping.list)?
                 .extract_from(py, &mapping.list)
                 .into_iter()
                 .map(|key| {
-                    let value = dict.get_item(&key)?;
+                    let value = mapping.get_item(key.bind(py))?;
                     tuple!(key.bind(py), &value)
                 })
                 .try_collect_bound(py)
@@ -72,7 +70,7 @@ impl<'py> Getter<'py> {
                     .list
                     .get_item(py, int)
                     .ok_or_else(errors::out_of_range)?;
-                let value = dict.get_item(&key)?;
+                let value = mapping.get_item(&key)?;
                 tuple!(key, value).map(Bound::into_any).map(Either::Right)
             }
         }
@@ -114,15 +112,19 @@ impl<'py> Getter<'py> {
     pub fn del_from_view<T: ViewMethods>(self, view: &T) -> PyResult<()> {
         let py = self.0.py();
         let mut mapping = view.get().write(py);
-        let dict = mapping.data.clone_ref(py).into_bound(py);
         match self.0 {
             Either::Left(pyslice) => {
                 let slice = Slice::try_new(&pyslice, &mapping.list)?;
                 let keys = slice.extract_from(py, &mapping.list);
                 slice.delete_from(py, &mut mapping.list);
-                keys.iter().try_for_each(|key| dict.del_item(key))
+                keys.iter()
+                    .try_for_each(|key| mapping.data.pop(key.bind(py)).map(drop))
             }
-            Either::Right(int) => mapping.list.pop(py, int).and_then(|key| dict.del_item(key)),
+            Either::Right(int) => mapping
+                .list
+                .pop(py, int)
+                .and_then(|key| mapping.data.pop(&key))
+                .map(drop),
         }
     }
 }

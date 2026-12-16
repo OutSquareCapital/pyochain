@@ -199,8 +199,8 @@ impl Element {
     }
 }
 /// What builtin type is compared?
-#[derive(Debug, Clone, Copy)]
-pub(super) enum Builtin {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Builtin {
     /// Latin string compare: safe for any two latin (one byte per char) strings.
     String,
     /// Bounded int compare: compare any two longs that fit in a single machine word.

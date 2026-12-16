@@ -3,6 +3,7 @@ use crate::{
     chunks::Chunks,
     extend::{IntoDict, IntoSet},
     pyclasses::{DictLocked, SetLocked},
+    table::PyHashTable,
     types::{Dict, Set},
 };
 use pyo3::{
@@ -22,9 +23,6 @@ impl<C: Chunks> List<C> {
             .init()
             .pipe(Ok)
     }
-    pub(crate) fn into_collection<T: NewEmpty>(self, py: Python<'_>) -> Collection<C, T> {
-        Collection::new(self, T::new_empty(py))
-    }
     #[inline(always)]
     fn extend_with<T: ListLocked>(mut self, iterable: Iterable<'_>) -> PyResult<Self> {
         if let Some(data) = iterable {
@@ -36,7 +34,7 @@ impl<C: Chunks> List<C> {
 impl<C: Chunks> Set<C> {
     pub fn try_new<T: SetLocked + From<Self>>(key: C::Func, iterable: Iterable<'_>) -> NewCls<T> {
         key.pipe(List::<C>::new)
-            .into_collection::<PySet>(iterable.py())
+            .pipe(|list| Collection::new(list, PySet::new_empty(iterable.py())))
             .extend_with::<T>(iterable)?
             .conv::<T>()
             .init()
@@ -45,7 +43,9 @@ impl<C: Chunks> Set<C> {
     #[inline(always)]
     pub fn extend_with<T: SetLocked>(mut self, iterable: Iterable<'_>) -> PyResult<Self> {
         if let Some(it) = iterable {
-            IntoSet::new::<T>(it.clone())?.op_mut(&mut self, SetOp::Union)?;
+            it.clone()
+                .pipe(IntoSet::new::<T>)?
+                .op_mut(&mut self, SetOp::Union)?;
         }
         Ok(self)
     }
@@ -55,9 +55,8 @@ impl<C: Chunks> Dict<C> {
     where
         T: DictLocked + From<Self>,
     {
-        let py = iterable.py();
         key.pipe(List::<C>::new)
-            .into_collection::<PyDict>(py)
+            .pipe(|list| Self::new(list, PyHashTable::new()))
             .extend_with::<T>(iterable, kwargs)?
             .conv::<T>()
             .init()
@@ -69,7 +68,7 @@ impl<C: Chunks> Dict<C> {
         iterable: Iterable<'_>,
         kwargs: Kwargs<'_>,
     ) -> PyResult<Self> {
-        IntoDict::try_new::<T>(iterable, kwargs)?.extend_into(&mut self)?;
+        IntoDict::try_new::<T>(iterable, kwargs)?.extend_into(iterable.py(), &mut self)?;
         Ok(self)
     }
 }

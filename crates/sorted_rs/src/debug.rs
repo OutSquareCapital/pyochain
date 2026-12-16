@@ -24,7 +24,7 @@ pub fn check_empty<C: Chunks>(slf: &List<C>) -> PyResult<()> {
 }
 pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
     check_list(py, &slf.list)?;
-    let dict = slf.data.bind(py);
+    let dict = &slf.data;
     pyassert!(dict.len() == slf.len())?;
     pyassert!(
         slf.chunks

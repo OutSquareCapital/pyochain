@@ -23,6 +23,7 @@ mod search;
 mod set;
 mod slice;
 mod sort;
+mod table;
 pub mod types;
 mod updates;
 pub mod views;

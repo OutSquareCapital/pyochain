@@ -11,6 +11,8 @@ use parking_lot::RwLock;
 #[cfg(Py_GIL_DISABLED)]
 use parking_lot::lock_api::{RawRwLock, RawRwLockRecursive};
 use pyo3::prelude::*;
+#[cfg(Py_GIL_DISABLED)]
+use pyo3_ext::prelude::assume_attached;
 /// Wrapper type to hold pointers to the inner data of a sorted collection.
 /// Allow fast iteration without `RwLock` overhead.\
 /// This is (as of now) the only way to even COMPETE with sortedcontainers iterator.
@@ -82,7 +84,7 @@ impl RawLock {
     fn locked<R>(self, f: impl FnOnce() -> R) -> R {
         let raw = unsafe { &*self.0 };
         if !raw.try_lock_shared_recursive() {
-            unsafe { Python::assume_attached() }.detach(|| raw.lock_shared_recursive());
+            unsafe { assume_attached() }.detach(|| raw.lock_shared_recursive());
         }
         let out = f();
         unsafe { raw.unlock_shared() };
