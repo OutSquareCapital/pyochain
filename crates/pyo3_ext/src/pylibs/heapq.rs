@@ -5,7 +5,7 @@ use pyo3::{
     types::{PyDict, PyIterator, PyList},
 };
 
-use crate::{ext_methods::enums::BoundedEnum, pylibs::registery::heapq};
+use crate::{ext_methods::py::BoundedEnum, pylibs::registery::heapq};
 #[inline(always)]
 pub fn merge<'py, A: PyCallArgs<'py>>(
     iterables: A,

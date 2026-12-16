@@ -5,12 +5,12 @@ pub use super::conversions::{
 pub use super::ext_methods::{
     cmp::{CompareOpExtMethods, FromCmp},
     dict::{PyDictExtConstructors, PyDictExtMethods},
-    enums::BoundedEnum,
     exceptions::KeyErrorExt,
     iterator::PyIteratorExtMethods,
     list::PyListExtMethods,
     mapping::PyMappingExtMethods,
     numbers::{PyFloatExtMethods, PyIntExtMethods},
+    py::{BoundedEnum, PyExtMethods},
     pyany::PyAnyExtMethods,
     pystring::PyStringExtMethods,
     range::PyRangeExtMethods,
