@@ -14,17 +14,16 @@ The main takeaways are:
 ## General
 
 - Classes are frozen, meaning that dynamically changing the class at runtime with things such as `__setattr__`, `__delattr__`, and `__dict__` will raise runtime errors.
-- Heritance is **NOT** supported, all classes are marked as `typing::final`, and will raise runtime errors if you try to inherit from them.
-- No heritance relationships between the "concrete" sorted classes: `SortedKeyList` is not a subclass of `SortedList`.
-- No class herit from python built-in types: `SortedDict` is not a subclass of `dict`, and `SortedSet` is not a subclass of `set`.
+- Heritance is **NOT** supported, all classes are marked as `typing::final`, and will raise runtime errors if you try to inherit from them. There are also no heritance relationships between the "concrete" sorted classes (`SortedKeyList` is not a subclass of `SortedList`), nor with python built-in types (`SortedDict` is not a subclass of `dict`, and `SortedSet` is not a subclass of `set`).
 - Base classes/protocols who are type-checking only construct, such a `BaseSortedCollection`, are provided for duck-typing, if needed, and also allow to avoid duplicating the documentation.
-- All private methods and attributes (those starting with `_`) are not accessible from Python, and are implementation details living in rust.
-- `load` is fully private and can not be accessed from Python. You can however change the load factor by calling `reset` with a new value. If the provided `int` is less than 1, a value error will be raised at runtime. Note that passing a load of `0` will also crash the original `sortedcontainers`, but with more obscure errors due to downstream incorrect internal state.
+- Implementation details living in rust are not accessible from Python: private methods and attributes (those starting with `_`), `DEFAULT_LOAD_FACTOR`, the `key` attribute of `SortedKeyList`, `SortedKeySet` and `SortedKeyDict`, and the underlying `set` of `SortedSet` and `SortedKeySet` (compare, test membership or apply set operations on the sorted set directly).
+- `load` is not accessible either. You can however change the load factor by calling `reset` with a new value. If the provided `int` is less than 1, a value error will be raised at runtime. Note that passing a load of `0` will also crash the original `sortedcontainers`, but with more obscure errors due to downstream incorrect internal state.
 - All classes are explicit: There's no implicit dynamic dispatch from a `SortedList` to a `SortedKeyList` if a `key` is provided. `SortedKeySet` and `SortedKeyDict` are also not "hidden".
 - Method aliases, such as `bisect` for `bisect_left`, are not provided.
 - Mutability and iteration edge cases are a bit different. Expect `pyochain::SortedList` to be closer to python `list` than `sortedcontainers::SortedList` in some cases. Tests at `tests/test_sorted` demonstrate the differences.
 - `SortedKeyList` and `SortedKeySet` constructor arguments order is flipped: They take the `key` argument first, and the `iterable` second. The `key` must be provided explicitly as a _positional-only_ argument, instead of defaulting to an identity function (`SortedKeyList`) or to `None` (`SortedKeySet`).
-- `SortedKeyList`, `SortedKeySet` and `SortedKeyDict` do not expose their `key` attribute anymore, as this is an implementation detail.
+- `index` arguments are positional-only, like `list.index`, instead of accepting keywords.
+- Slicing (`__getitem__` with a `slice`) returns a `Vec` instead of a `list`, including on the `keys`/`values`/`items` views.
 - Instances can not be pickled (hence not deep-copied with `copy.deepcopy`), nor weakly referenced.
 - `irange`, `irange_key`, and `islice` _reverse_ argument does not exist anymore. Instead, call the `rev` method on the returned `DoubleEndedIterator` to reverse the iteration order. Calling it again will restore the original order.
 
@@ -34,8 +33,6 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 
 ### SortedList/SortedKeyList
 
-- `DEFAULT_LOAD_FACTOR` is not exposed anymore.
-
 | Method                  | ABC                  | builtin              | sortedcontainers                                | pyochain                                      |
 | ----------------------- | -------------------- | -------------------- | ----------------------------------------------- | --------------------------------------------- |
 | `add`                   | —                    | —                    | inserts in sorted order                         | `AttributeError` → `append`                   |
@@ -43,35 +40,27 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 | `insert`                | inserts at `index`   | inserts at `index`   | `NotImplementedError` → `add`                   | ignores `index`, forwards `value` to `append` |
 | `update`                | —                    | —                    | inserts in sorted order                         | `AttributeError` → `extend`                   |
 | `extend`                | appends at the end   | appends at the end   | `NotImplementedError` → `update`                | inserts in sorted order                       |
-| `__getitem__` (slicing) | `Sequence`           | `list`               | `list`                                          | `Vec`                                         |
 | `__setitem__`           | replaces element `i` | replaces element `i` | `NotImplementedError` → `__delitem__` and `add` | removes `i`, then inserts `v` in sorted order |
 | `__setitem__` (slicing) | replaces the slice   | replaces the slice   | `NotImplementedError` → `__delitem__` and `add` | `TypeError`                                   |
 | `reverse`               | reverses in place    | reverses in place    | `NotImplementedError` → `__reversed__`          | `NotImplementedError` → `rev`/`__reversed__`  |
-| `index`                 | positional-only[^1]  | positional-only      | accepts keywords                                | positional-only                               |
 
 ### SortedSet/SortedKeySet
-
-- The underlying `set` is not exposed. Compare, test membership or apply set operations on the sorted set directly.
 
 | Method                                                                                 | ABC         | builtin              | sortedcontainers     | pyochain                         |
 | -------------------------------------------------------------------------------------- | ----------- | -------------------- | -------------------- | -------------------------------- |
 | `issubset`                                                                             | —           | `issubset`           | `issubset`           | `AttributeError` → `is_subset`   |
 | `issuperset`                                                                           | —           | `issuperset`         | `issuperset`         | `AttributeError` → `is_superset` |
 | `union`/`intersection`/`difference`/`update`/`intersection_update`/`difference_update` | —           | variadic `Iterable`s | variadic `Iterable`s | a single `Iterable`              |
-| `__getitem__` (slicing)                                                                | —           | —                    | `list`               | `Vec`                            |
 | `__setitem__`                                                                          | `TypeError` | `TypeError`          | `AttributeError`     | `NotImplementedError`            |
-| `index`                                                                                | —           | —                    | accepts keywords     | positional-only                  |
 
 ### SortedDict/SortedKeyDict
 
-| Method                                          | ABC                 | builtin         | sortedcontainers | pyochain                  |
-| ----------------------------------------------- | ------------------- | --------------- | ---------------- | ------------------------- |
-| `fromkeys`                                      | —                   | `fromkeys`      | `fromkeys`       | `AttributeError`[^2]      |
-| `iloc`                                          | —                   | —               | deprecated       | `AttributeError` → `keys` |
-| `index`                                         | —                   | —               | accepts keywords | positional-only           |
-| `pop`                                           | positional-only[^1] | positional-only | accepts keywords | positional-only           |
-| `setdefault`                                    | positional-only[^1] | positional-only | accepts keywords | positional-only           |
-| `keys`/`values`/`items` `__getitem__` (slicing) | —                   | —               | `list`           | `Vec`                     |
+| Method       | ABC                 | builtin         | sortedcontainers | pyochain                  |
+| ------------ | ------------------- | --------------- | ---------------- | ------------------------- |
+| `fromkeys`   | —                   | `fromkeys`      | `fromkeys`       | `AttributeError`[^2]      |
+| `iloc`       | —                   | —               | deprecated       | `AttributeError` → `keys` |
+| `pop`        | positional-only[^1] | positional-only | accepts keywords | positional-only           |
+| `setdefault` | positional-only[^1] | positional-only | accepts keywords | positional-only           |
 
 [^1]: As declared by the `typeshed` stubs. At runtime, the `collections.abc` implementations also accept these arguments as keywords.
 
@@ -136,11 +125,7 @@ Every collection is guarded by a read-write lock, using [`parking_lot::RwLock`](
 
 This means that reads run concurrently and writes are exclusive, or, in other words, **multiple threads can read the same collection at the same time, but only one thread can write to it at a time**.
 
-This also implies that a collection can't be read by the thread that is modifying it, and vice-versa.
-
-If this is not respected, the program will deadlock, and the runtime will hang forever.
-
-For convenience, a few common situations like those are explicitly handled by `pyochain` (but not all of them, see section below).
+For convenience, a few common deadlock situations are explicitly handled by `pyochain` (but not all of them, see section below).
 
 For example, an `Iterator` reading a collection while the latter is being modified will work (which would deadlock otherwise, even in single-threaded applications!)
 
