@@ -504,7 +504,7 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
         assert SortedSet([1, 2]) < SortedSet([1, 2, 3])
         assert SortedSet([1, 2]) == {1, 2}
         assert SortedSet([1, 2]) >= frozenset({1})
-        assert SortedSet([1, 2]) =/ [1, 2]
+        assert SortedSet([1, 2]) != [1, 2]
         ```
     """
 
