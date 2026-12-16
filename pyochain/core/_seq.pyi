@@ -10,7 +10,7 @@ type IntoSeq[T] = Seq[T] | tuple[T, ...]
 class Seq[T](PyoSequence[T], ArgsWrapper[T]):
     """Represent an in memory `Sequence`.
 
-    Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
+    Implements the `Sequence` Protocol from `collections.abc`, as well as [`PyoSequence`][abc.PyoSequence].
 
     The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`][Vec].
 

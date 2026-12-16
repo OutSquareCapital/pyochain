@@ -13,7 +13,7 @@ type KeyFunc[T, OT: SupportsRichComparison] = Callable[[T], OT]
 
 @type_check_only
 class SortedCollection[T](ABC):
-    """Base class for `SortedList`, `SortedKeyList`, `SortedSet`, `SortedKeySet`, `SortedDict` and `SortedKeyDict`."""
+    """Base class for [`SortedList`][], [`SortedKeyList`][], [`SortedSet`][], [`SortedKeySet`][], [`SortedDict`][] and [`SortedKeyDict`][]."""
     def __contains__(self, value: object, /) -> bool: ...
     def bisect_left(self, value: T) -> int:
         """Return an index to insert `value` in the `SortedCollection`.
@@ -119,7 +119,7 @@ class SortedCollection[T](ABC):
 
         Both `minimum` and `maximum` default to `None`, which means the beginning and end of the `SortedCollection`.
 
-        On a `KeyedCollection`, `minimum` and `maximum` are values: the key function is applied to them before comparison.
+        On a [`KeyedCollection`][], `minimum` and `maximum` are values: the key function is applied to them before comparison.
 
         Args:
             minimum (T | None): Minimum value to start iterating.
@@ -256,8 +256,8 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
             value (T): Value to remove from the `SortedCollection`.
 
         Raises:
-            ValueError: If `value` is not a member of a `BaseSortedList`.
-            KeyError: If `value` is not a member of a `BaseSortedSet`.
+            ValueError: If `value` is not a member of a [`BaseSortedList`][].
+            KeyError: If `value` is not a member of a [`BaseSortedSet`][].
 
         Example:
             ```python
@@ -302,7 +302,7 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
 
 @type_check_only
 class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
-    """Common interface for `SortedKeyList`, `SortedKeySet` and `SortedKeyDict`, whose values are sorted based on a key function."""
+    """Common interface for [`SortedKeyList`][], [`SortedKeySet`][] and [`SortedKeyDict`][], whose values are sorted based on a key function."""
     def irange_key(
         self,
         min_key: OT | None = None,
@@ -313,7 +313,7 @@ class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
 
         Both `min_key` and `max_key` default to `None`, which means the beginning and end of the `SortedCollection`.
 
-        Unlike `irange`, `min_key` and `max_key` are **already** keys: the key function is not applied to them.
+        Unlike [`irange`][SortedCollection.irange], `min_key` and `max_key` are **already** keys: the key function is not applied to them.
 
         Args:
             min_key (OT | None): Minimum key to start iterating.

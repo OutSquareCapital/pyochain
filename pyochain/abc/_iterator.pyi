@@ -43,16 +43,16 @@ type FilterFn[T, R] = Callable[[T], object | TypeIs[R] | TypeGuard[R]] | None
 
 @runtime_checkable
 class PyoIterator[T](PyoIterable[T], Protocol):
-    """Extends `PyoIterable[T]` and `collections.abc.Iterator[T]`.
+    """Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Iterator[T]`.
 
     - An `Iterable` is any object capable of creating an `Iterator` (i.e., it implements the `__iter__()` method).
     - An `Iterator` is an object representing a stream of data, generating the next value with each call to `__next__()`.
 
-    `Iterator`s are composable, meaning you can chain operations like `map()`, `filter()`, etc., that will simply add a new step to the processing pipeline without executing it.
+    `Iterator`s are composable, meaning you can chain operations like [`map()`][PyoIterator.map], [`filter()`][PyoIterator.filter], etc., that will simply add a new step to the processing pipeline without executing it.
 
     Thus, it can be considered akin to a SQL query: An `Iterator` represents a recipe for how to process the data.
 
-    Terminal operations (like `collect()`, `count()`, `all()`, etc.) will "execute the query" by consuming the `Iterator` and producing a final result.
+    Terminal operations (like [`collect()`][PyoIterator.collect], [`count()`][PyoIterator.count], [`all()`][PyoIterator.all], etc.) will "execute the query" by consuming the `Iterator` and producing a final result.
 
     This is done by calling `__next__()` repeatedly until `StopIteration` is raised, which signals that the `Iterator` is exhausted.
 
@@ -108,7 +108,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def from_count(cls, start: int = 0, step: int = 1) -> PyoIterator[int]:
         """Create an `Iterator` of evenly spaced values, beginning with *start*.
 
-        Can be used with `map()` to generate consecutive data points or with `zip()` to add sequence numbers.
+        Can be used with [`map()`][map] to generate consecutive data points or with [`zip()`][zip] to add sequence numbers.
 
         Warning:
             The `Iterator` returned is **infinite**, meaning it will never stop yielding elements.
@@ -147,7 +147,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         The `Callable` must return:
 
         - `Some(value)` to yield a value
-        - `NONE` to stop the iteration
+        - [`NONE`][] to stop the iteration
 
         You could consider this as a way to create an `Iterator` where the `__next__()` is the `__call__()` method.
 
@@ -156,7 +156,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         If you do have an `Iterator` class, simply pass it to the regular constructor, as this will be more efficient, ergonomic and idiomatic.
 
         Args:
-            f (Callable[P, Option[R]]): `Callable` that returns the next item wrapped in `Option`.
+            f (Callable[P, Option[R]]): `Callable` that returns the next item wrapped in [`Option`][].
             *args (P.args): Positional arguments to pass to **f**.
             **kwargs (P.kwargs): Keyword arguments to pass to **f**.
 
@@ -308,8 +308,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     ) -> PyoIterator[U]:
         """Create an iterator of successive values computed from the previous one.
 
-        The iterator yields `first` (if it is `Some`), then repeatedly applies **succ** to the
-        previous yielded value until it returns `NONE`.
+        The iterator yields `first` (if it is [`Some`][]), then repeatedly applies **succ** to the
+        previous yielded value until it returns [`NONE`][].
 
         Args:
             first (Option[U]): Initial item.
@@ -775,7 +775,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         This is equivalent to `list.extend()`, except it is fully lazy and works with any `Iterable`.
 
         Tip:
-            You can use `Iter.once()` with `chain()` for lazily prepending values to an already existing `Iterator`.
+            You can use [`Iter.once()`][once] with `chain()` for lazily prepending values to an already existing `Iterator`.
 
         Args:
             *others (Iterable[O]): Other iterables to concatenate.
@@ -838,7 +838,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             In the example below, without the annotation in `collect()`,
 
-            BasedPyright infer `data` as `Seq[Result[int, Any] | Result[Any, int]]` because of the conditional expression in the `map()`, which is not very useful.
+            BasedPyright infer `data` as `Seq[Result[int, Any] | Result[Any, int]]` because of the conditional expression in the [`map()`][map], which is not very useful.
             ```python
             from pyochain import Range, Seq, Ok, Err, Result
 
@@ -914,7 +914,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def combinations(self, r: int) -> PyoIterator[tuple[T, ...]]:
         """Return an `Iterator` of `tuple` with **r** elements of type `T`.
 
-        The output is a subsequence of `product()`, keeping only entries that are subsequences of the `Iterator`.
+        The output is a subsequence of [`product()`][product], keeping only entries that are subsequences of the `Iterator`.
 
         The length of the output is given by `math.comb()` which computes the following:
 
@@ -977,7 +977,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def combinations_with_replacement(self, r: int) -> PyoIterator[tuple[T, ...]]:
         """Return r length subsequences of elements from the `Iterator`, allowing individual elements to be repeated more than once.
 
-        The output is a subsequence of `product()` that keeps only entries that are subsequences (with possible repeated elements) of the iterable.
+        The output is a subsequence of [`product()`][product] that keeps only entries that are subsequences (with possible repeated elements) of the iterable.
 
         The number of subsequence returned is:
 
@@ -1099,7 +1099,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Each element will be a tuple a tuple containing a count, beginning at *start*, and the value yielded from the original `Iterator`.
 
         Tip:
-            `map_star`[] can then be used for subsequent operations on the index and value.
+            [`map_star`][] can then be used for subsequent operations on the index and value.
 
             This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
 
@@ -1264,7 +1264,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             func (Callable[[T], Option[R]]): Function to apply to each item.
 
         Returns:
-            PyoIterator[R]: An iterable of the results where func returned `Some`.
+            PyoIterator[R]: An iterable of the results where func returned [`Some`][].
 
         See Also:
             [`filter`][] with no closure provided if you want to filter out Python native `None` values.
@@ -1300,17 +1300,17 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     ) -> PyoIterator[R]:
         """Creates an iterator that both filters and maps, where each element is an iterable.
 
-        Unlike `.filter_map()`, which passes each element as a single argument, `.filter_map_star()` unpacks each element into positional arguments for the function.
+        Unlike [`.filter_map()`][filter_map], which passes each element as a single argument, `.filter_map_star()` unpacks each element into positional arguments for the function.
 
         In short, for each `element` in the sequence, it computes `func(*element)`.
 
-        This is useful after using methods like `zip`, `product`, or `enumerate` that yield tuples.
+        This is useful after using methods like [`zip`][], [`product`][], or [`enumerate`][] that yield tuples.
 
         Args:
             func (Callable[[*U], Option[R]]): Function to apply to unpacked elements.
 
         Returns:
-            PyoIterator[R]: An iterable of the results where func returned `Some`.
+            PyoIterator[R]: An iterable of the results where func returned [`Some`][].
 
         Example:
             ```python
@@ -1351,11 +1351,11 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     ) -> PyoIterator[tuple[*U]]:
         """Creates an `Iterator` which uses a closure **func** to determine if an element should be yielded, where each element is an iterable.
 
-        Unlike `.filter()`, which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
+        Unlike [`.filter()`][filter], which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
 
         In short, for each element in the `Iterator`, it computes `func(*element)``.
 
-        This is useful after using methods like `.zip()`, `.product()`, or `.enumerate()` that yield tuples.
+        This is useful after using methods like [`.zip()`][zip], [`.product()`][product], or [`.enumerate()`][enumerate] that yield tuples.
 
         Args:
             func (Callable[[*U], object]): Function to evaluate unpacked elements.
@@ -1389,7 +1389,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             predicate (Callable[[T], bool]): Function to evaluate each item.
 
         Returns:
-            Option[T]: The first element satisfying the predicate. `Some(value)` if found, `NONE` otherwise.
+            Option[T]: The first element satisfying the predicate. `Some(value)` if found, [`NONE`][] otherwise.
 
         Example:
             ```python
@@ -1413,10 +1413,10 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         `.find_map(f)` is equivalent to `.filter_map(f).next()`.
 
         Args:
-            func (Callable[[T], Option[R]]): Function to apply to each element, returning an `Option[R]`.
+            func (Callable[[T], Option[R]]): Function to apply to each element, returning an [`Option[R]`][Option].
 
         Returns:
-            Option[R]: The first `Some(R)` result from applying `func`, or `NONE` if no such result is found.
+            Option[R]: The first `Some(R)` result from applying `func`, or [`NONE`][] if no such result is found.
 
         Example:
             ```python
@@ -1435,7 +1435,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def flat_map[R](self, func: Callable[[T], Iterable[R]]) -> PyoIterator[R]:
         """Creates an `Iterator` that applies a function to each element of the original `Iterator` and flattens the result.
 
-        This is useful when the **func** you want to pass to `.map()` itself returns an iterable, and you want to avoid having nested iterables in the output.
+        This is useful when the **func** you want to pass to [`.map()`][map] itself returns an iterable, and you want to avoid having nested iterables in the output.
 
         This is equivalent to calling `.map(func).flatten()`.
 
@@ -1534,7 +1534,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             B: The final accumulated value.
 
         Note:
-            This is similar to `reduce()` but with an initial value.
+            This is similar to [`reduce()`][reduce] but with an initial value.
 
         Example:
             ```python
@@ -1608,7 +1608,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Is a terminal operation, and is useful for functions that have side effects,
         or when you want to force evaluation of a lazy `Iterable`.
 
-        This is often used after methods like `zip()` or `enumerate()` that yield tuples.
+        This is often used after methods like [`zip()`][zip] or [`enumerate()`][enumerate] that yield tuples.
 
         Args:
             func (Callable[[*U], Any]): Function to apply to each unpacked element.
@@ -2224,7 +2224,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             You can then combine this with various other methods to perform complex transformations in a clean and efficient way, without needing to iterate multiple times or create intermediate collections.
 
-            Example with `filter_star`:
+            Example with [`filter_star`][]:
             ```python
             res = (
                 Range(5)
@@ -2242,7 +2242,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     ) -> PyoIterator[R]:
         """Applies a function to each element.where each element is a `tuple`.
 
-        Unlike `.map()`, which passes each element as a single argument, `.map_star()` unpacks the tuple into positional arguments for the function.
+        Unlike [`.map()`][map], which passes each element as a single argument, `.map_star()` unpacks the tuple into positional arguments for the function.
 
         In short, for each element in the `Iterator`, it computes `func(*element)`.
 
@@ -2286,7 +2286,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             func (Callable[[T], Option[R]]): Function to apply to each element`.
 
         Returns:
-            PyoIterator[R]: An `Iterator` of transformed elements until `NONE` is encountered.
+            PyoIterator[R]: An `Iterator` of transformed elements until [`NONE`][] is encountered.
 
         Examples:
             Basic usage:
@@ -2732,7 +2732,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def ne(self, other: Iterable[object]) -> bool:
         """Return `True` if **self** and *other* differ in value or length.
 
-        This is the logical opposite of `eq()`.
+        This is the logical opposite of [`eq()`][eq].
 
         The result becomes `True` as soon as:
 
@@ -2766,10 +2766,10 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         The actual `__next__()` method must be conform to the Python `Iterator` Protocol, and is what will be actually called if you iterate over the `PyoIterator` instance.
 
-        `next` is a convenience method that wraps the result in an `Option` to handle exhaustion gracefully, for custom use cases.
+        `next` is a convenience method that wraps the result in an [`Option`][] to handle exhaustion gracefully, for custom use cases.
 
         Returns:
-            Option[T]: The next element in the iterator. `Some[T]`, or `NONE` if the iterator is exhausted.
+            Option[T]: The next element in the iterator. [`Some[T]`][Some], or [`NONE`][] if the iterator is exhausted.
 
         Example:
             ```python
@@ -2789,7 +2789,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         This is similar to `__getitem__` but for lazy `Iterators`.
 
-        If *n* is out of bounds, returns `NONE`.
+        If *n* is out of bounds, returns [`NONE`][].
 
         Args:
             n (int): The index of the item to retrieve. It must be a non-negative integer.
@@ -2836,7 +2836,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def partition[S](
         self: Iterable[S], predicate: Callable[[S], bool]
     ) -> tuple[Vec[S], Vec[S]]:
-        """Consumes the `Iterator`, creating two `Vec` from it.
+        """Consumes the `Iterator`, creating two [`Vec`][] from it.
 
         The predicate passed to `partition()` can return true, or false.
 
@@ -3161,7 +3161,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         On iteration, the **func** will be applied to each element of the iterator and the return value from the func, an Option, is returned by the next method.
 
-        Thus the **func** can return `Some(value)` to yield value, or `NONE` to end the iteration.
+        Thus the **func** can return `Some(value)` to yield value, or [`NONE`][] to end the iteration.
 
         Args:
             initial (U): Initial state.
@@ -3292,7 +3292,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Note:
             This method must consume the entire `Iterator` to perform the sort.
 
-            The result is a new `Vec` over the sorted sequence.
+            The result is a new [`Vec`][] over the sorted sequence.
 
         Args:
             reverse (bool): Whether to sort in descending order.
@@ -3319,7 +3319,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Note:
             This method must consume the entire `Iterator` to perform the sort.
 
-            The result is a new `Vec` over the sorted sequence.
+            The result is a new [`Vec`][] over the sorted sequence.
 
         Args:
             key (Callable[[S], SupportsRichComparison]): Function to extract a comparison key from each element.
@@ -3493,7 +3493,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         This `Iterator` may require significant auxiliary storage (depending on how much temporary data needs to be stored).
 
-        In general, if one `Iterator` uses most or all of the data before another `Iterator` starts, it is faster to use `collect()` instead of `tee()`.
+        In general, if one `Iterator` uses most or all of the data before another `Iterator` starts, it is faster to use [`collect()`][collect] instead of `tee()`.
 
         Args:
             n (int): The number of new `Iterators` to create. Defaults to 2.
@@ -3541,11 +3541,11 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def try_collect[U](
         self: Iterator[Option[U]] | PyoIterator[Result[U, Any]],
     ) -> Option[Vec[U]]:
-        """Fallibly transforms **self** into a `Vec`, short circuiting if a failure is encountered.
+        """Fallibly transforms **self** into a [`Vec`][], short circuiting if a failure is encountered.
 
-        `try_collect()` is a variation of `collect()` that allows fallible conversions during collection.
+        `try_collect()` is a variation of [`collect()`][collect] that allows fallible conversions during collection.
 
-        Its main use case is simplifying conversions from iterators yielding `Option[T]` or `Result[T, E]` into `Option[Vec[T]]`.
+        Its main use case is simplifying conversions from iterators yielding [`Option[T]`][Option] or [`Result[T, E]`][Result] into `Option[Vec[T]]`.
 
         Also, if a failure is encountered during `try_collect()`, the `Iterator` is still valid and may continue to be used, in which case it will continue iterating starting after the element that triggered the failure.
 
@@ -3555,7 +3555,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             This method return `Vec[U]` instead of being customizable, because the underlying data structure must be mutable in order to build up the collection.
 
         Returns:
-            Option[Vec[U]]: `Some[Vec[U]]` if all elements were successfully collected, or `NONE` if a failure was encountered.
+            Option[Vec[U]]: [`Some[Vec[U]]`][Some] if all elements were successfully collected, or [`NONE`][] if a failure was encountered.
 
         Example:
             ```python
@@ -3586,7 +3586,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def try_find[E](
         self, predicate: Callable[[T], Result[bool, E]]
     ) -> Result[Option[T], E]:
-        """Applies a function returning `Result[bool, E]` to find first matching element.
+        """Applies a function returning [`Result[bool, E]`][Result] to find first matching element.
 
         Short-circuits: stops at the first successful `True` or on the first error.
 
@@ -3618,7 +3618,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Args:
             init (B): Initial accumulator value.
-            func (Callable[[B, T], Result[B, E]]): Function that takes the accumulator and element, returns a `Result[B, E]`.
+            func (Callable[[B, T], Result[B, E]]): Function that takes the accumulator and element, returns a [`Result[B, E]`][Result].
 
         Returns:
             Result[B, E]: Final accumulator or the first error.
@@ -3644,13 +3644,13 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def try_for_each[E](self, f: Callable[[T], Result[Any, E]]) -> Result[tuple[()], E]:
         """Applies a fallible function to each item in the `Iterator`, stopping at the first error and returning that error.
 
-        This can also be thought of as the fallible form of `.for_each()`.
+        This can also be thought of as the fallible form of [`.for_each()`][for_each].
 
         Args:
-            f (Callable[[T], Result[Any, E]]): A function that takes an item of type `T` and returns a `Result`.
+            f (Callable[[T], Result[Any, E]]): A function that takes an item of type `T` and returns a [`Result`][].
 
         Returns:
-            Result[tuple[()], E]: Returns `Ok(())` if all applications of **f** were successful (i.e., returned `Ok`), or the first error `E` encountered.
+            Result[tuple[()], E]: Returns `Ok(())` if all applications of **f** were successful (i.e., returned [`Ok`][]), or the first error `E` encountered.
 
         Example:
             ```python
@@ -3677,7 +3677,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Uses the first element as the initial accumulator. If **func** returns an error, stops immediately.
 
         Args:
-            func (Callable[[S, S], Result[S, E]]): Function that reduces two items, returns a `Result[S, E]`.
+            func (Callable[[S, S], Result[S, E]]): Function that reduces two items, returns a [`Result[S, E]`][Result].
 
         Returns:
             Result[Option[S], E]: Final accumulated value or the first error. Returns `Ok(NONE)` for empty iterable.
@@ -3701,7 +3701,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def unique(self) -> PyoIterator[T]:
         """Return only unique elements of the `Iterator`.
 
-        This has the same effect as collecting the `Iterator` into a `StableSet` (keeps original ordering), but this returns a new `Iterator`.
+        This has the same effect as collecting the `Iterator` into a [`StableSet`][collections.StableSet] (keeps original ordering), but this returns a new `Iterator`.
 
         This means that this operation stay lazy, and can be more efficient depending on the situation.
 
@@ -3932,9 +3932,9 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def zip_longest(self, *others: Iterable[Any]) -> PyoIterator[ZippedLongest[T]]:
         """Make an `Iterator` that aggregates elements from each of `Self` and input `Iterable`s.
 
-        If the iterables are of uneven length, missing values are filled-in with `Null`.
+        If the iterables are of uneven length, missing values are filled-in with [`Null`][].
 
-        Otherwise, wrap elements in `Some` when they are present.
+        Otherwise, wrap elements in [`Some`][] when they are present.
 
         Iteration continues until the longest iterable is exhausted.
 

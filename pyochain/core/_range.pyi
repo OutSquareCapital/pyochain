@@ -5,7 +5,7 @@ from pyochain.abc import PyoSequence
 
 @final
 class Range(PyoSequence[int]):
-    """A wrapper around the built-in `range` type that implements the `PyoSequence` protocol.
+    """A wrapper around the built-in `range` type that implements the [`PyoSequence`][abc.PyoSequence] protocol.
 
     Behaves identically to Python's built-in range type.
 

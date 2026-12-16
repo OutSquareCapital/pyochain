@@ -316,7 +316,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
             index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            T | Vec[T]: The value, or a `Vec` of values for a `slice`.
+            T | Vec[T]: The value, or a [`Vec`][] of values for a `slice`.
 
         Raises:
             IndexError: If `index` is out of range.

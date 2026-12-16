@@ -7,9 +7,9 @@ from pyochain.abc import PyoCollection
 
 # pyrefly: ignore [implicit-abstract-class]
 class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
-    """Extends `PyoCollection[T]` and `collections.abc.Set[T]`.
+    """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Set[T]`.
 
-    Is the shared ABC for concrete set-like collections: `Set` and `FrozenSet`.
+    Is the shared ABC for concrete set-like collections: [`Set`][] and [`SetMut`][].
 
     Any concrete subclass must implement the required `Set` dunder methods:
 
@@ -112,7 +112,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         This includes the case where both sets are identical.
 
-        Use `is_subset_strict()` to exclude the equality case.
+        Use [`is_subset_strict()`][is_subset_strict] to exclude the equality case.
 
         This is equivalent to the `self <= other` operator.
 
@@ -140,7 +140,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         This is a proper (or strict) subset relation.
 
-        Use `is_subset()` if you want to accept equal sets as well.
+        Use [`is_subset()`][is_subset] if you want to accept equal sets as well.
 
         This is equivalent to the `self < other` operator.
 

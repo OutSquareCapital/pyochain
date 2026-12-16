@@ -377,7 +377,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
     """A `MutableMapping` whose keys are maintained in sorted order.
 
-    A `SortedDict` uses an internal `dict` to store items and maintains a `SortedList` of keys.
+    A `SortedDict` uses an internal `dict` to store items and maintains a [`SortedList`][] of keys.
 
     Keys must be hashable and comparable.
 
@@ -398,22 +398,7 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
         from pyochain.collections import SortedDict
         import pytest
 
-    If a key is specified both in the positional argument and as a keyword argument,
-    the value associated with the keyword is stored in the `SortedDict`.
-
-    Sorted dict keys must be hashable, per the requirement for Python's `dict`.
-
-    Keys must also be comparable, per the requirement for sorted lists.
-
-    ```python
-    from pyochain.collections import SortedDict
-
-    d = {"a": 1, "b": 2}
-
-    assert SortedDict([("a", 1), ("b", 2)]) == d
-    assert SortedDict({"a": 1, "b": 2}) == d
-    assert SortedDict(a=1, b=2) == d
-    ```
+        d = {"a": 1, "b": 2}
 
         assert SortedDict([("a", 1), ("b", 2)]) == d
         assert SortedDict({"a": 1, "b": 2}) == d

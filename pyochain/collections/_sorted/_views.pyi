@@ -18,7 +18,7 @@ class BaseSortedView(Generic[_K_co, _V_co]):  # ruff: ignore[non-pep695-generic-
     def __delitem__[K: SupportsHashableAndRichComparison, V](
         self, index: int | slice
     ) -> None:
-        """Remove the item at `index` from the underlying `SortedDict`.
+        """Remove the item at `index` from the underlying [`SortedDict`][].
 
         Supports `slice`.
 
@@ -55,7 +55,7 @@ class SortedKeysView(
     PyoSequence[_K_co],
     Generic[_K_co],  # ruff: ignore[non-pep695-generic-class]
 ):
-    """A dynamic view of a `SortedDict`'s keys.
+    """A dynamic view of a [`SortedDict`][]'s keys.
 
     When the `SortedDict`'s keys change, the `SortedKeysView` reflects those changes.
 
@@ -100,7 +100,7 @@ class SortedKeysView(
             index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            _K_co | Vec[_K_co]: The key, or a `Vec` of keys for a `slice`.
+            _K_co | Vec[_K_co]: The key, or a [`Vec`][] of keys for a `slice`.
 
         Raises:
             IndexError: If `index` is out of range.
@@ -133,7 +133,7 @@ class SortedItemsView(
     PyoSequence[tuple[_K_co, _V_co]],
     Generic[_K_co, _V_co],  # ruff:ignore[non-pep695-generic-class]
 ):
-    """A dynamic view of a `SortedDict`'s items.
+    """A dynamic view of a [`SortedDict`][]'s items.
 
     When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
 
@@ -170,7 +170,7 @@ class SortedItemsView(
             index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]: The item, or a `Vec` of items for a `slice`.
+            tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]: The item, or a [`Vec`][] of items for a `slice`.
 
         Raises:
             IndexError: If `index` is out of range.
@@ -207,7 +207,7 @@ class SortedValuesView(
     PyoSequence[_V_co],
     Generic[_V_co],  # ruff: ignore[non-pep695-generic-class]
 ):
-    """A dynamic view of a `SortedDict`'s values, ordered by their keys.
+    """A dynamic view of a [`SortedDict`][]'s values, ordered by their keys.
 
     When the `SortedDict`'s values change, the `SortedValuesView` reflects those changes.
 
@@ -242,7 +242,7 @@ class SortedValuesView(
             index (int | slice): `int` or `slice` for indexing.
 
         Returns:
-            _V_co | Vec[_V_co]: The value, or a `Vec` of values for a `slice`.
+            _V_co | Vec[_V_co]: The value, or a [`Vec`][] of values for a `slice`.
 
         Raises:
             IndexError: If `index` is out of range.

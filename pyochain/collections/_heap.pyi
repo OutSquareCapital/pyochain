@@ -52,7 +52,7 @@ class Heap[T: SupportsRichComparison](PyoMutableSequence[T], ABC):
     def replace(self, item: T) -> T:
         """Pop and return the current smallest value, and add the new item.
 
-        This is more efficient than `pop()` followed by `push()`, and can be
+        This is more efficient than [`pop()`][pop] followed by [`push()`][push], and can be
         more appropriate when using a fixed-size heap.
 
         Note that the value returned may be larger than item!

@@ -23,7 +23,7 @@ class FromIter[T](ABC):
         """Create the instance from an `Iterable`.
 
         Tip:
-            For converting a literal `tuple[T, ...]` to a `Seq[T]`, [`of`][FromArgs.of] is more efficient since it directly constructs the instance from the `*elements` tuple.
+            For converting a literal `tuple[T, ...]` to a [`Seq[T]`][Seq], [`of`][FromArgs.of] is more efficient since it directly constructs the instance from the `*elements` tuple.
 
             Keep in mind that it's an exception rather than the rule.
 
@@ -100,7 +100,7 @@ class Wrapper[T](ABC):
 
         E.g, `Vec.wrap(list)` or `Dict.wrap(dict)`.
 
-        If you have an `Iterator`, prefer using `from_iter` instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
+        If you have an `Iterator`, prefer using [`from_iter`][FromIter.from_iter] instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
 
         It guarantees no-copy behavior, regardless of the mutability of the underlying data structure.
 

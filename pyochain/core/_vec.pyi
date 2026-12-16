@@ -12,7 +12,7 @@ type IntoVec[T] = Vec[T] | list[T]
 class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
     """Represent a mutable sequence of elements.
 
-    Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
+    Implement `collections::abc::MutableSequence`, and pyochain's [`PyoMutableSequence`][abc.PyoMutableSequence] ABC.
 
     Unlike [`Seq`][core._seq.Seq] which is immutable, `Vec` allows in-place modification of elements.
 
