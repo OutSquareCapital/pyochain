@@ -25,9 +25,10 @@ pub fn check_empty<C: Chunks>(slf: &List<C>) -> PyResult<()> {
 pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
     check_list(py, &slf.list)?;
     let dict = slf.data.bind(py);
-    pyassert!(dict.len() == slf.len())?;
+    pyassert!(dict.len() == slf.list.len())?;
     pyassert!(
-        slf.chunks
+        slf.list
+            .chunks
             .values()
             .iter()
             .try_all(|item| { dict.contains(item.bind(py)) })?
@@ -36,9 +37,15 @@ pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
 
 pub fn check_set<C: Chunks>(py: Python<'_>, slf: &Set<C>) -> PyResult<()> {
     let set = slf.data.bind(py);
-    pyassert!(set.len() == slf.len())?;
+    pyassert!(set.len() == slf.list.len())?;
     check_list(py, &slf.list)?;
-    pyassert!(slf.chunks.values().iter().try_all(|x| set.contains(x))?)
+    pyassert!(
+        slf.list
+            .chunks
+            .values()
+            .iter()
+            .try_all(|x| set.contains(x))?
+    )
 }
 pub fn check_list<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
     check_sublists(py, slf).inspect_err(|e| e.add_note(py, list_infos(py, slf).unwrap()).unwrap())
