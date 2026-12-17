@@ -1,9 +1,20 @@
 [project]
 name = "pyochain"
 version = "0.30.0"
-description = "Method chaining for iterables and dictionaries in Python."
+description = "Iterators, sorted containers (SortedList, SortedDict, SortedSet), Result, Option and more, written in Rust, for Python."
 readme = "README.md"
 requires-python = ">=3.13"
+keywords = [
+  "iterator",
+  "option",
+  "result",
+  "rust",
+  "sorted-list",
+  "sortedcontainers",
+  "sorteddict",
+  "sortedlist",
+  "sortedset",
+]
 
 dependencies = []
 

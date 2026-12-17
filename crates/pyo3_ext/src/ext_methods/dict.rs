@@ -70,6 +70,7 @@ pub trait PyDictExtMethods<'py>: Sized {
         value: V,
     ) -> PyResult<bool>;
     fn iter_keys(&self) -> DictKeys<'py>;
+    fn get_item_or_err(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
 }
 impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     fn items_view(&self) -> Bound<'py, PyDictItems> {
@@ -126,6 +127,12 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     }
     fn iter_keys(&self) -> DictKeys<'py> {
         DictKeys::new(self.clone(), self.len())
+    }
+    #[inline(always)]
+    fn get_item_or_err(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        self.get_item(key)?
+            .ok_or_else(|| key.clone().unbind())
+            .map_err(PyKeyError::new_err)
     }
 }
 #[derive(new)]
