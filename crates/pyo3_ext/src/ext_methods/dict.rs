@@ -2,7 +2,7 @@ use std::hint::unreachable_unchecked;
 
 use derive_new::new;
 use pyo3::{
-    IntoPyObjectExt, PyTypeInfo,
+    PyTypeInfo,
     call::PyCallArgs,
     exceptions::PyKeyError,
     ffi, intern,
@@ -70,7 +70,7 @@ pub trait PyDictExtMethods<'py>: Sized {
         value: V,
     ) -> PyResult<bool>;
     fn iter_keys(&self) -> DictKeys<'py>;
-    fn get_item_or_err<K: IntoPyObject<'py>>(&self, key: K) -> PyResult<Bound<'py, PyAny>>;
+    fn get_item_or_err(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
 }
 impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
     fn items_view(&self) -> Bound<'py, PyDictItems> {
@@ -129,12 +129,10 @@ impl<'py> PyDictExtMethods<'py> for Bound<'py, PyDict> {
         DictKeys::new(self.clone(), self.len())
     }
     #[inline(always)]
-    fn get_item_or_err<K: IntoPyObject<'py>>(&self, key: K) -> PyResult<Bound<'py, PyAny>> {
-        match self.get_item(&key) {
-            Ok(Some(value)) => Ok(value),
-            Ok(None) => key.into_py_any(self.py()).and_then(PyKeyError::new_err),
-            Err(e) => Err(e),
-        }
+    fn get_item_or_err(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        self.get_item(key)?
+            .ok_or_else(|| key.clone().unbind())
+            .map_err(PyKeyError::new_err)
     }
 }
 #[derive(new)]
