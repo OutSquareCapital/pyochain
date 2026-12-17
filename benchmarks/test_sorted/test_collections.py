@@ -37,7 +37,7 @@ type FnFactory = Callable[[SortedCollection], Callable[[int], object]]
 
 LOOKUP_FNS = (
     Iter[tuple[FnFactory, str]](
-        (lambda lst: lst.__getitem__, "getitem"),
+        (lambda lst: partial(operator.getitem, lst), "getitem"),
         (lambda lst: lst.__contains__, "contains"),
         (lambda lst: lst.index, "index"),
         (lambda lst: lst.bisect_right, "bisect_right"),
