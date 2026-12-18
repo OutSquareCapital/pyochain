@@ -2406,9 +2406,6 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows[R](
         self, length: int, func: Callable[[tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
-    # The overloads tie callback arity to length. The trailing signature
-    # uses Any because it cannot express that dependency; the docstring
-    # describes the more precise overloads instead.
     def map_windows(
         self,
         length: int,
@@ -2444,7 +2441,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             lengths = data.iter().map_windows(3, len).collect(Seq)
             assert lengths == Seq(3, 3)
             ```
-        """  # noqa: DOC105, DOC203
+        """  # noqa: DOC105, DOC203 - Docs describe the length-dependent overloads.
     @overload
     def map_windows_star(self, length: Literal[0], func: object) -> Never: ...
     @overload
@@ -2491,9 +2488,6 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows_star[R](
         self, length: int, func: Callable[[*tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
-    # The overloads tie callback arity to length. The trailing signature
-    # uses Any because it cannot express that dependency; the docstring
-    # describes the more precise overloads instead.
     def map_windows_star(
         self,
         length: int,
@@ -2525,7 +2519,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             b = Seq(1, 2, 3, 4).iter().map_windows_star(2, operator.add).collect(Seq)
             assert b == Seq(3, 5, 7)
             ```
-        """  # noqa: DOC105, DOC203
+        """  # noqa: DOC105, DOC203 - Docs describe the length-dependent overloads.
 
     @overload
     def map_with[T1, R](
