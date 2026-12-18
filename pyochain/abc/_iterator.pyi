@@ -2358,8 +2358,14 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         """
     # NOTE: How to link literal length to a TypeVarTuple?
     # TODO: add doc from rust iterator for more examples
+    # A zero-length call raises before using the callback. Any keeps this
+    # overload compatible with the gradual trailing signature.
     @overload
-    def map_windows(self, length: Literal[0], func: object) -> Never: ...
+    def map_windows(
+        self,
+        length: Literal[0],
+        func: Any,  # pyright: ignore[reportAny]  # ruff: ignore[any-type]
+    ) -> Never: ...
     @overload
     def map_windows[R](
         self, length: Literal[1], func: Callable[[tuple[T]], R]
@@ -2406,8 +2412,11 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows[R](
         self, length: int, func: Callable[[tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
+    # The overloads tie callback arity to length, a dependency that cannot be
+    # expressed in one signature. Use gradual tuple types here, but keep
+    # the more precise callback type in the docstring.
     def map_windows[R](
-        self, length: int, func: Callable[[tuple[T, ...]], R]
+        self, length: int, func: Callable[[tuple[Any, ...]], R]
     ) -> PyoIterator[R]:
         """Calls the given *func* for each contiguous window of size *length* over `Self`.
 
@@ -2439,9 +2448,15 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             lengths = data.iter().map_windows(3, len).collect(Seq)
             assert lengths == Seq(3, 3)
             ```
-        """
+        """  # noqa: DOC105
+    # A zero-length call raises before using the callback. Any keeps this
+    # overload compatible with the gradual trailing signature.
     @overload
-    def map_windows_star(self, length: Literal[0], func: object) -> Never: ...
+    def map_windows_star(
+        self,
+        length: Literal[0],
+        func: Any,  # pyright: ignore[reportAny]  # ruff: ignore[any-type]
+    ) -> Never: ...
     @overload
     def map_windows_star[R](
         self, length: Literal[1], func: Callable[[T], R]
@@ -2486,8 +2501,11 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows_star[R](
         self, length: int, func: Callable[[*tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
+    # The overloads tie callback arity to length, a dependency that cannot be
+    # expressed in one signature. Use gradual tuple types here, but keep
+    # the more precise callback type in the docstring.
     def map_windows_star[R](
-        self, length: int, func: Callable[[*tuple[T, ...]], R]
+        self, length: int, func: Callable[[*tuple[Any, ...]], R]
     ) -> PyoIterator[R]:
         """Similar to `map_windows`, but the provided function is called with each element of the window as separate arguments.
 
@@ -2515,7 +2533,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             b = Seq(1, 2, 3, 4).iter().map_windows_star(2, operator.add).collect(Seq)
             assert b == Seq(3, 5, 7)
             ```
-        """
+        """  # noqa: DOC105
 
     @overload
     def map_with[T1, R](
