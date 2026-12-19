@@ -6,7 +6,7 @@ The main takeaways are:
 
 - Use composition instead of heritance or monkey-patching
 - Expect more conformance to python `collections::abc` protocols
-- Massive performance improvements (see benchmarks)
+- Massive performance improvements: **5x to 18x** faster indexing, and up to **336x** faster deletion of small slices (see [Performance](#performance))
 - Full interop with the rest of pyochain library
 - Full type-checking support
 - Python 3.13 >= support. HOWEVER, older versions are not supported.
@@ -174,7 +174,44 @@ assert REGISTRY == [3, 5]
 
 The same applies to `__lt__`, `__eq__` and `__hash__` of the elements: they are called by `pyochain` during the operation, so they must not access the collection either.
 
+## Performance
+
+Speed of `pyochain::SortedList` relative to `sortedcontainers::SortedList`, on integers, by number of items (higher is better, below 1x is slower).
+
+Exhaustive numbers will be provided in the future, but here are some highlights:
+
+| Operation                              | 100  | 1k    | 10k   | 100k  | 1M    |
+| -------------------------------------- | ---- | ----- | ----- | ----- | ----- |
+| `sl[i]`                                | 5.6x | 5.9x  | 13.4x | 18.1x | 14.9x |
+| `del sl[a:b]`, 1/16 of the list        | 21x  | 47x   | 149x  | 257x  | 336x  |
+| `del sl[a:b]`, half of the list        | 20x  | 3.4x  | 2.9x  | 3.7x  | 6.1x  |
+| `pop()`                                | 1.8x | 3.4x  | 4.3x  | 4.1x  | 4.2x  |
+| `append` (`add` in `sortedcontainers`) | 2.1x | 2.5x  | 2.5x  | 1.1x  | 1.1x  |
+| Creation from shuffled data            | 1.7x | 1.4x  | 3.6x  | 4.0x  | 2.2x  |
+| Creation from sorted data              | 1.7x | 1.8x  | 2.0x  | 2.1x  | 1.4x  |
+| Creation from 3 chunks of sorted data  | 1.3x | 0.69x | 0.74x | 0.57x | 1.11x |
+
+Measured on Windows with CPython 3.13.
+
+You can run them yourself with the `benchmarks/test_sorted` scripts, and compare the results with your own machine.
+
+See the contributing guide to set up the repo locally, and then run `uv run -m benchmarks --help` for more information.
+
 ## Implementation details
+
+The core algorithms and overall implementation are mostly identical to `sortedcontainers`, with the same memory layout and performance characteristics regarding operations complexity.
+
+To be honest, I simply copy-pasted the original code, adapted it to `pyochain` pure python wrappers, and then once that was fully typed, copy-pasted this code into Rust, making fixes until it compiled.
+
+However, a few algorithms have been improved when possible, and the actual abstraction layers have nothing in common with the original code.
+
+Note that this is subject to change, as the fact that we have "compiled speed" everywhere allows us to further optimize things because we don't depend on C "building blocks" to keep performance reasonable.
+
+### Sorting algorithms
+
+Python's `list.sort` uses `timsort`, while Rust's stable sort uses `driftsort`.
+
+This explains why the creation speed-ups [above](#performance) depend on how the data is initially ordered.
 
 ### Index of SortedList
 

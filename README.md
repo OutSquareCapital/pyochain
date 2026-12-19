@@ -2,39 +2,21 @@
 
 `pyochain` is a python library that provides various classes with a **fluent API**, to work with **iterations**, **collections**, **handle optional values**, **manage errors**, and more!
 
-## Table of Contents
+It's **compiled** in Rust for maximum performance with [Pyo3](https://pyo3.rs/), and aims for **Fluent API** design for chaining method calls, to read your code just like a book => from top to bottom, left to right.
 
-- [Key Features](#key-features)
-- [Core design principles](#core-design-principles)
-- [Installation](#installation)
-- [Links](#links)
-- [Why use pyochain?](#why-use-pyochain?)
-- [Getting started](#getting-started)
-- [Notice on Stability](#notice-on-stability)
-- [Contributing](#contributing)
-- [Credits](#credits)
-
----
+Being part of `mypy-primer`, `pyochain` is **fully typed**, with exhaustive overloads and generics support for all its constructs, and is tested for correctness with [dedicated typing tests against multiple type checkers](https://github.com/OutSquareCapital/pyochain/tree/master/tests/test_typing).
 
 ## Key Features
 
+- **Sorted** data structures (`SortedList`, `SortedSet`, `SortedDict`, with "by key" versions), which can be used as a replacement for [sortedcontainers](https://github.com/grantjenks/python-sortedcontainers).
 - `Option[T]` to handle optional values instead of `T | None`.
 - `Result[T, E]` to handle success and error paths instead of `try.. except` blocks.
-- `Iterator` types covering python builtins (`zip`, `map`, ...), `itertools`,many methods from Rust's `Iterator`, and libraries like `toolz` or `more-itertools`.
+- `Iterator` types covering python builtins (`zip`, `map`, ...), `itertools`, many methods from Rust's `Iterator`, and libraries like `toolz` or `more-itertools`.
 - `Collection` types covering python builtins (`list`, `deque`, `set`, `Counter`, ...)
 - **Reimplementation of `heapq`** module with an OOP API, with `HeapMin` and `HeapMax` types.
 - **No-copy views** slices, with `SliceView` type, on any `Sequence`.
-- **Sorted** data structures (mappings, set, sequences), adapted from the [sortedcontainers](https://github.com/grantjenks/python-sortedcontainers) library.
 - `ABC`'s hierarchy mimicking `collections.abc`, for duck typing, shared methods, and the possibility to implement your own subclasses.
 - `Mixin`'s addable to any class, to provide a fluent API with `pipe` and `tap`, or `Option`/`Result` conversions on truthiness evaluation.
-
-## Core design principles
-
-- **Compiled** in Rust for maximum performance with [Pyo3](https://pyo3.rs/).
-- **Fluent API** design for chaining method calls, to read your code just like a book => from top to bottom, left to right.
-- **First class static typing support**: Generics, overloads, and pattern matching for `Option` and `Result` types.
-
-That's why it's called `pyochain`: it allows you to build _chains_ of operations on your data, with code compiled in Rust thanks to [_Pyo3_](https://pyo3.rs/).
 
 ## Installation
 
@@ -56,11 +38,13 @@ uv add pyochain # or pip install pyochain
 
 ### 🔥 Blazingly fast
 
-Being statically compiled, pyochain is by design order of magnitude faster than other similar python libraries.
+Being statically compiled, pyochain is by design faster than similar libraries written in pure Python.
 
-For example, a simple, single object creation like `x = Vec(1, 2, 3)` take 30% less time than if `Vec` was implemented in pure Python.
+Each attribute access, method call, object creation is inlined and thus very cheap, which makes seemingly trivial operations like [`Result::iter`](https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/#pyochain.core._result.ResultType.iter) **+5x** faster than the previous pure python version.
 
-This speed-up is only exacerbated for `Iterator` methods and classes, often up to **2x to 10x** faster than `more-itertools` equivalents.
+Iterator methods are also comparable to builtins speed, like, for example, [`PyoIterator::{arg_max, arg_min}`](https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc._iterator.PyoIterator.arg_max), which is **4.2x** faster than [`more-itertools` equivalent](https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.argmin).
+
+The most important speed-ups are, however, for `sortedcontainers` equivalents, with **5x to 18x** faster indexing, and up to **336x** faster deletion of small slices in some cases (both a product of Rust code and algo optimizations).
 
 Even when the source code was still mostly python, great care had been taken to optimize performance, which is probably why it was already ranked as the fastest library in its category in [this comparison](https://www.reddit.com/r/Python/comments/1rj3ct7/a_comparison_of_rustlike_fluent_iterator_libraries/) (at this point, only `Result` and `Option` were compiled, which were not relevant for this benchmark).
 
@@ -86,7 +70,7 @@ Even this README is tested!
 
 `Pipe`, `Tap`, `Checkable`, and other mixins are simple mixins providing fluent API's for method chaining and Option/Result conversions.
 
-They don't depend on internal state except `__bool__`, thus making them universally applicable to any subclass.n.
+They don't depend on internal state except `__bool__`, thus making them universally applicable to any subclass.
 
 Users of `pandas`, `polars` or the Rust crate `tap` will feel right at home with `pipe()` and `tap`, while Rust developers will appreciate the `Checkable` type, providing methods like `then`, `then_some`, or `ok_or_else`, evaluating the instance truthiness to return corresponding `Option` or `Result` types, just like the `bool` methods in Rust.
 
@@ -174,6 +158,29 @@ unique_names = vals.pipe(StableSet)
 assert unique_names == {"ALICE", "CHARLIE"}
 assert unique_names.iter().next() == Some("ALICE")
 ```
+
+### Sorted collections
+
+`SortedList`, `SortedSet` and `SortedDict` keep their elements sorted at all times, whatever you add or remove.
+
+They also herit from `pyochain` ABC's, making them fully compatible with the rest of the library.
+
+```python
+from pyochain import Some
+from pyochain.collections import SortedList
+
+scores = SortedList([50, 10, 40])
+scores.extend([30, 20, 60])
+assert scores == [10, 20, 30, 40, 50, 60]
+assert scores.bisect_left(40) == 3
+del scores[:2]
+assert scores == [30, 40, 50, 60]
+assert scores.get(2).map(lambda x: x**2) == Some(2500)
+```
+
+Coming from `sortedcontainers`?
+
+See [the migration guide](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/) for the API differences and the benchmarks.
 
 ### Result and Option
 
@@ -290,13 +297,15 @@ assert issubclass(MySequence, Sequence)
 
 ## Contributing
 
-We are actively looking for contributors to help us improve `pyochain`! If you are interested in contributing, please read our [contributing guide](CONTRIBUTING.md) for more information on how to get started.
+We are actively looking for contributors to help us improve `pyochain`! If you are interested in contributing, please read our [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/master/CONTRIBUTING.md) for more information on how to get started.
 
 ## Credits
 
 Most of the custom computation algorithms have been inspired by implementations from [`itertools`](https://docs.python.org/3/library/itertools.html), [`cytoolz`](https://github.com/pytoolz/cytoolz) and [`more-itertools`](https://github.com/more-itertools/more-itertools).
 
 [Pyo3](https://pyo3.rs/) is used to compile the library in Rust, and provide a seamless integration with Python.
+
+The sorted collections are adapted from [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers), by Grant Jenks.
 
 Using [Polars](https://www.pola.rs/) made me realize that reading my code from top to bottom was a better way to write python, and also introduced me to Rust.
 
