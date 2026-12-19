@@ -25,6 +25,7 @@ from ._utils import (
     run_pedantic,
     shuffled,
     shuffled_pairs,
+    with_repeats,
 )
 
 if TYPE_CHECKING:
@@ -84,7 +85,7 @@ def test_delitem(benchmark: BenchFixture, cls: Cls, size: int) -> None:
 def test_lookup(
     benchmark: BenchFixture, cls: Cls, size: int, factory: FnFactory
 ) -> None:
-    values = shuffled(size, 100)
+    values = with_repeats(size)
     f = factory(into_sorted(Range(size), cls))
     benchmark(lambda: values.iter().for_each(f))
 
@@ -92,8 +93,7 @@ def test_lookup(
 @SEQ_PARAMS
 @SC_SIZES
 def test_count(benchmark: BenchFixture, cls: type[SortedSequence], size: int) -> None:
-    values = shuffled(size, 100)
-
+    values = with_repeats(size)
     f = cls(Range(size)).count
     benchmark(lambda: values.iter().for_each(f))
 

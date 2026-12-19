@@ -108,7 +108,7 @@ def run_pedantic[C: SortedCollection](
 def into_sorted[C: SortedCollection](values: PyoIterable[int], cls: type[C]) -> C:
     if is_dict(cls):
         # pyrefly: ignore [bad-return]
-        return cls(values.iter().map(_item_to_pair))  # pyright: ignore[reportReturnType]
+        return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]
     else:
         return cls(values)  # pyright: ignore[reportReturnType]
 
@@ -123,7 +123,7 @@ def is_dict(cls: type[SortedCollection]) -> TypeIs[type[Dict]]:
 
 @cache
 def shuffled_pairs(size: int, step: int = 1) -> Vec[tuple[int, int]]:
-    return shuffled(size, step).iter().map(_item_to_pair).collect(Vec)
+    return shuffled(size, step).iter().map(item_to_pair).collect(Vec)
 
 
 @cache
@@ -131,7 +131,12 @@ def shuffled(size: int, step: int = 1) -> Vec[int]:
     return Vec.wrap(RANDOM.sample(range(size), size // step))
 
 
-def _item_to_pair(item: int) -> tuple[int, int]:
+@cache
+def with_repeats(size: int) -> Vec[int]:
+    return Vec.wrap(RANDOM.choices(range(size), k=max(size // 100, 1_000)))
+
+
+def item_to_pair(item: int) -> tuple[int, int]:
     return item, -item
 
 
