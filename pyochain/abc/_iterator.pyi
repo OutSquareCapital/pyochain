@@ -2359,7 +2359,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     # NOTE: How to link literal length to a TypeVarTuple?
     # TODO: add doc from rust iterator for more examples
     @overload
-    def map_windows(self, length: Literal[0], func: object) -> Never: ...
+    def map_windows(self, length: Literal[0], func: Callable[..., object]) -> Never: ...
     @overload
     def map_windows[R](
         self, length: Literal[1], func: Callable[[tuple[T]], R]
@@ -2406,16 +2406,14 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows[R](
         self, length: int, func: Callable[[tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
-    def map_windows(
-        self,
-        length: int,
-        func: Any,
-    ) -> PyoIterator[object]:
+    def map_windows[R](self, length: int, func: Callable[..., R]) -> PyoIterator[R]:
         """Calls the given *func* for each contiguous window of size *length* over `Self`.
 
         The windows during mapping overlaps.
 
         The provided function is called with the entire window as a single tuple argument.
+
+        The function must accept a tuple argument with the same length as the window.
 
         Args:
             length (int): The length of each window.
@@ -2441,9 +2439,11 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             lengths = data.iter().map_windows(3, len).collect(Seq)
             assert lengths == Seq(3, 3)
             ```
-        """  # noqa: DOC105, DOC203 - Docs describe the length-dependent overloads.
+        """  # noqa: DOC105 - Docs describe the length-dependent overloads.
     @overload
-    def map_windows_star(self, length: Literal[0], func: object) -> Never: ...
+    def map_windows_star(
+        self, length: Literal[0], func: Callable[..., object]
+    ) -> Never: ...
     @overload
     def map_windows_star[R](
         self, length: Literal[1], func: Callable[[T], R]
@@ -2488,12 +2488,12 @@ class PyoIterator[T](PyoIterable[T], Protocol):
     def map_windows_star[R](
         self, length: int, func: Callable[[*tuple[T, ...]], R]
     ) -> PyoIterator[R]: ...
-    def map_windows_star(
-        self,
-        length: int,
-        func: Any,
-    ) -> PyoIterator[object]:
+    def map_windows_star[R](
+        self, length: int, func: Callable[..., R]
+    ) -> PyoIterator[R]:
         """Similar to `map_windows`, but the provided function is called with each element of the window as separate arguments.
+
+        The signature of the function must match the length of the window.
 
         Args:
             length (int): The length of each window.
@@ -2519,7 +2519,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             b = Seq(1, 2, 3, 4).iter().map_windows_star(2, operator.add).collect(Seq)
             assert b == Seq(3, 5, 7)
             ```
-        """  # noqa: DOC105, DOC203 - Docs describe the length-dependent overloads.
+        """  # noqa: DOC105 - Docs describe the length-dependent overloads.
 
     @overload
     def map_with[T1, R](
