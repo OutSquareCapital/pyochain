@@ -32,7 +32,7 @@ ignore = [
   "suspicious-pickle-usage",  # We don't care about cryptographic security
   "suspicious-subprocess-import",
   "too-many-public-methods",
-  "unnecessary-call-around-sorted",  # Can be a behavioral change who introduce subtle bugs
+  "unnecessary-list-call-around-sorted",  # Can be a behavioral change who introduce subtle bugs
   "unnecessary-dunder-call",
   "unnecessary-map",
   "lambda-assignment",
