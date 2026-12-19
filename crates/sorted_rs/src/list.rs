@@ -1,11 +1,11 @@
 use crate::{
-    IntoList,
     bisect::{Bisect, BisectRes},
     bounds::{At, Bounds, Index, Loc, LocIdx},
     chunks::Chunks,
     errors,
+    extend::IntoList,
     get_item::Getter,
-    item::{Item, KeyFunc},
+    item::{Item, ItemRef},
     iter::builder::RawRangeIdxs,
     lengths::Lengths,
     load::Load,
@@ -15,16 +15,12 @@ use crate::{
     types::{IndexOut, IntoIndex, SeqOrAny},
 };
 use derive_new::new;
-use itertools::Itertools;
 use pyo3::{BoundObject, basic::CompareOp, prelude::*, types::PyNotImplemented};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
-use std::borrow::Borrow;
 use std_tools::prelude::*;
 use tap::prelude::*;
 #[derive(new)]
-pub struct List<C: Chunks> {
-    #[new(into)]
-    pub(super) func: C::Func,
+pub struct RawList<C: Chunks> {
     #[new(default)]
     pub(super) chunks: C,
     #[new(default)]
@@ -35,24 +31,11 @@ pub struct List<C: Chunks> {
     #[new(default)]
     pub(super) load: Load,
 }
-impl<C: Chunks> AsRef<Self> for List<C> {
-    #[inline(always)]
-    fn as_ref(&self) -> &Self {
-        self
-    }
-}
-impl<C: Chunks> AsMut<Self> for List<C> {
-    #[inline(always)]
-    fn as_mut(&mut self) -> &mut Self {
-        self
-    }
-}
-impl<C: Chunks> List<C> {
+impl<C: Chunks> RawList<C> {
     /// Duplicates the sublists, the maxes, the lengths index and the load.
     #[must_use]
     pub fn clone_ref(&self, py: Python<'_>) -> Self {
         Self {
-            func: self.func.clone_ref(py),
             chunks: self.chunks.clone_ref(py),
             maxes: self.maxes.clone_ref(py),
             lengths: self.lengths.clone(),
@@ -67,9 +50,7 @@ impl<C: Chunks> List<C> {
     pub fn is_empty(&self) -> bool {
         self.lengths.inner.is_empty()
     }
-    pub fn append(&mut self, value: Bound<'_, PyAny>) -> PyResult<()> {
-        let py = value.py();
-        let item = self.func.val_to_item(value)?;
+    pub fn append(&mut self, py: Python<'_>, item: C::Item) -> PyResult<()> {
         match self.try_bisect_right(&item.as_key()).transpose()? {
             None => {
                 self.maxes.push(item.as_key().as_unbound().clone_ref(py));
@@ -80,15 +61,6 @@ impl<C: Chunks> List<C> {
             Some(Bisect::AtLoc(loc)) => self.insert_in_chunk(py, loc, item),
         }
         Ok(())
-    }
-    /// Equivalent to `bisect_ky_key` if the collection is sorted **by value**.\
-    /// If the collection is sorted **by key**, *value* is first transformed by the *key* function before the bisect operation.
-    #[inline]
-    pub fn bisect<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.func
-            .call_on(value)?
-            .borrow()
-            .pipe(|x| self.bisect_by_key::<LEFT>(x))
     }
     pub fn bisect_by_key<const LEFT: bool>(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         Bisect::try_new::<LEFT>(self, value)
@@ -108,40 +80,45 @@ impl<C: Chunks> List<C> {
     pub(super) fn try_bisect_right(&self, value: &Bound<'_, PyAny>) -> BisectRes {
         Bisect::try_new::<false>(self, value)
     }
-    pub fn find(&self, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
-        self.search(value)?
+    pub fn find(&self, key: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<Option<Loc>> {
+        self.search(key, value)?
             .and_then(|search| search.matches(&self.chunks).next())
             .transpose()
     }
-    pub fn count(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.search(value)?
+    pub fn count(&self, key: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<usize> {
+        self.search(key, value)?
             .map_or(Ok(0), |search| search.count(self))
     }
-    pub fn index(&self, value: &Bound<'_, PyAny>, (start, stop): RawRangeIdxs) -> PyResult<usize> {
+    pub fn index(
+        &self,
+        key: &Bound<'_, PyAny>,
+        value: &Bound<'_, PyAny>,
+        (start, stop): RawRangeIdxs,
+    ) -> PyResult<usize> {
         let indices = Bounds::new(start, stop)
             .try_normalize(self)
             .ok_or_else(|| errors::not_in_list(value))?;
-        self.search(value)?
+        self.search(key, value)?
             .map_or(Ok(None), |search| search.index(self, indices))?
             .ok_or_else(|| errors::not_in_list(value))
     }
-    /// `None` if no key of the list is greater or equal to the key of `value`.
+    /// `None` if no key of the list is greater or equal to `key`.
     fn search<'a, 'py>(
         &self,
+        key: &'a Bound<'py, PyAny>,
         value: &'a Bound<'py, PyAny>,
     ) -> PyResult<Option<Search<'a, 'py, C>>> {
-        let key = self.func.call_on(value)?;
-        match self.try_bisect_left(key.borrow()).transpose()? {
+        match self.try_bisect_left(key).transpose()? {
             None | Some(Bisect::MaxesLen(_)) => Ok(None),
             Some(Bisect::AtLoc(loc)) => Ok(Some(Search::new(loc, key, value))),
         }
     }
     #[inline]
-    pub fn contains(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.find(value).map(|x| x.is_some())
+    pub fn contains(&self, key: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<bool> {
+        self.find(key, value).map(|x| x.is_some())
     }
-    pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        match self.find(value) {
+    pub fn discard(&mut self, key: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<()> {
+        match self.find(key, value) {
             Ok(Some(loc)) => {
                 self.shrink(value.py(), loc);
                 Ok(())
@@ -150,14 +127,14 @@ impl<C: Chunks> List<C> {
             Err(e) => Err(e),
         }
     }
-    pub fn remove(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.find(value)?
+    pub fn remove(&mut self, key: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<()> {
+        self.find(key, value)?
             .map(|loc| self.shrink(value.py(), loc))
             .ok_or_else(|| errors::not_in_list(value))
     }
-    pub fn set_item(&mut self, index: isize, value: Bound<'_, PyAny>) -> PyResult<()> {
-        self.del_item(value.py(), index)?;
-        self.append(value)
+    pub fn set_item(&mut self, py: Python<'_>, index: isize, item: C::Item) -> PyResult<()> {
+        self.del_item(py, index)?;
+        self.append(py, item)
     }
     #[inline]
     pub fn clear(&mut self) {
@@ -206,15 +183,14 @@ impl<C: Chunks> List<C> {
     }
     pub fn reset(&mut self, load: &Bound<'_, PyAny>) -> PyResult<()> {
         let py = load.py();
-        let values = self
+        let items = self
             .chunks
-            .values()
             .iter()
-            .map(|x| x.clone_ref(py))
-            .collect_vec();
+            .map(|item| item.clone_ref(py))
+            .collect::<IntoList<C>>();
         self.load = load.try_into()?;
         self.clear();
-        values.conv::<IntoList>().extend_into(py, self)
+        items.extend_into(py, self)
     }
     pub(crate) fn del_item(&mut self, py: Python<'_>, index: isize) -> PyResult<()> {
         Index::try_into_loc(self, index)
@@ -235,10 +211,6 @@ impl<C: Chunks> List<C> {
         let val = self.chunks.values().get_at(loc).clone_ref(py);
         self.shrink(py, loc);
         Ok(val.into_bound(py))
-    }
-    #[inline(always)]
-    pub(super) fn new_empty(&self, py: Python<'_>) -> Self {
-        Self::new(self.func.clone_ref(py))
     }
     #[inline]
     pub(super) fn remove_in_chunk(&mut self, py: Python<'_>, at: At<impl LocIdx>) {

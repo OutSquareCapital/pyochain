@@ -1,27 +1,28 @@
 use crate::{abc, collections::sorted::core::ObjOrVec};
-use parking_lot::RwLock;
+use derive_more::{AsRef, From};
 use pyo3::{basic::CompareOp, prelude::*};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
-    ListLocked,
+    ChunksByKey, ChunksByVal, ListLocked,
     types::{self, IntoIndex, SeqOrAny},
 };
 use std_tools::prelude::*;
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
-pub struct SortedList(pub(super) RwLock<types::ListOfVals>);
+pub struct SortedList(types::List<ChunksByVal>);
 
 #[pymethods]
 impl SortedList {
     #[new]
     #[pyo3(signature = (iterable = None))]
     fn py_new(iterable: Option<&Bound<'_, PyAny>>) -> PyResult<PyClassInitializer<Self>> {
-        types::ListOfVals::try_new::<Self>((), iterable)
+        types::List::<ChunksByVal>::try_new::<Self>((), iterable)
     }
 }
-
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
-pub struct SortedKeyList(pub(super) RwLock<types::ListOfKeys>);
+pub struct SortedKeyList(types::List<ChunksByKey>);
 
 #[pymethods]
 impl SortedKeyList {
@@ -31,7 +32,7 @@ impl SortedKeyList {
         key: Bound<'_, PyAny>,
         iterable: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<PyClassInitializer<Self>> {
-        types::ListOfKeys::try_new::<Self>(key.unbind(), iterable)
+        types::List::<ChunksByKey>::try_new::<Self>(key.unbind(), iterable)
     }
 }
 #[py_abc(SortedList, SortedKeyList)]

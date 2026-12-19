@@ -7,8 +7,7 @@ use crate::{
         },
     },
 };
-use derive_more::Deref;
-use parking_lot::RwLock;
+use derive_more::{AsRef, From};
 use pyo3::{
     prelude::*,
     types::{PyDict, PyMapping},
@@ -18,9 +17,9 @@ use pyochain_macros::py_abc;
 use sorted_rs::{ChunksByKey, ChunksByVal, pyclasses::DictLocked, types};
 use tap::prelude::*;
 
-#[derive(Deref)]
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends= abc::PyoMutableMapping, mapping)]
-pub struct SortedDict(pub(super) RwLock<types::Dict<ChunksByVal>>);
+pub struct SortedDict(types::Dict<ChunksByVal>);
 
 #[pymethods]
 impl SortedDict {
@@ -38,10 +37,10 @@ impl SortedDictMethods for SortedDict {
     type KView = SortedKeysView;
     type VView = SortedValuesView;
 }
-#[derive(Deref)]
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableMapping, mapping)]
 
-pub struct SortedKeyDict(pub(super) RwLock<types::Dict<ChunksByKey>>);
+pub struct SortedKeyDict(types::Dict<ChunksByKey>);
 
 #[pymethods]
 impl SortedKeyDict {

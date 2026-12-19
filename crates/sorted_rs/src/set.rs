@@ -1,30 +1,37 @@
 use crate::{
     chunks::Chunks,
     get_item::Getter,
+    item::KeyFunc,
     types::{IntoIndex, Set},
 };
 use pyo3::prelude::*;
 use pyo3_ext::prelude::*;
+use std::borrow::Borrow;
 impl<C: Chunks> Set<C> {
-    pub fn clear(&mut self, py: Python<'_>) {
-        self.list.clear();
+    pub fn clear(&self, py: Python<'_>) {
+        self.write(py).clear();
         self.data.bind(py).clear();
     }
-    pub fn del_item_or_slice(&mut self, index: IntoIndex<'_>) -> PyResult<()> {
+    pub fn del_item_or_slice(&self, index: IntoIndex<'_>) -> PyResult<()> {
         Getter::new(index).del_from_set(self)
     }
-    pub fn discard(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
+    pub fn discard(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         match self.data.bind(value.py()).discard(value) {
-            Ok(true) => self.list.remove(value),
+            Ok(true) => self
+                .write(value.py())
+                .remove(self.func.call_on(value)?.borrow(), value),
             Ok(false) => Ok(()),
             Err(err) => Err(err),
         }
     }
     pub fn copy(&self, py: Python<'_>) -> PyResult<Self> {
-        self.data
-            .bind(py)
-            .copy()
-            .map(|data| Self::new(self.list.clone_ref(py), data.unbind()))
+        self.data.bind(py).copy().map(|data| {
+            Self::new(
+                self.func.clone_ref(py),
+                self.read(py).clone_ref(py),
+                data.unbind(),
+            )
+        })
     }
     pub fn count(&self, value: Bound<'_, PyAny>) -> PyResult<isize> {
         match self.data.bind(value.py()).contains(value) {
@@ -34,14 +41,15 @@ impl<C: Chunks> Set<C> {
         }
     }
 
-    pub fn pop<'py>(&mut self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
-        let value = self.list.pop(py, index)?;
+    pub fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
+        let value = self.write(py).pop(py, index)?;
         self.data.bind(py).remove(&value)?;
         Ok(value)
     }
-    pub fn remove(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
+    pub fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         self.data.bind(value.py()).remove(value)?;
-        self.list.remove(value)
+        self.write(value.py())
+            .remove(self.func.call_on(value)?.borrow(), value)
     }
 }
 #[derive(Clone, Copy)]

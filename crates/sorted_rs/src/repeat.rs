@@ -1,4 +1,4 @@
-use crate::{bounds::Loc, chunks::Chunks, list::List, sort::IntoChunked};
+use crate::{bounds::Loc, chunks::Chunks, list::RawList, sort::IntoChunked};
 use derive_more::Constructor;
 use derive_new::new;
 use itertools::Itertools;
@@ -9,8 +9,8 @@ use tap::prelude::*;
 #[derive(Constructor, Clone, Copy)]
 pub(crate) struct Repeated(usize);
 impl Repeated {
-    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
-        let mut new_inst = list.new_empty(py);
+    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &RawList<C>) -> PyResult<RawList<C>> {
+        let mut new_inst = RawList::new();
         new_inst.load = list.load;
         list.len()
             .checked_mul(self.0)

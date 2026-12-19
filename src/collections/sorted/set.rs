@@ -1,8 +1,8 @@
+use derive_more::{AsRef, From};
 use pyo3::{basic::CompareOp, prelude::*};
 
 use super::core::ObjOrVec;
 use crate::abc;
-use parking_lot::RwLock;
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
@@ -11,8 +11,9 @@ use sorted_rs::{
     types::{self, IntoIndex},
 };
 use std_tools::prelude::*;
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
-pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
+pub struct SortedSet(types::Set<ChunksByVal>);
 #[pymethods]
 impl SortedSet {
     #[new]
@@ -21,8 +22,9 @@ impl SortedSet {
         types::Set::<ChunksByVal>::try_new::<Self>((), iterable)
     }
 }
+#[derive(AsRef, From)]
 #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
-pub struct SortedKeySet(pub(super) RwLock<types::Set<ChunksByKey>>);
+pub struct SortedKeySet(pub(super) types::Set<ChunksByKey>);
 #[pymethods]
 impl SortedKeySet {
     #[new]

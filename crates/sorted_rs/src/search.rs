@@ -1,22 +1,18 @@
-use std::{borrow::Borrow, range::Range};
+use std::{marker::PhantomData, range::Range};
 
-use derive_more::Constructor;
+use derive_new::new;
 use pyo3::prelude::*;
 
-use crate::{
-    bisect::Bisect,
-    bounds::Loc,
-    chunks::Chunks,
-    item::{Item, KeyFunc},
-    list::List,
-};
+use crate::{bisect::Bisect, bounds::Loc, chunks::Chunks, item::Item, list::RawList};
 
 /// A value located at the left bisect of its key.
-#[derive(Constructor)]
+#[derive(new)]
 pub(super) struct Search<'a, 'py: 'a, C: Chunks> {
     loc: Loc,
-    key: <C::Func as KeyFunc>::Key<'a, 'py>,
+    key: &'a Bound<'py, PyAny>,
     value: &'a Bound<'py, PyAny>,
+    #[new(default)]
+    chunks: PhantomData<C>,
 }
 impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
     /// Locations holding the value, from `self.loc` and as long as the keys are equal to its key.
@@ -24,7 +20,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
         let keys = chunks.keys();
         let values = chunks.values();
         keys.iter_locs(self.loc)
-            .map_while(move |loc| match keys.eq_at(loc, self.key.borrow()) {
+            .map_while(move |loc| match keys.eq_at(loc, self.key) {
                 Ok(true) => Some(Ok(loc)),
                 Ok(false) => None,
                 Err(e) => Some(Err(e)),
@@ -39,7 +35,7 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
                 Err(e) => Some(Err(e)),
             })
     }
-    pub(super) fn count(&self, list: &List<C>) -> PyResult<usize> {
+    pub(super) fn count(&self, list: &RawList<C>) -> PyResult<usize> {
         if C::Item::BY_KEY {
             self.matches(&list.chunks)
                 .try_fold(0, |total, found| found.map(|_| total + 1))
@@ -59,7 +55,11 @@ impl<'a, 'py: 'a, C: Chunks> Search<'a, 'py, C> {
             }
         }
     }
-    pub(super) fn index(&self, list: &List<C>, indices: Range<usize>) -> PyResult<Option<usize>> {
+    pub(super) fn index(
+        &self,
+        list: &RawList<C>,
+        indices: Range<usize>,
+    ) -> PyResult<Option<usize>> {
         if C::Item::BY_KEY {
             self.matches(&list.chunks)
                 .map(|found| found.map(|loc| Placement::new(indices, list.lengths.index_of(loc))))

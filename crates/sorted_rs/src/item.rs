@@ -13,12 +13,7 @@ use pyochain_macros::try_cast;
 use std_tools::prelude::*;
 use tap::{Conv, Pipe};
 
-use crate::{
-    bounds::RawIrangeSpecs,
-    iter::IrangeBounds,
-    sort::{IntoSorted, Unsorted},
-    types::{Pair, VecPy},
-};
+use crate::{bounds::RawIrangeSpecs, iter::IrangeBounds, types::Pair};
 
 /// The item stored in a sorted list: the value alone (`Py<PyAny>`) for a list sorted by value,
 /// or `(key, value)` for a list sorted by key.\
@@ -45,7 +40,6 @@ pub trait KeyFunc {
     /// The item stored for `value`: itself, or its key and itself.
     fn val_to_item(&self, value: Bound<'_, PyAny>) -> PyResult<Self::Item>;
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>>;
-    fn to_items(&self, py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item>;
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
     /// The repr of the key function, if any.
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
@@ -230,9 +224,6 @@ impl KeyFunc for () {
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>> {
         Ok(value)
     }
-    fn to_items(&self, _py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item> {
-        Unsorted(values)
-    }
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
         specs.conv::<IrangeBounds>().pipe(Ok)
     }
@@ -254,11 +245,6 @@ impl KeyFunc for Py<PyAny> {
     #[inline(always)]
     fn call_on<'a, 'py>(&self, value: &'a Bound<'py, PyAny>) -> PyResult<Self::Key<'a, 'py>> {
         self.bind(value.py()).call1((value,))
-    }
-    fn to_items(&self, py: Python<'_>, values: VecPy) -> impl IntoSorted<Self::Item> {
-        values
-            .into_iter()
-            .map(move |value| self.val_to_item(value.into_bound(py)))
     }
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>> {
         let py = specs.0.py();

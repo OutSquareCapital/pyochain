@@ -1,35 +1,28 @@
-use crate::{ChunksByKey, chunks::Chunks, list::List, prelude::*};
-use pyo3::{prelude::*, sync::RwLockExt};
+use crate::{ChunksByKey, Collection, chunks::Chunks, item::KeyFunc, reprs::PyRepr};
+use pyo3::prelude::*;
 use pyo3_ext::{prelude::*, types::PyFrozenClass};
+use std::borrow::Borrow;
 
-use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
-pub trait CollectionLocked: PyFrozenClass + AsRef<RwLock<Self::T>> + From<Self::T> + Init {
+pub trait CollectionLocked:
+    PyFrozenClass + AsRef<Collection<Self::C, Self::T>> + From<Collection<Self::C, Self::T>> + Init
+{
     type C: Chunks;
-    type T: AsMut<List<Self::C>> + PyRepr<Self::C> + Send + Sync;
-    /// Waits, detached from the interpreter, while another thread writes.\
-    /// Recursive: never queues behind a waiting writer, so a read nested in another read of the same thread can't deadlock.
-    #[inline(always)]
-    fn read(&self, py: Python<'_>) -> RwLockReadGuard<'_, Self::T> {
-        let lock = self.as_ref();
-        lock.try_read_recursive()
-            .unwrap_or_else(|| py.detach(|| lock.read_recursive()))
-    }
-    /// Waits, detached from the interpreter, while another thread reads or writes.
-    #[inline(always)]
-    fn write(&self, py: Python<'_>) -> RwLockWriteGuard<'_, Self::T> {
-        self.as_ref().write_py_attached(py)
-    }
+    type T: PyRepr;
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.read(py).as_ref().len()
+        self.as_ref().read(py).len()
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
-        self.read(py).repr::<Self>(py)
+        self.as_ref().repr::<Self>(py)
     }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.read(value.py()).as_ref().bisect::<true>(value)
+        let slf = self.as_ref();
+        slf.read(value.py())
+            .bisect_by_key::<true>(slf.func.call_on(value)?.borrow())
     }
     fn bisect_right(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
-        self.read(value.py()).as_ref().bisect::<false>(value)
+        let slf = self.as_ref();
+        slf.read(value.py())
+            .bisect_by_key::<false>(slf.func.call_on(value)?.borrow())
     }
     fn index(
         &self,
@@ -37,21 +30,23 @@ pub trait CollectionLocked: PyFrozenClass + AsRef<RwLock<Self::T>> + From<Self::
         start: Option<isize>,
         stop: Option<isize>,
     ) -> PyResult<usize> {
-        self.read(value.py()).as_ref().index(&value, (start, stop))
+        let slf = self.as_ref();
+        slf.read(value.py())
+            .index(slf.func.call_on(&value)?.borrow(), &value, (start, stop))
     }
     fn reset(&self, load: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.write(load.py()).as_mut().reset(load)
+        self.as_ref().write(load.py()).reset(load)
     }
     fn bisect_key_left(&self, key: &Bound<'_, PyAny>) -> PyResult<usize>
     where
         Self: CollectionLocked<C = ChunksByKey>,
     {
-        self.read(key.py()).as_ref().bisect_by_key::<true>(key)
+        self.as_ref().read(key.py()).bisect_by_key::<true>(key)
     }
     fn bisect_key_right(&self, key: &Bound<'_, PyAny>) -> PyResult<usize>
     where
         Self: CollectionLocked<C = ChunksByKey>,
     {
-        self.read(key.py()).as_ref().bisect_by_key::<false>(key)
+        self.as_ref().read(key.py()).bisect_by_key::<false>(key)
     }
 }

@@ -1,8 +1,9 @@
 //! Invariants checks ported from the original `sortedcontainers` test suite.
 use crate::{
+    ChunksByKey,
     chunks::Chunks,
-    list::List,
-    types::{Dict, ListOfKeys, Set},
+    list::RawList,
+    types::{Dict, List, ListOfKeys, Set},
 };
 use pyo3::{prelude::*, types::PyString};
 use std_tools::prelude::*;
@@ -17,18 +18,18 @@ macro_rules! pyassert {
         }
     };
 }
-pub fn check_empty<C: Chunks>(slf: &List<C>) -> PyResult<()> {
+pub fn check_empty<C: Chunks>(slf: &RawList<C>) -> PyResult<()> {
     pyassert!(slf.is_empty())?;
     pyassert!(slf.maxes.is_empty())?;
     pyassert!(slf.chunks.is_empty())
 }
 pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
-    check_list(py, &slf.list)?;
+    let list: parking_lot::lock_api::RwLockReadGuard<'_, parking_lot::RawRwLock, RawList<C>> = slf.read(py);
+    check_list(py, &list)?;
     let dict = slf.data.bind(py);
-    pyassert!(dict.len() == slf.list.len())?;
+    pyassert!(dict.len() == list.len())?;
     pyassert!(
-        slf.list
-            .chunks
+        list.chunks
             .values()
             .iter()
             .try_all(|item| { dict.contains(item.bind(py)) })?
@@ -36,24 +37,20 @@ pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
 }
 
 pub fn check_set<C: Chunks>(py: Python<'_>, slf: &Set<C>) -> PyResult<()> {
+    let list = slf.read(py);
     let set = slf.data.bind(py);
-    pyassert!(set.len() == slf.list.len())?;
-    check_list(py, &slf.list)?;
-    pyassert!(
-        slf.list
-            .chunks
-            .values()
-            .iter()
-            .try_all(|x| set.contains(x))?
-    )
+    pyassert!(set.len() == list.len())?;
+    check_list(py, &list)?;
+    pyassert!(list.chunks.values().iter().try_all(|x| set.contains(x))?)
 }
-pub fn check_list<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
+pub fn check_list<C: Chunks>(py: Python<'_>, slf: &RawList<C>) -> PyResult<()> {
     check_sublists(py, slf).inspect_err(|e| e.add_note(py, list_infos(py, slf).unwrap()).unwrap())
 }
 
-pub fn check_key_list(py: Python<'_>, slf: &ListOfKeys) -> PyResult<()> {
+pub fn check_key_list(py: Python<'_>, data: &List<ChunksByKey>) -> PyResult<()> {
+    let slf = &*data.read(py);
     check_sublists(py, slf)
-        .and_then(|()| check_values_match_keys(py, slf))
+        .and_then(|()| check_values_match_keys(py, &data.func, slf))
         .inspect_err(|e| {
             let infos = [
                 list_infos(py, slf).unwrap(),
@@ -69,8 +66,8 @@ pub fn check_key_list(py: Python<'_>, slf: &ListOfKeys) -> PyResult<()> {
 }
 
 /// Check keys matches key mapped to lists.
-fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
-    let key_fn = data.func.bind(py);
+fn check_values_match_keys(py: Python<'_>, func: &Py<PyAny>, data: &ListOfKeys) -> PyResult<()> {
+    let key_fn = func.bind(py);
     data.chunks
         .values()
         .iter_chunks()
@@ -84,7 +81,7 @@ fn check_values_match_keys(py: Python<'_>, data: &ListOfKeys) -> PyResult<()> {
         })
 }
 
-fn check_sublists<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
+fn check_sublists<C: Chunks>(py: Python<'_>, slf: &RawList<C>) -> PyResult<()> {
     let values_len = slf.chunks.values().len();
     pyassert!(slf.maxes.len() == values_len && values_len == slf.chunks.keys().len())?;
     // Check all sublists are sorted.
@@ -150,7 +147,7 @@ fn check_sublists<C: Chunks>(py: Python<'_>, slf: &List<C>) -> PyResult<()> {
     }
     Ok(())
 }
-fn list_infos(py: Python<'_>, slf: &List<impl Chunks>) -> PyResult<String> {
+fn list_infos(py: Python<'_>, slf: &RawList<impl Chunks>) -> PyResult<String> {
     [
         format!("len: {}", slf.len()),
         format!("load: {:?}", slf.load),

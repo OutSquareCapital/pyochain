@@ -6,11 +6,13 @@ use crate::{
     core::PyoVec,
 };
 use either::Either;
-use parking_lot::RwLock;
-use pyo3::prelude::*;
+use pyo3::{
+    prelude::*,
+    types::{PyDict, PySet},
+};
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{ChunksByKey, ChunksByVal, iter, prelude::*, types};
+use sorted_rs::{ChunksByKey, ChunksByVal, iter, prelude::*};
 use tap::prelude::*;
 
 pub(crate) type ObjOrVec<'py> = PyResult<Either<Bound<'py, PyoVec>, Bound<'py, PyAny>>>;
@@ -19,16 +21,6 @@ pub(super) type IterRes<'py> = PyResult<Bound<'py, SortedIterBounded>>;
 macro_rules! impl_getters {
     ($($from:ty => $into:ty[$chunks:ty]),+ $(,)?) => {
         $(
-            impl From<$from> for $into {
-                fn from(inner: $from) -> Self {
-                    Self(RwLock::new(inner))
-                }
-            }
-            impl AsRef<RwLock<<$into as CollectionLocked>::T>> for $into {
-                fn as_ref(&self) -> &RwLock<<$into as CollectionLocked>::T> {
-                    &self.0
-                }
-            }
             impl CollectionLocked for $into {
                  type T = $from;
                  type C = $chunks;
@@ -38,12 +30,12 @@ macro_rules! impl_getters {
 }
 
 impl_getters! {
-    types::Dict<ChunksByVal> => sorted::SortedDict[ChunksByVal],
-    types::Dict<ChunksByKey> => sorted::SortedKeyDict[ChunksByKey],
-    types::ListOfKeys => sorted::SortedKeyList[ChunksByKey],
-    types::ListOfVals => sorted::SortedList[ChunksByVal],
-    types::Set<ChunksByVal> => sorted::SortedSet[ChunksByVal],
-    types::Set<ChunksByKey> => sorted::SortedKeySet[ChunksByKey],
+    Py<PyDict> => sorted::SortedDict[ChunksByVal],
+    Py<PyDict> => sorted::SortedKeyDict[ChunksByKey],
+    () => sorted::SortedKeyList[ChunksByKey],
+    () => sorted::SortedList[ChunksByVal],
+    Py<PySet> => sorted::SortedSet[ChunksByVal],
+    Py<PySet> => sorted::SortedKeySet[ChunksByKey],
 }
 #[py_abc(
     sorted::SortedList,
