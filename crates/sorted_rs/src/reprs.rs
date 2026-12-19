@@ -33,7 +33,8 @@ impl<C: Chunks> PyRepr<C> for List<C> {}
 impl<C: Chunks> PyRepr<C> for Set<C> {}
 impl<C: Chunks> PyRepr<C> for Dict<C> {
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        self.chunks
+        self.list
+            .chunks
             .values()
             .iter()
             .map(|x| x.bind(py))

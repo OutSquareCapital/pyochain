@@ -7,7 +7,7 @@ use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
-    exceptions::{PyKeyError, PyTypeError},
+    exceptions::PyTypeError,
     intern,
     prelude::*,
     types::{PyDict, PyInt, PyIterator, PyMapping, PyNotImplemented, PyType},
@@ -52,17 +52,11 @@ impl PyoCounter {
 
     fn __getitem__<'py>(&self, key: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         let py = key.py();
-        self.as_ref()
-            .bind(py)
-            .as_any()
-            .get_item(key)
-            .or_else(|err| {
-                if err.matches(py, PyKeyError::type_object(py))? {
-                    Ok(PyInt::new(py, 0).into_any())
-                } else {
-                    Err(err)
-                }
-            })
+        match self.as_ref().bind(py).get_item(key) {
+            Ok(Some(value)) => Ok(value),
+            Ok(None) => Ok(PyInt::new(py, 0).into_any()),
+            Err(err) => Err(err),
+        }
     }
 
     fn __setitem__(&self, key: Bound<'_, PyAny>, value: Bound<'_, PyInt>) -> PyResult<()> {

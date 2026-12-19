@@ -86,7 +86,7 @@ def run(
         .pipe(maybe_agg_by_commit, agg_by_commit)
         .pipe(
             lambda lf: (
-                lf.filter(run_nb.gt(run_nb.max().over(GROUP).sub(last)))
+                lf.filter(run_nb.add(last).gt(run_nb.max().over(GROUP)))
                 if last and not agg_by_commit
                 else lf
             )

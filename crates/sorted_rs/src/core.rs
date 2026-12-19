@@ -1,11 +1,9 @@
-use derive_more::{AsMut, AsRef, Constructor, Deref, DerefMut};
+use derive_more::{AsMut, AsRef, Constructor};
 
 use crate::{List, chunks::Chunks};
 
-#[derive(Constructor, AsRef, AsMut, Deref, DerefMut)]
+#[derive(Constructor, AsRef, AsMut)]
 pub struct Collection<T: Chunks, U> {
-    #[deref]
-    #[deref_mut]
     #[as_ref]
     #[as_mut]
     pub list: List<T>,
