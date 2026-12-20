@@ -13,10 +13,15 @@ from pyochain.collections import SortedSet
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (
     COLLECTION_PARAMS,
+    COLLECTIONS,
+    DICTS,
+    LISTS,
+    LST_PARAMS,
     RANDOM,
     SC_SIZES,
     SEED,
     SEQ_PARAMS,
+    List,
     SortedCollection,
     SortedSequence,
     add_fn,
@@ -31,20 +36,27 @@ from ._utils import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from _pytest.mark import ParameterSet
+
     from .._utils import BenchFixture
 
 type Cls = type[SortedCollection]
 type FnFactory = Callable[[SortedCollection], Callable[[int], object]]
+type Lookup = tuple[FnFactory, str, Seq[ParameterSet]]
 
 
 LOOKUP_FNS = (
-    Iter[tuple[FnFactory, str]](
-        (lambda lst: partial(operator.getitem, lst), "getitem"),
-        (lambda lst: lst.__contains__, "contains"),
-        (lambda lst: lst.index, "index"),
-        (lambda lst: lst.bisect_right, "bisect_right"),
+    Iter[Lookup](
+        (lambda lst: partial(operator.getitem, lst), "getitem", LISTS.concat(DICTS)),
+        (lambda lst: lst.__contains__, "contains", COLLECTIONS),
+        (lambda lst: lst.index, "index", LISTS),
+        (lambda lst: lst.bisect_right, "bisect_right", LISTS),
     )
-    .map_star(lambda f, name: pytest.param(f, id=name))
+    .flat_map_star(
+        lambda f, name, classes: classes.iter().map(
+            lambda cls: pytest.param(*cls.values, f, id=f"{cls.id}-{name}")
+        )
+    )
     .collect(Seq)
 )
 
@@ -57,10 +69,10 @@ def test_init(benchmark: BenchFixture, cls: type[SortedCollection], size: int) -
     assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
 
 
-@COLLECTION_PARAMS
+@LST_PARAMS
 @SIZE_PARAMS
-def test_iter(benchmark: BenchFixture, cls: Cls, size: int) -> None:
-    benchmark(consume, into_sorted(Range(size), cls))
+def test_iter(benchmark: BenchFixture, cls: type[List], size: int) -> None:
+    benchmark(consume, cls(Range(size)))
 
 
 @COLLECTION_PARAMS
@@ -79,8 +91,7 @@ def test_delitem(benchmark: BenchFixture, cls: Cls, size: int) -> None:
     run_pedantic(benchmark, cls, size, lambda x: values.iter().for_each(x.__delitem__))
 
 
-@pytest.mark.parametrize("factory", LOOKUP_FNS)
-@COLLECTION_PARAMS
+@pytest.mark.parametrize(("cls", "factory"), LOOKUP_FNS)
 @SC_SIZES
 def test_lookup(
     benchmark: BenchFixture, cls: Cls, size: int, factory: FnFactory

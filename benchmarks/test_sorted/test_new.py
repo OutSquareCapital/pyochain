@@ -76,10 +76,10 @@ def partition(size: int) -> Seq[int]:
 
 
 @pytest.mark.parametrize("slc", SLICES)
-@SEQ_PARAMS
+@LST_PARAMS
 @SC_SIZES
 def test_getitem_slice(
-    benchmark: BenchFixture, cls: type[SortedSequence], size: int, slc: SliceFn
+    benchmark: BenchFixture, cls: type[List], size: int, slc: SliceFn
 ) -> None:
     seq = cls(Range(size))
     idx = slc(size)

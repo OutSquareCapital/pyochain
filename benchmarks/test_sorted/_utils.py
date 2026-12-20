@@ -57,15 +57,16 @@ def make_params(pyochain: type, sortedcontainers: type) -> Seq[ParameterSet]:
     )
 
 
-_LISTS = make_params(SortedList, sc.SortedList)
+LISTS: Final[Seq[ParameterSet]] = make_params(SortedList, sc.SortedList)
 _SETS = make_params(SortedSet, sc.SortedSet)
-_SEQS = _LISTS + _SETS
-_DICTS = make_params(SortedDict, sc.SortedDict)
-LST_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _LISTS)
+_SEQS = LISTS + _SETS
+DICTS: Final[Seq[ParameterSet]] = make_params(SortedDict, sc.SortedDict)
+COLLECTIONS: Final[Seq[ParameterSet]] = _SEQS + DICTS
+LST_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", LISTS)
 SET_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SETS)
-DICT_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _DICTS)
+DICT_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", DICTS)
 SEQ_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SEQS)
-COLLECTION_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SEQS + _DICTS)
+COLLECTION_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", COLLECTIONS)
 
 
 def update(
