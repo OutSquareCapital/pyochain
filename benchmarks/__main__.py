@@ -15,7 +15,12 @@ MethodArg = Annotated[str, tp.Argument(help="Benchmark method name")]
 
 @app.command()
 def run(  # ruff: ignore[too-many-parameters]
-    method: MethodArg,
+    method: Annotated[
+        str,
+        tp.Argument(
+            help="Benchmark method name (default: all of them, without displaying the results)"
+        ),
+    ] = "",
     repeat: Annotated[int, tp.Option(help="How many times the benchmark is run")] = 1,
     k: Annotated[
         str,
@@ -49,15 +54,21 @@ def run(  # ruff: ignore[too-many-parameters]
     """
     from .cli import check_method, display, query
 
-    return (
-        check_method(method)
-        .and_then(
-            lambda method: BenchRunArgs(method, repeat, k, calibrate, max_time).run()
-        )
-        .map(lambda _: query.run(method, last=last))
-        .map(display.terminal, raw=False)
-        .unwrap()
-    )
+    match method:
+        case "":
+            return BenchRunArgs(method, repeat, k, calibrate, max_time).run().unwrap()
+        case _:
+            return (
+                check_method(method)
+                .and_then(
+                    lambda method: BenchRunArgs(
+                        method, repeat, k, calibrate, max_time
+                    ).run()
+                )
+                .map(lambda _: query.run(method, last=last))
+                .map(display.terminal, raw=False)
+                .unwrap()
+            )
 
 
 @app.command()
