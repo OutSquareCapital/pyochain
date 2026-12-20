@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use crate::{
     abc,
-    option::{PyNull, PySome, PyochainOption},
+    option::{PyNull, PySome, functions},
     result::{PyoErr, PyoOk},
 };
 use derive_more::{AsRef, Constructor, From};
@@ -721,7 +721,7 @@ impl ZipLongest {
                 // SAFETY: we know the passed `PyIterator` is from `itertools::zip_longest`, which yields tuples, so we can safely cast the result to a `PyTuple`
                 unsafe { item.cast_into_unchecked::<PyTuple>() }
                     .into_iter()
-                    .map(PyochainOption::dispatch)
+                    .map(functions::new_option)
                     .collect_pytuple(py)
                     .map(Some)
             }

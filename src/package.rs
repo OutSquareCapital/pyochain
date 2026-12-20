@@ -36,9 +36,9 @@ impl Package {
         m.add_class::<option::PyochainOptionType>()?;
         m.add_class::<option::PySome>()?;
         m.add_class::<option::PyNull>()?;
-        m.add_function(wrap_pyfunction!(option::then_if_some, m)?)?;
-        m.add_function(wrap_pyfunction!(option::then_if_true, m)?)?;
-        m.add_function(wrap_pyfunction!(option::new_option, m)?)?;
+        m.add_function(wrap_pyfunction!(option::functions::then_if_some, m)?)?;
+        m.add_function(wrap_pyfunction!(option::functions::then_if_true, m)?)?;
+        m.add_function(wrap_pyfunction!(option::functions::new_option, m)?)?;
         option::NONE
             .get_or_try_init(py, || Py::new(py, option::PyNull))
             .and_then(|null| m.add("NONE", null))?;
