@@ -14,7 +14,7 @@ Creating a sorted container from a partially sorted input (e.g a list of ranges)
 
 ### Lookups: `add`, `contains`, `remove`, `discard`, `index`, `count`, `irange`
 
-- Every comparison of `bisect` calls `__lt__` through Python, about 20 times per operation (one bisect over `maxes`, one over the chunk). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
+- Every comparison of `bisect` calls `__lt__` through Python (one bisect over `maxes`, one over the chunk). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
   - Idea: store the type of the keys in `List`. It is set by the first insertion, and dropped for good as soon as one item doesn't match. `bisect` then matches on it, like `SortBy::sort`.
   - It has to be kept up to date by `append`, the three branches of `IntoList::extend_into` and `insert_in_chunk`.
   - The same knowledge would decide, for set operations, between filtering the existing list (`Set::retain`, `Set::filtered`) and sorting the result again (`Set::rebuild`): sorting again is almost free on ints, not on keys without a fast path.
