@@ -15,7 +15,7 @@ use crate::item::{Item, SortKey};
 /// The actual, high level dispatch type for the sort strategy.\
 /// The two variants simply answer: "Is the comparison done on a tuple or a single element?"
 #[derive(Debug, Clone, Copy)]
-pub(super) enum SortBy {
+pub(crate) enum SortBy {
     Tuple(Element),
     Element(Element),
 }
@@ -27,7 +27,7 @@ pub(super) enum SortBy {
 /// > How much optimization is safe?\
 /// > We test for homogeneity with respect to  several properties that are expensive to check at compare-time.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct KeysCheck {
+pub(crate) struct KeysCheck {
     /// Type of the first key, assumed to be representative of the whole list.
     key_type: *mut ffi::PyTypeObject,
     /// Compare to use if every key is proven to fit it.
@@ -110,7 +110,7 @@ impl KeysCheck {
     }
 }
 impl SortBy {
-    pub(super) fn sort<T: Item>(self, mut items: Vec<T>) -> PyResult<Vec<T>> {
+    pub(crate) fn sort<T: Item>(self, mut items: Vec<T>) -> PyResult<Vec<T>> {
         use Builtin as Bl;
         use Element as El;
         use Object as Ob;
@@ -175,7 +175,7 @@ fn try_get_first<'a, 'py>(item: &'a Bound<'py, PyAny>) -> Option<&'a Bound<'py, 
 }
 /// Is the element comparison a builtin with a specialized fast path, or a generic object comparison?
 #[derive(Debug, Clone, Copy, From)]
-pub(super) enum Element {
+pub(crate) enum Element {
     Builtin(Builtin),
     Object(Object),
 }
@@ -200,7 +200,7 @@ impl Element {
 }
 /// What builtin type is compared?
 #[derive(Debug, Clone, Copy)]
-pub(super) enum Builtin {
+pub(crate) enum Builtin {
     /// Latin string compare: safe for any two latin (one byte per char) strings.
     String,
     /// Bounded int compare: compare any two longs that fit in a single machine word.
@@ -210,7 +210,7 @@ pub(super) enum Builtin {
 }
 /// Is the generic object comparison done on same-type objects or not?
 #[derive(Debug, Clone, Copy, From)]
-pub(super) enum Object {
+pub(crate) enum Object {
     /// Homogeneous compare: safe for any two comparable objects of the same type
     Unsafe(ffi::richcmpfunc),
     /// Heterogeneous compare: default, always safe to fall back on.

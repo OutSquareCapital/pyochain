@@ -4,7 +4,7 @@ use crate::{
     chunks::Chunks,
     item::KeyFunc,
     iter::{BoundedFwd, PySortedIter, core::InnerRef, cursor::Cursor},
-    list::List,
+    list::RawList,
     pyclasses::CollectionLocked,
     types::Pair,
 };
@@ -48,23 +48,26 @@ where
     pub fn islice(mut self, specs: RawRangeIdxs) -> Self {
         self.bounds = self
             .inner
-            .read(self.pyref.py())
             .as_ref()
+            .read(self.pyref.py())
             .islice_bounds(specs.conv::<Bounds<_>>());
         self
     }
     pub fn irange<const BY_KEY: bool>(mut self, specs: RawIrangeSpecs) -> PyResult<Self> {
-        let guard = self.inner.read(self.pyref.py());
         let bounds = if BY_KEY {
-            guard.as_ref().func.irange(specs)?
+            self.inner.as_ref().func.irange(specs)?
         } else {
             specs.conv::<IrangeBounds>()
         };
-        self.bounds = guard.as_ref().irange_bounds(bounds);
+        self.bounds = self
+            .inner
+            .as_ref()
+            .read(self.pyref.py())
+            .irange_bounds(bounds);
         Ok(self)
     }
 }
-impl<C: Chunks> List<C> {
+impl<C: Chunks> RawList<C> {
     fn irange_bounds(&self, specs: IrangeBounds<'_>) -> IterBounds {
         if self.is_empty() {
             None

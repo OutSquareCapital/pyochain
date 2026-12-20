@@ -1,26 +1,19 @@
 use std::fmt::Display;
 
-use crate::{
-    chunks::Chunks,
-    item::KeyFunc,
-    list::List,
-    types::{Dict, Set},
+use crate::{Collection, chunks::Chunks};
+use pyo3::{
+    prelude::*,
+    types::{PyDict, PyList, PySet},
 };
-use pyo3::{PyTypeInfo, prelude::*, types::PyList};
 use pyo3_ext::prelude::CollectBoundIterator;
 
-pub trait PyRepr<C: Chunks>: AsRef<List<C>> {
-    fn repr<T: PyTypeInfo>(&self, py: Python<'_>) -> PyResult<String> {
-        let name = T::type_object(py).name()?;
-        let values = self.items_repr(py)?;
-        match self.as_ref().func.key_repr(py) {
-            Ok(Some(key)) => Ok(format!("{name}({key}, {values})")),
-            Ok(None) => Ok(format!("{name}({values})")),
-            Err(e) => Err(e),
-        }
-    }
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        self.as_ref()
+pub trait PyRepr: Sized {
+    fn items_repr<C: Chunks>(
+        collection: &Collection<C, Self>,
+        py: Python<'_>,
+    ) -> PyResult<impl Display> {
+        collection
+            .read(py)
             .chunks
             .values()
             .iter()
@@ -29,12 +22,16 @@ pub trait PyRepr<C: Chunks>: AsRef<List<C>> {
     }
 }
 
-impl<C: Chunks> PyRepr<C> for List<C> {}
-impl<C: Chunks> PyRepr<C> for Set<C> {}
-impl<C: Chunks> PyRepr<C> for Dict<C> {
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
-        let dict = self.data.bind(py).as_any();
-        self.list
+impl PyRepr for () {}
+impl PyRepr for Py<PySet> {}
+impl PyRepr for Py<PyDict> {
+    fn items_repr<C: Chunks>(
+        collection: &Collection<C, Self>,
+        py: Python<'_>,
+    ) -> PyResult<impl Display> {
+        let dict = collection.data.bind(py).as_any();
+        collection
+            .read(py)
             .chunks
             .values()
             .iter()

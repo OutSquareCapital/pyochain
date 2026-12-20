@@ -28,7 +28,6 @@ mod updates;
 pub mod views;
 pub use chunks::{ChunksByKey, ChunksByVal};
 pub use core::Collection;
-pub use extend::IntoList;
-pub use list::List;
+pub use list::RawList;
 pub use pyclasses::ListLocked;
 pub use set::{SetOp, SetPred};

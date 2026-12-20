@@ -1,7 +1,7 @@
 use pyo3::prelude::*;
 
-use crate::{chunks::Chunks, lengths::Lengths, list::List};
-impl<C: Chunks> List<C> {
+use crate::{chunks::Chunks, lengths::Lengths, list::RawList};
+impl<C: Chunks> RawList<C> {
     #[inline]
     pub(super) fn expand(&mut self, py: Python<'_>, pos: usize) {
         match self.reshape(py, pos) {

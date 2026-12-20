@@ -8,7 +8,7 @@ use crate::{
     item::{Item, ItemRef, KeyFunc},
     types::{Pair, VecPy},
 };
-pub trait Chunks: Default + IntoIterator<Item: Item> {
+pub trait Chunks: Default + IntoIterator<Item: Item> + Send + Sync {
     type Ref<'a>: ItemRef<'a, Owned = Self::Item>
     where
         Self: 'a;

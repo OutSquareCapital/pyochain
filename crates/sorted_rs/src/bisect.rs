@@ -3,7 +3,7 @@ use pyo3_ext::prelude::PyAnyExtMethods;
 use std::ops::Not;
 use tap::prelude::*;
 
-use crate::{bounds::Loc, chunks::Chunks, list::List};
+use crate::{bounds::Loc, chunks::Chunks, list::RawList};
 
 /// Output of a bisect operation.\
 /// May fail if the `__lt__` dunder can raise an exception.
@@ -17,17 +17,20 @@ pub enum Bisect {
 impl Bisect {
     #[inline(always)]
     pub fn try_new<const LEFT: bool>(
-        list: &List<impl Chunks>,
+        list: &RawList<impl Chunks>,
         value: &Bound<'_, PyAny>,
     ) -> BisectRes {
         (!list.is_empty()).then(|| Self::new::<LEFT>(list, value))
     }
     #[inline(always)]
-    pub fn right(list: &List<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+    pub fn right(list: &RawList<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
         Self::new::<false>(list, value)
     }
     #[inline(always)]
-    fn new<const LEFT: bool>(list: &List<impl Chunks>, value: &Bound<'_, PyAny>) -> PyResult<Self> {
+    fn new<const LEFT: bool>(
+        list: &RawList<impl Chunks>,
+        value: &Bound<'_, PyAny>,
+    ) -> PyResult<Self> {
         debug_assert!(!list.is_empty());
         let pos = bisect::<LEFT>(&list.maxes, value)?;
         if pos == list.maxes.len() {
@@ -39,7 +42,7 @@ impl Bisect {
                 .map(Self::AtLoc)
         }
     }
-    pub fn by_key(self, list: &List<impl Chunks>) -> usize {
+    pub fn by_key(self, list: &RawList<impl Chunks>) -> usize {
         match self {
             Self::MaxesLen(_) => list.len(),
             Self::AtLoc(loc) => list.lengths.index_of(loc),

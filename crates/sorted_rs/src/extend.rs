@@ -1,98 +1,197 @@
-use derive_more::{Deref, DerefMut, From, IntoIterator};
+use derive_more::{Deref, From};
+use derive_new::new;
 use either::{Either, for_both};
 use itertools::Itertools;
 use pyo3::{
+    basic::CompareOp,
     prelude::*,
     types::{PyDict, PyFrozenSet, PyMapping, PySet},
 };
 use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
+use std::borrow::Borrow;
 use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
 use crate::{
     ListLocked, SetOp, SetPred,
+    bisect::bisect,
+    bounds::Loc,
     chunks::Chunks,
-    exact_len::ExactLen,
+    exact_len::IntoExactLen,
     item::{Item, ItemRef, KeyFunc},
-    list::List,
+    list::RawList,
     pyclasses::{DictLocked, SetLocked},
-    sort::{Batch, IntoChunked, IntoSorted},
-    types::{Dict, Pair, Set, VecPy},
+    sort::{Batch, IntoChunked, KeysCheck},
+    types::{Dict, Pair, Set},
 };
-#[derive(IntoIterator, DerefMut, Deref, From)]
-pub struct IntoList(VecPy);
-impl<T: Into<Py<PyAny>>> FromIterator<T> for IntoList {
-    fn from_iter<I: IntoIterator<Item = T>>(it: I) -> Self {
-        it.into_iter().map(Into::into).collect::<VecPy>().into()
+trait TryIntoList: Iterator + Sized {
+    fn find_in<C: Chunks>(self, list: &RawList<C>) -> PyResult<Batch<C>>
+    where
+        Self: ExactSizeIterator<Item = C::Item>,
+    {
+        debug_assert!(!list.is_empty());
+        let capacity = self.len();
+        let mut idxs = Vec::<Loc>::with_capacity(capacity);
+        let chunk = self
+            .into_iter()
+            .map(|item| {
+                let key = item.as_key();
+                let loc = idxs.last().copied().unwrap_or_default();
+                let last = list.maxes.len() - 1;
+                let pos = if loc.pos == last
+                    || key.rich_compare_bool(list.maxes[loc.pos].bind(key.py()), CompareOp::Lt)?
+                {
+                    loc.pos
+                } else {
+                    bisect::<false>(&list.maxes[loc.pos + 1..last], &key)? + loc.pos + 1
+                };
+                let low = if pos == loc.pos { loc.idx } else { 0 };
+                let idx = bisect::<false>(&list.chunks.keys()[pos][low..], &key)?;
+                idxs.push(Loc::new(pos, low + idx));
+                PyResult::Ok(item)
+            })
+            .try_collect_with_capacity::<PyResult<C::IntoChunk>>(capacity)?;
+        Ok(Batch::new(chunk, idxs))
+    }
+    fn collect_with<C: Chunks>(self, after: IntoList<C>) -> IntoList<C>
+    where
+        Self: Iterator<Item = C::Item>,
+    {
+        (self.size_hint().0 + after.items.len())
+            .pipe(Vec::with_capacity)
+            .pipe(|items| IntoList {
+                items,
+                keys: after.keys,
+            })
+            .tap_mut(|out| out.extend(self))
+            .tap_mut(|out| out.items.extend(after.items))
+    }
+    fn into_list<'py, C: Chunks>(self, func: &C::Func) -> PyResult<IntoList<C>>
+    where
+        Self: Iterator<Item = Bound<'py, PyAny>>,
+    {
+        self.map(|value| func.val_to_item(value)).collect_items()
+    }
+    fn try_into_list<'py, C: Chunks>(self, func: &C::Func) -> PyResult<IntoList<C>>
+    where
+        Self: Iterator<Item = PyResult<Bound<'py, PyAny>>>,
+    {
+        self.map(|value| func.val_to_item(value?)).collect_items()
+    }
+    fn collect_items<C: Chunks>(self) -> PyResult<IntoList<C>>
+    where
+        Self: Iterator<Item = PyResult<C::Item>>,
+    {
+        let mut out = self
+            .size_hint()
+            .0
+            .pipe(Vec::with_capacity)
+            .pipe(IntoList::new);
+        self.process_results(|it| out.extend(it))?;
+        Ok(out)
     }
 }
-impl IntoList {
+impl<I: Iterator> TryIntoList for I {}
+#[derive(new)]
+pub(crate) struct IntoList<C: Chunks> {
+    items: Vec<C::Item>,
+    #[new(default)]
+    keys: Option<KeysCheck>,
+}
+impl<C: Chunks> IntoList<C> {
     #[inline]
-    pub fn try_new<R: ListLocked>(right: &Bound<'_, PyAny>) -> PyResult<Self> {
+    pub fn try_new<R: ListLocked<C = C>>(
+        right: &Bound<'_, PyAny>,
+        func: &C::Func,
+    ) -> PyResult<Self> {
         let py = right.py();
         match right.cast_exact::<R>().ok().map(Bound::get) {
-            Some(list) => list
-                .read(py)
-                .chunks
-                .values()
-                .iter()
-                .map(|x| x.clone_ref(py))
-                .collect::<Self>()
-                .pipe(Ok),
-            None => right
-                .try_iter()?
-                .map_ok(Bound::unbind)
-                .try_collect_with_size_hint_capacity::<PyResult<VecPy>>()
-                .map(Into::into),
+            Some(list) => {
+                let guard = list.as_ref().read(py);
+                guard
+                    .chunks
+                    .values()
+                    .iter()
+                    .exact_len(guard.len())
+                    .map(|value| value.clone_ref(py).into_bound(py))
+                    .into_list(func)
+            }
+            None => right.try_iter()?.try_into_list(func),
         }
     }
-    pub fn into_new_list<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
-        let mut new_inst = list.new_empty(py);
+    pub fn into_new_list(self, py: Python<'_>) -> PyResult<RawList<C>> {
+        let mut new_inst = RawList::new();
         self.extend_into(py, &mut new_inst)?;
         Ok(new_inst)
     }
-    pub fn concat_into<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> PyResult<List<C>> {
-        let mut new_inst = list.new_empty(py);
+    pub fn concat_into(self, py: Python<'_>, list: &RawList<C>) -> PyResult<RawList<C>> {
+        let mut new_inst = RawList::new();
         list.chunks
             .iter()
-            .map(|item| Ok(item.clone_ref(py)))
-            .chain(
-                self.into_iter()
-                    .map(|value| list.func.val_to_item(value.into_bound(py))),
-            )
+            .exact_len(list.len())
+            .map(|item| item.clone_ref(py))
+            .collect_with(self)
             .into_sorted()?
             .into_chunked()
             .extend_into(py, &mut new_inst);
         Ok(new_inst)
     }
     #[inline]
-    pub fn extend_into<C: Chunks>(self, py: Python<'_>, list: &mut List<C>) -> PyResult<()> {
+    pub fn extend_into(self, py: Python<'_>, list: &mut RawList<C>) -> PyResult<()> {
         if list.is_empty() {
-            list.func
-                .to_items(py, self.0)
-                .into_sorted()?
-                .into_chunked()
-                .extend_into(py, list);
-        } else if 4 * self.len() >= list.len() {
+            self.into_sorted()?.into_chunked().extend_into(py, list);
+        } else if 4 * self.items.len() >= list.len() {
+            let len = list.len();
             list.take_chunks()
                 .into_iter()
-                .map(Ok)
-                .chain(
-                    self.into_iter()
-                        .map(|value| list.func.val_to_item(value.into_bound(py))),
-                )
+                .exact_len(len)
+                .collect_with(self)
                 .into_sorted()?
                 .into_chunked()
                 .extend_into(py, list);
         } else {
-            list.func
-                .to_items(py, self.0)
-                .into_sorted()
-                .and_then(|v| Batch::find_in(list, v))?
-                .extend_into(py, list);
+            self.into_sorted()?.find_in(list)?.extend_into(py, list);
         }
         Ok(())
+    }
+    fn into_sorted(self) -> PyResult<std::vec::IntoIter<C::Item>> {
+        self.keys
+            .map(KeysCheck::into_strategy)
+            .pipe(|x| match x {
+                None => Ok(self.items),
+                Some(strategy) => strategy.sort(self.items),
+            })
+            .map(Vec::into_iter)
+    }
+}
+impl<C: Chunks> Extend<C::Item> for IntoList<C> {
+    #[inline(always)]
+    fn extend<I: IntoIterator<Item = C::Item>>(&mut self, iter: I) {
+        let mut iter = iter.into_iter();
+        self.keys = self
+            .keys
+            .or_else(|| {
+                iter.next().map(|first| {
+                    let mut keys = KeysCheck::new(&first.as_key());
+                    keys.check(&first.as_key());
+                    self.items.push(first);
+                    keys
+                })
+            })
+            .map(|mut keys| {
+                self.items
+                    .extend(iter.inspect(|item| keys.check(&item.as_key())));
+                keys
+            });
+    }
+}
+impl<C: Chunks> FromIterator<C::Item> for IntoList<C> {
+    fn from_iter<I: IntoIterator<Item = C::Item>>(iter: I) -> Self {
+        let iter = iter.into_iter();
+        let mut out = Self::new(Vec::with_capacity(iter.size_hint().0));
+        out.extend(iter);
+        out
     }
 }
 #[derive(From)]
@@ -122,7 +221,7 @@ impl<'py> IntoDict<'py> {
         let py = value.py();
         try_cast! {
             match value {
-                CaseExact::D(d) => d.get().read(py).data.bind(py).clone().pipe(Ok),
+                CaseExact::D(d) => d.get().as_ref().data.bind(py).clone().pipe(Ok),
                 CaseExact::PyDict(d) => d.clone().pipe(Ok),
                 Case::PyMapping(m) => PyDict::from_mapping(m),
                 any => PyDict::from_sequence(any),
@@ -130,21 +229,23 @@ impl<'py> IntoDict<'py> {
         }
     }
     #[inline]
-    pub fn extend_into<C: Chunks>(self, collection: &mut Dict<C>) -> PyResult<()> {
+    pub fn extend_into<C: Chunks>(self, collection: &Dict<C>) -> PyResult<()> {
         self.0.map_or(Ok(()), |data| {
             let py = data.py();
+            let mut list = collection.write(py);
             let dict = collection.data.bind(py);
+            let func = &collection.func;
             if 10 * data.len() > dict.len() {
                 dict.update(data.as_mapping())?;
-                collection.list.clear();
-                dict.iter_keys().collect::<IntoList>()
+                list.clear();
+                dict.iter_keys().into_list(func)?
             } else {
                 data.iter()
                     .try_filter(|(key, value)| dict.insert(key, value))
                     .map_ok(get_key)
-                    .collect::<PyResult<_>>()?
+                    .try_into_list(func)?
             }
-            .extend_into(py, &mut collection.list)
+            .extend_into(py, &mut list)
         })
     }
 }
@@ -170,7 +271,7 @@ impl<'py> IntoSet<'py> {
             match obj {
                 CaseExact::S(sorted) => sorted
                     .get()
-                    .read(py)
+                    .as_ref()
                     .data
                     .clone_ref(py)
                     .into_bound(py)
@@ -195,16 +296,16 @@ impl<'py> IntoSet<'py> {
         let from_set = |values: Bound<'py, PySet>| {
             values
                 .iter()
-                .collect::<IntoList>()
-                .into_new_list(py, &collection.list)
-                .map(|list| Set::new(list, values.unbind()))
+                .into_list(&collection.func)?
+                .into_new_list(py)
+                .map(|list| Set::new(collection.func.clone_ref(py), list, values.unbind()))
         };
         match op {
             SetOp::Union | SetOp::Difference | SetOp::SymmetricDifference
                 if !is_big(&self.0, set) =>
             {
-                let mut new = collection.copy(py)?;
-                self.op_mut(&mut new, op)?;
+                let new = collection.copy(py)?;
+                self.op_mut(&new, op)?;
                 Ok(new)
             }
             SetOp::Difference => for_both!(self.0, obj => set.difference_fast(&obj))
@@ -231,34 +332,36 @@ impl<'py> IntoSet<'py> {
         }
     }
     #[inline(always)]
-    pub fn op_mut(self, collection: &mut Set<impl Chunks>, op: SetOp) -> PyResult<()> {
+    pub fn op_mut<C: Chunks>(self, collection: &Set<C>, op: SetOp) -> PyResult<()> {
         let py = self.py();
         let other = self.0;
         let set = collection.data.bind(py);
         match op {
             SetOp::Union if is_big(&other, set) => {
                 for_both!(other => set.update_fast(&other)?);
-                collection.rebuild(py)
+                collection.rebuild(py, &mut collection.write(py))
             }
             SetOp::Difference if is_big(&other, set) => {
                 for_both!(other => set.difference_update_fast(&other)?);
-                collection.retain(py)
+                collection.retain(py, &mut collection.write(py))
             }
             SetOp::SymmetricDifference if is_big(&other, set) => {
                 for_both!(other => set.symmetric_difference_update_fast(&other)?);
-                collection.rebuild(py)
+                collection.rebuild(py, &mut collection.write(py))
             }
             SetOp::Intersection if !is_big(&other, set) => {
                 for_both!(other => set.intersection_update_fast(&other)?);
-                collection.rebuild(py)
+                collection.rebuild(py, &mut collection.write(py))
             }
             SetOp::Intersection => {
                 for_both!(other =>set.intersection_update_fast(&other)?);
-                collection.retain(py)
+                collection.retain(py, &mut collection.write(py))
             }
             SetOp::Difference => other.into_iter().try_for_each(|value| {
                 if set.discard(&value)? {
-                    collection.list.remove(&value)
+                    collection
+                        .write(py)
+                        .remove(collection.func.call_on(&value)?.borrow(), &value)
                 } else {
                     Ok(())
                 }
@@ -266,21 +369,23 @@ impl<'py> IntoSet<'py> {
             SetOp::Union => other
                 .iter()
                 .try_filter(|value| set.insert(value))
-                .collect::<PyResult<IntoList>>()?
-                .extend_into(py, &mut collection.list),
+                .try_into_list(&collection.func)?
+                .extend_into(py, &mut collection.write(py)),
             SetOp::SymmetricDifference => other
                 .iter()
                 .try_filter(|value| {
                     if set.discard(value)? {
-                        collection.list.remove(value)?;
+                        collection
+                            .write(py)
+                            .remove(collection.func.call_on(value)?.borrow(), value)?;
                         Ok(false)
                     } else {
                         set.add(value)?;
                         Ok(true)
                     }
                 })
-                .collect::<PyResult<IntoList>>()?
-                .extend_into(py, &mut collection.list),
+                .try_into_list(&collection.func)?
+                .extend_into(py, &mut collection.write(py)),
             SetOp::ReverseDifference => unreachable!(),
         }
     }
@@ -302,34 +407,33 @@ fn is_big(obj: &BuiltinSet, set: &Bound<'_, PySet>) -> bool {
     4 * for_both!(obj => obj.len()) > set.len()
 }
 impl<C: Chunks> Set<C> {
-    fn rebuild(&mut self, py: Python<'_>) -> PyResult<()> {
-        self.list.clear();
+    fn rebuild(&self, py: Python<'_>, list: &mut RawList<C>) -> PyResult<()> {
+        list.clear();
         self.data
             .bind(py)
             .iter()
-            .collect::<IntoList>()
-            .extend_into(py, &mut self.list)
+            .into_list(&self.func)?
+            .extend_into(py, list)
     }
-    fn retain(&mut self, py: Python<'_>) -> PyResult<()> {
+    fn retain(&self, py: Python<'_>, list: &mut RawList<C>) -> PyResult<()> {
         let set = self.data.bind(py);
-        self.list
-            .take_chunks()
+        list.take_chunks()
             .into_iter()
             .try_filter(|item| set.contains(item.value()))
-            .pipe(|it| ExactLen::new(it, set.len()))
+            .exact_len(set.len())
             .into_chunked()
-            .try_extend_into(py, &mut self.list)
+            .try_extend_into(py, list)
     }
     fn filtered(&self, py: Python<'_>, values: Bound<'_, PySet>) -> PyResult<Self> {
-        let mut list = self.list.new_empty(py);
-        self.list
+        let mut list = RawList::new();
+        self.read(py)
             .chunks
             .iter()
             .try_filter(|item| values.contains(item.value()))
             .map_ok(|item| item.clone_ref(py))
-            .pipe(|it| ExactLen::new(it, values.len()))
+            .exact_len(values.len())
             .into_chunked()
             .try_extend_into(py, &mut list)?;
-        Ok(Self::new(list, values.unbind()))
+        Ok(Self::new(self.func.clone_ref(py), list, values.unbind()))
     }
 }

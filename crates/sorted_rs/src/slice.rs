@@ -7,7 +7,7 @@ use tap::prelude::*;
 use crate::{
     bounds::{At, AtRange, Bounds, Index, Loc},
     chunks::{Chunks, ChunksByVal},
-    list::List,
+    list::RawList,
     types::VecPy,
 };
 
@@ -22,7 +22,7 @@ pub(super) enum Slice {
     NoOp,
 }
 impl Slice {
-    pub fn try_new<C: Chunks>(slice: &Bound<'_, PySlice>, list: &List<C>) -> PyResult<Self> {
+    pub fn try_new<C: Chunks>(slice: &Bound<'_, PySlice>, list: &RawList<C>) -> PyResult<Self> {
         let ref_len = list.len();
         let i = slice.indices(ref_len.cast_signed())?;
         // The bounds are always increasing. For a negative step, `start` is the lowest item of the slice,
@@ -47,7 +47,7 @@ impl Slice {
         }
         .pipe(Ok)
     }
-    pub fn extract_from<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> VecPy {
+    pub fn extract_from<C: Chunks>(self, py: Python<'_>, list: &RawList<C>) -> VecPy {
         match self {
             Self::NoOp => Vec::new(),
             Self::Forward(fwd) => fwd.extract(py, list),
@@ -58,7 +58,7 @@ impl Slice {
             Self::BackwardStep(Step::Lookup(idxs)) => idxs.into_iter().rev().get_all(list, py),
         }
     }
-    pub fn delete_from<C: Chunks>(self, py: Python<'_>, list: &mut List<C>) {
+    pub fn delete_from<C: Chunks>(self, py: Python<'_>, list: &mut RawList<C>) {
         match self {
             Self::NoOp => {}
             Self::Forward(NoStep::Full) | Self::Backward(NoStep::Full) => list.clear(),
@@ -80,7 +80,7 @@ impl Slice {
     }
 }
 impl Bounds<Loc> {
-    fn from_idx<C: Chunks>(list: &List<C>, idxs: SliceIdxs, count: usize) -> Self {
+    fn from_idx<C: Chunks>(list: &RawList<C>, idxs: SliceIdxs, count: usize) -> Self {
         let first = idxs.start.conv::<Index>().into_loc(list);
         Self::new(first, list.chunks.keys().advance(first, count))
     }
@@ -93,7 +93,7 @@ pub(super) struct SliceIdxs {
     len: usize,
 }
 impl SliceIdxs {
-    fn with_step<C: Chunks>(self, list: &List<C>, step: usize) -> Step {
+    fn with_step<C: Chunks>(self, list: &RawList<C>, step: usize) -> Step {
         let idxs = SliceIdxsWithStep::new(self, step);
         if step / *list.load > list.chunks.values().len().ilog2() as usize {
             Step::Lookup(idxs)
@@ -117,7 +117,7 @@ pub(super) enum NoStep {
     ToEnd(SliceIdxs),
 }
 impl NoStep {
-    fn extract<C: Chunks>(self, py: Python<'_>, list: &List<C>) -> VecPy {
+    fn extract<C: Chunks>(self, py: Python<'_>, list: &RawList<C>) -> VecPy {
         match self {
             Self::Full => list
                 .chunks
@@ -154,7 +154,7 @@ impl IntoIterator for SliceIdxsWithStep {
     }
 }
 trait ItemsVisitor: DoubleEndedIterator<Item = usize> + Sized {
-    fn get_all<C: Chunks>(self, list: &List<C>, py: Python<'_>) -> VecPy {
+    fn get_all<C: Chunks>(self, list: &RawList<C>, py: Python<'_>) -> VecPy {
         self.map(|idx| {
             let loc = idx.conv::<Index>().into_loc(list);
             list.chunks.values().get_at(loc).clone_ref(py)
@@ -184,7 +184,7 @@ enum DelRange {
 impl DelRange {
     /// Found from indices which must satisfy `start < stop <= len`, and not cover the whole list.\
     /// Only the chunks at both ends of the range are modified, the ones in between are removed at once.
-    fn find_in(list: &List<impl Chunks>, idxs: SliceIdxs) -> Self {
+    fn find_in(list: &RawList<impl Chunks>, idxs: SliceIdxs) -> Self {
         debug_assert!(0 < idxs.len && idxs.end <= list.len() && idxs.len < list.len());
         let bounds = Bounds::from_idx(list, idxs, idxs.len);
         debug_assert!(
@@ -214,7 +214,7 @@ impl DelRange {
         }
     }
     #[inline]
-    fn apply_on(self, py: Python<'_>, list: &mut List<impl Chunks>) {
+    fn apply_on(self, py: Python<'_>, list: &mut RawList<impl Chunks>) {
         match self {
             Self::InChunk(range) => list.shrink(py, range),
             Self::BothCut(left, whole, right) => {
@@ -248,13 +248,13 @@ struct DelStepped {
     touched: Range<usize>,
 }
 impl DelStepped {
-    fn find_in(list: &List<impl Chunks>, idxs: SliceIdxsWithStep) -> Self {
+    fn find_in(list: &RawList<impl Chunks>, idxs: SliceIdxsWithStep) -> Self {
         let bounds = Bounds::from_idx(list, *idxs, (idxs.len - 1) * idxs.step + 1);
         let touched =
             Range::from(bounds.start.pos..bounds.stop.pos + usize::from(bounds.stop.idx > 0));
         Self::new(idxs, bounds, touched)
     }
-    fn apply_on(self, py: Python<'_>, list: &mut List<impl Chunks>) {
+    fn apply_on(self, py: Python<'_>, list: &mut RawList<impl Chunks>) {
         // `offset` is the index in the chunk of the next item to delete, carried over to the next chunk.
         self.touched
             .into_iter()
@@ -283,7 +283,7 @@ impl DelStepped {
     }
 }
 
-impl<C: Chunks> List<C> {
+impl<C: Chunks> RawList<C> {
     fn fwd_extract<const TO_END: bool>(&self, py: Python<'_>, idxs: SliceIdxs) -> VecPy {
         let min = idxs.start.conv::<Index>().into_loc(self);
         let idx = min.idx + idxs.len;
