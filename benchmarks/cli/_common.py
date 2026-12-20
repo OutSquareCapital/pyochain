@@ -11,8 +11,7 @@ import typer as tp
 from rich.console import Console
 from rich.text import Text
 
-from pyochain import NONE, Dict, Err, Iter, Ok, Option, Result, Vec
-from pyochain.core import Some
+from pyochain import NONE, Dict, Err, Iter, Ok, Option, Result, Some, Vec
 
 from .. import test_sorted
 

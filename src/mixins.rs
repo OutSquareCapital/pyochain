@@ -1,4 +1,7 @@
-use crate::core::{PyNull, PySome, PyoErr, PyoOk};
+use crate::{
+    option::{PyNull, PySome},
+    result::{PyoErr, PyoOk},
+};
 use pyo3::{
     IntoPyObjectExt,
     prelude::*,

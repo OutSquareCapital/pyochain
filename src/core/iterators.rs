@@ -2,7 +2,8 @@ use std::collections::VecDeque;
 
 use crate::{
     abc,
-    core::{PyNull, PySome, PyoErr, PyoOk, PyochainOption},
+    option::{PyNull, PySome, PyochainOption},
+    result::{PyoErr, PyoOk},
 };
 use derive_more::{AsRef, Constructor, From};
 use derive_new::new;

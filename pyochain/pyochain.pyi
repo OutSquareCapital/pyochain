@@ -3,30 +3,34 @@
 Duplication of import here and in `__init__.py` is unfortunately necessary.
 """
 
-from .core import (
+from ._option import (
     NONE,
-    Dict,
-    Err,
-    Iter,
     Null,
-    Ok,
     Option,
     OptionType,
     OptionUnwrapError,
-    Peekable,
-    Range,
+    Some,
+    option,
+)
+from ._result import (
+    Err,
+    Ok,
     Result,
     ResultType,
     ResultUnwrapError,
+    then_if_some,
+    then_if_true,
+)
+from .core import (
+    Dict,
+    Iter,
+    Peekable,
+    Range,
     Seq,
     Set,
     SetMut,
     SliceView,
-    Some,
     Vec,
-    option,
-    then_if_some,
-    then_if_true,
 )
 
 __all__ = [

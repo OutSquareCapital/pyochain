@@ -1,7 +1,7 @@
 use crate::{
     abc, collections,
     collections::sorted::{self, debug},
-    constructors, core, mixins,
+    constructors, core, mixins, option, result,
 };
 use pyo3::{
     prelude::*,
@@ -31,6 +31,23 @@ impl Package {
         Ok(())
     }
     fn build_modules(m: &Bound<'_, PyModule>) -> PyResult<()> {
+        let py = m.py();
+        m.add_class::<option::PyochainOption>()?;
+        m.add_class::<option::PyochainOptionType>()?;
+        m.add_class::<option::PySome>()?;
+        m.add_class::<option::PyNull>()?;
+        m.add_function(wrap_pyfunction!(option::then_if_some, m)?)?;
+        m.add_function(wrap_pyfunction!(option::then_if_true, m)?)?;
+        m.add_function(wrap_pyfunction!(option::new_option, m)?)?;
+        option::NONE
+            .get_or_try_init(py, || Py::new(py, option::PyNull))
+            .and_then(|null| m.add("NONE", null))?;
+        m.add_class::<result::PyoOk>()?;
+        m.add_class::<result::PyoErr>()?;
+        m.add_class::<option::OptionUnwrapError>()?;
+        m.add_class::<result::ResultUnwrapError>()?;
+        m.add_class::<result::PyochainResult>()?;
+        m.add_class::<result::PyochainResultType>()?;
         // NOTE: We need to init `core` twice to handle both relative imports, e.g `from pyochain import Vec` and direct import paths, e.g `import pyochain.core.Vec`
         Self::Core.init(m)?;
         Self::Core.add_to(m)?;
@@ -59,22 +76,6 @@ impl Package {
         let py = m.py();
         match self {
             Self::Core => {
-                m.add_class::<core::PyochainOption>()?;
-                m.add_class::<core::PyochainOptionType>()?;
-                m.add_class::<core::PySome>()?;
-                m.add_class::<core::PyNull>()?;
-                m.add_function(wrap_pyfunction!(core::then_if_some, m)?)?;
-                m.add_function(wrap_pyfunction!(core::then_if_true, m)?)?;
-                m.add_function(wrap_pyfunction!(core::new_option, m)?)?;
-                core::NONE
-                    .get_or_try_init(py, || Py::new(py, core::PyNull))
-                    .and_then(|null| m.add("NONE", null))?;
-                m.add_class::<core::PyoOk>()?;
-                m.add_class::<core::PyoErr>()?;
-                m.add_class::<core::OptionUnwrapError>()?;
-                m.add_class::<core::ResultUnwrapError>()?;
-                m.add_class::<core::PyochainResult>()?;
-                m.add_class::<core::PyochainResultType>()?;
                 m.add_class::<core::Range>()?;
                 m.add_class::<core::Seq>()?;
                 m.add_class::<core::PyoVec>()?;

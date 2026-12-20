@@ -62,7 +62,7 @@ They are a [thread-safe](https://outsquarecapital.github.io/pyochain/sortedconta
 
 ### Missing values and errors
 
-A value that may be missing is an [`Option`][pyochain.core._option.OptionType], and an operation that may fail returns a [`Result`][pyochain.core._result.ResultType].
+A value that may be missing is an [`Option`][pyochain._option.OptionType], and an operation that may fail returns a [`Result`][pyochain._result.ResultType].
 
 Exhaustive pattern matching is fully supported by type checkers.
 
@@ -217,7 +217,7 @@ When an operation does very little work, most of its cost is the method call and
 Both are cheaper in Rust. Compared to the previous version, written in Python:
 
 - Wrapping an iterable with [`Iter`][pyochain.core._iterators.Iter] is **1.9x** faster.
-- Going from a `Result` to an iterator with [`iter`][pyochain.core._result.ResultType.iter] is more than **5x** faster.
+- Going from a `Result` to an iterator with [`iter`][pyochain._result.ResultType.iter] is more than **5x** faster.
 
 ---
 
@@ -293,7 +293,7 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 [pyochain.collections.sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/#pyochain.collections.sorted._set.SortedSet
 [pyochain.collections._stableset.StableSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/#pyochain.collections._stableset.StableSet
 [pyochain.core._iterators.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/#pyochain.core._iterators.Iter
-[pyochain.core._option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/#pyochain.core._option.OptionType
-[pyochain.core._result.ResultType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/#pyochain.core._result.ResultType
-[pyochain.core._result.ResultType.iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/#pyochain.core._result.ResultType.iter
 [pyochain.core._sliceview.SliceView]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_sliceview/#pyochain.core._sliceview.SliceView
+[pyochain._option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/_option/#pyochain._option.OptionType
+[pyochain._result.ResultType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/_result/#pyochain._result.ResultType
+[pyochain._result.ResultType.iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/_result/#pyochain._result.ResultType.iter

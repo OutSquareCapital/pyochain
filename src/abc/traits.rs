@@ -1,10 +1,10 @@
 use crate::{
     abc,
     collections::{self, sorted},
-    core::{
-        Dict, PyNull, PySome, PyoErr, PyoOk, SliceViewIterator, SliceViewReverseIterator, iterators,
-    },
+    core::{Dict, SliceViewIterator, SliceViewReverseIterator, iterators},
     mixins,
+    option::{PyNull, PySome},
+    result::{PyoErr, PyoOk},
 };
 use pyo3::{
     PyTypeInfo,

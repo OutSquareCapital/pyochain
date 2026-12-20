@@ -1,9 +1,7 @@
 use crate::{
     abc::PyoIterator,
-    core::{
-        iterators,
-        option::{PyNull, PySome},
-    },
+    core::iterators,
+    option::{PyNull, PySome},
 };
 use pyderive::*;
 use pyo3::{
@@ -47,7 +45,7 @@ trait ResultMethods: Sized {
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>>;
 }
 /// Exception raised when unwrapping fails on Result types
-#[pyclass(module = "pyochain.core",frozen, extends = PyValueError)]
+#[pyclass(module = "pyochain",frozen, extends = PyValueError)]
 pub struct ResultUnwrapError;
 #[pymethods]
 impl ResultUnwrapError {
@@ -58,13 +56,13 @@ impl ResultUnwrapError {
 }
 
 /// Result[T, E] - Generic Result type with Ok and Err variants for Python typing
-#[pyclass(module = "pyochain.core", frozen, name = "Result", generic)]
+#[pyclass(module = "pyochain", frozen, name = "Result", generic)]
 pub struct PyochainResult;
-#[pyclass(module = "pyochain.core", frozen, name = "ResultType", generic)]
+#[pyclass(module = "pyochain", frozen, name = "ResultType", generic)]
 pub struct PyochainResultType;
 
 #[derive(PyMatchArgs)]
-#[pyclass(module = "pyochain.core", frozen, name = "Ok", generic)]
+#[pyclass(module = "pyochain", frozen, name = "Ok", generic)]
 pub struct PyoOk {
     #[pyo3(get)]
     pub value: Py<PyAny>,
@@ -272,7 +270,7 @@ impl PyoOk {
 
 /// Err(error) - Result variant containing an error value
 #[derive(PyMatchArgs)]
-#[pyclass(module = "pyochain.core", frozen, name = "Err", generic)]
+#[pyclass(module = "pyochain", frozen, name = "Err", generic)]
 pub struct PyoErr {
     #[pyo3(get)]
     pub error: Py<PyAny>,

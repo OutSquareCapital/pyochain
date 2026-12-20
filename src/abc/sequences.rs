@@ -10,7 +10,8 @@ use tap::prelude::*;
 
 use crate::{
     abc::{PyoCollection, PyoIterable},
-    core::{PyNull, PySome, iterators},
+    core::iterators,
+    option::{PyNull, PySome},
 };
 use pyo3_ext::{prelude::*, pylibs};
 

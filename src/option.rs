@@ -1,5 +1,6 @@
 use crate::abc::PyoIterator;
-use crate::core::{PyoErr, PyoOk, iterators};
+use crate::core::iterators;
+use crate::result::{PyoErr, PyoOk};
 use pyo3::types::PyDict;
 use pyo3::{
     IntoPyObjectExt,
@@ -25,7 +26,7 @@ impl IsNull<'_> for Bound<'_, PyAny> {
     }
 }
 /// Option[T] - Generic Option type with Some and None variants for Python typing
-#[pyclass(module = "pyochain.core", frozen, name = "Option", generic)]
+#[pyclass(module = "pyochain", frozen, name = "Option", generic)]
 pub struct PyochainOption;
 
 impl PyochainOption {
@@ -65,7 +66,7 @@ impl PyochainOption {
 }
 
 /// Exception raised when unwrapping fails on Option types
-#[pyclass(module = "pyochain.core",frozen, extends = PyValueError)]
+#[pyclass(module = "pyochain",frozen, extends = PyValueError)]
 pub struct OptionUnwrapError;
 
 #[pymethods]
@@ -76,7 +77,7 @@ impl OptionUnwrapError {
     }
 }
 
-#[pyclass(module = "pyochain.core", frozen, name = "OptionType", generic)]
+#[pyclass(module = "pyochain", frozen, name = "OptionType", generic)]
 pub struct PyochainOptionType;
 #[pyfunction(name = "option")]
 pub fn new_option(value: Bound<'_, PyAny>) -> Bound<'_, PyAny> {
@@ -93,7 +94,7 @@ pub fn then_if_true(value: &Bound<'_, PyAny>, predicate: &Bound<'_, PyAny>) -> P
     PyochainOption::then_if_true(value, predicate)
 }
 
-#[pyclass(module = "pyochain.core", frozen, name = "Some", generic)]
+#[pyclass(module = "pyochain", frozen, name = "Some", generic)]
 pub struct PySome {
     #[pyo3(get)]
     pub value: Py<PyAny>,
@@ -345,7 +346,7 @@ impl PySome {
     }
 }
 
-#[pyclass(module = "pyochain.core", frozen, name = "Null")]
+#[pyclass(module = "pyochain", frozen, name = "Null")]
 pub struct PyNull;
 
 impl PyNull {

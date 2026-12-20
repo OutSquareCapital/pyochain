@@ -12,7 +12,9 @@ use tap::prelude::*;
 
 use crate::{
     abc::{PyoIterable, traits::ImplPyoIterator},
-    core::{PyNull, PySome, PyoErr, PyoOk, PyoVec, iterators},
+    core::{PyoVec, iterators},
+    option::{PyNull, PySome},
+    result::{PyoErr, PyoOk},
 };
 use pyo3_ext::{
     prelude::*,
