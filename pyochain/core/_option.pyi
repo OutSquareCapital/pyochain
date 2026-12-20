@@ -16,7 +16,8 @@ from pyochain import Err, Ok, Result
 from pyochain.abc import PyoIterator
 from pyochain.mixins import Pipe
 
-class OptionUnwrapError(RuntimeError): ...
+class OptionUnwrapError(RuntimeError):
+    """Raised when calling `unwrap` or `expect` on a [`Null`][]."""
 
 type Option[T] = Some[T] | Null[T]
 """Type `Option[T]` represents an optional value.

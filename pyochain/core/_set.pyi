@@ -10,7 +10,7 @@ from pyochain.constructors import ArgsWrapper
 # redefine __le__() and __ge__(), then the other operations will automatically follow suit.
 
 class Set[T](PyoSet[T], ArgsWrapper[T]):
-    """`Set` represent an in- memory **unordered**  collection of **unique** elements.
+    """`Set` represents an in-memory **unordered** collection of **unique** elements.
 
     Implements the `collections::abc::Collection` Protocol, so it can be used as a standard immutable collection.
 

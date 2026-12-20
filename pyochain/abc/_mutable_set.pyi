@@ -6,7 +6,7 @@ from pyochain.abc import PyoSet
 
 # pyrefly: ignore [implicit-abstract-class]
 class PyoMutableSet[T](PyoSet[T], MutableSet[T]):  # pyright: ignore[reportImplicitAbstractClass]
-    """ABCs for read-only and mutable sets."""
+    """Extends [`PyoSet[T]`][PyoSet] and `collections.abc.MutableSet[T]`."""
     # TODO: check logic of typing and impl for vanilla collections.abc
     # Pyo3 forces incompatible implementations of those dunders -> they return `None` instead of `Self`.
     # However, typing-wise, they must return `Self`, otherwise type checkers will complain about unknown return types.

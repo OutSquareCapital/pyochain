@@ -33,6 +33,7 @@ class PyoContainer[T](Checkable, Protocol):
 
 @runtime_checkable
 class PyoSized(Checkable, Protocol):
+    """ABC for `collections.abc.Sized` Protocol."""
     @abstractmethod
     def __len__(self) -> int: ...
     def len(self) -> int:
@@ -72,7 +73,7 @@ class PyoSized(Checkable, Protocol):
 
 @runtime_checkable
 class PyoCollection[T](PyoIterable[T], PyoContainer[Any], PyoSized, Protocol):
-    """`Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Collection[T]`.
+    """Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Collection[T]`.
 
     This includes [`Seq`][], [`Vec`][], [`Set`][], [`SetMut`][], [`Dict`][], etc...
 

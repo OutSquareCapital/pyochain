@@ -112,6 +112,8 @@ class Iter[T](PyoIterator[T], ArgsWrapper[T]):
 
 @final
 class Peekable[T](PyoIterator[T]):
+    """An `Iterator` whose next value can be read without consuming it, returned by `PyoIterator::peekable`."""
+
     @override
     def __iter__(self) -> Self: ...
     @override

@@ -59,7 +59,8 @@ def then_if_some[T](value: T) -> Option[T]:
         ```
     """
 
-class ResultUnwrapError(RuntimeError): ...
+class ResultUnwrapError(RuntimeError):
+    """Raised when calling `unwrap` or `expect` on an [`Err`][], or `unwrap_err` or `expect_err` on an [`Ok`][]."""
 
 type Result[T, E] = Ok[T, E] | Err[T, E]
 """Type union representing the two variants of `Result`, [`Ok`][] and [`Err`][].

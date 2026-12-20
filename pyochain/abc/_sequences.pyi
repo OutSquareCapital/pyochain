@@ -15,6 +15,7 @@ from pyochain.abc import PyoCollection, PyoIterable, PyoIterator
 
 @runtime_checkable
 class PyoReversible[T](PyoIterable[T], Protocol):
+    """Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Reversible[T]`."""
     @abstractmethod
     def __reversed__(self) -> Iterator[T]: ...
     def rev(self) -> PyoIterator[T]:
