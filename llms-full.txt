@@ -1,6 +1,6 @@
 # pyochain
 
-> A fast, memory-efficient Python library for fluent iterators, monadic result and option types, and data structures.
+> Iterators, Option, Result, a fast alternative to sortedcontainers (SortedList, SortedDict, SortedSet), and more, written in Rust.
 
 # API
 
