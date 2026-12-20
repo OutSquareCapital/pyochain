@@ -16,10 +16,7 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from pyochain.collections import SortedDict, SortedKeyDict
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    check_dict,
-)
+from pyochain.collections.sorted import SortedDict, SortedKeyDict, check_dict
 
 if TYPE_CHECKING:
     from collections.abc import ItemsView, KeysView, Mapping

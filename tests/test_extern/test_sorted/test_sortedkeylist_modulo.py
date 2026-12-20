@@ -16,8 +16,9 @@ import pytest
 
 from pyochain import Range, Vec
 from pyochain.abc import PyoMutableSequence
-from pyochain.collections import SortedKeyList, SortedList
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
+from pyochain.collections.sorted import (
+    SortedKeyList,
+    SortedList,
     assert_list_empty,
     check_key_list,
 )

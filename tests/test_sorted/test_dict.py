@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain.collections import SortedDict
+from pyochain.collections.sorted import SortedDict
 
 from ._utils import DICT_CLASSES
 

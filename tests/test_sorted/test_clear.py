@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from sortedcontainers import SortedList as PySortedList
 
 from pyochain import Iter, Range
-from pyochain.collections import SortedList
+from pyochain.collections.sorted import SortedList
 
 from ._utils import (
     BOUNDED_PARAMS,

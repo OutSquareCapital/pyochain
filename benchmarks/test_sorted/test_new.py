@@ -94,17 +94,6 @@ LENGTHS: Final[MarkDecorator] = pytest.mark.parametrize(
 )
 
 
-def run_range(benchmark: BenchFixture, f: RangeFn, size: int, length: LengthFn) -> None:
-    start = size // 4
-    stop = start + length(size)
-
-    def target() -> None:
-        for _ in f(start, stop):
-            pass
-
-    benchmark(target)
-
-
 @LENGTHS
 @LST_PARAMS
 @SC_SIZES
@@ -121,6 +110,17 @@ def test_islice(
     benchmark: BenchFixture, cls: type[List], size: int, length: LengthFn
 ) -> None:
     run_range(benchmark, Range(size).pipe(cls).islice, size, length)
+
+
+def run_range(benchmark: BenchFixture, f: RangeFn, size: int, length: LengthFn) -> None:
+    start = size // 4
+    stop = start + length(size)
+
+    def target() -> None:
+        for _ in f(start, stop):
+            pass
+
+    benchmark(target)
 
 
 @pytest.mark.parametrize("slc", SLICES)

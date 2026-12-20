@@ -11,7 +11,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import Iter, Range, Seq, Vec
-from pyochain.collections import SortedDict, SortedKeyList, SortedList, SortedSet
+from pyochain.collections.sorted import SortedDict, SortedKeyList, SortedList, SortedSet
 
 from .._utils import SIZES, Lib
 

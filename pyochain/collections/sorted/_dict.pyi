@@ -13,7 +13,7 @@ from pyochain.abc import (
     PyoMutableMapping,
     PyoReversible,
 )
-from pyochain.collections import (
+from pyochain.collections.sorted import (
     SortedItemsView,
     SortedKeysView,
     SortedValuesView,
@@ -48,7 +48,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
         Example:
             ```python
             import pytest
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict(a=1, b=2, c=3)
             del sd["b"]
@@ -85,7 +85,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict()
             sd["c"] = 3
@@ -110,7 +110,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict(b=2, a=1)
             copied = sd.copy()
@@ -127,7 +127,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict(a=1, b=2)
             sd.clear()
@@ -146,7 +146,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             assert SortedDict(b=2, a=1).keys()[0] == "a"
             ```
@@ -163,7 +163,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             assert SortedDict(b=2, a=1).items()[0] == ("a", 1)
             ```
@@ -182,7 +182,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             assert SortedDict(b=1, a=2).values()[0] == 2
             ```
@@ -214,7 +214,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=1, b=2, c=3)
@@ -245,7 +245,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=1, b=2, c=3)
@@ -279,7 +279,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=1, b=2, c=3)
@@ -315,7 +315,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict()
             assert sd.setdefault("a", 1) == 1
@@ -364,7 +364,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
 
             sd = SortedDict(a=1)
             sd.update({"c": 3}, b=2)
@@ -395,7 +395,7 @@ class SortedDict[K: SupportsHashableAndRichComparison, V](BaseSortedDict[K, V]):
 
     Example:
         ```python
-        from pyochain.collections import SortedDict
+        from pyochain.collections.sorted import SortedDict
         import pytest
 
         d = {"a": 1, "b": 2}
@@ -438,7 +438,7 @@ class SortedKeyDict[
 
     Example:
         ```python
-        from pyochain.collections import SortedKeyDict
+        from pyochain.collections.sorted import SortedKeyDict
         from operator import neg
 
         skd = SortedKeyDict(neg, [(1, "a"), (2, "b")])

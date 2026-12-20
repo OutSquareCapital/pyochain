@@ -7,7 +7,8 @@ import pytest
 
 from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoMapping, PyoMutableMapping, PyoReversible, PyoSequence
-from pyochain.collections import PyoCounter, SortedDict
+from pyochain.collections import PyoCounter
+from pyochain.collections.sorted import SortedDict
 
 from ._utils import NO_ABSTRACT_METHODS, NO_SUBCLASSHOOK, validate_abstract_methods
 

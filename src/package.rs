@@ -52,7 +52,7 @@ impl Package {
             Self::Collections => "collections",
             Self::Constructors => "constructors",
             Self::Mixins => "mixins",
-            Self::Sorted => "_sorted",
+            Self::Sorted => "sorted",
         }
     }
     fn init(self, m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -121,27 +121,28 @@ impl Package {
                 m.add_class::<constructors::FromIter>()
             }
             Self::Collections => {
-                sorted::iter::SortedIter::install(py);
-                sorted::iter::SortedIterRev::install(py);
-                sorted::iter::SortedIterBounded::install(py);
-                sorted::iter::SortedIterBoundedRev::install(py);
                 m.add_class::<collections::StableSet>()?;
                 m.add_class::<collections::Deque>()?;
                 m.add_class::<collections::PyoCounter>()?;
                 m.add_class::<collections::Heap>()?;
                 m.add_class::<collections::HeapMax>()?;
                 m.add_class::<collections::HeapMin>()?;
-                m.add_class::<collections::SortedList>()?;
-                m.add_class::<collections::SortedKeyList>()?;
-                m.add_class::<collections::SortedSet>()?;
-                m.add_class::<collections::SortedKeySet>()?;
-                m.add_class::<collections::SortedDict>()?;
-                m.add_class::<collections::SortedKeyDict>()?;
-                m.add_class::<sorted::SortedKeysView>()?;
-                m.add_class::<sorted::SortedValuesView>()?;
-                m.add_class::<sorted::SortedItemsView>()
+                Ok(())
             }
             Self::Sorted => {
+                sorted::iter::SortedIter::install(py);
+                sorted::iter::SortedIterRev::install(py);
+                sorted::iter::SortedIterBounded::install(py);
+                sorted::iter::SortedIterBoundedRev::install(py);
+                m.add_class::<sorted::SortedList>()?;
+                m.add_class::<sorted::SortedKeyList>()?;
+                m.add_class::<sorted::SortedSet>()?;
+                m.add_class::<sorted::SortedKeySet>()?;
+                m.add_class::<sorted::SortedDict>()?;
+                m.add_class::<sorted::SortedKeyDict>()?;
+                m.add_class::<sorted::SortedKeysView>()?;
+                m.add_class::<sorted::SortedValuesView>()?;
+                m.add_class::<sorted::SortedItemsView>()?;
                 m.add_class::<sorted::SortedByKeyKeysView>()?;
                 m.add_class::<sorted::SortedByKeyValuesView>()?;
                 m.add_class::<sorted::SortedByKeyItemsView>()?;

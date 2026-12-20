@@ -1,4 +1,7 @@
-# Adapted from python-sortedcontainers (https://github.com/grantjenks/python-sortedcontainers)
+"""This module provides collections types that maintain their elements in sorted order.
+
+Adapted from python-sortedcontainers (https://github.com/grantjenks/python-sortedcontainers).
+"""
 # Copyright 2014-2024 Grant Jenks — Licensed under the Apache License 2.0
 
 from typing import Any

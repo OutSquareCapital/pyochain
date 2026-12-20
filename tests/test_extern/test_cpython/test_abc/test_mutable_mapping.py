@@ -16,7 +16,7 @@ from pyochain.abc import (
     PyoSet,
     PyoValuesView,
 )
-from pyochain.collections import SortedDict
+from pyochain.collections.sorted import SortedDict
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 

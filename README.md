@@ -41,10 +41,10 @@ uv add pyochain # or pip install pyochain
 
 ### Sorted collections
 
-[`SortedList`][pyochain.collections._sorted._list.SortedList], [`SortedSet`][pyochain.collections._sorted._set.SortedSet] and [`SortedDict`][pyochain.collections._sorted._dict.SortedDict] stay sorted whatever you add or remove.
+[`SortedList`][pyochain.collections.sorted._list.SortedList], [`SortedSet`][pyochain.collections.sorted._set.SortedSet] and [`SortedDict`][pyochain.collections.sorted._dict.SortedDict] stay sorted whatever you add or remove.
 
 ```python
-from pyochain.collections import SortedList
+from pyochain.collections.sorted import SortedList
 
 latencies = SortedList((120, 35, 80))
 latencies.append(50)
@@ -204,7 +204,7 @@ A few examples:
 
 #### SortedList operations
 
-[`SortedList`][pyochain.collections._sorted._list.SortedList] is [**5x to 18x** faster](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/#performance) than [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers) for indexing, and up to **336x** faster for deleting small slices.
+[`SortedList`][pyochain.collections.sorted._list.SortedList] is [**5x to 18x** faster](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/#performance) than [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers) for indexing, and up to **336x** faster for deleting small slices.
 
 #### Iterator methods
 
@@ -288,9 +288,9 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 [pyochain.collections._counter.PyoCounter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_counter/#pyochain.collections._counter.PyoCounter
 [pyochain.collections._deque.Deque]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_deque/#pyochain.collections._deque.Deque
 [pyochain.collections._heap.Heap]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/#pyochain.collections._heap.Heap
-[pyochain.collections._sorted._dict.SortedDict]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/#pyochain.collections._sorted._dict.SortedDict
-[pyochain.collections._sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/#pyochain.collections._sorted._list.SortedList
-[pyochain.collections._sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_set/#pyochain.collections._sorted._set.SortedSet
+[pyochain.collections.sorted._dict.SortedDict]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_dict/#pyochain.collections.sorted._dict.SortedDict
+[pyochain.collections.sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_list/#pyochain.collections.sorted._list.SortedList
+[pyochain.collections.sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/#pyochain.collections.sorted._set.SortedSet
 [pyochain.collections._stableset.StableSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/#pyochain.collections._stableset.StableSet
 [pyochain.core._iterators.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/#pyochain.core._iterators.Iter
 [pyochain.core._option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/#pyochain.core._option.OptionType

@@ -1,6 +1,6 @@
-use crate::collections::{
+use crate::collections::sorted::{
     SortedDict, SortedKeyDict, SortedKeyList, SortedList,
-    sorted::set::{SortedKeySet, SortedSet},
+    set::{SortedKeySet, SortedSet},
 };
 use pyo3::prelude::*;
 use pyo3_ext::types::BoundedEither;

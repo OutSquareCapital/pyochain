@@ -31,7 +31,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl1 = SortedList("bat")
@@ -60,7 +60,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList("abc")
@@ -94,7 +94,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList([1, 2, 3, 4, 5])
@@ -124,7 +124,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
         Example:
             ```python
             from pyochain import Vec
-            from pyochain.collections import SortedList, SortedSet
+            from pyochain.collections.sorted import SortedList, SortedSet
 
             sl = SortedList([3, 1, 2])
             assert sl == [1, 2, 3]
@@ -155,7 +155,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([3, 1, 2])
             assert sl != [1, 2]
@@ -179,7 +179,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeySet
+            from pyochain.collections.sorted import SortedList, SortedKeySet
             import pytest
 
             sl = SortedList([1, 2, 3])
@@ -207,7 +207,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([1, 2, 3])
             assert sl > [1, 2, 2, 9]
@@ -231,7 +231,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([1, 2, 3])
             assert sl <= [1, 2, 3]
@@ -255,7 +255,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([1, 2, 3])
             assert sl >= [1, 2, 3]
@@ -280,7 +280,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("abcde")
 
@@ -323,7 +323,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
             from pyochain import Vec
 
             sl = SortedList("abcde")
@@ -350,7 +350,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("bat")
             sl += "cat"
@@ -371,7 +371,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("abc")
             sl *= 3
@@ -407,7 +407,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("abcde")
 
@@ -431,7 +431,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList()
@@ -461,7 +461,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
@@ -489,7 +489,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([1, 2, 3])
             sl.insert(0, 4)
@@ -516,7 +516,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("abcde")
             assert sl.pop() == "e"
@@ -540,7 +540,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList()
@@ -567,7 +567,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
         Example:
             ```python
             from pyochain import Seq
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
             import pytest
 
             sl = SortedList([1, 2, 3])
@@ -595,7 +595,7 @@ class SortedList[T: SupportsRichComparison](BaseSortedList[T]):
 
     Example:
         ```python
-        from pyochain.collections import SortedList
+        from pyochain.collections.sorted import SortedList
 
         sl = SortedList()
         assert repr(sl) == "SortedList([])"

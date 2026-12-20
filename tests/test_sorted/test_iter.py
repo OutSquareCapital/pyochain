@@ -6,7 +6,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import Iter, Range, Seq
-from pyochain.collections import SortedDict, SortedList, SortedSet
+from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
 
 from ._utils import (
     DICT_CLS,

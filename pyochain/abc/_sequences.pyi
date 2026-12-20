@@ -45,8 +45,8 @@ class DoubleEndedIterator[T](PyoIterator[T], Protocol):
         Proper support for this protocol will be added in the future (ABC handling, etc...)
 
     See Also:
-        - [irange][collections._sorted._core.SortedCollection.irange]
-        - [islice][collections._sorted._core.SortedCollection.islice].
+        - [irange][collections.sorted._core.SortedCollection.irange]
+        - [islice][collections.sorted._core.SortedCollection.islice].
     """
     def rev(self) -> DoubleEndedIterator[T]: ...
 

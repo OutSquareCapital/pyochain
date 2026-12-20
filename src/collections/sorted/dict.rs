@@ -19,7 +19,7 @@ use sorted_rs::{ChunksByKey, ChunksByVal, pyclasses::DictLocked, types};
 use tap::prelude::*;
 
 #[derive(Deref)]
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends= abc::PyoMutableMapping, mapping)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends= abc::PyoMutableMapping, mapping)]
 pub struct SortedDict(pub(super) RwLock<types::Dict<ChunksByVal>>);
 
 #[pymethods]
@@ -39,7 +39,7 @@ impl SortedDictMethods for SortedDict {
     type VView = SortedValuesView;
 }
 #[derive(Deref)]
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableMapping, mapping)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableMapping, mapping)]
 
 pub struct SortedKeyDict(pub(super) RwLock<types::Dict<ChunksByKey>>);
 

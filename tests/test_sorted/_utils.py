@@ -9,7 +9,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import Iter
-from pyochain.collections import SortedDict, SortedList, SortedSet
+from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
 
 if TYPE_CHECKING:
     from _pytest.mark import MarkDecorator

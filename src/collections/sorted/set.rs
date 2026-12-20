@@ -11,7 +11,7 @@ use sorted_rs::{
     types::{self, IntoIndex},
 };
 use std_tools::prelude::*;
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
 pub struct SortedSet(pub(super) RwLock<types::Set<ChunksByVal>>);
 #[pymethods]
 impl SortedSet {
@@ -21,7 +21,7 @@ impl SortedSet {
         types::Set::<ChunksByVal>::try_new::<Self>((), iterable)
     }
 }
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableSet, sequence)]
 pub struct SortedKeySet(pub(super) RwLock<types::Set<ChunksByKey>>);
 #[pymethods]
 impl SortedKeySet {

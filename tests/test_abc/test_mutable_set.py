@@ -7,7 +7,7 @@ import pytest
 
 from pyochain import SetMut
 from pyochain.abc import PyoMutableSet
-from pyochain.collections import SortedSet
+from pyochain.collections.sorted import SortedSet
 
 from . import checks
 from ._utils import ImplCollection, assert_iter_eq

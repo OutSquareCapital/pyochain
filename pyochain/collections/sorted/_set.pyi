@@ -29,7 +29,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert 3 in ss
@@ -60,7 +60,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
             from pyochain import Vec
 
             ss = SortedSet("abcde")
@@ -85,7 +85,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
             import pytest
 
             ss = SortedSet("abcde")
@@ -167,7 +167,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert ss.union([4, 5, 6, 7]) == SortedSet([1, 2, 3, 4, 5, 6, 7])
@@ -193,7 +193,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet()
             ss.add(3)
@@ -212,7 +212,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3])
             ss.clear()
@@ -231,7 +231,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([3, 1, 2])
             copied = ss.copy()
@@ -257,7 +257,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert ss.count(3) == 1
@@ -278,7 +278,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             ss.discard(5)
@@ -306,7 +306,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet("abcde")
             assert ss.pop() == "e"
@@ -329,7 +329,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
             import pytest
 
             ss = SortedSet([1, 2, 3, 4, 5])
@@ -355,7 +355,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
@@ -371,7 +371,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             ss.difference_update([4, 5, 6, 7])
@@ -392,7 +392,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
@@ -408,7 +408,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             ss.intersection_update([4, 5, 6, 7])
@@ -431,7 +431,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             assert ss.symmetric_difference([4, 5, 6, 7]) == SortedSet([1, 2, 3, 6, 7])
@@ -446,7 +446,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             ss.symmetric_difference_update([4, 5, 6, 7])
@@ -462,7 +462,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedSet
+            from pyochain.collections.sorted import SortedSet
 
             ss = SortedSet([1, 2, 3, 4, 5])
             ss.update([4, 5, 6, 7])
@@ -497,7 +497,7 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
 
     Example:
         ```python
-        from pyochain.collections import SortedSet
+        from pyochain.collections.sorted import SortedSet
 
         ss = SortedSet([3, 1, 2, 5, 4])
         assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"

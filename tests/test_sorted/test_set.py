@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pyochain import Iter, Range
-from pyochain.collections import SortedKeySet, SortedSet
+from pyochain.collections.sorted import SortedKeySet, SortedSet
 
 from ._utils import SET_CLASSES, SORTED_SET_CLS
 
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     import sortedcontainers as sc
     from _pytest.mark import ParameterSet
 
-    from pyochain.collections._sorted import BaseSortedSet
+    from pyochain.collections.sorted import BaseSortedSet
     from tests.test_sorted._utils import AnySet
 
 type UpdateFn1[T] = Callable[[SortedSet[int], Iterable[int]], T]

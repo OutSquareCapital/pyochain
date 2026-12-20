@@ -8,7 +8,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import Iter, Range, Seq
-from pyochain.collections import SortedSet
+from pyochain.collections.sorted import SortedSet
 
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (

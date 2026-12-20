@@ -25,7 +25,7 @@ class SortedKeyList[T, OT: SupportsRichComparison](
 
     Example:
         ```python
-        from pyochain.collections import SortedKeyList
+        from pyochain.collections.sorted import SortedKeyList
         from operator import neg
 
         skl = SortedKeyList(neg)

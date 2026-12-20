@@ -8,8 +8,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pyochain import Iter, Range
-from pyochain.collections import SortedDict, SortedList, SortedSet
-from pyochain.collections._sorted import check_dict, check_list, check_set  # ruff: ignore[import-private-name]
+from pyochain.collections.sorted import (
+    SortedDict,
+    SortedList,
+    SortedSet,
+    check_dict,
+    check_list,
+    check_set,
+)
 
 from ._utils import LOAD
 

@@ -10,7 +10,7 @@ from typing import override
 
 from pyochain import NONE, Range, Seq, Some, Vec
 from pyochain.abc import PyoIterable, PyoIterator, PyoMutableSequence, PyoSequence
-from pyochain.collections import SortedList
+from pyochain.collections.sorted import SortedList
 
 type Person = tuple[str, int, str]
 

@@ -39,14 +39,14 @@ class Childs:
     DICTS: ClassVar[Classes] = Seq(
         core.Dict,
         collections.PyoCounter,
-        collections.SortedDict,
-        collections.SortedKeyDict,
+        collections.sorted.SortedDict,
+        collections.sorted.SortedKeyDict,
     )
-    KEY_DICT: ClassVar[collections.SortedKeyDict[int, int, int]] = (
-        collections.SortedKeyDict(abs)
+    KEY_DICT: ClassVar[collections.sorted.SortedKeyDict[int, int, int]] = (
+        collections.sorted.SortedKeyDict(abs)
     )
     SORTED_SETS: ClassVar[Classes] = Seq(
-        collections.SortedSet, collections.SortedKeySet
+        collections.sorted.SortedSet, collections.sorted.SortedKeySet
     )
 
 
@@ -67,9 +67,9 @@ def test_collection(other: type) -> None:
     core.Range,
     core.SliceView,
     *Childs.SORTED_SETS,
-    collections.SortedKeysView,
-    collections.SortedItemsView,
-    collections.SortedValuesView,
+    collections.sorted.SortedKeysView,
+    collections.sorted.SortedItemsView,
+    collections.sorted.SortedValuesView,
     type(Childs.KEY_DICT.keys()),
     type(Childs.KEY_DICT.items()),
     type(Childs.KEY_DICT.values()),
@@ -86,8 +86,8 @@ def test_sequences(slf: type, other: type) -> None:
     collections.Heap,
     collections.HeapMax,
     collections.HeapMin,
-    collections.SortedList,
-    collections.SortedKeyList,
+    collections.sorted.SortedList,
+    collections.sorted.SortedKeyList,
 ))
 @check_other(Parents.SEQUENCE.concat((abc.PyoMutableSequence, pyabc.MutableSequence)))
 def test_mutable_sequences(slf: type, other: type) -> None:
@@ -122,7 +122,11 @@ def test_reversible_mappings(slf: type) -> None:
     assert issubclass(slf, abc.PyoReversible)
 
 
-@check_slf((abc.PyoKeysView, collections.SortedKeysView, type(Childs.KEY_DICT.keys())))
+@check_slf((
+    abc.PyoKeysView,
+    collections.sorted.SortedKeysView,
+    type(Childs.KEY_DICT.keys()),
+))
 @check_other(Parents.VIEW_SET.concat((abc.PyoKeysView, pyabc.KeysView)))
 def test_keys_views(slf: type, other: type) -> None:
     assert issubclass(slf, other)
@@ -130,7 +134,7 @@ def test_keys_views(slf: type, other: type) -> None:
 
 @check_slf((
     abc.PyoItemsView,
-    collections.SortedItemsView,
+    collections.sorted.SortedItemsView,
     type(Childs.KEY_DICT.items()),
 ))
 @check_other(Parents.VIEW_SET.concat((abc.PyoItemsView, pyabc.ItemsView)))
@@ -140,7 +144,7 @@ def test_items_views(slf: type, other: type) -> None:
 
 @check_slf((
     abc.PyoValuesView,
-    collections.SortedValuesView,
+    collections.sorted.SortedValuesView,
     type(Childs.KEY_DICT.values()),
 ))
 @check_other(

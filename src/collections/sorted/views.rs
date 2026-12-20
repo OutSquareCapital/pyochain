@@ -16,7 +16,7 @@ macro_rules! impl_base_sorted_view {
         $(
             #[derive(From, Deref)]
             #[from(forward)]
-            #[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoSequence, sequence)]
+            #[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoSequence, sequence)]
             pub struct $pycls($inner);
         )*
     };

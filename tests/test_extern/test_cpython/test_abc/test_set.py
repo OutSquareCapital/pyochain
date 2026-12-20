@@ -8,7 +8,7 @@ import pytest
 
 from pyochain import Dict, Set, SetMut, Vec
 from pyochain.abc import PyoSet
-from pyochain.collections import SortedSet
+from pyochain.collections.sorted import SortedSet
 
 from ._utils import (
     NO_ABSTRACT_METHODS,

@@ -6,7 +6,7 @@ from typing import Any, Generic, TypeVar, final, overload, override, type_check_
 
 from pyochain import Vec
 from pyochain.abc import PyoItemsView, PyoKeysView, PyoSequence, PyoValuesView
-from pyochain.collections import SortedSet
+from pyochain.collections.sorted import SortedSet
 
 from ..._types import SupportsHashableAndRichComparison
 
@@ -32,7 +32,7 @@ class BaseSortedView(Generic[_K_co, _V_co]):  # ruff: ignore[non-pep695-generic-
 
         Example:
             ```python
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=1, b=2, c=3)
@@ -64,7 +64,7 @@ class SortedKeysView(
     Example:
         ```python
         from pyochain import Vec, Set, Seq
-        from pyochain.collections import SortedDict
+        from pyochain.collections.sorted import SortedDict
 
         data = Seq("a", "b", "c")
 
@@ -108,7 +108,7 @@ class SortedKeysView(
         Example:
             ```python
             from pyochain import Vec
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             skv = SortedDict(a=1, b=2, c=3).keys()
@@ -142,7 +142,7 @@ class SortedItemsView(
     Example:
         ```python
         from pyochain import Vec
-        from pyochain.collections import SortedDict
+        from pyochain.collections.sorted import SortedDict
 
         siv = SortedDict(a=1, b=2, c=3).items()
         assert siv[0] == ("a", 1)
@@ -178,7 +178,7 @@ class SortedItemsView(
         Example:
             ```python
             from pyochain import Vec
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=1, b=2, c=3)
@@ -216,7 +216,7 @@ class SortedValuesView(
     Example:
         ```python
         from pyochain import Vec
-        from pyochain.collections import SortedDict
+        from pyochain.collections.sorted import SortedDict
 
         svv = SortedDict(a=2, b=1, c=3).values()
         assert svv[0] == 2
@@ -250,7 +250,7 @@ class SortedValuesView(
         Example:
             ```python
             from pyochain import Vec
-            from pyochain.collections import SortedDict
+            from pyochain.collections.sorted import SortedDict
             import pytest
 
             sd = SortedDict(a=2, b=1, c=3)

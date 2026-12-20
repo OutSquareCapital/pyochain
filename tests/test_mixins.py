@@ -2,7 +2,8 @@ import pytest
 
 from pyochain import Dict, Range, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoSized
-from pyochain.collections import Deque, SortedDict
+from pyochain.collections import Deque
+from pyochain.collections.sorted import SortedDict
 
 DATA = Seq(1, 2, 3)
 DATA_MAP = DATA.iter().map(str).enumerate().collect(Dict)

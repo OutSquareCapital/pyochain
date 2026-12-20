@@ -32,7 +32,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList([10, 11, 12, 13, 14])
@@ -60,7 +60,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList([10, 11, 12, 13, 14])
@@ -94,7 +94,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
             import pytest
 
@@ -131,7 +131,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             sl = SortedList("abcdefghij")
@@ -163,7 +163,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList("abcdefghij")
             it = sl.islice(2, 6)
@@ -191,7 +191,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
             import pytest
 
             sl = SortedList(range(10))
@@ -208,7 +208,7 @@ class SortedCollection[T](ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([1, 2, 3])
             sl.clear()
@@ -231,7 +231,7 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
         Example:
             ```python
             from pyochain import Range
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 
             data = Range(1, 6)
@@ -261,7 +261,7 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList, SortedKeyList
+            from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
             import pytest
 
@@ -290,7 +290,7 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedList
+            from pyochain.collections.sorted import SortedList
 
             sl = SortedList([3, 1, 2])
             copied = sl.copy()
@@ -325,7 +325,7 @@ class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedKeyList
+            from pyochain.collections.sorted import SortedKeyList
             from operator import neg
 
             skl = SortedKeyList(neg, [11, 12, 13, 14, 15])
@@ -351,7 +351,7 @@ class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedKeyList
+            from pyochain.collections.sorted import SortedKeyList
             from operator import neg
 
             skl = SortedKeyList(neg, [5, 4, 3, 2, 1])
@@ -376,7 +376,7 @@ class KeyedCollection[T, OT: SupportsRichComparison](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.collections import SortedKeyList
+            from pyochain.collections.sorted import SortedKeyList
             from operator import neg
 
             skl = SortedKeyList(neg, [5, 4, 3, 2, 1])

@@ -14,11 +14,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pyochain import Range
-from pyochain.collections import SortedList
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    assert_list_empty,
-    check_list,
-)
+from pyochain.collections.sorted import SortedList, assert_list_empty, check_list
 
 if TYPE_CHECKING:
     from _typeshed import SupportsRichComparison

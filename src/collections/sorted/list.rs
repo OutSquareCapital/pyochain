@@ -8,7 +8,7 @@ use sorted_rs::{
     types::{self, IntoIndex, SeqOrAny},
 };
 use std_tools::prelude::*;
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
 pub struct SortedList(pub(super) RwLock<types::ListOfVals>);
 
 #[pymethods]
@@ -20,7 +20,7 @@ impl SortedList {
     }
 }
 
-#[pyclass(module = "pyochain.collections._sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
+#[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
 pub struct SortedKeyList(pub(super) RwLock<types::ListOfKeys>);
 
 #[pymethods]

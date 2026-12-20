@@ -39,7 +39,7 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
 
         Example:
             ```python
-            from pyochain.collections import SortedKeySet
+            from pyochain.collections.sorted import SortedKeySet
             from operator import neg
 
             ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
