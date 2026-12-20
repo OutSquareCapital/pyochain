@@ -27,7 +27,7 @@ from ._utils import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
     from _pytest.mark import MarkDecorator, ParameterSet
 
@@ -37,6 +37,8 @@ if TYPE_CHECKING:
 
 type SliceFn = Callable[[int], slice]
 type InputFn = Callable[[int], PyoIterable[int]]
+type LengthFn = Callable[[int], int]
+type RangeFn = Callable[[int, int], Iterable[int]]
 
 
 def into_inputs[T](inputs: PyoIterator[tuple[T, str]]) -> Seq[ParameterSet]:
@@ -82,6 +84,43 @@ def test_getitem_slice(
     seq = cls(Range(size))
     idx = slc(size)
     _ = benchmark(lambda: seq[idx])
+
+
+LENGTHS: Final[MarkDecorator] = pytest.mark.parametrize(
+    "length",
+    Iter[tuple[LengthFn, str]](
+        (lambda _: 10, "short"), (lambda n: n // 2, "long")
+    ).pipe(into_inputs),
+)
+
+
+def run_range(benchmark: BenchFixture, f: RangeFn, size: int, length: LengthFn) -> None:
+    start = size // 4
+    stop = start + length(size)
+
+    def target() -> None:
+        for _ in f(start, stop):
+            pass
+
+    benchmark(target)
+
+
+@LENGTHS
+@LST_PARAMS
+@SC_SIZES
+def test_irange(
+    benchmark: BenchFixture, cls: type[List], size: int, length: LengthFn
+) -> None:
+    run_range(benchmark, Range(size).pipe(cls).irange, size, length)
+
+
+@LENGTHS
+@LST_PARAMS
+@SC_SIZES
+def test_islice(
+    benchmark: BenchFixture, cls: type[List], size: int, length: LengthFn
+) -> None:
+    run_range(benchmark, Range(size).pipe(cls).islice, size, length)
 
 
 @pytest.mark.parametrize("slc", SLICES)
