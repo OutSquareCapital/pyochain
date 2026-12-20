@@ -17,7 +17,7 @@ Creating a sorted container from a partially sorted input (e.g a list of ranges)
 - Every comparison of `bisect` calls `__lt__` through Python (one bisect over `maxes`, one over the chunk). The sort already has fast paths for ints, floats and latin strings (`KeysCheck`), the bisect has none.
   - Idea: store the type of the keys in `RawList`. It is set by the first insertion, and dropped for good as soon as one item doesn't match. `bisect` then matches on it, like `SortBy::sort`.
   - It has to be kept up to date by `append`, the three branches of `IntoList::extend_into` and `insert_in_chunk`.
-  - The same knowledge would decide, for set operations, between filtering the existing list (`Set::retain`, `Set::filtered`) and sorting the result again (`Set::rebuild`): sorting again is almost free on ints, not on keys without a fast path.
+  - The same knowledge would decide, for set operations, between filtering the existing list (`Inner::retain`, `Inner::filtered`) and sorting the result again: sorting again is almost free on ints, not on keys without a fast path.
 - `RawList::count` restarts its right bisect from the start of `maxes`, instead of from the left result.
 
 ### `SortedKeyList`: key function called again on known keys
@@ -42,12 +42,11 @@ No benchmark uses a real key function yet.
 
 ### `DictLocked::__ror__`
 
-- `DictLocked::__ror__` inserts the argument into an empty dict, then `self.data` with a second sort, its keys coming in insertion order. Copying `self` like `DictLocked::__or__`, then adding only the missing keys of the argument (`update_if_missing`, `set_default` instead of `update`, `insert`) would sort only the new keys.
+- `DictLocked::__ror__` inserts the argument into an empty dict, then the items of `self` with a second sort. Copying `self` like `DictLocked::__or__`, then adding only the missing keys of the argument (`update_if_missing`, `set_default` instead of `update`, `insert`) would sort only the new keys.
 
 ### Set operations
 
-- A non-set argument is converted to a `PySet` by `IntoSet::new`, even for operations that CPython runs without one (`union`, `difference`, `intersection`, `isdisjoint`, `intersection_update`).
-- The threshold of `is_big` (`4 * len(other) > len(self)`, the one of sortedcontainers) is shared by every operation. For `difference`, the two paths don't cost the same as for the others: the small one removes each item of the argument from the list (`discard` + `RawList::remove`), the big one filters the whole list (`difference_update` + `Set::retain`). The crossover between them may sit elsewhere: argument sizes between `n / 10` and `n / 4` are to be benchmarked.
+- The threshold of `is_big` (`4 * len(other) > len(self)`, the one of sortedcontainers) is shared by every operation. For `difference`, the two paths don't cost the same as for the others: the small one removes each item of the argument from the list (`PyHashTable::pop_entry` + `RawList::remove`), the big one filters the whole list (`PyHashTable::pop_entry` + `Inner::retain`). The crossover between them may sit elsewhere: argument sizes between `n / 10` and `n / 4` are to be benchmarked.
 - No benchmark uses keys without a sort fast path (e.g. instances of a Python class), which is where filtering beats sorting again.
 
 ### Minor
@@ -58,7 +57,7 @@ No benchmark uses a real key function yet.
 
 ## Known gaps
 
-- Some updates aren't atomic: `reset`, `Set::rebuild` and the full re-sort of `IntoList::extend_into` call `clear` and then re-sort, so an exception in the second step leaves the list empty (for `rebuild`, with the Python set already updated).
+- Some updates aren't atomic: `reset` and the full re-sort of `IntoList::extend_into` call `clear` and then re-sort, so an exception in the second step leaves the list empty.
 
 ## Statically known runtime checks
 

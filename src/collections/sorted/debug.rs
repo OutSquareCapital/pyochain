@@ -16,11 +16,11 @@ pub fn check_set(data: BoundedEither<'_, SortedSet, SortedKeySet>) -> PyResult<(
 }
 #[pyfunction]
 pub fn assert_list_empty(lst: BoundedEither<'_, SortedList, SortedKeyList>) -> PyResult<()> {
-    either::for_both!(lst, x => debug::check_empty(&x.get().as_ref().read(x.py())))
+    either::for_both!(lst, x => debug::check_empty(&x.get().as_ref().read(x.py()).list))
 }
 #[pyfunction]
 pub fn check_list(data: &Bound<'_, SortedList>) -> PyResult<()> {
-    debug::check_list(data.py(), &data.get().as_ref().read(data.py()))
+    debug::check_list(data.py(), &data.get().as_ref().read(data.py()).list)
 }
 #[pyfunction]
 pub fn check_key_list(data: &Bound<'_, SortedKeyList>) -> PyResult<()> {

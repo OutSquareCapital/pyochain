@@ -1,19 +1,13 @@
 use std::fmt::Display;
 
-use crate::{Collection, chunks::Chunks};
-use pyo3::{
-    prelude::*,
-    types::{PyDict, PyList, PySet},
-};
+use crate::{chunks::Chunks, core::Inner, table::PyHashTable};
+use pyo3::{prelude::*, types::PyList};
 use pyo3_ext::prelude::CollectBoundIterator;
 
-pub trait PyRepr: Sized {
-    fn items_repr<C: Chunks>(
-        collection: &Collection<C, Self>,
-        py: Python<'_>,
-    ) -> PyResult<impl Display> {
-        collection
-            .read(py)
+pub trait PyRepr: Sized + Send + Sync {
+    fn items_repr<C: Chunks>(inner: &Inner<C, Self>, py: Python<'_>) -> PyResult<impl Display> {
+        inner
+            .list
             .chunks
             .values()
             .iter()
@@ -23,21 +17,19 @@ pub trait PyRepr: Sized {
 }
 
 impl PyRepr for () {}
-impl PyRepr for Py<PySet> {}
-impl PyRepr for Py<PyDict> {
-    fn items_repr<C: Chunks>(
-        collection: &Collection<C, Self>,
-        py: Python<'_>,
-    ) -> PyResult<impl Display> {
-        let dict = collection.data.bind(py).as_any();
-        collection
-            .read(py)
+impl PyRepr for PyHashTable<()> {}
+impl PyRepr for PyHashTable<Py<PyAny>> {
+    fn items_repr<C: Chunks>(inner: &Inner<C, Self>, py: Python<'_>) -> PyResult<impl Display> {
+        inner
+            .list
             .chunks
             .values()
             .iter()
             .map(|x| x.bind(py))
             .map(|key| {
-                dict.get_item(key)
+                inner
+                    .data
+                    .get(key)
                     .and_then(|value| Ok((key.repr()?, value.repr()?)))
                     .map(|(k, v)| format!("{k}: {v}"))
             })

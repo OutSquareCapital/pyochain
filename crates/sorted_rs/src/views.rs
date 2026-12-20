@@ -33,6 +33,7 @@ impl<M: DictLocked> ViewMethods for OnKeys<M> {
         self.get()
             .as_ref()
             .read(index.py())
+            .list
             .get_item_or_slice(index)
     }
 }

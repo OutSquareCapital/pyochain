@@ -1,6 +1,6 @@
-use derive_more::{Deref, From};
+use derive_more::From;
 use derive_new::new;
-use either::{Either, for_both};
+use either::Either;
 use itertools::Itertools;
 use pyo3::{
     basic::CompareOp,
@@ -9,7 +9,7 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
-use std::borrow::Borrow;
+use std::{borrow::Borrow, mem, ops::Not};
 use std_tools::prelude::TryIterator;
 use tap::prelude::*;
 
@@ -18,12 +18,14 @@ use crate::{
     bisect::bisect,
     bounds::Loc,
     chunks::Chunks,
+    core::Inner,
     exact_len::IntoExactLen,
     item::{Item, ItemRef, KeyFunc},
     list::RawList,
     pyclasses::{DictLocked, SetLocked},
     sort::{Batch, IntoChunked, KeysCheck},
-    types::{Dict, Pair, Set},
+    table::{Entry, HashedItems, PyHashTable, TableValue},
+    types::{Dict, Set},
 };
 trait TryIntoList: Iterator + Sized {
     fn find_in<C: Chunks>(self, list: &RawList<C>) -> PyResult<Batch<C>>
@@ -108,22 +110,16 @@ impl<C: Chunks> IntoList<C> {
         let py = right.py();
         match right.cast_exact::<R>().ok().map(Bound::get) {
             Some(list) => {
-                let guard = list.as_ref().read(py);
-                guard
-                    .chunks
+                let list = &list.as_ref().read(py).list;
+                list.chunks
                     .values()
                     .iter()
-                    .exact_len(guard.len())
+                    .exact_len(list.len())
                     .map(|value| value.clone_ref(py).into_bound(py))
                     .into_list(func)
             }
             None => right.try_iter()?.try_into_list(func),
         }
-    }
-    pub fn into_new_list(self, py: Python<'_>) -> PyResult<RawList<C>> {
-        let mut new_inst = RawList::new();
-        self.extend_into(py, &mut new_inst)?;
-        Ok(new_inst)
     }
     pub fn concat_into(self, py: Python<'_>, list: &RawList<C>) -> PyResult<RawList<C>> {
         let mut new_inst = RawList::new();
@@ -194,22 +190,38 @@ impl<C: Chunks> FromIterator<C::Item> for IntoList<C> {
         out
     }
 }
+impl<C: Chunks, V: TableValue> Inner<C, PyHashTable<V>> {
+    pub(crate) fn extend(
+        &mut self,
+        py: Python<'_>,
+        func: &C::Func,
+        entries: impl Iterator<Item = PyResult<Entry<V>>>,
+    ) -> PyResult<()> {
+        entries
+            .map(|entry| self.data.insert(py, entry?))
+            .flatten_ok()
+            .try_into_list(func)?
+            .extend_into(py, &mut self.list)
+    }
+}
 #[derive(From)]
-pub(crate) struct IntoDict<'py>(Option<Bound<'py, PyDict>>);
+pub(crate) struct IntoDict(Option<Vec<Entry<Py<PyAny>>>>);
 
-impl<'py> IntoDict<'py> {
+impl IntoDict {
     #[inline]
     pub fn try_new<D: DictLocked>(
-        value: Option<&Bound<'py, PyAny>>,
-        kwargs: Option<&Bound<'py, PyDict>>,
+        value: Option<&Bound<'_, PyAny>>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<Self> {
         match (value, kwargs) {
             (None, None) => None,
-            (None, Some(kw)) => Some(kw.clone()),
+            (None, Some(kw)) => Some(kw.iter().map(Entry::try_from).try_collect()?),
             (Some(value), None) => Some(Self::to_dict::<D>(value)?),
             (Some(value), Some(kw)) => {
-                let merged = Self::to_dict::<D>(value)?.copy()?;
-                merged.update(kw.as_mapping())?;
+                let mut merged = Self::to_dict::<D>(value)?;
+                kw.iter()
+                    .map(Entry::try_from)
+                    .process_results(|entries| merged.extend(entries))?;
                 Some(merged)
             }
         }
@@ -217,223 +229,224 @@ impl<'py> IntoDict<'py> {
         .pipe(Ok)
     }
     #[inline]
-    pub fn to_dict<D: DictLocked>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {
+    pub fn to_dict<D: DictLocked>(value: &Bound<'_, PyAny>) -> PyResult<Vec<Entry<Py<PyAny>>>> {
         let py = value.py();
         try_cast! {
             match value {
-                CaseExact::D(d) => d.get().as_ref().data.bind(py).clone().pipe(Ok),
-                CaseExact::PyDict(d) => d.clone().pipe(Ok),
-                Case::PyMapping(m) => PyDict::from_mapping(m),
-                any => PyDict::from_sequence(any),
+                CaseExact::D(d) => d.get().as_ref().read(py).data.iter().cloned().collect::<Vec<_>>().pipe(Ok),
+                CaseExact::PyDict(d) => d.iter().map(Entry::try_from).try_collect(),
+                Case::PyMapping(m) => m
+                    .keys()?
+                    .iter()
+                    .map(|key| m.get_item(&key).and_then(|value| Entry::try_from((key, value))))
+                    .try_collect(),
+                any => any
+                    .try_iter()?
+                    .map(|item| item?.extract::<(_, _)>().and_then(Entry::try_from))
+                    .try_collect(),
             }
         }
     }
     #[inline]
-    pub fn extend_into<C: Chunks>(self, collection: &Dict<C>) -> PyResult<()> {
-        self.0.map_or(Ok(()), |data| {
-            let py = data.py();
-            let mut list = collection.write(py);
-            let dict = collection.data.bind(py);
-            let func = &collection.func;
-            if 10 * data.len() > dict.len() {
-                dict.update(data.as_mapping())?;
-                list.clear();
-                dict.iter_keys().into_list(func)?
-            } else {
-                data.iter()
-                    .try_filter(|(key, value)| dict.insert(key, value))
-                    .map_ok(get_key)
-                    .try_into_list(func)?
-            }
-            .extend_into(py, &mut list)
+    pub fn extend_into<C: Chunks>(self, py: Python<'_>, collection: &Dict<C>) -> PyResult<()> {
+        self.0.map_or(Ok(()), |entries| {
+            collection
+                .write(py)
+                .extend(py, &collection.func, entries.into_iter().map(Ok))
         })
     }
 }
-#[inline(always)]
-fn get_key<T>(pair: Pair<T>) -> T {
-    pair.0
-}
 
-type BuiltinSet<'py> = Either<Bound<'py, PySet>, Bound<'py, PyFrozenSet>>;
-#[derive(From, Deref)]
-pub(super) struct IntoSet<'py>(BuiltinSet<'py>);
-impl<'py> IntoSet<'py> {
+pub(super) struct IntoSet(Vec<Entry<()>>);
+impl IntoSet {
     #[inline(always)]
-    pub fn new<C: SetLocked>(obj: Bound<'py, PyAny>) -> PyResult<Self> {
-        Self::try_new::<C>(&obj)
-            .transpose()
-            .unwrap_or_else(|| obj.try_into_py::<PySet>().map(Either::Left).map(Self))
+    pub fn new<S: SetLocked>(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Self::try_new::<S>(obj).map_or_else(
+            || {
+                obj.try_iter()?
+                    .map(|value| value.and_then(Entry::try_from))
+                    .try_collect()
+                    .map(Self)
+            },
+            Ok,
+        )
     }
     #[inline(always)]
-    pub fn try_new<S: SetLocked>(obj: &Bound<'py, PyAny>) -> PyResult<Option<Self>> {
-        let py = obj.py();
+    pub fn try_new<S: SetLocked>(obj: &Bound<'_, PyAny>) -> Option<Self> {
         try_cast! {
             match obj {
-                CaseExact::S(sorted) => sorted
-                    .get()
-                    .as_ref()
-                    .data
-                    .clone_ref(py)
-                    .into_bound(py)
-                    .pipe(BuiltinSet::Left)
-                    .conv::<Self>()
-                    .pipe(Some),
-                CaseExact::PySet(set) => set.clone().pipe(BuiltinSet::Left).conv::<Self>().pipe(Some),
-                CaseExact::PyFrozenSet(frozenset) => frozenset
-                    .clone()
-                    .pipe(BuiltinSet::Right)
-                    .conv::<Self>()
-                    .pipe(Some),
+                CaseExact::S(sorted) => {
+                    Some(sorted.get().as_ref().read(obj.py()).data.iter().cloned().collect())
+                }
+                CaseExact::PySet(set) => Some(HashedItems::new(set.as_any().clone()).collect()),
+                CaseExact::PyFrozenSet(set) => Some(HashedItems::new(set.as_any().clone()).collect()),
                 _ => None,
             }
         }
-        .pipe(Ok)
+        .map(Self)
+    }
+    fn common(self, py: Python<'_>, set: &PyHashTable<()>) -> PyResult<PyHashTable<()>> {
+        let mut common = PyHashTable::new();
+        self.0
+            .into_iter()
+            .try_filter(|entry| set.contains_entry(py, entry))
+            .try_for_each(|entry| common.insert(py, entry?).map(drop))?;
+        Ok(common)
     }
     #[inline(always)]
-    pub fn op<C: Chunks>(self, collection: &Set<C>, op: SetOp) -> PyResult<Set<C>> {
-        let py = self.py();
-        let set = collection.data.bind(py);
-        let from_set = |values: Bound<'py, PySet>| {
-            values
-                .iter()
-                .into_list(&collection.func)?
-                .into_new_list(py)
-                .map(|list| Set::new(collection.func.clone_ref(py), list, values.unbind()))
-        };
+    pub fn op<C: Chunks>(self, py: Python<'_>, collection: &Set<C>, op: SetOp) -> PyResult<Set<C>> {
+        let func = &collection.func;
+        let inner = collection.read(py);
         match op {
-            SetOp::Union | SetOp::Difference | SetOp::SymmetricDifference
-                if !is_big(&self.0, set) =>
-            {
-                let new = collection.copy(py)?;
-                self.op_mut(&new, op)?;
+            SetOp::Difference if is_big(&self.0, &inner.data) => {
+                let mut values = inner.data.clone_ref(py);
+                self.0
+                    .iter()
+                    .try_for_each(|entry| values.pop_entry(py, entry).map(drop))?;
+                inner.filtered(py, values)
+            }
+            SetOp::Union | SetOp::Difference | SetOp::SymmetricDifference => {
+                let new = collection.copy(py);
+                self.op_mut(py, &new, op)?;
+                return Ok(new);
+            }
+            SetOp::Intersection if is_big(&self.0, &inner.data) => self
+                .common(py, &inner.data)
+                .and_then(|values| inner.filtered(py, values)),
+            SetOp::Intersection | SetOp::ReverseDifference => {
+                let mut new = Inner::empty();
+                let keep = matches!(op, SetOp::Intersection);
+                self.0
+                    .into_iter()
+                    .try_filter(|entry| {
+                        inner
+                            .data
+                            .contains_entry(py, entry)
+                            .map(|found| found == keep)
+                    })
+                    .pipe(|entries| new.extend(py, func, entries))?;
                 Ok(new)
             }
-            SetOp::Difference => for_both!(self.0, obj => set.difference_fast(&obj))
-                .and_then(|values| collection.filtered(py, values)),
-            SetOp::ReverseDifference => self
-                .0
-                // Reuse hashes with cheap frozenset -> pyset conversion
-                .map_right(PySet::try_from_py)
-                .map_left(Ok)
-                .into_inner()?
-                .difference_fast(set)
-                .and_then(from_set),
-            SetOp::Intersection if is_big(&self.0, set) => {
-                for_both!(self.0, obj => set.intersection_fast(&obj))
-                    .and_then(|values| collection.filtered(py, values))
-            }
-            SetOp::Intersection => {
-                for_both!(self.0, obj => set.intersection_fast(&obj)).and_then(from_set)
-            }
-            SetOp::Union => for_both!(self.0, obj => set.union_fast(&obj)).and_then(from_set),
-            SetOp::SymmetricDifference => {
-                for_both!(self.0, obj =>set.symmetric_difference_fast(&obj)).and_then(from_set)
-            }
         }
+        .map(|new| Set::new(func.clone_ref(py), new))
     }
     #[inline(always)]
-    pub fn op_mut<C: Chunks>(self, collection: &Set<C>, op: SetOp) -> PyResult<()> {
-        let py = self.py();
-        let other = self.0;
-        let set = collection.data.bind(py);
+    pub fn op_mut<C: Chunks>(self, py: Python<'_>, collection: &Set<C>, op: SetOp) -> PyResult<()> {
+        let func = &collection.func;
+        let inner = &mut *collection.write(py);
         match op {
-            SetOp::Union if is_big(&other, set) => {
-                for_both!(other => set.update_fast(&other)?);
-                collection.rebuild(py, &mut collection.write(py))
+            SetOp::Difference if is_big(&self.0, &inner.data) => {
+                self.0
+                    .iter()
+                    .try_for_each(|entry| inner.data.pop_entry(py, entry).map(drop))?;
+                inner.retain(py, inner.data.len())
             }
-            SetOp::Difference if is_big(&other, set) => {
-                for_both!(other => set.difference_update_fast(&other)?);
-                collection.retain(py, &mut collection.write(py))
-            }
-            SetOp::SymmetricDifference if is_big(&other, set) => {
-                for_both!(other => set.symmetric_difference_update_fast(&other)?);
-                collection.rebuild(py, &mut collection.write(py))
-            }
-            SetOp::Intersection if !is_big(&other, set) => {
-                for_both!(other => set.intersection_update_fast(&other)?);
-                collection.rebuild(py, &mut collection.write(py))
+            SetOp::Intersection if is_big(&self.0, &inner.data) => {
+                inner.data = self.common(py, &inner.data)?;
+                inner.retain(py, inner.data.len())
             }
             SetOp::Intersection => {
-                for_both!(other =>set.intersection_update_fast(&other)?);
-                collection.retain(py, &mut collection.write(py))
+                let data = mem::replace(&mut inner.data, PyHashTable::new());
+                inner.list.clear();
+                self.0
+                    .into_iter()
+                    .try_filter(|entry| data.contains_entry(py, entry))
+                    .pipe(|entries| inner.extend(py, func, entries))
             }
-            SetOp::Difference => other.into_iter().try_for_each(|value| {
-                if set.discard(&value)? {
-                    collection
-                        .write(py)
-                        .remove(collection.func.call_on(&value)?.borrow(), &value)
-                } else {
-                    Ok(())
-                }
-            }),
-            SetOp::Union => other
-                .iter()
-                .try_filter(|value| set.insert(value))
-                .try_into_list(&collection.func)?
-                .extend_into(py, &mut collection.write(py)),
-            SetOp::SymmetricDifference => other
-                .iter()
-                .try_filter(|value| {
-                    if set.discard(value)? {
-                        collection
-                            .write(py)
-                            .remove(collection.func.call_on(value)?.borrow(), value)?;
-                        Ok(false)
-                    } else {
-                        set.add(value)?;
-                        Ok(true)
-                    }
-                })
-                .try_into_list(&collection.func)?
-                .extend_into(py, &mut collection.write(py)),
+            SetOp::SymmetricDifference if is_big(&self.0, &inner.data) => {
+                let mut seen = PyHashTable::new();
+                let new = self
+                    .0
+                    .into_iter()
+                    .try_filter(|entry| seen.insert(py, entry.clone()).map(|key| key.is_some()))
+                    .map(|entry| inner.data.toggle(py, entry?))
+                    .filter_map_ok(Either::left)
+                    .try_into_list(func)?;
+                inner.retain(py, inner.data.len() - new.items.len())?;
+                new.extend_into(py, &mut inner.list)
+            }
+            SetOp::Difference => {
+                self.0
+                    .iter()
+                    .try_for_each(|entry| match inner.data.pop_entry(py, entry)? {
+                        Some(key) => inner.list.remove(func.call_on(&key)?.borrow(), &key),
+                        None => Ok(()),
+                    })
+            }
+            SetOp::Union => inner.extend(py, func, self.0.into_iter().map(Ok)),
+            SetOp::SymmetricDifference => {
+                let mut seen = PyHashTable::new();
+                self.0
+                    .into_iter()
+                    .try_filter(|entry| seen.insert(py, entry.clone()).map(|key| key.is_some()))
+                    .map(|entry| match inner.data.toggle(py, entry?)? {
+                        Either::Left(new) => Ok(Some(new)),
+                        Either::Right(key) => {
+                            inner.list.remove(func.call_on(&key)?.borrow(), &key)?;
+                            Ok(None)
+                        }
+                    })
+                    .flatten_ok()
+                    .try_into_list(func)?
+                    .extend_into(py, &mut inner.list)
+            }
             SetOp::ReverseDifference => unreachable!(),
         }
     }
     #[inline(always)]
-    pub fn pred(self, collection: &Set<impl Chunks>, op: SetPred) -> PyResult<bool> {
-        let set = collection.data.bind(self.py());
-        let other = self.0;
+    pub fn pred(
+        self,
+        py: Python<'_>,
+        collection: &Set<impl Chunks>,
+        op: SetPred,
+    ) -> PyResult<bool> {
+        let set = &collection.read(py).data;
+        let len = self.0.len();
         match op {
-            SetPred::Subset => for_both!(other => set.issubset_fast(&other)),
-            SetPred::Superset => {
-                for_both!(other => set.issuperset_fast(&other))
+            SetPred::Subset | SetPred::Cmp(CompareOp::Le) => {
+                Ok(set.len() <= len && self.common(py, set)?.len() == set.len())
             }
-            SetPred::Disjoint => for_both!(other => set.isdisjoint(other)),
+            SetPred::Superset | SetPred::Cmp(CompareOp::Ge) => self.is_subset(py, set),
+            SetPred::Cmp(CompareOp::Lt) => {
+                Ok(set.len() < len && self.common(py, set)?.len() == set.len())
+            }
+            SetPred::Cmp(CompareOp::Gt) => Ok(set.len() > len && self.is_subset(py, set)?),
+            SetPred::Cmp(CompareOp::Eq) => Ok(set.len() == len && self.is_subset(py, set)?),
+            SetPred::Cmp(CompareOp::Ne) => Ok(set.len() != len || !self.is_subset(py, set)?),
+            SetPred::Disjoint => self
+                .0
+                .iter()
+                .try_all(|entry| set.contains_entry(py, entry).map(bool::not)),
         }
+    }
+    fn is_subset(&self, py: Python<'_>, set: &PyHashTable<()>) -> PyResult<bool> {
+        self.0.iter().try_all(|entry| set.contains_entry(py, entry))
     }
 }
 
-fn is_big(obj: &BuiltinSet, set: &Bound<'_, PySet>) -> bool {
-    4 * for_both!(obj => obj.len()) > set.len()
+fn is_big(obj: &[Entry<()>], set: &PyHashTable<()>) -> bool {
+    4 * obj.len() > set.len()
 }
-impl<C: Chunks> Set<C> {
-    fn rebuild(&self, py: Python<'_>, list: &mut RawList<C>) -> PyResult<()> {
-        list.clear();
-        self.data
-            .bind(py)
-            .iter()
-            .into_list(&self.func)?
-            .extend_into(py, list)
-    }
-    fn retain(&self, py: Python<'_>, list: &mut RawList<C>) -> PyResult<()> {
-        let set = self.data.bind(py);
-        list.take_chunks()
+impl<C: Chunks> Inner<C, PyHashTable<()>> {
+    fn retain(&mut self, py: Python<'_>, len: usize) -> PyResult<()> {
+        self.list
+            .take_chunks()
             .into_iter()
-            .try_filter(|item| set.contains(item.value()))
-            .exact_len(set.len())
+            .try_filter(|item| self.data.contains(item.value().bind(py)))
+            .exact_len(len)
             .into_chunked()
-            .try_extend_into(py, list)
+            .try_extend_into(py, &mut self.list)
     }
-    fn filtered(&self, py: Python<'_>, values: Bound<'_, PySet>) -> PyResult<Self> {
+    fn filtered(&self, py: Python<'_>, values: PyHashTable<()>) -> PyResult<Self> {
         let mut list = RawList::new();
-        self.read(py)
+        self.list
             .chunks
             .iter()
-            .try_filter(|item| values.contains(item.value()))
+            .try_filter(|item| values.contains(item.value().bind(py)))
             .map_ok(|item| item.clone_ref(py))
             .exact_len(values.len())
             .into_chunked()
             .try_extend_into(py, &mut list)?;
-        Ok(Self::new(self.func.clone_ref(py), list, values.unbind()))
+        Ok(Self::new(list, values))
     }
 }

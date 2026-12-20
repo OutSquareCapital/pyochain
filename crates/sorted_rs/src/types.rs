@@ -3,10 +3,10 @@ use parking_lot::RwLock;
 use either::Either;
 use pyo3::{
     prelude::*,
-    types::{PyDict, PyList, PySequence, PySet, PySlice},
+    types::{PyList, PySequence, PySlice},
 };
 
-use crate::{ChunksByKey, Collection, RawList};
+use crate::{ChunksByKey, Collection, RawList, table::PyHashTable};
 
 /// A `Vec` which contains python objects.
 pub type VecPy = Vec<Py<PyAny>>;
@@ -21,7 +21,7 @@ pub type IntoIndex<'py> = Either<Bound<'py, PySlice>, isize>;
 pub type IndexOut<'py> = AnyOr<'py, PyList>;
 pub type ListOfKeys = RawList<ChunksByKey>;
 pub type List<T> = Collection<T, ()>;
-pub type Dict<T> = Collection<T, Py<PyDict>>;
-pub type Set<T> = Collection<T, Py<PySet>>;
+pub type Dict<T> = Collection<T, PyHashTable<Py<PyAny>>>;
+pub type Set<T> = Collection<T, PyHashTable<()>>;
 /// A sorted dict coming from python
 pub type DictRef<T> = Py<RwLock<Dict<T>>>;

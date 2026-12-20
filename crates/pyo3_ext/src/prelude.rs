@@ -10,7 +10,7 @@ pub use super::ext_methods::{
     list::PyListExtMethods,
     mapping::PyMappingExtMethods,
     numbers::{PyFloatExtMethods, PyIntExtMethods},
-    py::{BoundedEnum, PyExtMethods},
+    py::{BoundedEnum, PyExtMethods, assume_attached},
     pyany::PyAnyExtMethods,
     pystring::PyStringExtMethods,
     range::PyRangeExtMethods,

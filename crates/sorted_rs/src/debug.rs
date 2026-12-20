@@ -24,31 +24,38 @@ pub fn check_empty<C: Chunks>(slf: &RawList<C>) -> PyResult<()> {
     pyassert!(slf.chunks.is_empty())
 }
 pub fn check_dict<C: Chunks>(py: Python<'_>, slf: &Dict<C>) -> PyResult<()> {
-    let list: parking_lot::lock_api::RwLockReadGuard<'_, parking_lot::RawRwLock, RawList<C>> = slf.read(py);
-    check_list(py, &list)?;
-    let dict = slf.data.bind(py);
-    pyassert!(dict.len() == list.len())?;
+    let inner = slf.read(py);
+    check_list(py, &inner.list)?;
+    pyassert!(inner.data.len() == inner.list.len())?;
     pyassert!(
-        list.chunks
+        inner
+            .list
+            .chunks
             .values()
             .iter()
-            .try_all(|item| { dict.contains(item.bind(py)) })?
+            .try_all(|item| { inner.data.contains(item.bind(py)) })?
     )
 }
 
 pub fn check_set<C: Chunks>(py: Python<'_>, slf: &Set<C>) -> PyResult<()> {
-    let list = slf.read(py);
-    let set = slf.data.bind(py);
-    pyassert!(set.len() == list.len())?;
-    check_list(py, &list)?;
-    pyassert!(list.chunks.values().iter().try_all(|x| set.contains(x))?)
+    let inner = slf.read(py);
+    pyassert!(inner.data.len() == inner.list.len())?;
+    check_list(py, &inner.list)?;
+    pyassert!(
+        inner
+            .list
+            .chunks
+            .values()
+            .iter()
+            .try_all(|x| inner.data.contains(x.bind(py)))?
+    )
 }
 pub fn check_list<C: Chunks>(py: Python<'_>, slf: &RawList<C>) -> PyResult<()> {
     check_sublists(py, slf).inspect_err(|e| e.add_note(py, list_infos(py, slf).unwrap()).unwrap())
 }
 
 pub fn check_key_list(py: Python<'_>, data: &List<ChunksByKey>) -> PyResult<()> {
-    let slf = &*data.read(py);
+    let slf = &data.read(py).list;
     check_sublists(py, slf)
         .and_then(|()| check_values_match_keys(py, &data.func, slf))
         .inspect_err(|e| {

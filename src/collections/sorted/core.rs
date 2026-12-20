@@ -6,13 +6,10 @@ use crate::{
     core::PyoVec,
 };
 use either::Either;
-use pyo3::{
-    prelude::*,
-    types::{PyDict, PySet},
-};
+use pyo3::prelude::*;
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
-use sorted_rs::{ChunksByKey, ChunksByVal, iter, prelude::*};
+use sorted_rs::{ChunksByKey, ChunksByVal, PyHashTable, iter, prelude::*};
 use tap::prelude::*;
 
 pub(crate) type ObjOrVec<'py> = PyResult<Either<Bound<'py, PyoVec>, Bound<'py, PyAny>>>;
@@ -30,12 +27,12 @@ macro_rules! impl_getters {
 }
 
 impl_getters! {
-    Py<PyDict> => sorted::SortedDict[ChunksByVal],
-    Py<PyDict> => sorted::SortedKeyDict[ChunksByKey],
+    PyHashTable<Py<PyAny>> => sorted::SortedDict[ChunksByVal],
+    PyHashTable<Py<PyAny>> => sorted::SortedKeyDict[ChunksByKey],
     () => sorted::SortedKeyList[ChunksByKey],
     () => sorted::SortedList[ChunksByVal],
-    Py<PySet> => sorted::SortedSet[ChunksByVal],
-    Py<PySet> => sorted::SortedKeySet[ChunksByKey],
+    PyHashTable<()> => sorted::SortedSet[ChunksByVal],
+    PyHashTable<()> => sorted::SortedKeySet[ChunksByKey],
 }
 #[py_abc(
     sorted::SortedList,

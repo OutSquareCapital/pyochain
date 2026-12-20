@@ -2,5 +2,5 @@ mod collectors;
 mod strategy;
 pub(crate) use {
     collectors::{Batch, IntoChunked},
-    strategy::KeysCheck,
+    strategy::{Builtin, KeysCheck},
 };

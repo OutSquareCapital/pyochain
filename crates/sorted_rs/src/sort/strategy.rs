@@ -199,7 +199,7 @@ impl Element {
     }
 }
 /// What builtin type is compared?
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Builtin {
     /// Latin string compare: safe for any two latin (one byte per char) strings.
     String,

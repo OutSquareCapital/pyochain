@@ -50,6 +50,7 @@ where
             .inner
             .as_ref()
             .read(self.pyref.py())
+            .list
             .islice_bounds(specs.conv::<Bounds<_>>());
         self
     }
@@ -63,6 +64,7 @@ where
             .inner
             .as_ref()
             .read(self.pyref.py())
+            .list
             .irange_bounds(bounds);
         Ok(self)
     }

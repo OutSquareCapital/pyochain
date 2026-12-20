@@ -9,7 +9,7 @@ pub trait CollectionLocked:
     type C: Chunks;
     type T: PyRepr;
     fn __len__(&self, py: Python<'_>) -> usize {
-        self.as_ref().read(py).len()
+        self.as_ref().read(py).list.len()
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.as_ref().repr::<Self>(py)
@@ -17,11 +17,13 @@ pub trait CollectionLocked:
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         let slf = self.as_ref();
         slf.read(value.py())
+            .list
             .bisect_by_key::<true>(slf.func.call_on(value)?.borrow())
     }
     fn bisect_right(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         let slf = self.as_ref();
         slf.read(value.py())
+            .list
             .bisect_by_key::<false>(slf.func.call_on(value)?.borrow())
     }
     fn index(
@@ -32,21 +34,25 @@ pub trait CollectionLocked:
     ) -> PyResult<usize> {
         let slf = self.as_ref();
         slf.read(value.py())
+            .list
             .index(slf.func.call_on(&value)?.borrow(), &value, (start, stop))
     }
     fn reset(&self, load: &Bound<'_, PyAny>) -> PyResult<()> {
-        self.as_ref().write(load.py()).reset(load)
+        self.as_ref().write(load.py()).list.reset(load)
     }
     fn bisect_key_left(&self, key: &Bound<'_, PyAny>) -> PyResult<usize>
     where
         Self: CollectionLocked<C = ChunksByKey>,
     {
-        self.as_ref().read(key.py()).bisect_by_key::<true>(key)
+        self.as_ref().read(key.py()).list.bisect_by_key::<true>(key)
     }
     fn bisect_key_right(&self, key: &Bound<'_, PyAny>) -> PyResult<usize>
     where
         Self: CollectionLocked<C = ChunksByKey>,
     {
-        self.as_ref().read(key.py()).bisect_by_key::<false>(key)
+        self.as_ref()
+            .read(key.py())
+            .list
+            .bisect_by_key::<false>(key)
     }
 }
