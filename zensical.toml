@@ -22,6 +22,9 @@ autoapi_dir = "pyochain"
 autoapi_add_nav_entry = false
 autoapi_ignore = ["_types.pyi", "pyochain.pyi", "__init__.py"]
 
+[project.plugins.mkdocstrings]
+custom_templates = "templates"
+
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["pyochain"]
 
