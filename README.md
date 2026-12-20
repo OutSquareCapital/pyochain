@@ -2,7 +2,7 @@
 
 # pyochain
 
-**Iterators, collections, sorted containers, `Option`, `Result`, and more. Written in Rust, with a fully typed, fluent API.**
+**Iterators, collections, a fast alternative to `sortedcontainers`, `Option`, `Result`, and more. Written in Rust, with a fully typed, fluent API.**
 
 ```python
 from pyochain import Dict

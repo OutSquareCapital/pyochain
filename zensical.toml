@@ -1,6 +1,6 @@
 [project]
 site_author = "Thibaud Wilson Stettler"
-site_description = "A fast, memory-efficient Python library for fluent iterators, monadic result and option types, and data structures."
+site_description = "Iterators, Option, Result, a fast alternative to sortedcontainers (SortedList, SortedDict, SortedSet), and more, written in Rust."
 site_name = "pyochain"
 site_url = "https://outsquarecapital.github.io/pyochain/"
 
