@@ -32,18 +32,18 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
-        <title>API reference - pyochain</title>
+        <title>API overview - pyochain</title>
       
     
     
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -127,7 +127,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              API reference
+              API overview
             
           </span>
         </div>
@@ -1586,6 +1586,8 @@
       
         
       
+        
+      
     
     
     
@@ -1624,6 +1626,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2106,10 +2135,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#abstract-collection-protocols" class="md-nav__link">
+  <a href="#pyochain" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Abstract Collection protocols
+        <code>pyochain</code>
       </span>
     </span>
   </a>
@@ -2117,41 +2146,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#concrete-types" class="md-nav__link">
+  <a href="#pyochaincollections" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Concrete types
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Concrete types">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#collections" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Collections
+        <code>pyochain.collections</code>
       </span>
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#iterators" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#pyochainabc" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Iterators
+        <code>pyochain.abc</code>
       </span>
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#pyochainmixins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pyochain.mixins</code>
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -2172,113 +2195,700 @@
                   
 
 
-<h1 id="api-reference">API reference</h1>
-<h2 id="abstract-collection-protocols">Abstract Collection protocols</h2>
-<p>Abstract collection protocols form a hierarchy that mirrors Python's <code>collections.abc</code> module.</p>
-<p>They expose the same API as their Python counterparts (required dunders and provided default implementations), with the additional pyochain-specific methods.</p>
-<p>To see how each ABC must be implemented and what it offers, please refer to the <a href="https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes">related official Python documentation</a>.</p>
-<p>Simply add <code>Pyo</code> as a prefix to the Python ABC name to get the corresponding pyochain ABC.</p>
-<p>Note that in the current version at the time of writing this (<strong>v.0.26.0</strong>), they are not all implemented yet.</p>
-<h2 id="concrete-types">Concrete types</h2>
-<h3 id="collections">Collections</h3>
-<p>Pyochain provides concrete collection types that implement the abstract protocols described above.</p>
-<p>All collections can be created from any object implementing Python's <code>Iterable</code> protocol.</p>
-<p>Since these types fully implement their corresponding interface, they can act as drop-in replacements for their Python standard library counterparts.</p>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Underlying Structure</th>
-<th>Ordered</th>
-<th>Uniqueness</th>
-<th>Mutability</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Seq" href="../autoapi/pyochain/core/_seq/#pyochain.core._seq.Seq"><code>Seq[T]</code></a></td>
-<td><code>tuple[T, ...]</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Vec" href="../autoapi/pyochain/core/_vec/#pyochain.core._vec.Vec"><code>Vec[T]</code></a></td>
-<td><code>list[T]</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Set" href="../autoapi/pyochain/core/_set/#pyochain.core._set.Set"><code>Set[T]</code></a></td>
-<td><code>frozenset[T]</code></td>
-<td>No</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            SetMut" href="../autoapi/pyochain/core/_set/#pyochain.core._set.SetMut"><code>SetMut[T]</code></a></td>
-<td><code>set[T]</code></td>
-<td>No</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Dict" href="../autoapi/pyochain/core/_dict/#pyochain.core._dict.Dict"><code>Dict[K,V]</code></a></td>
-<td><code>dict[K, V]</code></td>
-<td>Yes</td>
-<td>Keys</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            PyoKeysView" href="../autoapi/pyochain/abc/_views/#pyochain.abc._views.PyoKeysView"><code>PyoKeysView[K]</code></a></td>
-<td><code>KeysView[K]</code></td>
-<td>No</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            PyoValuesView" href="../autoapi/pyochain/abc/_views/#pyochain.abc._views.PyoValuesView"><code>PyoValuesView[V]</code></a></td>
-<td><code>ValuesView[V]</code></td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            PyoItemsView" href="../autoapi/pyochain/abc/_views/#pyochain.abc._views.PyoItemsView"><code>PyoItemsView[K,V]</code></a></td>
-<td><code>ItemsView[K,V]</code></td>
-<td>No</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Range" href="../autoapi/pyochain/core/_range/#pyochain.core._range.Range"><code>Range</code></a></td>
-<td><code>range</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>No</td>
-</tr>
-</tbody>
-</table>
-<h3 id="iterators">Iterators</h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Underlying Structure</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Iter" href="../autoapi/pyochain/core/_iterators/#pyochain.core._iterators.Iter"><code>Iter[T]</code></a></td>
-<td><code>Iterator[T]</code></td>
-</tr>
-<tr>
-<td><a class="autorefs autorefs-internal" title="            Peekable" href="../autoapi/pyochain/core/_iterators/#pyochain.core._iterators.Peekable"><code>Peekable[T]</code></a></td>
-<td><code>Iterator[T]</code></td>
-</tr>
-</tbody>
-</table>
+<h1 id="api-overview">API overview</h1>
+<h2 id="pyochain"><code>pyochain</code></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+          
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Type Aliases:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T] (pyochain.core.Option)" href="../autoapi/pyochain/core/#pyochain.core.Option">Option</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Type <code>Option[T]</code> represents an optional value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E] (pyochain.core.Result)" href="../autoapi/pyochain/core/#pyochain.core.Result">Result</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Type union representing the two variants of <code>Result</code>, <a class="autorefs autorefs-internal" title="            Ok" href="../autoapi/pyochain/core/_result/#pyochain.core._result.Ok"><code>Ok</code></a> and <a class="autorefs autorefs-internal" title="            Err" href="../autoapi/pyochain/core/_result/#pyochain.core._result.Err"><code>Err</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Dict (pyochain.core.Dict)" href="../autoapi/pyochain/core/#pyochain.core.Dict">Dict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>Dict</code> is a key-value store similar to Python's built-in <code>dict</code>, but with additional methods inspired by Rust's <code>HashMap</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Iter (pyochain.core.Iter)" href="../autoapi/pyochain/core/#pyochain.core.Iter">Iter</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Concrete implementation for <code>abc::PyoIterator</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Peekable (pyochain.core.Peekable)" href="../autoapi/pyochain/core/#pyochain.core.Peekable">Peekable</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>An <code>Iterator</code> whose next value can be read without consuming it, returned by <code>PyoIterator::peekable</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Null (pyochain.core.Null)" href="../autoapi/pyochain/core/#pyochain.core.Null">Null</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Option variant representing the absence of a value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            OptionType (pyochain.core.OptionType)" href="../autoapi/pyochain/core/#pyochain.core.OptionType">OptionType</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>OptionType is the common interface for an optional value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            OptionUnwrapError (pyochain.core.OptionUnwrapError)" href="../autoapi/pyochain/core/#pyochain.core.OptionUnwrapError">OptionUnwrapError</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raised when calling <code>unwrap</code> or <code>expect</code> on a <a class="autorefs autorefs-internal" title="            Null" href="../autoapi/pyochain/core/_option/#pyochain.core._option.Null"><code>Null</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Some (pyochain.core.Some)" href="../autoapi/pyochain/core/#pyochain.core.Some">Some</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Option variant representing the presence of a value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Range (pyochain.core.Range)" href="../autoapi/pyochain/core/#pyochain.core.Range">Range</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A wrapper around the built-in <code>range</code> type that implements the <a class="autorefs autorefs-internal" title="            PyoSequence" href="../autoapi/pyochain/abc/#pyochain.abc.PyoSequence"><code>PyoSequence</code></a> protocol.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Err (pyochain.core.Err)" href="../autoapi/pyochain/core/#pyochain.core.Err">Err</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Represents an error value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Ok (pyochain.core.Ok)" href="../autoapi/pyochain/core/#pyochain.core.Ok">Ok</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Represents a successful value.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            ResultType (pyochain.core.ResultType)" href="../autoapi/pyochain/core/#pyochain.core.ResultType">ResultType</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>This is the base Protocol defined for returning and propagating errors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            ResultUnwrapError (pyochain.core.ResultUnwrapError)" href="../autoapi/pyochain/core/#pyochain.core.ResultUnwrapError">ResultUnwrapError</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raised when calling <code>unwrap</code> or <code>expect</code> on an <a class="autorefs autorefs-internal" title="            Err" href="../autoapi/pyochain/core/_result/#pyochain.core._result.Err"><code>Err</code></a>, or <code>unwrap_err</code> or <code>expect_err</code> on an <a class="autorefs autorefs-internal" title="            Ok" href="../autoapi/pyochain/core/_result/#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Seq (pyochain.core.Seq)" href="../autoapi/pyochain/core/#pyochain.core.Seq">Seq</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Represent an in memory <code>Sequence</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Set (pyochain.core.Set)" href="../autoapi/pyochain/core/#pyochain.core.Set">Set</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>Set</code> represents an in-memory <strong>unordered</strong> collection of <strong>unique</strong> elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SetMut (pyochain.core.SetMut)" href="../autoapi/pyochain/core/#pyochain.core.SetMut">SetMut</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A mutable, unordered collection of unique elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SliceView (pyochain.core.SliceView)" href="../autoapi/pyochain/core/#pyochain.core.SliceView">SliceView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A zero-copy, composable slice view over any <code>collections::abc::Sequence</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Vec (pyochain.core.Vec)" href="../autoapi/pyochain/core/#pyochain.core.Vec">Vec</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Represent a mutable sequence of elements.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+<p><span class="doc-section-title">Functions:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            option[T](value: T | None) -&gt; Option[T] (pyochain.core.option)" href="../autoapi/pyochain/core/#pyochain.core.option">option</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../autoapi/pyochain/core/_option/#pyochain.core._option.Option"><code>Option[V]</code></a> from a value that may be <code>None</code>.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            then_if_some[T](value: T) -&gt; Option[T] (pyochain.core.then_if_some)" href="../autoapi/pyochain/core/#pyochain.core.then_if_some">then_if_some</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../autoapi/pyochain/core/#pyochain.core.Option"><code>Option[T]</code></a> based on the truthiness of a value.</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="doc-section-item">
+              <td><code><a class="autorefs autorefs-internal" title="            then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -&gt; Option[T] (pyochain.core.then_if_true)" href="../autoapi/pyochain/core/#pyochain.core.then_if_true">then_if_true</a></code></td>
+              <td>
+                <div class="doc-md-description">
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../autoapi/pyochain/core/#pyochain.core.Option"><code>Option[T]</code></a> based on a <strong>predicate</strong> condition on the provided <strong>value</strong>.</p>
+                </div>
+              </td>
+            </tr>
+      </tbody>
+    </table>
+
+
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+   (pyochain.core.NONE)" href="../autoapi/pyochain/core/#pyochain.core.NONE">NONE</a></code></td>
+            <td>
+                  <code><span title="typing.Final">Final</span>[<a class="autorefs autorefs-internal" title="            Null (pyochain.core._option.Null)" href="../autoapi/pyochain/core/_option/#pyochain.core._option.Null">Null</a>[<span title="typing.Any">Any</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Singleton instance representing the absence of a value.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div><h2 id="pyochaincollections"><code>pyochain.collections</code></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Additional collection types.</p>
+
+          
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoCounter (pyochain.collections.PyoCounter)" href="../autoapi/pyochain/collections/#pyochain.collections.PyoCounter">PyoCounter</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Dict subclass for counting hashable items.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Deque (pyochain.collections.Deque)" href="../autoapi/pyochain/collections/#pyochain.collections.Deque">Deque</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Deques are a generalization of stacks and queues (the name is pronounced “deck” and is short for “double-ended queue”).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Heap (pyochain.collections.Heap)" href="../autoapi/pyochain/collections/#pyochain.collections.Heap">Heap</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Abstract base class for heaps.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            HeapMax (pyochain.collections.HeapMax)" href="../autoapi/pyochain/collections/#pyochain.collections.HeapMax">HeapMax</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Heap implementation that maintains the largest element at the top.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            HeapMin (pyochain.collections.HeapMin)" href="../autoapi/pyochain/collections/#pyochain.collections.HeapMin">HeapMin</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Heap implementation that maintains the smallest element at the top.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedDict (pyochain.collections.SortedDict)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedDict">SortedDict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedItemsView (pyochain.collections.SortedItemsView)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedItemsView">SortedItemsView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../autoapi/pyochain/collections/_sorted/_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s items.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedKeyDict (pyochain.collections.SortedKeyDict)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedKeyDict">SortedKeyDict</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableMapping</code> whose keys are maintained in sorted order based on a key function.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedKeyList (pyochain.collections.SortedKeyList)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedKeyList">SortedKeyList</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableSequence</code> that maintains its values in sorted order based on a key function.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedKeySet (pyochain.collections.SortedKeySet)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedKeySet">SortedKeySet</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableSet</code> whose values are maintained in sorted order based on a key function.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedKeysView (pyochain.collections.SortedKeysView)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedKeysView">SortedKeysView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../autoapi/pyochain/collections/_sorted/_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s keys.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedList (pyochain.collections.SortedList)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedList">SortedList</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableSequence</code> that maintains its values in sorted order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedSet (pyochain.collections.SortedSet)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedSet">SortedSet</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <code>MutableSet</code> whose values are maintained in sorted order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            SortedValuesView (pyochain.collections.SortedValuesView)" href="../autoapi/pyochain/collections/#pyochain.collections.SortedValuesView">SortedValuesView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../autoapi/pyochain/collections/_sorted/_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s values, ordered by their keys.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            StableSet (pyochain.collections.StableSet)" href="../autoapi/pyochain/collections/#pyochain.collections.StableSet">StableSet</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A mutable collection of unique elements which remember their insertion order.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+    </div>
+
+</div><h2 id="pyochainabc"><code>pyochain.abc</code></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>ABCs provided by pyochain.</p>
+<p>The ABCs in this module are designed to replicate the <code>collections::abc</code> builtin library, with additional methods provided by pyochain.</p>
+<p>Each ABC is prefixed by <code>Pyo</code> to avoid name conflicts with the builtin ABCs.</p>
+<p>They have 3 purposes:</p>
+<ol>
+<li>Provide a common interface and DRY implementation for pyochain concrete classes.</li>
+<li>A type hierarchy for static type checking, duck typing, isinstance checks, and flexibility in function signatures.</li>
+<li>Custom subclassing for users who want to implement their own collection/iterable types.</li>
+</ol>
+
+
+<details class="warning" open>
+  <summary>Warning</summary>
+  <p>Unlike the builtin ABCs, no <code>__subclasshook__</code> is implemented, meaning that <code>isinstance</code> and <code>issubclass</code> checks will only return <code>True</code> for classes that explicitly inherit from the ABCs, or are registered with the ABCs via <code>ABCMeta.register</code>.</p>
+<p>Additionally, missing abstract methods won't raise <code>TypeError</code> on instantiation.</p>
+<p>Hence, rely on type checkers and static analysis tools to catch missing methods, rather than runtime checks.</p>
+</details>
+          
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoCollection (pyochain.abc.PyoCollection)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoCollection">PyoCollection</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoIterable" href="../autoapi/pyochain/abc/#pyochain.abc.PyoIterable"><code>PyoIterable[T]</code></a> and <code>collections.abc.Collection[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoContainer (pyochain.abc.PyoContainer)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoContainer">PyoContainer</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>ABC for <code>collections.abc.Container</code> Protocol.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoSized (pyochain.abc.PyoSized)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoSized">PyoSized</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>ABC for <code>collections.abc.Sized</code> Protocol.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoIterable (pyochain.abc.PyoIterable)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoIterable">PyoIterable</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Base ABC for all pyochain <code>Iterables</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoIterator (pyochain.abc.PyoIterator)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoIterator">PyoIterator</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoIterable" href="../autoapi/pyochain/abc/#pyochain.abc.PyoIterable"><code>PyoIterable[T]</code></a> and <code>collections.abc.Iterator[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoMapping (pyochain.abc.PyoMapping)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoMapping">PyoMapping</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoCollection" href="../autoapi/pyochain/abc/#pyochain.abc.PyoCollection"><code>PyoCollection[K]</code></a> and <code>collections.abc.Mapping[K, V]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoMutableMapping (pyochain.abc.PyoMutableMapping)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoMutableMapping">PyoMutableMapping</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoMapping" href="../autoapi/pyochain/abc/_mappings/#pyochain.abc._mappings.PyoMapping"><code>PyoMapping[K, V]</code></a> and <code>collections.abc.MutableMapping[K, V]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoMutableSet (pyochain.abc.PyoMutableSet)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoMutableSet">PyoMutableSet</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoSet" href="../autoapi/pyochain/abc/#pyochain.abc.PyoSet"><code>PyoSet[T]</code></a> and <code>collections.abc.MutableSet[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            DoubleEndedIterator (pyochain.abc.DoubleEndedIterator)" href="../autoapi/pyochain/abc/#pyochain.abc.DoubleEndedIterator">DoubleEndedIterator</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>An <code>Iterator</code> that can be reversed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoMutableSequence (pyochain.abc.PyoMutableSequence)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoMutableSequence">PyoMutableSequence</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoSequence" href="../autoapi/pyochain/abc/_sequences/#pyochain.abc._sequences.PyoSequence"><code>PyoSequence[T]</code></a> and <code>collections.abc.MutableSequence[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoReversible (pyochain.abc.PyoReversible)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoReversible">PyoReversible</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoIterable" href="../autoapi/pyochain/abc/#pyochain.abc.PyoIterable"><code>PyoIterable[T]</code></a> and <code>collections.abc.Reversible[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoSequence (pyochain.abc.PyoSequence)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoSequence">PyoSequence</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoCollection" href="../autoapi/pyochain/abc/#pyochain.abc.PyoCollection"><code>PyoCollection[T]</code></a> and <code>collections.abc.Sequence[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoSet (pyochain.abc.PyoSet)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoSet">PyoSet</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends <a class="autorefs autorefs-internal" title="            PyoCollection" href="../autoapi/pyochain/abc/#pyochain.abc.PyoCollection"><code>PyoCollection[T]</code></a> and <code>collections.abc.Set[T]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoItemsView (pyochain.abc.PyoItemsView)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoItemsView">PyoItemsView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A view of the items (key-value pairs) in a pyochain mapping.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoKeysView (pyochain.abc.PyoKeysView)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoKeysView">PyoKeysView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A view of the keys in a pyochain mapping.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoMappingView (pyochain.abc.PyoMappingView)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoMappingView">PyoMappingView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extends both <code>MappingView</code> from <code>collections.abc</code> and <a class="autorefs autorefs-internal" title="            PyoCollection" href="../autoapi/pyochain/abc/#pyochain.abc.PyoCollection"><code>PyoCollection[T]</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            PyoValuesView (pyochain.abc.PyoValuesView)" href="../autoapi/pyochain/abc/#pyochain.abc.PyoValuesView">PyoValuesView</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>A view of the values in a pyochain mapping.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+    </div>
+
+</div><h2 id="pyochainmixins"><code>pyochain.mixins</code></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Simple, implementation-agnostic classes that can be easily subclassed to provide additional convenience methods.</p>
+
+          
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Pipe (pyochain.mixins.Pipe)" href="../autoapi/pyochain/mixins/#pyochain.mixins.Pipe">Pipe</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mixin class providing the <a class="autorefs autorefs-internal" title="            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -&gt; R" href="../autoapi/pyochain/mixins/#pyochain.mixins.Pipe.pipe"><code>pipe</code></a> method for fluent chaining.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Tap (pyochain.mixins.Tap)" href="../autoapi/pyochain/mixins/#pyochain.mixins.Tap">Tap</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mixin class providing the <a class="autorefs autorefs-internal" title="            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Self" href="../autoapi/pyochain/mixins/#pyochain.mixins.Tap.tap"><code>tap</code></a> method.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Fluent (pyochain.mixins.Fluent)" href="../autoapi/pyochain/mixins/#pyochain.mixins.Fluent">Fluent</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mixin class providing <a class="autorefs autorefs-internal" title="            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -&gt; R" href="../autoapi/pyochain/mixins/#pyochain.mixins.Pipe.pipe"><code>pipe</code></a> and <a class="autorefs autorefs-internal" title="            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Self" href="../autoapi/pyochain/mixins/#pyochain.mixins.Tap.tap"><code>tap</code></a> methods for fluent chaining.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            Checkable (pyochain.mixins.Checkable)" href="../autoapi/pyochain/mixins/#pyochain.mixins.Checkable">Checkable</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mixin class providing conditional chaining methods based on truthiness.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+    </div>
+
+</div>
 
 
 
@@ -2337,7 +2947,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.indexes"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../javascripts/mermaid.mjs" type="module"></script>

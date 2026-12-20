@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1753,6 +1753,8 @@
       
         
       
+        
+      
     
     
     
@@ -1791,6 +1793,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2592,7 +2621,7 @@
 
 
         <p>Represent a mutable sequence of elements.</p>
-<p>Implement <code>collections::abc::MutableSequence</code>, and pyochain's <code>PyoMutableSequence</code> ABC.</p>
+<p>Implement <code>collections::abc::MutableSequence</code>, and pyochain's <a class="autorefs autorefs-internal" title="            PyoMutableSequence" href="../../abc/#pyochain.abc.PyoMutableSequence"><code>PyoMutableSequence</code></a> ABC.</p>
 <p>Unlike <a class="autorefs autorefs-internal" title="            Seq" href="../_seq/#pyochain.core._seq.Seq"><code>Seq</code></a> which is immutable, <code>Vec</code> allows in-place modification of elements.</p>
 <p>As such, <code>Vec</code> is more suitable when you need to build up a collection incrementally, or when you need to perform many modifications on the collection.</p>
 <p>On the other hand, <a class="autorefs autorefs-internal" title="            Seq" href="../_seq/#pyochain.core._seq.Seq"><code>Seq</code></a> is more memory efficient when you have a fixed collection that doesn't require modification.</p>
@@ -2607,10 +2636,327 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoCollection</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterable</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.partition"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;partition</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.sort"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;sort</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.sort_by"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;sort_by</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMutableSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableSequence</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMutableSequence.drain"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;drain</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoSequence</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_collection/#pyochain.abc._collection"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_collection</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_collection/#pyochain.abc._collection.PyoCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoCollection</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterable/#pyochain.abc._iterable"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterable</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.partition"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;partition</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.sort"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;sort</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.sort_by"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;sort_by</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sequences</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences.PyoMutableSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableSequence</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences.PyoMutableSequence.drain"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;drain</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences.PyoSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoSequence</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/#pyochain.collections.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/#pyochain.collections.SortedItemsView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/#pyochain.collections.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/#pyochain.collections.SortedKeysView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/#pyochain.collections.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/#pyochain.collections.SortedValuesView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.BaseSortedList"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedList</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.BaseSortedList.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.BaseSortedSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedSet</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.BaseSortedSet.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedItemsView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedKeysView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/#pyochain.collections._sorted.SortedValuesView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_list/#pyochain.collections._sorted._list"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_list</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_list/#pyochain.collections._sorted._list.BaseSortedList"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedList</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/_list/#pyochain.collections._sorted._list.BaseSortedList.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_set/#pyochain.collections._sorted._set"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_set/#pyochain.collections._sorted._set.BaseSortedSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedSet</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/_set/#pyochain.collections._sorted._set.BaseSortedSet.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedItemsView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedKeysView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../collections/_sorted/_views/#pyochain.collections._sorted._views.SortedValuesView.__getitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__getitem__</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
       <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
@@ -2636,16 +2982,6 @@
   </ul>
 
       </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/#concrete-types">Concrete types</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="../../../../api/#collections">Collections</a>
-  </span>
-
-      </li>
   </ul>
 
       </li>
@@ -2655,7 +2991,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <ul class="doc doc-backlink-list">
@@ -3370,7 +3706,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3509,7 +3845,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3924,7 +4260,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -4069,7 +4405,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -4187,7 +4523,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../javascripts/mermaid.mjs" type="module"></script>

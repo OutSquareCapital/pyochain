@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `SortedKeySet` |  |
+| `SortedKeySet` | A `MutableSet` whose values are maintained in sorted order based on a key function. |
 
 ## `SortedKeySet`
 
@@ -121,19 +121,21 @@ Bases: `BaseSortedSet[T]`, `KeyedCollection[T, OT]`
             
 ```
 
+A `MutableSet` whose values are maintained in sorted order based on a key function.
+
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `__new__` | Initialize sorted set instance based on a key function. |
+| `__new__` | Create a new `SortedKeySet`, whose values are ordered by a key function. |
 
 ### `__new__(key: SetKeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
 
-Initialize sorted set instance based on a key function.
-
-Optional *iterable* argument provides an initial iterable of values to initialize the sorted key set.
+Create a new `SortedKeySet`, whose values are ordered by a key function.
 
 The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeySet`.
 
 Runtime complexity: `O(n*log(n))`
 
@@ -141,21 +143,23 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `key` | `SetKeyFunc[T, OT]` | function used to extract comparison key | *required* |
-| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+| `key` | `SetKeyFunc[T, OT]` | Function used to extract the comparison key. | *required* |
+| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted-key set |
+| `Self` | A new `SortedKeySet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedKeySet
-from operator import neg
-
-ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
-assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedKeySet
+> from operator import neg
+>
+> ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
+> assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
+> ```

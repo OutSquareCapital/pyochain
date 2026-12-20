@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1726,6 +1726,8 @@
       
         
       
+        
+      
     
     
     
@@ -1764,6 +1766,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2394,7 +2423,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            Peekable (pyochain.core._iterators.Peekable)" href="./#pyochain.core._iterators.Peekable">Peekable</a></code></td>
             <td>
               <div class="doc-md-description">
-                
+                <p>An <code>Iterator</code> whose next value can be read without consuming it, returned by <code>PyoIterator::peekable</code>.</p>
               </div>
             </td>
           </tr>
@@ -2553,7 +2582,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <ul class="doc doc-backlink-list">
@@ -2575,6 +2604,16 @@
       </li>
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMutableSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableSequence</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMutableSequence.extract_if"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;extract_if</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
       <a href="../../abc/_iterable/#pyochain.abc._iterable"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterable</a>
   </span>
 
@@ -2584,6 +2623,20 @@
 
             <span class="doc doc-backlink-crumb last">
       <a href="../../abc/_iterable/#pyochain.abc._iterable.PyoIterable.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sequences</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences.PyoMutableSequence"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableSequence</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_sequences/#pyochain.abc._sequences.PyoMutableSequence.extract_if"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;extract_if</a>
   </span>
 
       </li>
@@ -2615,13 +2668,36 @@
   </ul>
 
       </li>
+  </ul>
+
+      </li>
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/#concrete-types">Concrete types</a>
+      <a href="../../../../#pyochain">pyochain</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#whats-inside">What's inside</a>
   </span>
 
             <span class="doc doc-backlink-crumb last">
-      <a href="../../../../api/#iterators">Iterators</a>
+      <a href="../../../../#iterators">Iterators</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#why-pyochain">Why pyochain?</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#fast">🔥 Fast</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../#cheap-operations">Cheap operations</a>
   </span>
 
       </li>
@@ -2883,33 +2959,17 @@ Or from a generator function:
             </script>
 
 
+        <p>An <code>Iterator</code> whose next value can be read without consuming it, returned by <code>PyoIterator::peekable</code>.</p>
+
           
 
 
   <div class="doc doc-backlinks">
-        <b class="doc doc-backlink-type">Referenced by:</b>
-          <ul class="doc doc-backlink-list">
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/#concrete-types">Concrete types</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="../../../../api/#iterators">Iterators</a>
-  </span>
-
-      </li>
-  </ul>
-
         <b class="doc doc-backlink-type">Returned by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2972,7 +3032,7 @@ Or from a generator function:
               <td><code><a class="autorefs autorefs-internal" title="            peek() -&gt; Option[T] (pyochain.core._iterators.Peekable.peek)" href="./#pyochain.core._iterators.Peekable.peek">peek</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the <code>next()</code> value without advancing the <code>Iterator</code>.</p>
+                  <p>Returns the <a class="autorefs autorefs-internal" title="            next() -&gt; Option[T]" href="../../abc/#pyochain.abc.PyoIterator.next"><code>next()</code></a> value without advancing the <code>Iterator</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2996,7 +3056,7 @@ Or from a generator function:
               <td><code><a class="autorefs autorefs-internal" title="            next_if_map[S, R](f: Callable[[S], Result[R, S]]) -&gt; Option[R] (pyochain.core._iterators.Peekable.next_if_map)" href="./#pyochain.core._iterators.Peekable.next_if_map">next_if_map</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <code>Ok</code>.</p>
+                  <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <a class="autorefs autorefs-internal" title="            Ok" href="../_result/#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3030,7 +3090,7 @@ Or from a generator function:
 
     <div class="doc doc-contents ">
 
-        <p>Returns the <code>next()</code> value without advancing the <code>Iterator</code>.</p>
+        <p>Returns the <a class="autorefs autorefs-internal" title="            next() -&gt; Option[T]" href="../../abc/#pyochain.abc.PyoIterator.next"><code>next()</code></a> value without advancing the <code>Iterator</code>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3048,7 +3108,11 @@ Or from a generator function:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The next value wrapped in <code>Some(T)</code> if available, or <code>NONE</code> if the iteration is over.</p>
+                <p>The next value wrapped in <code>Some(T)</code> if available, or <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a> if the iteration is over.</p>
               </div>
             </td>
           </tr>
@@ -3073,6 +3137,52 @@ Or from a generator function:
 </code></pre></div></p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._iterators"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._iterators.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._iterators.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
     </div>
 
@@ -3138,7 +3248,11 @@ Or from a generator function:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The next value wrapped in <code>Some(T)</code> if the condition is true, or <code>NONE</code> if the condition is false or the iteration is over.</p>
+                <p>The next value wrapped in <code>Some(T)</code> if the condition is true, or <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a> if the condition is false or the iteration is over.</p>
               </div>
             </td>
           </tr>
@@ -3238,7 +3352,11 @@ Consume any number less than 10.
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The next value wrapped in <code>Some(T)</code> if it is equal to expected, or <code>NONE</code> if it is not equal or the iteration is over.</p>
+                <p>The next value wrapped in <code>Some(T)</code> if it is equal to expected, or <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a> if it is not equal or the iteration is over.</p>
               </div>
             </td>
           </tr>
@@ -3280,10 +3398,10 @@ Consume any number less than 10.
 
     <div class="doc doc-contents ">
 
-        <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <code>Ok</code>.</p>
-<p>Otherwise if the closure returns <code>Err</code> the value is put back for the next iteration.</p>
+        <p>Consumes the next value of this <code>Iterator</code> and applies a function <em>f</em> on it, returning the result if the closure returns <a class="autorefs autorefs-internal" title="            Ok" href="../_result/#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
+<p>Otherwise if the closure returns <a class="autorefs autorefs-internal" title="            Err" href="../_result/#pyochain.core._result.Err"><code>Err</code></a> the value is put back for the next iteration.</p>
 <p>The content of the <code>Err</code> variant is typically the original value of the closure, but this is not required.</p>
-<p>If a different value is returned, the next <code>peek()</code> or <code>next()</code> call will result in this new value.</p>
+<p>If a different value is returned, the next <a class="autorefs autorefs-internal" title="            peek() -&gt; Option[T]" href="./#pyochain.core._iterators.Peekable.peek"><code>peek()</code></a> or <a class="autorefs autorefs-internal" title="            next() -&gt; Option[T]" href="../../abc/#pyochain.abc.PyoIterator.next"><code>next()</code></a> call will result in this new value.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3332,7 +3450,11 @@ Consume any number less than 10.
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The result of the function wrapped in <code>Some(R)</code> if the function returns <code>Ok(R)</code>, or <code>NONE</code> if the function returns <code>Err(S)</code> or the iteration is over.</p>
+                <p>The result of the function wrapped in <code>Some(R)</code> if the function returns <code>Ok(R)</code>, or <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a> if the function returns <code>Err(S)</code> or the iteration is over.</p>
               </div>
             </td>
           </tr>
@@ -3444,7 +3566,7 @@ Consume any number less than 10.
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../javascripts/mermaid.mjs" type="module"></script>

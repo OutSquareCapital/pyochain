@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1751,6 +1751,8 @@
       
         
       
+        
+      
     
     
     
@@ -1789,6 +1791,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2442,7 +2471,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedKeysView (pyochain.collections._sorted._views.SortedKeysView)" href="./#pyochain.collections._sorted._views.SortedKeysView">SortedKeysView</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted keys view is a dynamic view of the sorted dict's keys.</p>
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s keys.</p>
               </div>
             </td>
           </tr>
@@ -2450,7 +2479,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedItemsView (pyochain.collections._sorted._views.SortedItemsView)" href="./#pyochain.collections._sorted._views.SortedItemsView">SortedItemsView</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted items view is a dynamic view of the sorted dict's items.</p>
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s items.</p>
               </div>
             </td>
           </tr>
@@ -2458,7 +2487,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedValuesView (pyochain.collections._sorted._views.SortedValuesView)" href="./#pyochain.collections._sorted._views.SortedValuesView">SortedValuesView</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted values view is a dynamic view of the sorted dict's values.</p>
+                <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s values, ordered by their keys.</p>
               </div>
             </td>
           </tr>
@@ -2528,7 +2557,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2639,7 +2668,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __delitem__[K: SupportsHashableAndRichComparison, V](index: int | slice) -&gt; None (pyochain.collections._sorted._views.BaseSortedView.__delitem__)" href="./#pyochain.collections._sorted._views.BaseSortedView.__delitem__">__delitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove item at <code>index</code> from sorted dict.</p>
+                  <p>Remove the item at <code>index</code> from the underlying <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -2673,9 +2702,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove item at <code>index</code> from sorted dict.</p>
-<p><code>view.__delitem__(index)</code> &lt;==&gt; <code>del view[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Remove the item at <code>index</code> from the underlying <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -2699,7 +2727,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -2710,8 +2738,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -2725,7 +2777,7 @@
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="k">del</span> <span class="n">view</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -2887,9 +2939,9 @@
             </script>
 
 
-        <p>Sorted keys view is a dynamic view of the sorted dict's keys.</p>
-<p>When the sorted dict's keys change, the view reflects those changes.</p>
-<p>The keys view implements the set and sequence abstract base classes.</p>
+        <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s keys.</p>
+<p>When the <code>SortedDict</code>'s keys change, the <code>SortedKeysView</code> reflects those changes.</p>
+<p>The <code>SortedKeysView</code> implements the <code>Set</code> and <code>Sequence</code> abstract base classes.</p>
 
 
 <details class="example" open>
@@ -2918,11 +2970,56 @@
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.keys"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;keys</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict.keys"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;keys</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Returned by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2989,7 +3086,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __getitem__(index: int | slice) -&gt; _K_co | Vec[_K_co] (pyochain.collections._sorted._views.SortedKeysView.__getitem__)" href="./#pyochain.collections._sorted._views.SortedKeysView.__getitem__">__getitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Lookup key at <code>index</code> in sorted keys views.</p>
+                  <p>Return the key at <code>index</code> in the <code>SortedKeysView</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3027,9 +3124,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Lookup key at <code>index</code> in sorted keys views.</p>
-<p><code>skv.__getitem__(index)</code> &lt;==&gt; <code>skv[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Return the key at <code>index</code> in the <code>SortedKeysView</code>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3053,7 +3149,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -3079,7 +3175,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>key or list of keys</p>
+                <p>The key, or a <a class="autorefs autorefs-internal" title="            Vec" href="../../../core/#pyochain.core.Vec"><code>Vec</code></a> of keys for a <code>slice</code>.</p>
               </div>
             </td>
           </tr>
@@ -3087,8 +3183,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ok</span><span class="p">,</span> <span class="n">Err</span><span class="p">,</span> <span class="n">Vec</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
@@ -3099,7 +3219,7 @@
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="n">skv</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3261,9 +3381,9 @@
             </script>
 
 
-        <p>Sorted items view is a dynamic view of the sorted dict's items.</p>
-<p>When the sorted dict's items change, the view reflects those changes.</p>
-<p>The items view implements the set and sequence abstract base classes.</p>
+        <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s items.</p>
+<p>When the <code>SortedDict</code>'s items change, the <code>SortedItemsView</code> reflects those changes.</p>
+<p>The <code>SortedItemsView</code> implements the <code>Set</code> and <code>Sequence</code> abstract base classes.</p>
 
 
 <details class="example" open>
@@ -3281,11 +3401,56 @@
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.items"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;items</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict.items"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;items</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Returned by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3352,7 +3517,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __getitem__(index: int | slice) -&gt; tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]] (pyochain.collections._sorted._views.SortedItemsView.__getitem__)" href="./#pyochain.collections._sorted._views.SortedItemsView.__getitem__">__getitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Lookup item at <code>index</code> in sorted items view.</p>
+                  <p>Return the item at <code>index</code> in the <code>SortedItemsView</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3390,9 +3555,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Lookup item at <code>index</code> in sorted items view.</p>
-<p><code>siv.__getitem__(index)</code> &lt;==&gt; <code>siv[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Return the item at <code>index</code> in the <code>SortedItemsView</code>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3416,7 +3580,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -3442,7 +3606,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>item or list of items</p>
+                <p>The item, or a <a class="autorefs autorefs-internal" title="            Vec" href="../../../core/#pyochain.core.Vec"><code>Vec</code></a> of items for a <code>slice</code>.</p>
               </div>
             </td>
           </tr>
@@ -3450,8 +3614,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
@@ -3463,7 +3651,7 @@
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="n">siv</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3620,9 +3808,9 @@
             </script>
 
 
-        <p>Sorted values view is a dynamic view of the sorted dict's values.</p>
-<p>When the sorted dict's values change, the view reflects those changes.</p>
-<p>The values view implements the sequence abstract base class.</p>
+        <p>A dynamic view of a <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a>'s values, ordered by their keys.</p>
+<p>When the <code>SortedDict</code>'s values change, the <code>SortedValuesView</code> reflects those changes.</p>
+<p>The <code>SortedValuesView</code> implements the <code>Sequence</code> abstract base class.</p>
 
 
 <details class="example" open>
@@ -3640,11 +3828,56 @@
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.values"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;values</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_dict/#pyochain.collections._sorted._dict.BaseSortedDict.values"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;values</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Returned by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3711,7 +3944,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __getitem__(index: int | slice) -&gt; _V_co | Vec[_V_co] (pyochain.collections._sorted._views.SortedValuesView.__getitem__)" href="./#pyochain.collections._sorted._views.SortedValuesView.__getitem__">__getitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Lookup value at <code>index</code> in sorted values view.</p>
+                  <p>Return the value at <code>index</code> in the <code>SortedValuesView</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3749,9 +3982,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Lookup value at <code>index</code> in sorted values view.</p>
-<p><code>siv.__getitem__(index)</code> &lt;==&gt; <code>siv[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Return the value at <code>index</code> in the <code>SortedValuesView</code>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3775,7 +4007,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -3801,7 +4033,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value or list of values</p>
+                <p>The value, or a <a class="autorefs autorefs-internal" title="            Vec" href="../../../core/#pyochain.core.Vec"><code>Vec</code></a> of values for a <code>slice</code>.</p>
               </div>
             </td>
           </tr>
@@ -3809,8 +4041,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
@@ -3822,7 +4078,7 @@
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="n">svv</span><span class="p">[</span><span class="mi">100</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3903,7 +4159,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../../javascripts/mermaid.mjs" type="module"></script>

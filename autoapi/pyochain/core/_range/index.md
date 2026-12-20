@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `Range` | A wrapper around the built-in `range` type that implements the `PyoSequence` protocol. |
+| `Range` | A wrapper around the built-in `range` type that implements the [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence") protocol. |
 
 ## `Range`
 
@@ -75,7 +75,7 @@ Bases: `PyoSequence[int]`
             
 ```
 
-A wrapper around the built-in `range` type that implements the `PyoSequence` protocol.
+A wrapper around the built-in `range` type that implements the [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence") protocol.
 
 Behaves identically to Python's built-in range type.
 

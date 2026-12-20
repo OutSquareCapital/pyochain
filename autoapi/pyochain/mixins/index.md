@@ -6,9 +6,9 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `Pipe` | Mixin class providing the `pipe` method for fluent chaining. |
-| `Tap` | Mixin class providing the `tap` method. |
-| `Fluent` | Mixin class providing `pipe` and `tap` methods for fluent chaining. |
+| `Pipe` | Mixin class providing the [`pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") method for fluent chaining. |
+| `Tap` | Mixin class providing the [`tap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Tap.tap> "            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -> Self") method. |
+| `Fluent` | Mixin class providing [`pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") and [`tap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Tap.tap> "            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -> Self") methods for fluent chaining. |
 | `Checkable` | Mixin class providing conditional chaining methods based on truthiness. |
 
 ## `Pipe`
@@ -26,7 +26,7 @@ Bases: `Protocol`
             
 ```
 
-Mixin class providing the `pipe` method for fluent chaining.
+Mixin class providing the [`pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") method for fluent chaining.
 
 Methods:
 
@@ -95,7 +95,7 @@ Bases: `Protocol`
             
 ```
 
-Mixin class providing the `tap` method.
+Mixin class providing the [`tap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Tap.tap> "            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -> Self") method.
 
 Methods:
 
@@ -163,7 +163,7 @@ Bases: `Pipe`, `Tap`, `Protocol`
             
 ```
 
-Mixin class providing `pipe` and `tap` methods for fluent chaining.
+Mixin class providing [`pipe`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Pipe.pipe> "            pipe[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> R") and [`tap`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Tap.tap> "            tap[**P](func: Callable[Concatenate[Self, P], object], *args: P.args, **kwargs: P.kwargs) -> Self") methods for fluent chaining.
 
 ## `Checkable`
 
@@ -182,7 +182,7 @@ Bases: `Protocol`
 
 Mixin class providing conditional chaining methods based on truthiness.
 
-This class provides methods inspired by Rust's `bool` type for conditional execution and wrapping in `Option` or `Result` types.
+This class provides methods inspired by Rust's `bool` type for conditional execution and wrapping in [`Option`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") or [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") types.
 
 All methods evaluate the instance's truthiness to determine their behavior.
 
@@ -261,16 +261,16 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `then` | Wrap `Self` in an `Option[R]` based on its truthiness. |
-| `then_some` | Wraps `Self` in an `Option[Self]` based on its truthiness. |
-| `ok_or` | Wrap `Self` in a `Result[Self, E]` based on its truthiness. |
-| `err_or` | Wrap `Self` in a `Result[T, Self]` based on its truthiness. |
-| `ok_or_else` | Wrap `Self` in a `Result[Self, E]` based on its truthiness. |
-| `err_or_else` | Wrap `Self` in a `Result[T, Self]` based on its truthiness. |
+| `then` | Wrap `Self` in an [`Option[R]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]") based on its truthiness. |
+| `then_some` | Wraps `Self` in an [`Option[Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]") based on its truthiness. |
+| `ok_or` | Wrap `Self` in a [`Result[Self, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") based on its truthiness. |
+| `err_or` | Wrap `Self` in a [`Result[T, Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") based on its truthiness. |
+| `ok_or_else` | Wrap `Self` in a [`Result[Self, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") based on its truthiness. |
+| `err_or_else` | Wrap `Self` in a [`Result[T, Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") based on its truthiness. |
 
 ### `then[**P, R](func: Callable[Concatenate[Self, P], R], *args: P.args, **kwargs: P.kwargs) -> Option[R]`
 
-Wrap `Self` in an `Option[R]` based on its truthiness.
+Wrap `Self` in an [`Option[R]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") based on its truthiness.
 
 `R` being the return type of **func**.
 
@@ -288,7 +288,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[R]` | `Some(R)` if self is truthy, `NONE` otherwise. |
+| `Option[R]` | `Some(R)` if self is truthy, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") otherwise. |
 
 > [!NOTE]
 >
@@ -303,13 +303,13 @@ Returns:
 
 ### `then_some() -> Option[Self]`
 
-Wraps `Self` in an `Option[Self]` based on its truthiness.
+Wraps `Self` in an [`Option[Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") based on its truthiness.
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[Self]` | `Some(self)` if self is truthy, `NONE` otherwise. |
+| `Option[Self]` | `Some(self)` if self is truthy, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") otherwise. |
 
 > [!NOTE]
 >
@@ -326,9 +326,9 @@ Returns:
 
 ### `ok_or[E](err: E) -> Result[Self, E]`
 
-Wrap `Self` in a `Result[Self, E]` based on its truthiness.
+Wrap `Self` in a [`Result[Self, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") based on its truthiness.
 
-This method is the inverse of `err_or`.
+This method is the inverse of [`err_or`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable.err_or> "            err_or[T](ok: T) -> Result[T, Self]").
 
 Parameters:
 
@@ -358,9 +358,9 @@ Returns:
 
 ### `err_or[T](ok: T) -> Result[T, Self]`
 
-Wrap `Self` in a `Result[T, Self]` based on its truthiness.
+Wrap `Self` in a [`Result[T, Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") based on its truthiness.
 
-This method is the inverse of `ok_or`.
+This method is the inverse of [`ok_or`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable.ok_or> "            ok_or[E](err: E) -> Result[Self, E]").
 
 Parameters:
 
@@ -390,7 +390,7 @@ Returns:
 
 ### `ok_or_else[**P, E](func: Callable[Concatenate[Self, P], E], *args: P.args, **kwargs: P.kwargs) -> Result[Self, E]`
 
-Wrap `Self` in a `Result[Self, E]` based on its truthiness.
+Wrap `Self` in a [`Result[Self, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") based on its truthiness.
 
 `E` being the return type of **func**.
 
@@ -426,7 +426,7 @@ Returns:
 
 ### `err_or_else[**P, T](func: Callable[Concatenate[Self, P], T], *args: P.args, **kwargs: P.kwargs) -> Result[T, Self]`
 
-Wrap `Self` in a `Result[T, Self]` based on its truthiness.
+Wrap `Self` in a [`Result[T, Self]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") based on its truthiness.
 
 `T` being the return type of **func**.
 

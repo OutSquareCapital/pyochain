@@ -122,7 +122,7 @@ Push item onto heap, maintaining the heap invariant.
 
 Pop and return the current smallest value, and add the new item.
 
-This is more efficient than `pop()` followed by `push()`, and can be more appropriate when using a fixed-size heap.
+This is more efficient than [`pop()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/index.md#pyochain.collections._heap.Heap.pop> "            pop(_index: int = -1) -> T           abstractmethod   ") followed by [`push()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/index.md#pyochain.collections._heap.Heap.push> "            push(item: T) -> None           abstractmethod   "), and can be more appropriate when using a fixed-size heap.
 
 Note that the value returned may be larger than item!
 

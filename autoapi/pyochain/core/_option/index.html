@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1355,6 +1355,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pyochain.core._option.OptionUnwrapError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionUnwrapError
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pyochain.core._option.OptionType" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2100,6 +2111,8 @@
       
         
       
+        
+      
     
     
     
@@ -2138,6 +2151,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2635,6 +2675,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Option
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyochain.core._option.OptionUnwrapError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionUnwrapError
       </span>
     </span>
   </a>
@@ -3152,6 +3203,14 @@
       </thead>
       <tbody>
           <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            OptionUnwrapError (pyochain.core._option.OptionUnwrapError)" href="./#pyochain.core._option.OptionUnwrapError">OptionUnwrapError</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raised when calling <code>unwrap</code> or <code>expect</code> on a <a class="autorefs autorefs-internal" title="            Null" href="./#pyochain.core._option.Null"><code>Null</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><a class="autorefs autorefs-internal" title="            OptionType (pyochain.core._option.OptionType)" href="./#pyochain.core._option.OptionType">OptionType</a></code></td>
             <td>
               <div class="doc-md-description">
@@ -3194,7 +3253,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            option[T](value: T | None) -&gt; Option[T] (pyochain.core._option.option)" href="./#pyochain.core._option.option">option</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Creates an <code>Option[V]</code> from a value that may be <code>None</code>.</p>
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="./#pyochain.core._option.Option"><code>Option[V]</code></a> from a value that may be <code>None</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3259,7 +3318,7 @@
     <div class="doc doc-contents ">
 
         <p>Singleton instance representing the absence of a value.</p>
-<p>This is the only instance of <code>Null</code> who exists, and is similar to the logic used by <code>None</code> in standard Python.</p>
+<p>This is the only instance of <a class="autorefs autorefs-internal" title="            Null" href="./#pyochain.core._option.Null"><code>Null</code></a> who exists, and is similar to the logic used by <code>None</code> in standard Python.</p>
 <p>This allows you to improve performance by avoiding unnecessary calls to <code>Null::__new__</code>.</p>
 
 
@@ -3268,6 +3327,527 @@
   <p>Reassigning this variable is not recommended.</p>
 </details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.find"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;find</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.find_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;find_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.from_fn"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_fn</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.map_while"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_while</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.next"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.nth"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;nth</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.scan"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;scan</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.successors"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;successors</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping.insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;insert</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.find"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;find</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.find_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;find_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.from_fn"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_fn</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.map_while"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_while</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.next"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.nth"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;nth</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.scan"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;scan</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.successors"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;successors</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping.insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;insert</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Null"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Null</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.filter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.ok_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.reduce"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;reduce</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.transpose"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transpose</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.unzip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unzip</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.xor"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;xor</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.zip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.zip_with"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_with</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if_eq"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_eq</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.peek"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peek</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.transpose"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transpose</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.option"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;option</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.then_if_some"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_some</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.then_if_true"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_true</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.next_if"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.next_if_eq"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_eq</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.peek"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peek</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.Null"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Null</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.filter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.ok_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.reduce"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;reduce</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.transpose"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transpose</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.unzip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unzip</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.xor"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;xor</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.zip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.zip_with"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_with</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.option"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;option</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_result/#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_result/#pyochain.core._result.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_result/#pyochain.core._result.ResultType.transpose"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transpose</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_result/#pyochain.core._result.then_if_some"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_some</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_result/#pyochain.core._result.then_if_true"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_true</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../mixins/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;mixins</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../mixins/#pyochain.mixins.Checkable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Checkable</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../mixins/#pyochain.mixins.Checkable.then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../mixins/#pyochain.mixins.Checkable.then_some"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;then_some</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
     </div>
 
 </div>
@@ -3286,11 +3866,70 @@
     <div class="doc doc-contents ">
 
         <p>Type <code>Option[T]</code> represents an optional value.</p>
-<p>See <code>OptionType</code> for more details.</p>
+<p>See <a class="autorefs autorefs-internal" title="            OptionType" href="./#pyochain.core._option.OptionType"><code>OptionType</code></a> for more details.</p>
     </div>
 
 </div>
 
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.core._option.OptionUnwrapError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>OptionUnwrapError</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="RuntimeError">RuntimeError</span></code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            OptionUnwrapError (pyochain.core._option.OptionUnwrapError)" href="./#pyochain.core._option.OptionUnwrapError" id="mermaid-link-pyochain.core._option.OptionUnwrapError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.core._option.OptionUnwrapError">
+              flowchart TD
+              pyochain.core._option.OptionUnwrapError[OptionUnwrapError]
+
+              
+
+              click pyochain.core._option.OptionUnwrapError href "" "pyochain.core._option.OptionUnwrapError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.core._option.OptionUnwrapError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+        <p>Raised when calling <code>unwrap</code> or <code>expect</code> on a <a class="autorefs autorefs-internal" title="            Null" href="./#pyochain.core._option.Null"><code>Null</code></a>.</p>
+
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-class">
 
@@ -3337,7 +3976,7 @@
 
 
         <p>OptionType is the common interface for an optional value.</p>
-<p><code>Option[T]</code> is the union of <code>Some[T]</code> and <code>Null[T]</code>, and represents a value that can only have two states:</p>
+<p><code>Option[T]</code> is the union of <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some[T]</code></a> and <a class="autorefs autorefs-internal" title="            Null" href="./#pyochain.core._option.Null"><code>Null[T]</code></a>, and represents a value that can only have two states:</p>
 <ul>
 <li><code>Some(value)</code></li>
 <li><code>Null()</code>.</li>
@@ -3381,11 +4020,58 @@ This allow to query the presence of a value and take action, always accounting f
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.Option"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Option</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Option"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Option</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#pyochain">pyochain</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#whats-inside">What's inside</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../#missing-values-and-errors">Missing values and errors</a>
+  </span>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Subclassed by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3489,7 +4175,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            and_then_star[*U, R](func: Callable[[*U], Option[R]]) -&gt; Option[R] (pyochain.core._option.OptionType.and_then_star)" href="./#pyochain.core._option.OptionType.and_then_star">and_then_star</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Calls a function if the option is <code>Some</code>, unpacking the iterable into the function.</p>
+                  <p>Calls a function if the option is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, unpacking the iterable into the function.</p>
                 </div>
               </td>
             </tr>
@@ -3513,7 +4199,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            is_some() -&gt; bool (pyochain.core._option.OptionType.is_some)" href="./#pyochain.core._option.OptionType.is_some">is_some</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>True</code> if the option is a <code>Some</code> value.</p>
+                  <p>Returns <code>True</code> if the option is a <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3545,7 +4231,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            unwrap() -&gt; T (pyochain.core._option.OptionType.unwrap)" href="./#pyochain.core._option.OptionType.unwrap">unwrap</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Some</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3553,7 +4239,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            expect(msg: str) -&gt; T (pyochain.core._option.OptionType.expect)" href="./#pyochain.core._option.OptionType.expect">expect</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Some</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3561,7 +4247,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_or[S](default: S) -&gt; T | S (pyochain.core._option.OptionType.unwrap_or)" href="./#pyochain.core._option.OptionType.unwrap_or">unwrap_or</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Some</code> value or a provided default.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or a provided default.</p>
                 </div>
               </td>
             </tr>
@@ -3569,7 +4255,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_or_else[S](f: Callable[[], S]) -&gt; T | S (pyochain.core._option.OptionType.unwrap_or_else)" href="./#pyochain.core._option.OptionType.unwrap_or_else">unwrap_or_else</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Some</code> value or computes it from a function.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or computes it from a function.</p>
                 </div>
               </td>
             </tr>
@@ -3585,7 +4271,11 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            and_[U](optb: Option[U]) -&gt; Option[U] (pyochain.core._option.OptionType.and_)" href="./#pyochain.core._option.OptionType.and_">and_</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>NONE</code> if the option is <code>NONE</code>, otherwise returns optb.</p>
+                  <p>Returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> if the option is <code>NONE</code>, otherwise returns optb.</p>
                 </div>
               </td>
             </tr>
@@ -3601,7 +4291,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            and_then[**P, R](f: Callable[Concatenate[T, P], Option[R]], *args: P.args, **kwargs: P.kwargs) -&gt; Option[R] (pyochain.core._option.OptionType.and_then)" href="./#pyochain.core._option.OptionType.and_then">and_then</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Calls a function if the option is <code>Some</code>, otherwise returns <code>None</code>.</p>
+                  <p>Calls a function if the option is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise returns <code>None</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3617,7 +4307,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            ok_or[E](err: E) -&gt; Result[T, E] (pyochain.core._option.OptionType.ok_or)" href="./#pyochain.core._option.OptionType.ok_or">ok_or</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Converts the option to a <code>Result</code>.</p>
+                  <p>Converts the option to a <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="../#pyochain.core.Result"><code>Result</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3649,7 +4339,11 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            filter[**P](predicate: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Option[T] (pyochain.core._option.OptionType.filter)" href="./#pyochain.core._option.OptionType.filter">filter</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>NONE</code> if the option is <code>NONE</code>, otherwise calls predicate with the wrapped value.</p>
+                  <p>Returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> if the option is <code>NONE</code>, otherwise calls predicate with the wrapped value.</p>
                 </div>
               </td>
             </tr>
@@ -3665,7 +4359,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            inspect[**P](f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Option[T] (pyochain.core._option.OptionType.inspect)" href="./#pyochain.core._option.OptionType.inspect">inspect</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Applies a function to the contained <code>Some</code> value, returning the original <code>Option</code>.</p>
+                  <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value, returning the original <code>Option</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3681,7 +4375,11 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            zip[U](other: Option[U]) -&gt; Option[tuple[T, U]] (pyochain.core._option.OptionType.zip)" href="./#pyochain.core._option.OptionType.zip">zip</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns an <code>Option[tuple[T, U]]</code> containing a tuple of the values if both options are <code>Some</code>, otherwise returns <code>NONE</code>.</p>
+                  <p>Returns an <code>Option[tuple[T, U]]</code> containing a tuple of the values if both options are <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3705,7 +4403,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            transpose[S, E]() -&gt; Result[Option[S], E] (pyochain.core._option.OptionType.transpose)" href="./#pyochain.core._option.OptionType.transpose">transpose</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Transposes an <code>Option</code> of a <code>Result</code> into a <code>Result</code> of an <code>Option</code>.</p>
+                  <p>Transposes an <code>Option</code> of a <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="../#pyochain.core.Result"><code>Result</code></a> into a <code>Result</code> of an <code>Option</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3713,7 +4411,11 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            xor[O](optb: Option[object]) -&gt; Option[T] (pyochain.core._option.OptionType.xor)" href="./#pyochain.core._option.OptionType.xor">xor</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>Some</code> if exactly one of <strong>self</strong>, optb is <code>Some</code>, otherwise returns <code>NONE</code>.</p>
+                  <p>Returns <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> if exactly one of <strong>self</strong>, optb is <code>Some</code>, otherwise returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3721,7 +4423,7 @@ This allow to query the presence of a value and take action, always accounting f
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_or_none() -&gt; T | None (pyochain.core._option.OptionType.unwrap_or_none)" href="./#pyochain.core._option.OptionType.unwrap_or_none">unwrap_or_none</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Some</code> value or <code>None</code>.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or <code>None</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3961,7 +4663,7 @@ This allow to query the presence of a value and take action, always accounting f
     <div class="doc doc-contents ">
 
         <p>Maps an <code>Option[Iterable]</code> to <code>Option[U]</code> by unpacking the iterable into the function.</p>
-<p>Done by applying a function to a contained <code>Some</code> value,
+<p>Done by applying a function to a contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value,
 leaving a <code>None</code> value untouched.</p>
 
 
@@ -4044,7 +4746,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Calls a function if the option is <code>Some</code>, unpacking the iterable into the function.</p>
+        <p>Calls a function if the option is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, unpacking the iterable into the function.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4291,7 +4993,7 @@ leaving a <code>None</code> value untouched.</p>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -4350,7 +5052,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>True</code> if the option is a <code>Some</code> value.</p>
+        <p>Returns <code>True</code> if the option is a <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4482,7 +5184,7 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if the option is <code>Some</code> and the predicate returns <code>True</code> for the contained value, <code>False</code> otherwise.</p>
+                <p><code>True</code> if the option is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> and the predicate returns <code>True</code> for the contained value, <code>False</code> otherwise.</p>
               </div>
             </td>
           </tr>
@@ -4702,7 +5404,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Some</code> value.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
 <p>raises <code>OptionUnwrapError</code> if the option is <code>None</code>.</p>
 
 
@@ -4758,7 +5460,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Some</code> value.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value.</p>
 <p>Raises an exception with a provided message if the value is <code>None</code>.</p>
 
 
@@ -4849,7 +5551,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Some</code> value or a provided default.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or a provided default.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4935,7 +5637,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Some</code> value or computes it from a function.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or computes it from a function.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5037,7 +5739,7 @@ leaving a <code>None</code> value untouched.</p>
     <div class="doc doc-contents ">
 
         <p>Maps an <code>Option[T]</code> to <code>Option[U]</code>.</p>
-<p>Done by applying a function to a contained <code>Some</code> value,
+<p>Done by applying a function to a contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value,
 leaving a <code>None</code> value untouched.</p>
 
 
@@ -5156,8 +5858,12 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>NONE</code> if the option is <code>NONE</code>, otherwise returns optb.</p>
-<p>This is similar to <code>and_then</code>, except that the value is passed directly instead of through a closure.</p>
+        <p>Returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> if the option is <code>NONE</code>, otherwise returns optb.</p>
+<p>This is similar to <a class="autorefs autorefs-internal" title="            and_then[**P, R](f: Callable[Concatenate[T, P], Option[R]], *args: P.args, **kwargs: P.kwargs) -&gt; Option[R]" href="./#pyochain.core._option.OptionType.and_then"><code>and_then</code></a>, except that the value is passed directly instead of through a closure.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5268,7 +5974,11 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The option to return if the original option is <code>NONE</code>.</p>
+                <p>The option to return if the original option is <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5294,7 +6004,7 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The original option if it is <code>Some</code>, otherwise <code>optb</code>.</p>
+                <p>The original option if it is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise <code>optb</code>.</p>
               </div>
             </td>
           </tr>
@@ -5346,7 +6056,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Calls a function if the option is <code>Some</code>, otherwise returns <code>None</code>.</p>
+        <p>Calls a function if the option is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise returns <code>None</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5453,6 +6163,52 @@ leaving a <code>None</code> value untouched.</p>
 </details>
           
 
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
     </div>
 
 </div>
@@ -5521,7 +6277,7 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The original <code>Option</code> if it is <code>Some</code>, otherwise the result of the function.</p>
+                <p>The original <code>Option</code> if it is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise the result of the function.</p>
               </div>
             </td>
           </tr>
@@ -5565,7 +6321,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Converts the option to a <code>Result</code>.</p>
+        <p>Converts the option to a <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="../#pyochain.core.Result"><code>Result</code></a>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5588,7 +6344,11 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The error value to use if the option is <code>NONE</code>.</p>
+                <p>The error value to use if the option is <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
               </div>
             </td>
             <td>
@@ -5961,8 +6721,12 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>NONE</code> if the option is <code>NONE</code>, otherwise calls predicate with the wrapped value.</p>
-<p>This function works similar to <code>PyoIterator::filter</code> in the sense that we only keep the value if it matches a predicate.</p>
+        <p>Returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> if the option is <code>NONE</code>, otherwise calls predicate with the wrapped value.</p>
+<p>This function works similar to <a class="autorefs autorefs-internal" title="            filter[R, N](func: FilterFn[T, R] = None) -&gt; PyoIterator[T] | PyoIterator[R]" href="../../abc/#pyochain.abc.PyoIterator.filter"><code>PyoIterator::filter</code></a> in the sense that we only keep the value if it matches a predicate.</p>
 <p>You can imagine the <code>Option[T]</code> being an iterator over one or zero elements.</p>
 
 
@@ -6044,7 +6808,7 @@ leaving a <code>None</code> value untouched.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>Some[T]</code> if predicate returns true (where T is the wrapped value), <code>NONE</code> if predicate returns false.</p>
+                <p><a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some[T]</code></a> if predicate returns true (where T is the wrapped value), <code>NONE</code> if predicate returns false.</p>
               </div>
             </td>
           </tr>
@@ -6084,9 +6848,13 @@ leaving a <code>None</code> value untouched.</p>
         <p>Creates an <code>Iterator</code> over the optional value.</p>
 <ul>
 <li>If the option is <code>Some(value)</code>, the iterator yields <code>value</code>.</li>
-<li>If the option is <code>NONE</code>, the iterator yields nothing.</li>
+<li>If the option is <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>, the iterator yields nothing.</li>
 </ul>
-<p>Equivalent to <code>Iter(self.unwrap())</code> if <code>Some</code>, or <code>Iter()</code> if <code>NONE</code>.</p>
+<p>Equivalent to <code>Iter(self.unwrap())</code> if <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, or <code>Iter()</code> if <code>NONE</code>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -6154,7 +6922,7 @@ leaving a <code>None</code> value untouched.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Applies a function to the contained <code>Some</code> value, returning the original <code>Option</code>.</p>
+        <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value, returning the original <code>Option</code>.</p>
 <p>This allows side effects (logging, debugging, metrics, etc.) on the wrapped value without changing it.</p>
 
 
@@ -6280,7 +7048,11 @@ leaving a <code>None</code> value untouched.</p>
 
         <p>Unzips an <code>Option</code> of a tuple into a tuple of <code>Option</code>s.</p>
 <p>If the option is <code>Some((a, b))</code>, this method returns <code>(Some(a), Some(b))</code>.
-If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
+If the option is <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>, it returns <code>(NONE, NONE)</code>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -6335,7 +7107,11 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns an <code>Option[tuple[T, U]]</code> containing a tuple of the values if both options are <code>Some</code>, otherwise returns <code>NONE</code>.</p>
+        <p>Returns an <code>Option[tuple[T, U]]</code> containing a tuple of the values if both options are <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, otherwise returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6428,7 +7204,11 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
         <p>Zips <code>self</code> and another <code>Option</code> with function <code>f</code>.</p>
 <p>If <code>self</code> is <code>Some(s)</code> and other is <code>Some(o)</code>, this method returns <code>Some(f(s, o))</code>.</p>
-<p>Otherwise, <code>NONE</code> is returned.</p>
+<p>Otherwise, <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> is returned.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6555,8 +7335,12 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
         <p>Reduces two options into one, using the provided function if both are Some.</p>
 <p>If <strong>self</strong> is <code>Some(s)</code> and <strong>other</strong> is <code>Some(o)</code>, this method returns <code>Some(func(s, o))</code>.</p>
-<p>Otherwise, if only one of <strong>self</strong> and <strong>other</strong> is <code>Some</code>, that value is returned.</p>
-<p>If both <strong>self</strong> and <strong>other</strong> are <code>NONE</code>, <code>NONE</code> is returned.</p>
+<p>Otherwise, if only one of <strong>self</strong> and <strong>other</strong> is <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a>, that value is returned.</p>
+<p>If both <strong>self</strong> and <strong>other</strong> are <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>, <code>NONE</code> is returned.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6670,12 +7454,16 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Transposes an <code>Option</code> of a <code>Result</code> into a <code>Result</code> of an <code>Option</code>.</p>
+        <p>Transposes an <code>Option</code> of a <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="../#pyochain.core.Result"><code>Result</code></a> into a <code>Result</code> of an <code>Option</code>.</p>
 <p>The mapping is as follows:</p>
 <ul>
 <li><code>Some(Ok[T])</code> is mapped to <code>Ok(Some[T])</code></li>
 <li><code>Some(Err[E])</code> is mapped to <code>Err[E]</code></li>
-<li><code>NONE</code> is mapped to <code>Ok(NONE)</code></li>
+<li><a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> is mapped to <code>Ok(NONE)</code></li>
 </ul>
 
 
@@ -6735,7 +7523,11 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>Some</code> if exactly one of <strong>self</strong>, optb is <code>Some</code>, otherwise returns <code>NONE</code>.</p>
+        <p>Returns <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> if exactly one of <strong>self</strong>, optb is <code>Some</code>, otherwise returns <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6824,7 +7616,7 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Some</code> value or <code>None</code>.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Some" href="./#pyochain.core._option.Some"><code>Some</code></a> value or <code>None</code>.</p>
 <p>This is a convenience method for interoperability with APIs that use <code>None</code> to represent the absence of a value,</p>
 <p>e.g. when interacting with standard Python libraries, or external dependencies.</p>
 <p>This is <strong>NOT</strong> the recommended use for handling <code>Option</code> in any code that can be controlled, as it defeats the purpose of using <code>Option</code> for explicit handling of optional values.</p>
@@ -6925,7 +7717,7 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
 
         <p>Option variant representing the presence of a value.</p>
-<p>For more documentation, see the <code>Option[T]</code> class.</p>
+<p>For more documentation, see the <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="./#pyochain.core._option.Option"><code>Option[T]</code></a> class.</p>
 
 
 <details class="example" open>
@@ -6943,6 +7735,402 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 </code></pre></div>
 </details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.filter_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.filter_map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter_map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.next"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.successors"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;successors</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.zip_longest"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_longest</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.filter_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.filter_map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter_map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.next"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.successors"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;successors</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.try_collect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_collect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.zip_longest"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_longest</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.filter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.inspect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.is_some"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_some</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.is_some_and"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_some_and</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.reduce"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;reduce</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.unwrap_or_none"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_none</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.xor"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;xor</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType.zip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.then_if_true"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_true</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.filter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;filter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.inspect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.is_some"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_some</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.is_some_and"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_some_and</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.reduce"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;reduce</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.unwrap_or_none"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_none</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.xor"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;xor</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType.zip"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_result/#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_result/#pyochain.core._result.then_if_true"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;then_if_true</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -7079,9 +8267,13 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
 
         <p>Option variant representing the absence of a value.</p>
-<p>This class or <code>NONE</code> can be used interchangeably, as calling <code>Null()</code> will always return the singleton instance <code>NONE</code>.</p>
+<p>This class or <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> can be used interchangeably, as calling <code>Null()</code> will always return the singleton instance <code>NONE</code>.</p>
 <p>For pattern matching, you must use <code>Null</code>, as <code>NONE</code> isn't special cased by type checkers the same way python <code>None</code> is, and thus can't be narrowed to <code>Null</code>.</p>
-<p>For more documentation, see the <code>Option[T]</code> class.</p>
+<p>For more documentation, see the <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="./#pyochain.core._option.Option"><code>Option[T]</code></a> class.</p>
 
 
 <details class="example" open>
@@ -7103,6 +8295,135 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 </code></pre></div>
 </details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.zip_longest"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_longest</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMapping.get_item"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_item</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.zip_longest"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;zip_longest</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMapping.get_item"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_item</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.NONE"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;NONE</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.OptionUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionUnwrapError</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._option"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_option</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.NONE"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;NONE</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionType</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._option.OptionUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;OptionUnwrapError</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -7149,10 +8470,14 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Creates an <code>Option[V]</code> from a value that may be <code>None</code>.</p>
+        <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="./#pyochain.core._option.Option"><code>Option[V]</code></a> from a value that may be <code>None</code>.</p>
 <p>When calling <code>Option(value)</code>, this method automatically redirects to:
 - <code>Some(value)</code> if the value is not <code>None</code>
-- <code>NONE</code> if the value is <code>None</code></p>
+- <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="./#pyochain.core._option.NONE"><code>NONE</code></a> if the value is <code>None</code></p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7288,7 +8613,7 @@ If the option is <code>NONE</code>, it returns <code>(NONE, NONE)</code>.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../javascripts/mermaid.mjs" type="module"></script>

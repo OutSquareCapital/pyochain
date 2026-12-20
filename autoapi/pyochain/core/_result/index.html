@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1398,6 +1398,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pyochain.core._result.ResultUnwrapError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pyochain.core._result.ResultType" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2073,6 +2084,8 @@
       
         
       
+        
+      
     
     
     
@@ -2111,6 +2124,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2604,6 +2644,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pyochain.core._result.ResultUnwrapError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pyochain.core._result.ResultType" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3078,7 +3129,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E] (pyochain.core._result.Result)" href="./#pyochain.core._result.Result">Result</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Type union representing the two variants of <code>Result</code>, <code>Ok</code> and <code>Err</code>.</p>
+                <p>Type union representing the two variants of <code>Result</code>, <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -3097,6 +3148,14 @@
         </tr>
       </thead>
       <tbody>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="            ResultUnwrapError (pyochain.core._result.ResultUnwrapError)" href="./#pyochain.core._result.ResultUnwrapError">ResultUnwrapError</a></code></td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raised when calling <code>unwrap</code> or <code>expect</code> on an <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, or <code>unwrap_err</code> or <code>expect_err</code> on an <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
+              </div>
+            </td>
+          </tr>
           <tr class="doc-section-item">
             <td><code><a class="autorefs autorefs-internal" title="            ResultType (pyochain.core._result.ResultType)" href="./#pyochain.core._result.ResultType">ResultType</a></code></td>
             <td>
@@ -3140,7 +3199,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -&gt; Option[T] (pyochain.core._result.then_if_true)" href="./#pyochain.core._result.then_if_true">then_if_true</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Creates an <code>Option[T]</code> based on a <strong>predicate</strong> condition on the provided <strong>value</strong>.</p>
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a> based on a <strong>predicate</strong> condition on the provided <strong>value</strong>.</p>
                 </div>
               </td>
             </tr>
@@ -3148,7 +3207,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            then_if_some[T](value: T) -&gt; Option[T] (pyochain.core._result.then_if_some)" href="./#pyochain.core._result.then_if_some">then_if_some</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Creates an <code>Option[T]</code> based on the truthiness of a value.</p>
+                  <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a> based on the truthiness of a value.</p>
                 </div>
               </td>
             </tr>
@@ -3180,12 +3239,71 @@
 
     <div class="doc doc-contents ">
 
-        <p>Type union representing the two variants of <code>Result</code>, <code>Ok</code> and <code>Err</code>.</p>
-<p>See the <code>ResultType</code> Protocol for documentation on the methods available on <code>Result</code>, and the behavior of each variant.</p>
+        <p>Type union representing the two variants of <code>Result</code>, <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
+<p>See the <a class="autorefs autorefs-internal" title="            ResultType" href="./#pyochain.core._result.ResultType"><code>ResultType</code></a> Protocol for documentation on the methods available on <code>Result</code>, and the behavior of each variant.</p>
     </div>
 
 </div>
 
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="pyochain.core._result.ResultUnwrapError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ResultUnwrapError</code>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="RuntimeError">RuntimeError</span></code></p>
+
+            <div style="display: none">
+              <a class="autorefs autorefs-internal" title="            ResultUnwrapError (pyochain.core._result.ResultUnwrapError)" href="./#pyochain.core._result.ResultUnwrapError" id="mermaid-link-pyochain.core._result.ResultUnwrapError"></a>
+            </div>
+            <pre class="mermaid"><code id="mermaid-diagram-pyochain.core._result.ResultUnwrapError">
+              flowchart TD
+              pyochain.core._result.ResultUnwrapError[ResultUnwrapError]
+
+              
+
+              click pyochain.core._result.ResultUnwrapError href "" "pyochain.core._result.ResultUnwrapError"
+            </code></pre>
+            <script>
+              var diagram = document.getElementById('mermaid-diagram-pyochain.core._result.ResultUnwrapError');
+              diagram.innerHTML = diagram.innerHTML.replace(/click ([\w.]+) href "" "\1"/g, function(match, nodeID, offset) {
+                try {
+                  const link = document.getElementById("mermaid-link-" + nodeID).href;
+                  return `click ${nodeID} href "${link}" "${nodeID}"`
+                } catch (e) {
+                  return '';
+                }
+              });
+            </script>
+
+
+        <p>Raised when calling <code>unwrap</code> or <code>expect</code> on an <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, or <code>unwrap_err</code> or <code>expect_err</code> on an <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
+
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-class">
 
@@ -3232,10 +3350,10 @@
 
 
         <p>This is the base Protocol defined for returning and propagating errors.</p>
-<p><code>Result[T, E]</code> is a the type union of the two possibles variants of the Protocol:</p>
+<p><a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="./#pyochain.core._result.Result"><code>Result[T, E]</code></a> is a the type union of the two possibles variants of the Protocol:</p>
 <ul>
-<li><code>Ok[T, E]</code>, representing success and containing a value</li>
-<li><code>Err[T, E]</code>, representing error and containing an error value</li>
+<li><a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok[T, E]</code></a>, representing success and containing a value</li>
+<li><a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err[T, E]</code></a>, representing error and containing an error value</li>
 </ul>
 <p>Functions return <code>Result</code> whenever errors are expected and recoverable.</p>
 <p>For example, I/O or web requests can fail for many reasons, and using <code>Result</code> forces the caller to handle the possibility of failure.</p>
@@ -3283,11 +3401,87 @@
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Err"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Ok"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.Err"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.Ok"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#pyochain">pyochain</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#whats-inside">What's inside</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../#missing-values-and-errors">Missing values and errors</a>
+  </span>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Subclassed by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3337,7 +3531,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../api/">API reference</a>
+      <a href="../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3416,7 +3610,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            swap() -&gt; Result[E, T] (pyochain.core._result.ResultType.swap)" href="./#pyochain.core._result.ResultType.swap">swap</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Swaps the <code>Ok</code> and <code>Err</code> variants.</p>
+                  <p>Swaps the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> variants.</p>
                 </div>
               </td>
             </tr>
@@ -3448,7 +3642,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            and_then_star[*U, E1, R](func: Callable[[*U], Result[R, E1]]) -&gt; Result[R, E1] (pyochain.core._result.ResultType.and_then_star)" href="./#pyochain.core._result.ResultType.and_then_star">and_then_star</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Calls a function if the result is <code>Ok</code>, unpacking the tuple.</p>
+                  <p>Calls a function if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, unpacking the tuple.</p>
                 </div>
               </td>
             </tr>
@@ -3456,7 +3650,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            is_ok() -&gt; bool (pyochain.core._result.ResultType.is_ok)" href="./#pyochain.core._result.ResultType.is_ok">is_ok</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>True</code> if the result is <code>Ok</code>.</p>
+                  <p>Returns <code>True</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3464,7 +3658,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            is_err() -&gt; bool (pyochain.core._result.ResultType.is_err)" href="./#pyochain.core._result.ResultType.is_err">is_err</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>True</code> if the result is <code>Err</code>.</p>
+                  <p>Returns <code>True</code> if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3472,7 +3666,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            unwrap() -&gt; T (pyochain.core._result.ResultType.unwrap)" href="./#pyochain.core._result.ResultType.unwrap">unwrap</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Ok</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3480,7 +3674,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_err() -&gt; E (pyochain.core._result.ResultType.unwrap_err)" href="./#pyochain.core._result.ResultType.unwrap_err">unwrap_err</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Err</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3496,7 +3690,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            expect(msg: str) -&gt; T (pyochain.core._result.ResultType.expect)" href="./#pyochain.core._result.ResultType.expect">expect</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Ok</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3504,7 +3698,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            expect_err(msg: str) -&gt; E (pyochain.core._result.ResultType.expect_err)" href="./#pyochain.core._result.ResultType.expect_err">expect_err</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Err</code> value.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3512,7 +3706,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_or[D](default: D) -&gt; T | D (pyochain.core._result.ResultType.unwrap_or)" href="./#pyochain.core._result.ResultType.unwrap_or">unwrap_or</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Ok</code> value or a provided default.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value or a provided default.</p>
                 </div>
               </td>
             </tr>
@@ -3520,7 +3714,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            unwrap_or_else[**P, O](fn: Callable[Concatenate[E, P], O], *args: P.args, **kwargs: P.kwargs) -&gt; T | O (pyochain.core._result.ResultType.unwrap_or_else)" href="./#pyochain.core._result.ResultType.unwrap_or_else">unwrap_or_else</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns the contained <code>Ok</code> value or computes it from a function.</p>
+                  <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value or computes it from a function.</p>
                 </div>
               </td>
             </tr>
@@ -3544,7 +3738,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            inspect[**P](fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Result[T, E] (pyochain.core._result.ResultType.inspect)" href="./#pyochain.core._result.ResultType.inspect">inspect</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Applies a function to the contained <code>Ok</code> value, returning the original <code>Result</code>.</p>
+                  <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value, returning the original <code>Result</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3552,7 +3746,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            inspect_err[**P](fn: Callable[Concatenate[E, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Result[T, E] (pyochain.core._result.ResultType.inspect_err)" href="./#pyochain.core._result.ResultType.inspect_err">inspect_err</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Applies a function to the contained <code>Err</code> value, returning the original <code>Result</code>.</p>
+                  <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value, returning the original <code>Result</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3560,7 +3754,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            and_[O, U](res: Result[U, O]) -&gt; Result[U, E | O] (pyochain.core._result.ResultType.and_)" href="./#pyochain.core._result.ResultType.and_">and_</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns <code>res</code> if the result is <code>Ok</code>, otherwise returns the <code>Err</code> value.</p>
+                  <p>Returns <code>res</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3568,7 +3762,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            and_then[**P, T1, E1, E2, R](fn: Callable[Concatenate[T1, P], Result[R, E2]] | type[ResultType[Any, Any]], *args: P.args, **kwargs: P.kwargs) -&gt; Result[R, E1 | E2] (pyochain.core._result.ResultType.and_then)" href="./#pyochain.core._result.ResultType.and_then">and_then</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Calls <code>fn</code> if the result is [<code>Ok</code>], otherwise returns the [<code>Err</code>] value of <code>self</code>.</p>
+                  <p>Calls <code>fn</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value of <code>self</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3576,7 +3770,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            or_else[**P, R](fn: Callable[Concatenate[E, P], Result[object, R]], *args: P.args, **kwargs: P.kwargs) -&gt; Result[T, R] (pyochain.core._result.ResultType.or_else)" href="./#pyochain.core._result.ResultType.or_else">or_else</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Calls a function if the result is <code>Err</code>, otherwise returns the <code>Ok</code> value.</p>
+                  <p>Calls a function if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
                 </div>
               </td>
             </tr>
@@ -3584,7 +3778,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            ok() -&gt; Option[T] (pyochain.core._result.ResultType.ok)" href="./#pyochain.core._result.ResultType.ok">ok</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Converts from <code>Result[T, E]</code> to <code>Option[T]</code>.</p>
+                  <p>Converts from <code>Result[T, E]</code> to <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3592,7 +3786,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            err() -&gt; Option[E] (pyochain.core._result.ResultType.err)" href="./#pyochain.core._result.ResultType.err">err</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Converts from <code>Result[T, E]</code> to <code>Option[E]</code>.</p>
+                  <p>Converts from <code>Result[T, E]</code> to <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[E]</code></a>.</p>
                 </div>
               </td>
             </tr>
@@ -3600,7 +3794,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            is_ok_and[**P](pred: Callable[Concatenate[T, P], bool], *args: P.args, **kwargs: P.kwargs) -&gt; bool (pyochain.core._result.ResultType.is_ok_and)" href="./#pyochain.core._result.ResultType.is_ok_and">is_ok_and</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns True if the result is <code>Ok</code> and the predicate is true for the contained value.</p>
+                  <p>Returns True if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and the predicate is true for the contained value.</p>
                 </div>
               </td>
             </tr>
@@ -3616,7 +3810,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            map_or[**P, R](default: R, f: Callable[Concatenate[T, P], R], *args: P.args, **kwargs: P.kwargs) -&gt; R (pyochain.core._result.ResultType.map_or)" href="./#pyochain.core._result.ResultType.map_or">map_or</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Applies a function to the <code>Ok</code> value if present, otherwise returns the default value.</p>
+                  <p>Applies a function to the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value if present, otherwise returns the default value.</p>
                 </div>
               </td>
             </tr>
@@ -3632,7 +3826,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            or_[S, F](res: Result[S, F]) -&gt; Result[T | S, F] (pyochain.core._result.ResultType.or_)" href="./#pyochain.core._result.ResultType.or_">or_</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Returns res if the result is <code>Err</code>, otherwise returns the <code>Ok</code> value of <strong>self</strong>.</p>
+                  <p>Returns res if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value of <strong>self</strong>.</p>
                 </div>
               </td>
             </tr>
@@ -3832,7 +4026,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Swaps the <code>Ok</code> and <code>Err</code> variants.</p>
+        <p>Swaps the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> variants.</p>
 <p>Converts an <code>Ok[T]</code> into an <code>Err[T]</code> and an <code>Err[E]</code> into an <code>Ok[E]</code>.</p>
 
 
@@ -3890,7 +4084,7 @@
 
         <p>Flattens a nested <code>Result</code>.</p>
 <p>Converts from <code>Result[Result[T1, E1], E1]</code> to <code>Result[T1, E1]</code>.</p>
-<p>Equivalent to calling <code>Result.and_then(lambda x: x)</code>, but more convenient when there's no need to process the inner <code>Ok</code> value.</p>
+<p>Equivalent to calling <code>Result.and_then(lambda x: x)</code>, but more convenient when there's no need to process the inner <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3967,7 +4161,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>An <code>Iterator</code> over the <code>Ok</code> value, or empty if <code>Err</code>.</p>
+                <p>An <code>Iterator</code> over the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value, or empty if <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -3985,6 +4179,33 @@
 </details>
           
 
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#pyochain">pyochain</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#why-pyochain">Why pyochain?</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../#fast">🔥 Fast</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../#cheap-operations">Cheap operations</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
+
+
     </div>
 
 </div>
@@ -4001,7 +4222,7 @@
     <div class="doc doc-contents ">
 
         <p>Maps a <code>Result[tuple[*U], E1]</code> to <code>Result[R, E1]</code> by unpacking the tuple.</p>
-<p>Done by applying a function to a contained <code>Ok</code> value (which is expected to be a <code>tuple</code>).</p>
+<p>Done by applying a function to a contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value (which is expected to be a <code>tuple</code>).</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4050,7 +4271,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A new <code>Result</code> with the mapped value if <code>Ok</code>, otherwise the original <code>Err</code>.</p>
+                <p>A new <code>Result</code> with the mapped value if <code>Ok</code>, otherwise the original <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -4084,7 +4305,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Calls a function if the result is <code>Ok</code>, unpacking the tuple.</p>
+        <p>Calls a function if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, unpacking the tuple.</p>
 <p>Done by applying a function to a contained <code>Ok</code> value (which is expected to be a tuple).</p>
 
 
@@ -4134,7 +4355,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The result of the function if <code>Ok</code>, otherwise the original <code>Err</code>.</p>
+                <p>The result of the function if <code>Ok</code>, otherwise the original <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -4170,7 +4391,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>True</code> if the result is <code>Ok</code>.</p>
+        <p>Returns <code>True</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4224,7 +4445,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>True</code> if the result is <code>Err</code>.</p>
+        <p>Returns <code>True</code> if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4278,8 +4499,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Ok</code> value.</p>
-<p>raises <code>ResultUnwrapError</code> if the result is <code>Err</code>.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
+<p>raises <code>ResultUnwrapError</code> if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4334,8 +4555,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Err</code> value.</p>
-<p>raises <code>ResultUnwrapError</code> if the result is <code>Ok</code>.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
+<p>raises <code>ResultUnwrapError</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4393,8 +4614,8 @@
     <div class="doc doc-contents ">
 
         <p>Maps a <code>Result[T, E]</code> to <code>U</code>.</p>
-<p>Done by applying a fallback function to a contained <code>Err</code> value,
-or a default function to a contained <code>Ok</code> value.</p>
+<p>Done by applying a fallback function to a contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value,
+or a default function to a contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4493,8 +4714,8 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Ok</code> value.</p>
-<p>raises <code>ResultUnwrapError</code> with a provided message if the value is an <code>Err</code>.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
+<p>raises <code>ResultUnwrapError</code> with a provided message if the value is an <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4579,8 +4800,8 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Err</code> value.</p>
-<p>raises <code>ResultUnwrapError</code> with a provided message if the value is an <code>Ok</code>.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
+<p>raises <code>ResultUnwrapError</code> with a provided message if the value is an <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4666,7 +4887,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Ok</code> value or a provided default.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value or a provided default.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4689,7 +4910,7 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The value to return if the result is <code>Err</code>.</p>
+                <p>The value to return if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
             <td>
@@ -4765,7 +4986,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the contained <code>Ok</code> value or computes it from a function.</p>
+        <p>Returns the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value or computes it from a function.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4788,7 +5009,7 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A function that takes the <code>Err</code> value and returns a default value.</p>
+                <p>A function that takes the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value and returns a default value.</p>
               </div>
             </td>
             <td>
@@ -4880,7 +5101,7 @@ or a default function to a contained <code>Ok</code> value.</p>
     <div class="doc doc-contents ">
 
         <p>Maps a <code>Result[T, E]</code> to <code>Result[U, E]</code>.</p>
-<p>Done by applying a function to a contained <code>Ok</code> value, leaving an <code>Err</code> value untouched.</p>
+<p>Done by applying a function to a contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value, leaving an <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value untouched.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5012,7 +5233,7 @@ or a default function to a contained <code>Ok</code> value.</p>
     <div class="doc doc-contents ">
 
         <p>Maps a <code>Result[T, E]</code> to <code>Result[T, R]</code>.</p>
-<p>Done by applying a function to a contained <code>Err</code> value, leaving an <code>Ok</code> value untouched.</p>
+<p>Done by applying a function to a contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value, leaving an <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value untouched.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5143,7 +5364,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Applies a function to the contained <code>Ok</code> value, returning the original <code>Result</code>.</p>
+        <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value, returning the original <code>Result</code>.</p>
 <p>This is primarily useful for debugging or logging, allowing side effects to be performed on the <code>Ok</code> value without changing the result.</p>
 
 
@@ -5244,6 +5465,52 @@ or a default function to a contained <code>Ok</code> value.</p>
 </details>
           
 
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.inspect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.inspect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect_err</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
+
     </div>
 
 </div>
@@ -5276,8 +5543,8 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Applies a function to the contained <code>Err</code> value, returning the original <code>Result</code>.</p>
-<p>This mirrors :meth:<code>inspect</code> but operates on the error value.</p>
+        <p>Applies a function to the contained <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value, returning the original <code>Result</code>.</p>
+<p>This mirrors <a class="autorefs autorefs-internal" title="            inspect[**P](fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -&gt; Result[T, E]" href="./#pyochain.core._result.ResultType.inspect"><code>inspect</code></a> but operates on the error value.</p>
 <p>It is useful for logging or debugging error paths while keeping the <code>Result</code> unchanged.</p>
 
 
@@ -5398,7 +5665,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns <code>res</code> if the result is <code>Ok</code>, otherwise returns the <code>Err</code> value.</p>
+        <p>Returns <code>res</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value.</p>
 <p>This is often used for chaining operations that might fail.</p>
 
 
@@ -5504,7 +5771,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Calls <code>fn</code> if the result is [<code>Ok</code>], otherwise returns the [<code>Err</code>] value of <code>self</code>.</p>
+        <p>Calls <code>fn</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value of <code>self</code>.</p>
 <p>This function can be used for control flow based on <code>Result</code> values.</p>
 
 
@@ -5607,7 +5874,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 <span class="k">assert</span> <span class="n">Ok</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">)</span><span class="o">.</span><span class="n">and_then</span><span class="p">(</span><span class="n">try_mul_to_str</span><span class="p">)</span> <span class="o">==</span> <span class="n">Err</span><span class="p">(</span><span class="s2">"overflow"</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">Err</span><span class="p">(</span><span class="s2">"hi"</span><span class="p">)</span><span class="o">.</span><span class="n">and_then</span><span class="p">(</span><span class="n">try_mul_to_str</span><span class="p">)</span> <span class="o">==</span> <span class="n">Err</span><span class="p">(</span><span class="s2">"hi"</span><span class="p">)</span>
 </code></pre></div>
-<p>Often used to chain fallible operations that may return [<code>Err</code>].</p>
+<p>Often used to chain fallible operations that may return <code>Err</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Option</span><span class="p">,</span> <span class="n">Some</span><span class="p">,</span> <span class="n">NONE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
@@ -5681,7 +5948,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Calls a function if the result is <code>Err</code>, otherwise returns the <code>Ok</code> value.</p>
+        <p>Calls a function if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value.</p>
 <p>This is often used for handling errors by trying an alternative operation.</p>
 
 
@@ -5803,7 +6070,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Converts from <code>Result[T, E]</code> to <code>Option[T]</code>.</p>
+        <p>Converts from <code>Result[T, E]</code> to <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a>.</p>
 <p><code>Ok(v)</code> becomes <code>Some(v)</code>, and <code>Err(e)</code> becomes <code>None</code>.</p>
 
 
@@ -5822,7 +6089,7 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>An <code>Option</code> containing the <code>Ok</code> value, or <code>None</code> if the result is <code>Err</code>.</p>
+                <p>An <code>Option</code> containing the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value, or <code>None</code> if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -5859,7 +6126,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Converts from <code>Result[T, E]</code> to <code>Option[E]</code>.</p>
+        <p>Converts from <code>Result[T, E]</code> to <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[E]</code></a>.</p>
 <p><code>Err(e)</code> becomes <code>Some(e)</code>, and <code>Ok(v)</code> becomes <code>None</code>.</p>
 
 
@@ -5878,7 +6145,7 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>An <code>Option</code> containing the <code>Err</code> value, or <code>None</code> if the result is <code>Ok</code>.</p>
+                <p>An <code>Option</code> containing the <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a> value, or <code>None</code> if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -5911,7 +6178,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns True if the result is <code>Ok</code> and the predicate is true for the contained value.</p>
+        <p>Returns True if the result is <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> and the predicate is true for the contained value.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6141,7 +6408,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Applies a function to the <code>Ok</code> value if present, otherwise returns the default value.</p>
+        <p>Applies a function to the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value if present, otherwise returns the default value.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6272,11 +6539,15 @@ or a default function to a contained <code>Ok</code> value.</p>
     <div class="doc doc-contents ">
 
         <p>Transposes a Result containing an Option into an Option containing a Result.</p>
-<p>Can only be called if the inner type is <code>Option[S, E]</code>.</p>
+<p>Can only be called if the inner type is <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[S, E]</code></a>.</p>
 <p>The mapping is as follows:</p>
 <ul>
 <li><code>Ok(Some(v))</code> becomes <code>Some(Ok(v))</code></li>
-<li><code>Ok(NONE)</code> becomes <code>NONE</code></li>
+<li><code>Ok(NONE)</code> becomes <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a></li>
 <li><code>Err(e)</code> becomes <code>Some(Err(e))</code></li>
 </ul>
 
@@ -6334,7 +6605,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Returns res if the result is <code>Err</code>, otherwise returns the <code>Ok</code> value of <strong>self</strong>.</p>
+        <p>Returns res if the result is <a class="autorefs autorefs-internal" title="            Err" href="./#pyochain.core._result.Err"><code>Err</code></a>, otherwise returns the <a class="autorefs autorefs-internal" title="            Ok" href="./#pyochain.core._result.Ok"><code>Ok</code></a> value of <strong>self</strong>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6465,10 +6736,457 @@ or a default function to a contained <code>Ok</code> value.</p>
 
 
         <p>Represents a successful value.</p>
-<p>One of the two variants of <code>Result[T, E]</code>, where <code>T</code> is the type of the value in <code>Ok</code>.</p>
-<p>For more documentation, see the <code>ResultType[T, E]</code> Protocol.</p>
+<p>One of the two variants of <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="./#pyochain.core._result.Result"><code>Result[T, E]</code></a>, where <code>T</code> is the type of the value in <code>Ok</code>.</p>
+<p>For more documentation, see the <a class="autorefs autorefs-internal" title="            ResultType" href="./#pyochain.core._result.ResultType"><code>ResultType[T, E]</code></a> Protocol.</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoIterator.try_for_each"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_for_each</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping.try_insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_insert</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoIterator</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_iterator/#pyochain.abc._iterator.PyoIterator.try_for_each"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_for_each</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping.try_insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_insert</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.expect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.flatten"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;flatten</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.inspect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.is_ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.is_ok_and"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_ok_and</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.swap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;swap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.expect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.flatten"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;flatten</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.inspect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.is_ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.is_ok_and"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_ok_and</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.swap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;swap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -6605,10 +7323,397 @@ or a default function to a contained <code>Ok</code> value.</p>
 
 
         <p>Represents an error value.</p>
-<p>One of the two variants of <code>Result[T, E]</code>, where <code>E</code> is the type of the value in <code>Err</code>.</p>
-<p>For more documentation, see the <code>ResultType[T, E]</code> Protocol.</p>
+<p>One of the two variants of <a class="autorefs autorefs-internal" title="            Result[T, E] = Ok[T, E] | Err[T, E]" href="./#pyochain.core._result.Result"><code>Result[T, E]</code></a>, where <code>E</code> is the type of the value in <code>Err</code>.</p>
+<p>For more documentation, see the <a class="autorefs autorefs-internal" title="            ResultType" href="./#pyochain.core._result.ResultType"><code>ResultType[T, E]</code></a> Protocol.</p>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../api/">API overview</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/#pyochain.abc.PyoMutableMapping.try_insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_insert</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_mappings</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PyoMutableMapping</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping.try_insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;try_insert</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.core.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.expect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.inspect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.is_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.swap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;swap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.ResultUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_iterators</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Peekable</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_iterators/#pyochain.core._iterators.Peekable.next_if_map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;next_if_map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_result</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.core._result.ResultType"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultType</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_then"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.and_then_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;and_then_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.expect"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.expect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;expect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.inspect_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;inspect_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.is_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.iter"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;iter</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.map_star"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;map_star</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.ok"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;ok</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.or_"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;or_else</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.swap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;swap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_err"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_err</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_or"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultType.unwrap_or_else"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;unwrap_or_else</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.ResultUnwrapError"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ResultUnwrapError</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.core._result.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.core.Result"><code class="doc-symbol doc-symbol-toc doc-symbol-type_alias"></code>&nbsp;Result</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -6707,7 +7812,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Creates an <code>Option[T]</code> based on a <strong>predicate</strong> condition on the provided <strong>value</strong>.</p>
+        <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a> based on a <strong>predicate</strong> condition on the provided <strong>value</strong>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6730,7 +7835,7 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The value to wrap in <code>Some</code> if the condition is <code>True</code>.</p>
+                <p>The value to wrap in <a class="autorefs autorefs-internal" title="            Some" href="../#pyochain.core.Some"><code>Some</code></a> if the condition is <code>True</code>.</p>
               </div>
             </td>
             <td>
@@ -6772,7 +7877,11 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>Some(value)</code> if the condition is <code>True</code>, otherwise <code>NONE</code>.</p>
+                <p><code>Some(value)</code> if the condition is <code>True</code>, otherwise <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -6810,7 +7919,7 @@ or a default function to a contained <code>Ok</code> value.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Creates an <code>Option[T]</code> based on the truthiness of a value.</p>
+        <p>Creates an <a class="autorefs autorefs-internal" title="            Option[T] = Some[T] | Null[T]" href="../#pyochain.core.Option"><code>Option[T]</code></a> based on the truthiness of a value.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6859,7 +7968,11 @@ or a default function to a contained <code>Ok</code> value.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>Some(value)</code> if the value is truthy, otherwise <code>NONE</code>.</p>
+                <p><code>Some(value)</code> if the value is truthy, otherwise <a class="autorefs autorefs-internal" title="            NONE: Final[Null[Any]] = ...
+
+  
+      module-attribute
+  " href="../_option/#pyochain.core._option.NONE"><code>NONE</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -6949,7 +8062,7 @@ or a default function to a contained <code>Ok</code> value.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../javascripts/mermaid.mjs" type="module"></script>

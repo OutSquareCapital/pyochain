@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoSet` | Extends `PyoCollection[T]` and `collections.abc.Set[T]`. |
+| `PyoSet` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`. |
 
 ## `PyoSet`
 
@@ -57,9 +57,9 @@ Bases: `PyoCollection[T]`, `Set[T]`, `ABC`
             
 ```
 
-Extends `PyoCollection[T]` and `collections.abc.Set[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`.
 
-Is the shared ABC for concrete set-like collections: `Set` and `FrozenSet`.
+Is the shared ABC for concrete set-like collections: [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set") and [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut").
 
 Any concrete subclass must implement the required `Set` dunder methods:
 
@@ -162,7 +162,7 @@ Returns `True` if every element in this set is also present in `other`.
 
 This includes the case where both sets are identical.
 
-Use `is_subset_strict()` to exclude the equality case.
+Use [`is_subset_strict()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset_strict> "            is_subset_strict(other: AbstractSet[Any]) -> bool") to exclude the equality case.
 
 This is equivalent to the `self <= other` operator.
 
@@ -199,7 +199,7 @@ Returns `True` if every element in this set is also present in `other`, AND `oth
 
 This is a proper (or strict) subset relation.
 
-Use `is_subset()` if you want to accept equal sets as well.
+Use [`is_subset()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset> "            is_subset(other: AbstractSet[Any]) -> bool") if you want to accept equal sets as well.
 
 This is equivalent to the `self < other` operator.
 

@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and `PyoCollection[T]`. |
+| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection"). |
 | `PyoKeysView` | A view of the keys in a pyochain mapping. |
 | `PyoValuesView` | A view of the values in a pyochain mapping. |
 | `PyoItemsView` | A view of the items (key-value pairs) in a pyochain mapping. |
@@ -32,9 +32,9 @@ Bases: `MappingView`, `PyoSized`
             
 ```
 
-Extends both `MappingView` from `collections.abc` and `PyoCollection[T]`.
+Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection").
 
-Is the base class shared by the views returned by `PyoMapping` methods.
+Is the base class shared by the views returned by [`PyoMapping`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") methods.
 
 ## `PyoKeysView`
 

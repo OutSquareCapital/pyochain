@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1833,6 +1833,8 @@
       
         
       
+        
+      
     
     
     
@@ -1871,6 +1873,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2598,7 +2627,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedCollection (pyochain.collections._sorted._core.SortedCollection)" href="./#pyochain.collections._sorted._core.SortedCollection">SortedCollection</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Base class for sorted collections.</p>
+                <p>Base class for <a class="autorefs autorefs-internal" title="            SortedList" href="../_list/#pyochain.collections._sorted._list.SortedList"><code>SortedList</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeyList" href="../_keylist/#pyochain.collections._sorted._keylist.SortedKeyList"><code>SortedKeyList</code></a>, <a class="autorefs autorefs-internal" title="            SortedSet" href="../_set/#pyochain.collections._sorted._set.SortedSet"><code>SortedSet</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeySet" href="../_keyset/#pyochain.collections._sorted._keyset.SortedKeySet"><code>SortedKeySet</code></a>, <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a> and <a class="autorefs autorefs-internal" title="            SortedKeyDict" href="../_dict/#pyochain.collections._sorted._dict.SortedKeyDict"><code>SortedKeyDict</code></a>.</p>
               </div>
             </td>
           </tr>
@@ -2614,7 +2643,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            KeyedCollection (pyochain.collections._sorted._core.KeyedCollection)" href="./#pyochain.collections._sorted._core.KeyedCollection">KeyedCollection</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Common interface for sorted collections whose values are sorted based on a key function.</p>
+                <p>Common interface for <a class="autorefs autorefs-internal" title="            SortedKeyList" href="../_keylist/#pyochain.collections._sorted._keylist.SortedKeyList"><code>SortedKeyList</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeySet" href="../_keyset/#pyochain.collections._sorted._keyset.SortedKeySet"><code>SortedKeySet</code></a> and <a class="autorefs autorefs-internal" title="            SortedKeyDict" href="../_dict/#pyochain.collections._sorted._dict.SortedKeyDict"><code>SortedKeyDict</code></a>, whose values are sorted based on a key function.</p>
               </div>
             </td>
           </tr>
@@ -2676,7 +2705,7 @@
             </script>
 
 
-        <p>Base class for sorted collections.</p>
+        <p>Base class for <a class="autorefs autorefs-internal" title="            SortedList" href="../_list/#pyochain.collections._sorted._list.SortedList"><code>SortedList</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeyList" href="../_keylist/#pyochain.collections._sorted._keylist.SortedKeyList"><code>SortedKeyList</code></a>, <a class="autorefs autorefs-internal" title="            SortedSet" href="../_set/#pyochain.collections._sorted._set.SortedSet"><code>SortedSet</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeySet" href="../_keyset/#pyochain.collections._sorted._keyset.SortedKeySet"><code>SortedKeySet</code></a>, <a class="autorefs autorefs-internal" title="            SortedDict" href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a> and <a class="autorefs autorefs-internal" title="            SortedKeyDict" href="../_dict/#pyochain.collections._sorted._dict.SortedKeyDict"><code>SortedKeyDict</code></a>.</p>
 
           
 
@@ -2686,7 +2715,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2772,7 +2801,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            bisect_left(value: T) -&gt; int (pyochain.collections._sorted._core.SortedCollection.bisect_left)" href="./#pyochain.collections._sorted._core.SortedCollection.bisect_left">bisect_left</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return an index to insert <em>value</em> in the <code>SortedCollection</code>.</p>
+                  <p>Return an index to insert <code>value</code> in the <code>SortedCollection</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2788,7 +2817,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            index(value: T, start: int | None = None, stop: int | None = None) -&gt; int (pyochain.collections._sorted._core.SortedCollection.index)" href="./#pyochain.collections._sorted._core.SortedCollection.index">index</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return first index of value in the <code>SortedCollection</code>.</p>
+                  <p>Return the first index of <code>value</code> in the <code>SortedCollection</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2854,9 +2883,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return an index to insert <em>value</em> in the <code>SortedCollection</code>.</p>
-<p>If the <em>value</em> is already present, the insertion point will be before (to the left of) any existing values.</p>
-<p>Similar to the <code>bisect</code> module in the standard library.</p>
+        <p>Return an index to insert <code>value</code> in the <code>SortedCollection</code>.</p>
+<p>If <code>value</code> is already present, the insertion point will be before (to the left of) any existing values.</p>
+<p>Similar to <code>bisect.bisect_left</code> in the standard library.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -2880,7 +2909,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value to insert in <code>SortedCollection</code>.</p>
+                <p>Value to insert in the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -2906,14 +2935,17 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>insertion index of value in <code>SortedCollection</code>.</p>
+                <p>Insertion index of <code>value</code> in the <code>SortedCollection</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">])</span>
@@ -2921,8 +2953,8 @@
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span><span class="o">.</span><span class="n">bisect_left</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
 
@@ -2931,7 +2963,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2976,9 +3008,8 @@
     <div class="doc doc-contents ">
 
         <p>Return an index to insert <code>value</code> in the <code>SortedCollection</code>.</p>
-<p>Similar to <a class="autorefs autorefs-internal" title="            bisect_left(value: T) -&gt; int" href="./#pyochain.collections._sorted._core.SortedCollection.bisect_left"><code>bisect_left</code></a> but if <em>value</em> is already present, the
-insertion point will be after (to the right of) any existing values.</p>
-<p>Similar to the <code>bisect</code> module in the standard library.</p>
+<p>Similar to <a class="autorefs autorefs-internal" title="            bisect_left(value: T) -&gt; int" href="./#pyochain.collections._sorted._core.SortedCollection.bisect_left"><code>bisect_left</code></a>, but if <code>value</code> is already present, the insertion point will be after (to the right of) any existing values.</p>
+<p>Similar to <code>bisect.bisect_right</code> in the standard library.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3002,7 +3033,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value to insert in <code>SortedCollection</code>.</p>
+                <p>Value to insert in the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3028,7 +3059,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>insertion index of value in <code>SortedCollection</code>.</p>
+                <p>Insertion index of <code>value</code> in the <code>SortedCollection</code>.</p>
               </div>
             </td>
           </tr>
@@ -3036,8 +3067,9 @@ insertion point will be after (to the right of) any existing values.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">])</span>
@@ -3046,7 +3078,7 @@ insertion point will be after (to the right of) any existing values.</p>
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span><span class="o">.</span><span class="n">bisect_right</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3064,10 +3096,8 @@ insertion point will be after (to the right of) any existing values.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return first index of value in the <code>SortedCollection</code>.</p>
-<p>Raise <code>ValueError</code> if <em>value</em> is not present.</p>
-<p>Index must be between <em>start</em> and <em>stop</em> for the <em>value</em> to be considered present.</p>
-<p>The default value, <code>None</code>, for <em>start</em> and <em>stop</em> indicate the beginning and end of the <code>SortedCollection</code>.</p>
+        <p>Return the first index of <code>value</code> in the <code>SortedCollection</code>.</p>
+<p>The index must be between <code>start</code> and <code>stop</code> for <code>value</code> to be considered present.</p>
 <p>Negative indices are supported.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
@@ -3092,7 +3122,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value in sorted list</p>
+                <p>Value to look for.</p>
               </div>
             </td>
             <td>
@@ -3108,7 +3138,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>start index (default None, start of sorted list)</p>
+                <p>Start index. <code>None</code> means the beginning of the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3124,7 +3154,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>stop index (default None, end of sorted list)</p>
+                <p>Stop index. <code>None</code> means the end of the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3150,7 +3180,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>index of value</p>
+                <p>Index of <code>value</code>.</p>
               </div>
             </td>
           </tr>
@@ -3173,7 +3203,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>if value is not present</p>
+                <p>If <code>value</code> is not present between <code>start</code> and <code>stop</code>.</p>
               </div>
             </td>
           </tr>
@@ -3181,8 +3211,9 @@ insertion point will be after (to the right of) any existing values.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
@@ -3195,7 +3226,7 @@ insertion point will be after (to the right of) any existing values.</p>
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
     <span class="n">skl</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3214,7 +3245,8 @@ insertion point will be after (to the right of) any existing values.</p>
     <div class="doc doc-contents ">
 
         <p>Create a <a class="autorefs autorefs-internal" title="            DoubleEndedIterator" href="../../../abc/#pyochain.abc.DoubleEndedIterator"><code>DoubleEndedIterator</code></a> of values between <code>minimum</code> and <code>maximum</code>.</p>
-<p>Both <code>minimum</code> and <code>maximum</code> default to <code>None</code> which is automatically inclusive of the beginning and end of the <code>SortedCollection</code>.</p>
+<p>Both <code>minimum</code> and <code>maximum</code> default to <code>None</code>, which means the beginning and end of the <code>SortedCollection</code>.</p>
+<p>On a <a class="autorefs autorefs-internal" title="            KeyedCollection" href="./#pyochain.collections._sorted._core.KeyedCollection"><code>KeyedCollection</code></a>, <code>minimum</code> and <code>maximum</code> are values: the key function is applied to them before comparison.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3237,7 +3269,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>minimum value to start iterating</p>
+                <p>Minimum value to start iterating.</p>
               </div>
             </td>
             <td>
@@ -3253,7 +3285,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>maximum value to stop iterating</p>
+                <p>Maximum value to stop iterating.</p>
               </div>
             </td>
             <td>
@@ -3269,7 +3301,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether the minimum and maximum ought to be included in the range, respectively. The default is <code>(True, True)</code> such that the range is inclusive of both minimum and maximum.</p>
+                <p>Whether <code>minimum</code> and <code>maximum</code> are included in the range, respectively.</p>
               </div>
             </td>
             <td>
@@ -3295,7 +3327,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>an <code>Iterator</code> of values between <code>minimum</code> and <code>maximum</code></p>
+                <p>An <code>Iterator</code> of values between <code>minimum</code> and <code>maximum</code>.</p>
               </div>
             </td>
           </tr>
@@ -3303,8 +3335,9 @@ insertion point will be after (to the right of) any existing values.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcdefghij"</span><span class="p">)</span>
@@ -3315,7 +3348,7 @@ insertion point will be after (to the right of) any existing values.</p>
 <span class="n">it</span> <span class="o">=</span> <span class="n">skl</span><span class="o">.</span><span class="n">irange</span><span class="p">(</span><span class="mf">14.5</span><span class="p">,</span> <span class="mf">11.5</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
 
@@ -3324,9 +3357,11 @@ insertion point will be after (to the right of) any existing values.</p>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
       <a href="../../../abc/"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;abc</a>
   </span>
@@ -3345,6 +3380,31 @@ insertion point will be after (to the right of) any existing values.</p>
 
             <span class="doc doc-backlink-crumb last">
       <a href="../../../abc/_sequences/#pyochain.abc._sequences.DoubleEndedIterator"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DoubleEndedIterator</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core.KeyedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;KeyedCollection</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._core.KeyedCollection.irange_key"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;irange_key</a>
   </span>
 
       </li>
@@ -3372,8 +3432,9 @@ insertion point will be after (to the right of) any existing values.</p>
     <div class="doc doc-contents ">
 
         <p>Return a <a class="autorefs autorefs-internal" title="            DoubleEndedIterator" href="../../../abc/#pyochain.abc.DoubleEndedIterator"><code>DoubleEndedIterator</code></a> that slices the <code>SortedCollection</code> from <code>start</code> to <code>stop</code>.</p>
-<p>The <code>start</code> and <code>stop</code> index are treated inclusive and exclusive, respectively.</p>
-<p>Both <code>start</code> and <code>stop</code> default to <code>None</code> which is automatically inclusive of the beginning and end of the sorted list.</p>
+<p>The <code>start</code> and <code>stop</code> indices are inclusive and exclusive, respectively.</p>
+<p>Both <code>start</code> and <code>stop</code> default to <code>None</code>, which means the beginning and end of the <code>SortedCollection</code>.</p>
+<p>Negative indices are supported.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3396,7 +3457,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>start index (inclusive)</p>
+                <p>Start index (inclusive).</p>
               </div>
             </td>
             <td>
@@ -3412,7 +3473,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>stop index (exclusive)</p>
+                <p>Stop index (exclusive).</p>
               </div>
             </td>
             <td>
@@ -3438,7 +3499,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>an <code>Iterator</code> over a slice from <code>start</code> to <code>stop</code></p>
+                <p>An <code>Iterator</code> over the values from <code>start</code> to <code>stop</code>.</p>
               </div>
             </td>
           </tr>
@@ -3446,14 +3507,15 @@ insertion point will be after (to the right of) any existing values.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcdefghij"</span><span class="p">)</span>
 <span class="n">it</span> <span class="o">=</span> <span class="n">sl</span><span class="o">.</span><span class="n">islice</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"c"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"f"</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
 
@@ -3462,7 +3524,7 @@ insertion point will be after (to the right of) any existing values.</p>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3510,9 +3572,8 @@ insertion point will be after (to the right of) any existing values.</p>
     <div class="doc doc-contents ">
 
         <p>Reset the load factor of the <code>SortedCollection</code>.</p>
-<p>The <code>load</code> specifies the load-factor of the list.</p>
 <p>The default load factor of 1000 works well for collections from tens to tens-of-millions of values.</p>
-<p>Good practice is to use a value that is the cube root of the list size.</p>
+<p>Good practice is to use a value that is the cube root of the collection size.</p>
 <p>With billions of elements, the best load factor depends on your usage.</p>
 <p>It's best to leave the load factor at the default until you start benchmarking.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
@@ -3538,7 +3599,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>load-factor for the sub-vectors of the <code>SortedCollection</code></p>
+                <p>Load factor for the sub-vectors of the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3548,6 +3609,42 @@ insertion point will be after (to the right of) any existing values.</p>
       </tbody>
     </table>
 
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>load</code> is lower than 1 or greater than 2147483647.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="n">sl</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+    <span class="n">sl</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3568,6 +3665,16 @@ insertion point will be after (to the right of) any existing values.</p>
         <p>Remove all values from the <code>SortedCollection</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">sl</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">sl</span><span class="o">.</span><span class="n">is_empty</span><span class="p">()</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3634,7 +3741,7 @@ insertion point will be after (to the right of) any existing values.</p>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3784,7 +3891,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>value</code> to discard from sorted-key list</p>
+                <p>Value to discard from the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3793,21 +3900,27 @@ insertion point will be after (to the right of) any existing values.</p>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Range</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
-<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">Range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 <span class="n">sl</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="n">sl</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
 
-<span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">rev</span><span class="p">())</span>
 <span class="n">skl</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">skl</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">skl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3826,8 +3939,6 @@ insertion point will be after (to the right of) any existing values.</p>
     <div class="doc doc-contents ">
 
         <p>Remove <code>value</code> from the <code>SortedCollection</code>.</p>
-<p><code>value</code> must be a member.</p>
-<p>If <code>value</code> is not a member, raise ValueError.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3851,7 +3962,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>value</code> to remove from the <code>SortedCollection</code></p>
+                <p>Value to remove from the <code>SortedCollection</code>.</p>
               </div>
             </td>
             <td>
@@ -3877,33 +3988,45 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>if <code>value</code> is not in the <code>SortedCollection</code></p>
+                <p>If <code>value</code> is not a member of a <a class="autorefs autorefs-internal" title="            BaseSortedList" href="../_list/#pyochain.collections._sorted._list.BaseSortedList"><code>BaseSortedList</code></a>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>value</code> is not a member of a <a class="autorefs autorefs-internal" title="            BaseSortedSet" href="../_set/#pyochain.collections._sorted._set.BaseSortedSet"><code>BaseSortedSet</code></a>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
-<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 <span class="n">sl</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
-<span class="k">try</span><span class="p">:</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"0 not in list"</span><span class="p">):</span>
     <span class="n">sl</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"0 not in list"</span>
-<span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+
+<span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
 <span class="n">skl</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">skl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
-
-<span class="k">try</span><span class="p">:</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"0 not in list"</span><span class="p">):</span>
     <span class="n">skl</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"0 not in list"</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3940,13 +4063,25 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted-key list</p>
+                <p>A new <code>SortedCollection</code> with the same values.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">copied</span> <span class="o">=</span> <span class="n">sl</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">copied</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">copied</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4005,17 +4140,47 @@ insertion point will be after (to the right of) any existing values.</p>
             </script>
 
 
-        <p>Common interface for sorted collections whose values are sorted based on a key function.</p>
+        <p>Common interface for <a class="autorefs autorefs-internal" title="            SortedKeyList" href="../_keylist/#pyochain.collections._sorted._keylist.SortedKeyList"><code>SortedKeyList</code></a>, <a class="autorefs autorefs-internal" title="            SortedKeySet" href="../_keyset/#pyochain.collections._sorted._keyset.SortedKeySet"><code>SortedKeySet</code></a> and <a class="autorefs autorefs-internal" title="            SortedKeyDict" href="../_dict/#pyochain.collections._sorted._dict.SortedKeyDict"><code>SortedKeyDict</code></a>, whose values are sorted based on a key function.</p>
 
           
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core.SortedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedCollection</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._core.SortedCollection.irange"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;irange</a>
+  </span>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Subclassed by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -4137,7 +4302,7 @@ insertion point will be after (to the right of) any existing values.</p>
               <td><code><a class="autorefs autorefs-internal" title="            bisect_key_left(key: OT) -&gt; int (pyochain.collections._sorted._core.KeyedCollection.bisect_key_left)" href="./#pyochain.collections._sorted._core.KeyedCollection.bisect_key_left">bisect_key_left</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return an index to insert <code>key</code> in the <code>SortedCollection</code>.</p>
+                  <p>Return an index to insert a value with key <code>key</code> in the <code>SortedCollection</code>.</p>
                 </div>
               </td>
             </tr>
@@ -4145,7 +4310,7 @@ insertion point will be after (to the right of) any existing values.</p>
               <td><code><a class="autorefs autorefs-internal" title="            bisect_key_right(key: OT) -&gt; int (pyochain.collections._sorted._core.KeyedCollection.bisect_key_right)" href="./#pyochain.collections._sorted._core.KeyedCollection.bisect_key_right">bisect_key_right</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return an index to insert <code>key</code> in the <code>SortedCollection</code>.</p>
+                  <p>Return an index to insert a value with key <code>key</code> in the <code>SortedCollection</code>.</p>
                 </div>
               </td>
             </tr>
@@ -4180,7 +4345,8 @@ insertion point will be after (to the right of) any existing values.</p>
     <div class="doc doc-contents ">
 
         <p>Create a <a class="autorefs autorefs-internal" title="            DoubleEndedIterator" href="../../../abc/#pyochain.abc.DoubleEndedIterator"><code>DoubleEndedIterator</code></a> of values between <code>min_key</code> and <code>max_key</code>.</p>
-<p>Both <code>min_key</code> and <code>max_key</code> default to <code>None</code> which is automatically inclusive of the beginning and end of <code>Self</code>.</p>
+<p>Both <code>min_key</code> and <code>max_key</code> default to <code>None</code>, which means the beginning and end of the <code>SortedCollection</code>.</p>
+<p>Unlike <a class="autorefs autorefs-internal" title="            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -&gt; DoubleEndedIterator[T]" href="./#pyochain.collections._sorted._core.SortedCollection.irange"><code>irange</code></a>, <code>min_key</code> and <code>max_key</code> are <strong>already</strong> keys: the key function is not applied to them.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4203,7 +4369,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>minimum key to start iterating</p>
+                <p>Minimum key to start iterating.</p>
               </div>
             </td>
             <td>
@@ -4219,7 +4385,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>maximum key to stop iterating</p>
+                <p>Maximum key to stop iterating.</p>
               </div>
             </td>
             <td>
@@ -4235,7 +4401,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether the minimum and maximum ought to be included in the range, respectively. The default is <code>(True, True)</code> such that the range is inclusive of both minimum and maximum.</p>
+                <p>Whether <code>min_key</code> and <code>max_key</code> are included in the range, respectively.</p>
               </div>
             </td>
             <td>
@@ -4261,21 +4427,24 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>Iterator</code> of values between <code>min_key</code> and <code>max_key</code></p>
+                <p>An <code>Iterator</code> of values whose keys are between <code>min_key</code> and <code>max_key</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">])</span>
 <span class="n">it</span> <span class="o">=</span> <span class="n">skl</span><span class="o">.</span><span class="n">irange_key</span><span class="p">(</span><span class="o">-</span><span class="mi">14</span><span class="p">,</span> <span class="o">-</span><span class="mi">12</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4293,9 +4462,9 @@ insertion point will be after (to the right of) any existing values.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return an index to insert <code>key</code> in the <code>SortedCollection</code>.</p>
-<p>If the <code>key</code> is already present, the insertion point will be before (to the left of) any existing keys.</p>
-<p>Similar to the <code>bisect</code> module in the standard library.</p>
+        <p>Return an index to insert a value with key <code>key</code> in the <code>SortedCollection</code>.</p>
+<p>If <code>key</code> is already present, the insertion point will be before (to the left of) any existing keys.</p>
+<p>Similar to <code>bisect.bisect_left</code> in the standard library.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -4319,7 +4488,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>insertion index of key in sorted-key list</p>
+                <p>Key to look for.</p>
               </div>
             </td>
             <td>
@@ -4345,21 +4514,59 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>index</p>
+                <p>Insertion index of <code>key</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span><span class="o">.</span><span class="n">bisect_key_left</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._core.KeyedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;KeyedCollection</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._core.KeyedCollection.bisect_key_right"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;bisect_key_right</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
+
 
     </div>
 
@@ -4376,9 +4583,9 @@ insertion point will be after (to the right of) any existing values.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return an index to insert <code>key</code> in the <code>SortedCollection</code>.</p>
-<p>Similar to <code>bisect_key_left</code>, but if <code>key</code> is already present, the insertion point will be after (to the right of) any existing keys.</p>
-<p>Similar to the <code>bisect</code> module in the standard library.</p>
+        <p>Return an index to insert a value with key <code>key</code> in the <code>SortedCollection</code>.</p>
+<p>Similar to <a class="autorefs autorefs-internal" title="            bisect_key_left(key: OT) -&gt; int" href="./#pyochain.collections._sorted._core.KeyedCollection.bisect_key_left"><code>bisect_key_left</code></a>, but if <code>key</code> is already present, the insertion point will be after (to the right of) any existing keys.</p>
+<p>Similar to <code>bisect.bisect_right</code> in the standard library.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -4402,7 +4609,7 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>insertion index of key in sorted-key list</p>
+                <p>Key to look for.</p>
               </div>
             </td>
             <td>
@@ -4428,20 +4635,23 @@ insertion point will be after (to the right of) any existing values.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>index</p>
+                <p>Insertion index of <code>key</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span><span class="o">.</span><span class="n">bisect_key_right</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4522,7 +4732,7 @@ insertion point will be after (to the right of) any existing values.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../../javascripts/mermaid.mjs" type="module"></script>

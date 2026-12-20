@@ -162,12 +162,12 @@ If not specified or None, the `Deque` is unbounded.
 ### `__new__(data: Iterable[T] | T = (), /, *elements: T, max_length: int | None = None) -> Self`
 
 ```
-__new__(max_length: int | None = ...) -> Self
+__new__(*, max_length: int | None = ...) -> Self
 ```
 
 ```
 __new__(
-    data: Iterable[T], *, max_length: int | None = ...
+    data: Iterable[T], /, *, max_length: int | None = ...
 ) -> Self
 ```
 

@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1920,6 +1920,8 @@
       
         
       
+        
+      
     
     
     
@@ -1958,6 +1960,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2780,7 +2809,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedList (pyochain.collections._sorted._list.SortedList)" href="./#pyochain.collections._sorted._list.SortedList">SortedList</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted list is a sorted <code>MutableSequence</code>.</p>
+                <p>A <code>MutableSequence</code> that maintains its values in sorted order.</p>
               </div>
             </td>
           </tr>
@@ -2925,11 +2954,56 @@
 
 
   <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedListSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedListSet</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedListSet.remove"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;remove</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_core/#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_core/#pyochain.collections._sorted._core.BaseSortedListSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedListSet</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_core/#pyochain.collections._sorted._core.BaseSortedListSet.remove"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;remove</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
         <b class="doc doc-backlink-type">Subclassed by:</b>
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -3025,7 +3099,7 @@
    (pyochain.collections._sorted._list.BaseSortedList.__add__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__add__">__add__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return new sorted list containing all values in both sequences.</p>
+                  <p>Return a new <code>BaseSortedList</code> containing the values of both <code>self</code> and <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3037,7 +3111,7 @@
    (pyochain.collections._sorted._list.BaseSortedList.__mul__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__mul__">__mul__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return new sorted list with <code>num</code> shallow copies of values.</p>
+                  <p>Return a new <code>BaseSortedList</code> with <code>num</code> shallow copies of each value.</p>
                 </div>
               </td>
             </tr>
@@ -3045,7 +3119,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __iter__() -&gt; PyoIterator[T] (pyochain.collections._sorted._list.BaseSortedList.__iter__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__iter__">__iter__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return an iterator over the sorted list.</p>
+                  <p>Return an <code>Iterator</code> over the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3053,7 +3127,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __contains__(value: object) -&gt; bool (pyochain.collections._sorted._list.BaseSortedList.__contains__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__contains__">__contains__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return true if <code>value</code> is an element of the sorted list.</p>
+                  <p>Return <code>True</code> if <code>value</code> is an element of the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3061,7 +3135,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __eq__(other: object) -&gt; bool (pyochain.collections._sorted._list.BaseSortedList.__eq__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__eq__">__eq__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is equal to <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is equal to <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3069,7 +3143,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __ne__(other: object) -&gt; bool (pyochain.collections._sorted._list.BaseSortedList.__ne__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__ne__">__ne__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is not equal to <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is not equal to <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3077,7 +3151,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __lt__(other: object) -&gt; NotImplementedType | bool (pyochain.collections._sorted._list.BaseSortedList.__lt__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__lt__">__lt__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is less than <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is less than <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3085,7 +3159,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __gt__(other: object) -&gt; NotImplementedType | bool (pyochain.collections._sorted._list.BaseSortedList.__gt__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__gt__">__gt__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is greater than <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is greater than <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3093,7 +3167,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __le__(other: object) -&gt; NotImplementedType | bool (pyochain.collections._sorted._list.BaseSortedList.__le__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__le__">__le__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is less than or equal to <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is less than or equal to <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3101,7 +3175,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __ge__(other: object) -&gt; NotImplementedType | bool (pyochain.collections._sorted._list.BaseSortedList.__ge__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__ge__">__ge__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>True</code> if and only if sorted list is greater than or equal to <code>other</code>.</p>
+                  <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is greater than or equal to <code>other</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3109,7 +3183,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __delitem__(index: int | slice) -&gt; None (pyochain.collections._sorted._list.BaseSortedList.__delitem__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__delitem__">__delitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove value at <code>index</code> from sorted list.</p>
+                  <p>Remove the value at <code>index</code> from the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3117,7 +3191,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __len__() -&gt; int (pyochain.collections._sorted._list.BaseSortedList.__len__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__len__">__len__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return the size of the sorted list.</p>
+                  <p>Return the size of the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3125,7 +3199,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __getitem__(index: int | slice) -&gt; T | Vec[T] (pyochain.collections._sorted._list.BaseSortedList.__getitem__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__getitem__">__getitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Lookup value at <code>index</code> in sorted list.</p>
+                  <p>Return the value at <code>index</code> in the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3133,7 +3207,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __iadd__(other: Iterable[T]) -&gt; Self (pyochain.collections._sorted._list.BaseSortedList.__iadd__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__iadd__">__iadd__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>In-place update of the sorted list with values from <code>other</code>.</p>
+                  <p>Add the values from <code>other</code> to the <code>BaseSortedList</code>, in place.</p>
                 </div>
               </td>
             </tr>
@@ -3141,7 +3215,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __imul__(num: int) -&gt; Self (pyochain.collections._sorted._list.BaseSortedList.__imul__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__imul__">__imul__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>In-place update of the sorted list with <code>num</code> shallow copies of values.</p>
+                  <p>Replace the values of the <code>BaseSortedList</code> with <code>num</code> shallow copies of each value, in place.</p>
                 </div>
               </td>
             </tr>
@@ -3149,7 +3223,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __reversed__() -&gt; PyoIterator[T] (pyochain.collections._sorted._list.BaseSortedList.__reversed__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__reversed__">__reversed__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return a reverse iterator over the sorted list.</p>
+                  <p>Return a reverse <code>Iterator</code> over the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3157,7 +3231,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __setitem__(index: int | slice, value: T | Iterable[T]) -&gt; None (pyochain.collections._sorted._list.BaseSortedList.__setitem__)" href="./#pyochain.collections._sorted._list.BaseSortedList.__setitem__">__setitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Delete the element at <code>index</code> and add <em>value</em> to the sorted list.</p>
+                  <p>Delete the value at <code>index</code> and add <code>value</code> to the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3165,7 +3239,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            append(value: T) -&gt; None (pyochain.collections._sorted._list.BaseSortedList.append)" href="./#pyochain.collections._sorted._list.BaseSortedList.append">append</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Add <code>value</code> to the <code>SortedList</code>.</p>
+                  <p>Add <code>value</code> to the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3173,7 +3247,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            count(value: T) -&gt; int (pyochain.collections._sorted._list.BaseSortedList.count)" href="./#pyochain.collections._sorted._list.BaseSortedList.count">count</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return number of occurrences of <code>value</code> in the sorted list.</p>
+                  <p>Return the number of occurrences of <code>value</code> in the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3181,7 +3255,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            insert(index: int, value: T) -&gt; None (pyochain.collections._sorted._list.BaseSortedList.insert)" href="./#pyochain.collections._sorted._list.BaseSortedList.insert">insert</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Add <code>value</code> to the <code>SortedList</code>. Prefer using <code>append</code> instead.</p>
+                  <p>Add <code>value</code> to the <code>BaseSortedList</code>. Prefer <a class="autorefs autorefs-internal" title="            append(value: T) -&gt; None" href="./#pyochain.collections._sorted._list.BaseSortedList.append"><code>append</code></a> instead.</p>
                 </div>
               </td>
             </tr>
@@ -3189,7 +3263,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            pop(index: int = -1) -&gt; T (pyochain.collections._sorted._list.BaseSortedList.pop)" href="./#pyochain.collections._sorted._list.BaseSortedList.pop">pop</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove and return value at <code>index</code> in sorted list.</p>
+                  <p>Remove and return the value at <code>index</code> in the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3197,7 +3271,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            extend(iterable: Iterable[T]) -&gt; None (pyochain.collections._sorted._list.BaseSortedList.extend)" href="./#pyochain.collections._sorted._list.BaseSortedList.extend">extend</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Add all the values from <em>iterable</em> to the <code>BaseSortedList</code>.</p>
+                  <p>Add all the values from <code>iterable</code> to the <code>BaseSortedList</code>.</p>
                 </div>
               </td>
             </tr>
@@ -3205,7 +3279,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            reverse() -&gt; None (pyochain.collections._sorted._list.BaseSortedList.reverse)" href="./#pyochain.collections._sorted._list.BaseSortedList.reverse">reverse</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Warning: raise not-implemented error.</p>
+                  <p>Not supported: a <code>BaseSortedList</code> maintains its values in sorted order, they may not be reversed in place.</p>
                 </div>
               </td>
             </tr>
@@ -3243,8 +3317,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return new sorted list containing all values in both sequences.</p>
-<p><code>sl.__add__(other)</code> &lt;==&gt; <code>sl + other</code></p>
+        <p>Return a new <code>BaseSortedList</code> containing the values of both <code>self</code> and <code>other</code>.</p>
 <p>Values in <code>other</code> do not need to be in sorted order.</p>
 <p>Runtime complexity: <code>O(n*log(n))</code></p>
 
@@ -3269,7 +3342,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>other iterable</p>
+                <p>Values to add.</p>
               </div>
             </td>
             <td>
@@ -3295,14 +3368,17 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted list</p>
+                <p>A new <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl1</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"bat"</span><span class="p">)</span>
@@ -3314,8 +3390,8 @@
 <span class="n">skl2</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">new</span> <span class="o">=</span> <span class="n">skl1</span> <span class="o">+</span> <span class="n">skl2</span>
 <span class="k">assert</span> <span class="n">new</span> <span class="o">==</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3337,8 +3413,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return new sorted list with <code>num</code> shallow copies of values.</p>
-<p><code>sl.__mul__(num)</code> &lt;==&gt; <code>sl * num</code></p>
+        <p>Return a new <code>BaseSortedList</code> with <code>num</code> shallow copies of each value.</p>
 <p>Runtime complexity: <code>O(n*log(n))</code></p>
 
 
@@ -3362,7 +3437,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>count of shallow copies</p>
+                <p>Count of shallow copies.</p>
               </div>
             </td>
             <td>
@@ -3388,14 +3463,17 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted list</p>
+                <p>A new <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">)</span>
@@ -3405,8 +3483,8 @@
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="n">new</span> <span class="o">=</span> <span class="n">skl</span> <span class="o">*</span> <span class="mi">2</span>
 <span class="k">assert</span> <span class="n">new</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3424,9 +3502,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return an iterator over the sorted list.</p>
-<p><code>sl.__iter__()</code> &lt;==&gt; <code>iter(sl)</code></p>
-<p>Iterating the <code>BaseSortedList</code> while adding or deleting values may raise a <code>RuntimeError</code> or fail to iterate over all values.</p>
+        <p>Return an <code>Iterator</code> over the <code>BaseSortedList</code>.</p>
+<p>Adding or deleting values while iterating may skip or repeat values.</p>
 
           
 
@@ -3445,8 +3522,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return true if <code>value</code> is an element of the sorted list.</p>
-<p><code>sl.__contains__(value)</code> &lt;==&gt; <code>value in sl</code></p>
+        <p>Return <code>True</code> if <code>value</code> is an element of the <code>BaseSortedList</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code></p>
 
 
@@ -3470,7 +3546,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>search for value in sorted list</p>
+                <p>Value to search for.</p>
               </div>
             </td>
             <td>
@@ -3496,14 +3572,17 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if <code>value</code> in sorted list.</p>
+                <p><code>True</code> if <code>value</code> is in the <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
@@ -3511,8 +3590,8 @@
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
 <span class="k">assert</span> <span class="mi">3</span> <span class="ow">in</span> <span class="n">skl</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3530,9 +3609,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is equal to <code>other</code>.</p>
-<p><code>sl.__eq__(other)</code> &lt;==&gt; <code>sl == other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is equal to <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
+<p>If <code>other</code> is not a <code>Sequence</code>, return <code>NotImplemented</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3556,7 +3635,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3582,13 +3661,29 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>true if sorted list is equal to <code>other</code></p>
+                <p><code>True</code> if the <code>BaseSortedList</code> is equal to <code>other</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedSet</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">Vec</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedSet</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3606,9 +3701,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is not equal to <code>other</code>.</p>
-<p><code>sl.__ne__(other)</code> &lt;==&gt; <code>sl != other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is not equal to <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
+<p>If <code>other</code> is not a <code>Sequence</code>, return <code>NotImplemented</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3632,7 +3727,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3658,13 +3753,24 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if sorted list is not equal to <code>other</code></p>
+                <p><code>True</code> if the <code>BaseSortedList</code> is not equal to <code>other</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">!=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">!=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3682,9 +3788,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is less than <code>other</code>.</p>
-<p><code>sl.__lt__(other)</code> &lt;==&gt; <code>sl &lt; other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is less than <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3708,7 +3813,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3717,9 +3822,45 @@
           </tr>
       </tbody>
     </table>
-        <p>Returns:
-    NotImplementedType | bool: <code>True</code> if sorted list is less than <code>other</code></p>
 
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="types.NotImplementedType">NotImplementedType</span> | <span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>True</code> if the <code>BaseSortedList</code> is less than <code>other</code>, <code>NotImplemented</code> if <code>other</code> is not a <code>Sequence</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeySet</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&lt;</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&lt;</span> <span class="n">SortedKeySet</span><span class="p">(</span><span class="nb">abs</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">sl</span> <span class="o">&lt;</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">TypeError</span><span class="p">):</span>
+    <span class="n">sl</span> <span class="o">&lt;</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3737,9 +3878,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is greater than <code>other</code>.</p>
-<p><code>sl.__gt__(other)</code> &lt;==&gt; <code>sl &gt; other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is greater than <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3763,7 +3903,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3789,13 +3929,24 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if sorted list is greater than <code>other</code></p>
+                <p><code>True</code> if the <code>BaseSortedList</code> is greater than <code>other</code>, <code>NotImplemented</code> if <code>other</code> is not a <code>Sequence</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&gt;</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&gt;</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">sl</span> <span class="o">&gt;</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3813,9 +3964,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is less than or equal to <code>other</code>.</p>
-<p><code>sl.__le__(other)</code> &lt;==&gt; <code>sl &lt;= other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is less than or equal to <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3839,7 +3989,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3865,13 +4015,24 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if sorted list is less than or equal to <code>other</code></p>
+                <p><code>True</code> if the <code>BaseSortedList</code> is less than or equal to <code>other</code>, <code>NotImplemented</code> if <code>other</code> is not a <code>Sequence</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&lt;=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">sl</span> <span class="o">&lt;=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3889,9 +4050,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>True</code> if and only if sorted list is greater than or equal to <code>other</code>.</p>
-<p><code>sl.__ge__(other)</code> &lt;==&gt; <code>sl &gt;= other</code></p>
-<p>Comparisons use lexicographical order as with sequences.</p>
+        <p>Return <code>True</code> if and only if the <code>BaseSortedList</code> is greater than or equal to <code>other</code>.</p>
+<p>Comparisons use lexicographical order, as with any <code>Sequence</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3915,7 +4075,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>other</code> sequence</p>
+                <p><code>Sequence</code> to compare with.</p>
               </div>
             </td>
             <td>
@@ -3941,13 +4101,24 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>True</code> if sorted list is greater than or equal to <code>other</code></p>
+                <p><code>True</code> if the <code>BaseSortedList</code> is greater than or equal to <code>other</code>, <code>NotImplemented</code> if <code>other</code> is not a <code>Sequence</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&gt;=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">sl</span> <span class="o">&gt;=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3965,9 +4136,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove value at <code>index</code> from sorted list.</p>
-<p><code>sl.__delitem__(index)</code> &lt;==&gt; <code>del sl[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Remove the value at <code>index</code> from the <code>BaseSortedList</code>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3991,7 +4161,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -4002,8 +4172,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcde"</span><span class="p">)</span>
 
@@ -4013,7 +4207,7 @@
 <span class="k">del</span> <span class="n">sl</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"d"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -4031,8 +4225,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return the size of the sorted list.</p>
-<p><code>sl.__len__()</code> &lt;==&gt; <code>len(sl)</code></p>
+        <p>Return the size of the <code>BaseSortedList</code>.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4050,7 +4243,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>size of sorted list</p>
+                <p>Size of the <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
@@ -4078,9 +4271,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Lookup value at <code>index</code> in sorted list.</p>
-<p><code>sl.__getitem__(index)</code> &lt;==&gt; <code>sl[index]</code></p>
-<p>Supports slicing.</p>
+        <p>Return the value at <code>index</code> in the <code>BaseSortedList</code>.</p>
+<p>Supports <code>slice</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -4104,7 +4296,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p><code>int</code> or <code>slice</code> for indexing.</p>
               </div>
             </td>
             <td>
@@ -4130,14 +4322,40 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value or list of values</p>
+                <p>The value, or a <a class="autorefs autorefs-internal" title="            Vec" href="../../../core/#pyochain.core.Vec"><code>Vec</code></a> of values for a <code>slice</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vec</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcde"</span><span class="p">)</span>
@@ -4145,8 +4363,8 @@
 <span class="k">assert</span> <span class="n">sl</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"b"</span>
 <span class="k">assert</span> <span class="n">sl</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"e"</span>
 <span class="k">assert</span> <span class="n">sl</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span> <span class="o">==</span> <span class="n">Vec</span><span class="p">(</span><span class="s2">"c"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">)</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4164,8 +4382,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>In-place update of the sorted list with values from <code>other</code>.</p>
-<p><code>sl.__iadd__(other)</code> &lt;==&gt; <code>sl += other</code></p>
+        <p>Add the values from <code>other</code> to the <code>BaseSortedList</code>, in place.</p>
 <p>Values in <code>other</code> do not need to be in sorted order.</p>
 <p>Runtime complexity: <code>O(k*log(n))</code> -- approximate.</p>
 
@@ -4190,7 +4407,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>other iterable</p>
+                <p>Values to add.</p>
               </div>
             </td>
             <td>
@@ -4216,20 +4433,23 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>existing sorted list</p>
+                <p>The same <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"bat"</span><span class="p">)</span>
 <span class="n">sl</span> <span class="o">+=</span> <span class="s2">"cat"</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">])</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4247,8 +4467,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>In-place update of the sorted list with <code>num</code> shallow copies of values.</p>
-<p><code>sl.__imul__(num)</code> &lt;==&gt; <code>sl *= num</code></p>
+        <p>Replace the values of the <code>BaseSortedList</code> with <code>num</code> shallow copies of each value, in place.</p>
 <p>Runtime complexity: <code>O(n*log(n))</code></p>
 
 
@@ -4272,7 +4491,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>count of shallow copies</p>
+                <p>Count of shallow copies.</p>
               </div>
             </td>
             <td>
@@ -4298,20 +4517,23 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>existing sorted list</p>
+                <p>The same <code>BaseSortedList</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">)</span>
 <span class="n">sl</span> <span class="o">*=</span> <span class="mi">3</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">])</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4329,10 +4551,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return a reverse iterator over the sorted list.</p>
-<p><code>sl.__reversed__()</code> &lt;==&gt; <code>reversed(sl)</code></p>
-<p>Iterating the sorted list while adding or deleting values may raise a
-:exc:<code>RuntimeError</code> or fail to iterate over all values.</p>
+        <p>Return a reverse <code>Iterator</code> over the <code>BaseSortedList</code>.</p>
+<p>Adding or deleting values while iterating may skip or repeat values.</p>
 
           
 
@@ -4355,13 +4575,13 @@
 
     <div class="doc doc-contents ">
 
-        <p>Delete the element at <code>index</code> and add <em>value</em> to the sorted list.</p>
-<p>Unlike most <code>MutableSequence</code> implementations, there's no guarantee for <code>.[index] == value</code> after this operation.</p>
+        <p>Delete the value at <code>index</code> and add <code>value</code> to the <code>BaseSortedList</code>.</p>
+<p>Unlike most <code>MutableSequence</code> implementations, there's no guarantee that <code>sl[index] == value</code> after this operation.</p>
 
 
 <details class="warning" open>
   <summary>Warning</summary>
-  <p>Currently not implemented for slices.</p>
+  <p><code>slice</code> assignment is not supported and raises a <code>TypeError</code>.</p>
 </details>
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4384,7 +4604,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>integer or slice for indexing</p>
+                <p>Index of the value to replace.</p>
               </div>
             </td>
             <td>
@@ -4400,7 +4620,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value or iterable of values</p>
+                <p>Value to add.</p>
               </div>
             </td>
             <td>
@@ -4409,15 +4629,18 @@
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcde"</span><span class="p">)</span>
 
 <span class="n">sl</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"f"</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"f"</span><span class="p">])</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4435,13 +4658,13 @@
 
     <div class="doc doc-contents ">
 
-        <p>Add <code>value</code> to the <code>SortedList</code>.</p>
+        <p>Add <code>value</code> to the <code>BaseSortedList</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
 <details class="warning" open>
   <summary>Warning</summary>
-  <p>Unlike <code>list.append</code>, this method does not add the value to the end of the sorted list.</p>
+  <p>Unlike <code>list.append</code>, this method does not add the value to the end of the <code>BaseSortedList</code>.</p>
 <p>The value is added in sorted order.</p>
 </details>
 
@@ -4465,7 +4688,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value to add to the <code>SortedList</code></p>
+                <p>Value to add.</p>
               </div>
             </td>
             <td>
@@ -4474,8 +4697,11 @@
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">()</span>
@@ -4489,9 +4715,59 @@
 <span class="n">skl</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">skl</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">skl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedList"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedList</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedList.insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;insert</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._list"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_list</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._list.BaseSortedList"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedList</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._list.BaseSortedList.insert"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;insert</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
     </div>
 
@@ -4508,7 +4784,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return number of occurrences of <code>value</code> in the sorted list.</p>
+        <p>Return the number of occurrences of <code>value</code> in the <code>BaseSortedList</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -4532,7 +4808,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value to count in sorted list</p>
+                <p>Value to count.</p>
               </div>
             </td>
             <td>
@@ -4558,14 +4834,17 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>count of occurrences of <code>value</code> in sorted list</p>
+                <p>Number of occurrences of <code>value</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
@@ -4573,8 +4852,8 @@
 
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4592,7 +4871,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Add <code>value</code> to the <code>SortedList</code>. Prefer using <code>append</code> instead.</p>
+        <p>Add <code>value</code> to the <code>BaseSortedList</code>. Prefer <a class="autorefs autorefs-internal" title="            append(value: T) -&gt; None" href="./#pyochain.collections._sorted._list.BaseSortedList.append"><code>append</code></a> instead.</p>
 
 
 <details class="warning" open>
@@ -4621,7 +4900,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>ignored, only here for compatibility with <code>MutableSequence</code> protocol.</p>
+                <p>Ignored, only here for compatibility with the <code>MutableSequence</code> protocol.</p>
               </div>
             </td>
             <td>
@@ -4637,7 +4916,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value to insert</p>
+                <p>Value to add.</p>
               </div>
             </td>
             <td>
@@ -4647,6 +4926,16 @@
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">sl</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4664,9 +4953,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove and return value at <code>index</code> in sorted list.</p>
-<p>Raise :exc:<code>IndexError</code> if the sorted list is empty or index is out of
-range.</p>
+        <p>Remove and return the value at <code>index</code> in the <code>BaseSortedList</code>.</p>
 <p>Negative indices are supported.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
@@ -4691,7 +4978,7 @@ range.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>index of value (default -1)</p>
+                <p>Index of the value.</p>
               </div>
             </td>
             <td>
@@ -4717,21 +5004,47 @@ range.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value at <code>index</code> in sorted list</p>
+                <p>Value at <code>index</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
-        <p>Examples:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>BaseSortedList</code> is empty or <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">(</span><span class="s2">"abcde"</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">sl</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"e"</span>
 <span class="k">assert</span> <span class="n">sl</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"c"</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">])</span>
-</code></pre></div></p>
-
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4749,13 +5062,13 @@ range.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Add all the values from <em>iterable</em> to the <code>BaseSortedList</code>.</p>
+        <p>Add all the values from <code>iterable</code> to the <code>BaseSortedList</code>.</p>
 <p>Runtime complexity: <code>O(k*log(n))</code> -- approximate.</p>
 
 
 <details class="warning" open>
   <summary>Warning</summary>
-  <p>Unlike <code>list.extend</code>, this method does not add the values to the end of the sorted list.</p>
+  <p>Unlike <code>list.extend</code>, this method does not add the values to the end of the <code>BaseSortedList</code>.</p>
 <p>The values are added in sorted order.</p>
 </details>
 
@@ -4779,7 +5092,7 @@ range.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>iterable of values to add</p>
+                <p>Values to add.</p>
               </div>
             </td>
             <td>
@@ -4790,20 +5103,20 @@ range.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span><span class="p">,</span> <span class="n">SortedKeyList</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">()</span>
 <span class="n">sl</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">sl</span> <span class="o">==</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
-
 <span class="n">skl</span> <span class="o">=</span> <span class="n">SortedKeyList</span><span class="p">(</span><span class="n">neg</span><span class="p">)</span>
 <span class="n">skl</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
 <span class="k">assert</span> <span class="n">skl</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -4821,12 +5134,46 @@ range.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Warning: raise not-implemented error.</p>
-<p>Sorted list maintains values in ascending sort order.</p>
-<p>Values may not be reversed in-place.</p>
-<p>Use <code>reversed(sl)</code> for an iterator over values in descending sort order.</p>
-<p>Implemented to override <code>MutableSequence.reverse</code> which provides an erroneous default implementation.</p>
+        <p>Not supported: a <code>BaseSortedList</code> maintains its values in sorted order, they may not be reversed in place.</p>
+<p>Use <code>sl.rev()</code> or <code>reversed(sl)</code> for an <code>Iterator</code> over values in descending order.</p>
+<p>Implemented to override <code>MutableSequence.reverse</code>, which provides an erroneous default implementation.</p>
 
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="NotImplementedError">NotImplementedError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Always.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain</span><span class="w"> </span><span class="kn">import</span> <span class="n">Seq</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">NotImplementedError</span><span class="p">):</span>
+    <span class="n">sl</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">sl</span><span class="o">.</span><span class="n">rev</span><span class="p">()</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">Seq</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -4964,22 +5311,144 @@ range.</p>
             </script>
 
 
-        <p>Sorted list is a sorted <code>MutableSequence</code>.</p>
-<p>Sorted list values are maintained in sorted order and must be comparable.</p>
+        <p>A <code>MutableSequence</code> that maintains its values in sorted order.</p>
+<p>Values must be comparable.</p>
 <p>The total ordering of values must not change while they are stored in the <code>SortedList</code>.</p>
-<p>Sorted lists use lexicographical ordering semantics when compared to other sequences.</p>
-<p>Some methods of <code>MutableSequence</code> are not supported and will raise not-implemented error.</p>
-<p>Optional <code>iterable</code> argument provides an initial iterable of values to initialize the sorted list.</p>
+<p>A <code>SortedList</code> uses lexicographical ordering semantics when compared to any other <code>Sequence</code>.</p>
+<p>Some methods of <code>MutableSequence</code> are not supported: <code>reverse</code> and <code>slice</code> assignment.</p>
+<p>Optional <code>iterable</code> argument provides an initial <code>Iterable</code> of values to initialize the <code>SortedList</code>.</p>
 <p>Runtime complexity: <code>O(n*log(n))</code></p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedList</span>
 
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">()</span>
 <span class="k">assert</span> <span class="nb">repr</span><span class="p">(</span><span class="n">sl</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"SortedList([])"</span>
 <span class="n">sl</span> <span class="o">=</span> <span class="n">SortedList</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
 <span class="k">assert</span> <span class="nb">repr</span><span class="p">(</span><span class="n">sl</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"SortedList([1, 2, 3, 4, 5])"</span>
 </code></pre></div>
-
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedSet</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedSet</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_core/#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_core/#pyochain.collections._sorted._core.SortedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedCollection</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_dict/#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_dict/#pyochain.collections._sorted._dict.SortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedDict</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_set/#pyochain.collections._sorted._set"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_set</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_set/#pyochain.collections._sorted._set.SortedSet"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedSet</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#pyochain">pyochain</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#whats-inside">What's inside</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../../#sorted-collections">Sorted collections</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#why-pyochain">Why pyochain?</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#fast">🔥 Fast</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../../#sortedlist-operations">SortedList operations</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -5080,7 +5549,7 @@ range.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../../javascripts/mermaid.mjs" type="module"></script>

@@ -34,7 +34,7 @@
       
       
       <link rel="icon" href="../../../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -45,7 +45,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1832,6 +1832,8 @@
       
         
       
+        
+      
     
     
     
@@ -1870,6 +1872,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../changelogs/0.30.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  [0.30.1] - 2026-12-20
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2604,7 +2633,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedDict (pyochain.collections._sorted._dict.SortedDict)" href="./#pyochain.collections._sorted._dict.SortedDict">SortedDict</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted dict is a <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
+                <p>A <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
               </div>
             </td>
           </tr>
@@ -2612,7 +2641,7 @@
             <td><code><a class="autorefs autorefs-internal" title="            SortedKeyDict (pyochain.collections._sorted._dict.SortedKeyDict)" href="./#pyochain.collections._sorted._dict.SortedKeyDict">SortedKeyDict</a></code></td>
             <td>
               <div class="doc-md-description">
-                <p>Sorted dict with key-function for sorting keys.</p>
+                <p>A <code>MutableMapping</code> whose keys are maintained in sorted order based on a key function.</p>
               </div>
             </td>
           </tr>
@@ -2756,7 +2785,7 @@
           <ul class="doc doc-backlink-list">
       <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
-      <a href="../../../../../api/">API reference</a>
+      <a href="../../../../../api/">API overview</a>
   </span>
 
             <span class="doc doc-backlink-crumb">
@@ -2849,7 +2878,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __delitem__(key: K) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.__delitem__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__delitem__">__delitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove item from sorted dict identified by <code>key</code>.</p>
+                  <p>Remove the item identified by <code>key</code> from the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2857,7 +2886,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __iter__() -&gt; PyoIterator[K] (pyochain.collections._sorted._dict.BaseSortedDict.__iter__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__iter__">__iter__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return an iterator over the keys of the sorted dict.</p>
+                  <p>Return an <code>Iterator</code> over the keys of the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2865,7 +2894,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __reversed__() -&gt; PyoIterator[K] (pyochain.collections._sorted._dict.BaseSortedDict.__reversed__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__reversed__">__reversed__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return a reverse iterator over the keys of the sorted dict.</p>
+                  <p>Return a reverse <code>Iterator</code> over the keys of the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2873,7 +2902,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            __setitem__(key: K, value: V) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.__setitem__)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.__setitem__">__setitem__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Store item in sorted dict with <code>key</code> and corresponding <code>value</code>.</p>
+                  <p>Store <code>value</code> under <code>key</code> in the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2881,7 +2910,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            copy() -&gt; Self (pyochain.collections._sorted._dict.BaseSortedDict.copy)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.copy">copy</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return a shallow copy of the sorted dict.</p>
+                  <p>Return a shallow copy of the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2889,7 +2918,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            clear() -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.clear)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.clear">clear</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove all items from sorted dict.</p>
+                  <p>Remove all items from the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2897,7 +2926,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            keys() -&gt; SortedKeysView[K] (pyochain.collections._sorted._dict.BaseSortedDict.keys)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.keys">keys</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return new sorted keys view of the sorted dict's keys.</p>
+                  <p>Return a dynamic view of the <code>BaseSortedDict</code>'s keys.</p>
                 </div>
               </td>
             </tr>
@@ -2905,7 +2934,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            items() -&gt; SortedItemsView[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.items)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.items">items</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return new sorted items view of the sorted dict's items.</p>
+                  <p>Return a dynamic view of the <code>BaseSortedDict</code>'s items.</p>
                 </div>
               </td>
             </tr>
@@ -2913,7 +2942,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            values() -&gt; SortedValuesView[V] (pyochain.collections._sorted._dict.BaseSortedDict.values)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.values">values</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return new sorted values view of the sorted dict's values.</p>
+                  <p>Return a dynamic view of the <code>BaseSortedDict</code>'s values.</p>
                 </div>
               </td>
             </tr>
@@ -2921,7 +2950,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            pop[T](key: K, default: T = ...) -&gt; V | T (pyochain.collections._sorted._dict.BaseSortedDict.pop)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.pop">pop</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove and return value for item identified by <code>key</code>.</p>
+                  <p>Remove the item identified by <code>key</code> and return its value.</p>
                 </div>
               </td>
             </tr>
@@ -2929,7 +2958,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            popitem(index: int = -1) -&gt; tuple[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.popitem)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.popitem">popitem</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Remove and return <code>(key, value)</code> pair at <code>index</code> from sorted dict.</p>
+                  <p>Remove and return the <code>(key, value)</code> pair at <code>index</code> in the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2937,7 +2966,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            peekitem(index: int = -1) -&gt; tuple[K, V] (pyochain.collections._sorted._dict.BaseSortedDict.peekitem)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.peekitem">peekitem</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return <code>(key, value)</code> pair at <code>index</code> in sorted dict.</p>
+                  <p>Return the <code>(key, value)</code> pair at <code>index</code> in the <code>BaseSortedDict</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2945,7 +2974,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            setdefault[T](key: K, default: V | T | None = None) -&gt; V | T | None (pyochain.collections._sorted._dict.BaseSortedDict.setdefault)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.setdefault">setdefault</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Return value for item identified by <code>key</code> in sorted dict.</p>
+                  <p>Return the value of the item identified by <code>key</code>, inserting <code>default</code> if <code>key</code> is missing.</p>
                 </div>
               </td>
             </tr>
@@ -2953,7 +2982,7 @@
               <td><code><a class="autorefs autorefs-internal" title="            update(m: SupportsKeysAndGetItem[K, V] | Iterable[tuple[K, V]] = (), /, **kwargs: V) -&gt; None (pyochain.collections._sorted._dict.BaseSortedDict.update)" href="./#pyochain.collections._sorted._dict.BaseSortedDict.update">update</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>In-place update sorted dict with items from <code>args</code> and <code>kwargs</code>.</p>
+                  <p>Update the <code>BaseSortedDict</code> in place with items from <code>m</code> and <code>kwargs</code>.</p>
                 </div>
               </td>
             </tr>
@@ -2987,8 +3016,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove item from sorted dict identified by <code>key</code>.</p>
-<p><code>sd.__delitem__(key)</code> &lt;==&gt; <code>del sd[key]</code></p>
+        <p>Remove the item identified by <code>key</code> from the <code>BaseSortedDict</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3012,7 +3040,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>key</code> for item lookup</p>
+                <p>Key of the item.</p>
               </div>
             </td>
             <td>
@@ -3023,8 +3051,32 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>key</code> is not in the <code>BaseSortedDict</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -3033,7 +3085,7 @@
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
     <span class="k">del</span> <span class="n">sd</span><span class="p">[</span><span class="s2">"z"</span><span class="p">]</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3051,10 +3103,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return an iterator over the keys of the sorted dict.</p>
-<p><code>sd.__iter__()</code> &lt;==&gt; <code>iter(sd)</code></p>
-<p>Iterating the sorted dict while adding or deleting items may raise a
-:exc:<code>RuntimeError</code> or fail to iterate over all keys.</p>
+        <p>Return an <code>Iterator</code> over the keys of the <code>BaseSortedDict</code>.</p>
+<p>Adding or deleting items while iterating may skip or repeat keys.</p>
 
           
 
@@ -3073,10 +3123,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return a reverse iterator over the keys of the sorted dict.</p>
-<p><code>sd.__reversed__()</code> &lt;==&gt; <code>reversed(sd)</code></p>
-<p>Iterating the sorted dict while adding or deleting items may raise a
-:exc:<code>RuntimeError</code> or fail to iterate over all keys.</p>
+        <p>Return a reverse <code>Iterator</code> over the keys of the <code>BaseSortedDict</code>.</p>
+<p>Adding or deleting items while iterating may skip or repeat keys.</p>
 
           
 
@@ -3095,8 +3143,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Store item in sorted dict with <code>key</code> and corresponding <code>value</code>.</p>
-<p><code>sd.__setitem__(key, value)</code> &lt;==&gt; <code>sd[key] = value</code></p>
+        <p>Store <code>value</code> under <code>key</code> in the <code>BaseSortedDict</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3120,7 +3167,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>key for item</p>
+                <p>Key of the item.</p>
               </div>
             </td>
             <td>
@@ -3136,7 +3183,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value for item</p>
+                <p>Value of the item.</p>
               </div>
             </td>
             <td>
@@ -3147,8 +3194,9 @@
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">()</span>
 <span class="n">sd</span><span class="p">[</span><span class="s2">"c"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
@@ -3156,7 +3204,7 @@
 <span class="n">sd</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3174,7 +3222,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return a shallow copy of the sorted dict.</p>
+        <p>Return a shallow copy of the <code>BaseSortedDict</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
 
@@ -3193,13 +3241,25 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted dict</p>
+                <p>A new <code>BaseSortedDict</code> with the same items.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">copied</span> <span class="o">=</span> <span class="n">sd</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">copied</span><span class="p">[</span><span class="s2">"c"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">copied</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3217,9 +3277,19 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove all items from sorted dict.</p>
+        <p>Remove all items from the <code>BaseSortedDict</code>.</p>
 <p>Runtime complexity: <code>O(n)</code></p>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">sd</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">len</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3237,8 +3307,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return new sorted keys view of the sorted dict's keys.</p>
-<p>See :class:<code>SortedKeysView</code> for details.</p>
+        <p>Return a dynamic view of the <code>BaseSortedDict</code>'s keys.</p>
+<p>See <a class="autorefs autorefs-internal" title="            SortedKeysView" href="../../#pyochain.collections.SortedKeysView"><code>SortedKeysView</code></a> for details.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3256,13 +3326,21 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted keys view</p>
+                <p>A new <code>SortedKeysView</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">keys</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"a"</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3280,8 +3358,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return new sorted items view of the sorted dict's items.</p>
-<p>See :class:<code>SortedItemsView</code> for details.</p>
+        <p>Return a dynamic view of the <code>BaseSortedDict</code>'s items.</p>
+<p>See <a class="autorefs autorefs-internal" title="            SortedItemsView" href="../../#pyochain.collections.SortedItemsView"><code>SortedItemsView</code></a> for details.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3299,13 +3377,21 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted items view</p>
+                <p>A new <code>SortedItemsView</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3323,9 +3409,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Return new sorted values view of the sorted dict's values.</p>
-<p>Note that the values view is sorted by key.</p>
-<p>See :class:<code>SortedValuesView</code> for details.</p>
+        <p>Return a dynamic view of the <code>BaseSortedDict</code>'s values.</p>
+<p>The values are ordered by their keys.</p>
+<p>See <a class="autorefs autorefs-internal" title="            SortedValuesView" href="../../#pyochain.collections.SortedValuesView"><code>SortedValuesView</code></a> for details.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3343,13 +3429,21 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>new sorted values view</p>
+                <p>A new <code>SortedValuesView</code>.</p>
               </div>
             </td>
           </tr>
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3372,9 +3466,8 @@
 
     <div class="doc doc-contents ">
 
-        <p>Remove and return value for item identified by <code>key</code>.</p>
-<p>If the <code>key</code> is not found then return <code>default</code> if given. If <code>default</code>
-is not given then raise :exc:<code>KeyError</code>.</p>
+        <p>Remove the item identified by <code>key</code> and return its value.</p>
+<p>If <code>key</code> is not found, return <code>default</code> if given.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3398,7 +3491,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>key</code> for item</p>
+                <p>Key of the item.</p>
               </div>
             </td>
             <td>
@@ -3414,7 +3507,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>default</code> value if key not found (optional)</p>
+                <p>Value to return if <code>key</code> is not found.</p>
               </div>
             </td>
             <td>
@@ -3440,7 +3533,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value for item</p>
+                <p>Value of the item, or <code>default</code>.</p>
               </div>
             </td>
           </tr>
@@ -3448,8 +3541,32 @@ is not given then raise :exc:<code>KeyError</code>.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>key</code> is not found and <code>default</code> is not given.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -3458,7 +3575,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
     <span class="n">sd</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3476,11 +3593,8 @@ is not given then raise :exc:<code>KeyError</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Remove and return <code>(key, value)</code> pair at <code>index</code> from sorted dict.</p>
-<p>Optional argument <code>index</code> defaults to -1, the last item in the sorted dict.</p>
-<p>Specify <code>index=0</code> for the first item in the sorted dict.</p>
-<p>If the sorted dict is empty, raises :exc:<code>KeyError</code>.</p>
-<p>If the <code>index</code> is out of range, raises :exc:<code>IndexError</code>.</p>
+        <p>Remove and return the <code>(key, value)</code> pair at <code>index</code> in the <code>BaseSortedDict</code>.</p>
+<p><code>index</code> defaults to -1, the last item in the <code>BaseSortedDict</code>. Specify <code>index=0</code> for the first item.</p>
 <p>Runtime complexity: <code>O(log(n))</code></p>
 
 
@@ -3504,7 +3618,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>index</code> of item (default -1)</p>
+                <p>Index of the item.</p>
               </div>
             </td>
             <td>
@@ -3530,7 +3644,7 @@ is not given then raise :exc:<code>KeyError</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>key and value pair</p>
+                <p>Key and value pair.</p>
               </div>
             </td>
           </tr>
@@ -3538,8 +3652,42 @@ is not given then raise :exc:<code>KeyError</code>.</p>
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="KeyError">KeyError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>BaseSortedDict</code> is empty.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -3548,8 +3696,58 @@ is not given then raise :exc:<code>KeyError</code>.</p>
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="n">sd</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.peekitem"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekitem</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict.peekitem"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;peekitem</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
     </div>
 
@@ -3566,14 +3764,42 @@ is not given then raise :exc:<code>KeyError</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>(key, value)</code> pair at <code>index</code> in sorted dict.</p>
-<p>Optional argument <code>index</code> defaults to -1, the last item in the sorted
-dict. Specify <code>index=0</code> for the first item in the sorted dict.</p>
-<p>Unlike :func:<code>SortedDict.popitem</code>, the sorted dict is not modified.</p>
-<p>If the <code>index</code> is out of range, raises :exc:<code>IndexError</code>.</p>
-<p>Runtime complexity: <code>O(log(n))</code>
-Args:
-    index (int): index of item (default -1)</p>
+        <p>Return the <code>(key, value)</code> pair at <code>index</code> in the <code>BaseSortedDict</code>.</p>
+<p><code>index</code> defaults to -1, the last item in the <code>BaseSortedDict</code>.</p>
+<p>Specify <code>index=0</code> for the first item.</p>
+<p>Unlike <a class="autorefs autorefs-internal" title="            popitem(index: int = -1) -&gt; tuple[K, V]" href="./#pyochain.collections._sorted._dict.BaseSortedDict.popitem"><code>popitem</code></a>, the <code>BaseSortedDict</code> is not modified.</p>
+<p>Runtime complexity: <code>O(log(n))</code></p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>index</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Index of the item.</p>
+              </div>
+            </td>
+            <td>
+                  <code>-1</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -3591,7 +3817,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>key and value pair</p>
+                <p>Key and value pair.</p>
               </div>
             </td>
           </tr>
@@ -3599,8 +3825,32 @@ Args:
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="IndexError">IndexError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>BaseSortedDict</code> is empty or <code>index</code> is out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -3609,7 +3859,7 @@ Args:
 <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">):</span>
     <span class="n">sd</span><span class="o">.</span><span class="n">peekitem</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3631,10 +3881,9 @@ Args:
 
     <div class="doc doc-contents ">
 
-        <p>Return value for item identified by <code>key</code> in sorted dict.</p>
-<p>If <code>key</code> is in the sorted dict then return its value.</p>
-<p>If <code>key</code> is not in the sorted dict then insert <code>key</code> with value <code>default</code> and return <code>default</code>.</p>
-<p>Optional argument <code>default</code> defaults to none.</p>
+        <p>Return the value of the item identified by <code>key</code>, inserting <code>default</code> if <code>key</code> is missing.</p>
+<p>If <code>key</code> is in the <code>BaseSortedDict</code>, return its value.</p>
+<p>Otherwise, insert <code>key</code> with value <code>default</code> and return <code>default</code>.</p>
 <p>Runtime complexity: <code>O(log(n))</code> -- approximate.</p>
 
 
@@ -3658,7 +3907,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>key for item</p>
+                <p>Key of the item.</p>
               </div>
             </td>
             <td>
@@ -3674,7 +3923,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value for item (default None)</p>
+                <p>Value to insert if <code>key</code> is missing.</p>
               </div>
             </td>
             <td>
@@ -3700,7 +3949,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>value for item identified by <code>key</code></p>
+                <p>Value of the item identified by <code>key</code>.</p>
               </div>
             </td>
           </tr>
@@ -3708,15 +3957,16 @@ Args:
     </table>
 
 
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
 
 <span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
 <span class="k">assert</span> <span class="n">sd</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
 <span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
 
     </div>
@@ -3743,15 +3993,15 @@ Args:
 
     <div class="doc doc-contents ">
 
-        <p>In-place update sorted dict with items from <code>args</code> and <code>kwargs</code>.</p>
+        <p>Update the <code>BaseSortedDict</code> in place with items from <code>m</code> and <code>kwargs</code>.</p>
 <p>Overwrites existing items.</p>
-<p>Optional arguments <code>args</code> and <code>kwargs</code> may be:</p>
+<p><code>m</code> may be:</p>
 <ul>
-<li>a <code>Mapping</code> object</li>
-<li>an <code>Iterable</code> of pairs</li>
-<li>keyword arguments of value <code>V</code>, converting to a <code>dict[str, V]</code>.</li>
+<li>a <code>Mapping</code></li>
+<li>an <code>Iterable</code> of <code>(key, value)</code> pairs</li>
 </ul>
-<p>See :func:<code>SortedDict.__init__</code> for details.</p>
+<p>Keyword arguments are added as items with <code>str</code> keys.</p>
+<p>See <a class="autorefs autorefs-internal" title="            SortedDict" href="./#pyochain.collections._sorted._dict.SortedDict"><code>SortedDict</code></a> for details.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3774,7 +4024,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>mapping or iterable of pairs</p>
+                <p><code>Mapping</code> or <code>Iterable</code> of <code>(key, value)</code> pairs.</p>
               </div>
             </td>
             <td>
@@ -3790,7 +4040,7 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>keyword arguments mapping</p>
+                <p>Items with <code>str</code> keys.</p>
               </div>
             </td>
             <td>
@@ -3800,6 +4050,17 @@ Args:
       </tbody>
     </table>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+
+<span class="n">sd</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">sd</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"c"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">sd</span><span class="o">.</span><span class="n">update</span><span class="p">([(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+<span class="k">assert</span> <span class="n">sd</span> <span class="o">==</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+</details>
           
 
     </div>
@@ -3932,30 +4193,186 @@ Args:
             </script>
 
 
-        <p>Sorted dict is a <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
-<p>The design of sorted dict is simple: a <code>SortedDict</code> uses an internal <code>dict</code> to store items and maintains a sorted list of keys.</p>
-<p>Sorted dict keys must be hashable and comparable.</p>
-<p>The hash and total ordering of keys must not change while they are stored in the sorted dict.</p>
-<p>Sorted dicts may only be compared for equality and inequality.</p>
-<p>Optional iterable argument provides an initial sequence of pairs to initialize the sorted dict.</p>
-<p>Each pair in the sequence defines the key and corresponding value.</p>
-<p>If a key is seen more than once, the last value associated with it is stored in the new sorted dict.</p>
-<p>Optional mapping argument provides an initial mapping of items to initialize the sorted dict.</p>
-<p>If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.</p>
-<p>If a key is specified both in the positional argument and as a keyword argument,
-the value associated with the keyword is stored in the <code>SortedDict</code>.</p>
-<p>Sorted dict keys must be hashable, per the requirement for Python's <code>dict</code>.</p>
-<p>Keys must also be comparable, per the requirement for sorted lists.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+        <p>A <code>MutableMapping</code> whose keys are maintained in sorted order.</p>
+<p>A <code>SortedDict</code> uses an internal <code>dict</code> to store items and maintains a <a class="autorefs autorefs-internal" title="            SortedList" href="../_list/#pyochain.collections._sorted._list.SortedList"><code>SortedList</code></a> of keys.</p>
+<p>Keys must be hashable and comparable.</p>
+<p>The hash and total ordering of keys must not change while they are stored in the <code>SortedDict</code>.</p>
+<p>A <code>SortedDict</code> may only be compared for equality and inequality, with any other <code>Mapping</code>.</p>
+<p>Optional <code>iterable</code> argument provides an initial <code>Mapping</code>, or <code>Iterable</code> of <code>(key, value)</code> pairs, to initialize the <code>SortedDict</code>.</p>
+<p>If a key is seen more than once, the last value associated with it is stored.</p>
+<p>Keyword arguments are added as items with <code>str</code> keys.</p>
+<p>If a key is given both in <code>iterable</code> and as a keyword argument, the keyword argument's value is stored.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
 
 <span class="k">assert</span> <span class="n">SortedDict</span><span class="p">([(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="n">d</span>
 <span class="k">assert</span> <span class="n">SortedDict</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span> <span class="o">==</span> <span class="n">d</span>
 <span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">([(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">d</span>
+<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="n">d</span>
+<span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">TypeError</span><span class="p">):</span>
+    <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../#pyochain.collections.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.BaseSortedDict.update"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;update</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../#pyochain.collections._sorted.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_core/#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_core/#pyochain.collections._sorted._core.SortedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedCollection</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_dict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedDict</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#pyochain.collections._sorted._dict.BaseSortedDict.update"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;update</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_views/#pyochain.collections._sorted._views"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_views</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../_views/#pyochain.collections._sorted._views.BaseSortedView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BaseSortedView</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_views/#pyochain.collections._sorted._views.BaseSortedView.__delitem__"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__delitem__</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_views/#pyochain.collections._sorted._views.SortedItemsView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedItemsView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_views/#pyochain.collections._sorted._views.SortedKeysView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedKeysView</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_views/#pyochain.collections._sorted._views.SortedValuesView"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedValuesView</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#pyochain">pyochain</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../#whats-inside">What's inside</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="../../../../../#sorted-collections">Sorted collections</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -4115,28 +4532,69 @@ the value associated with the keyword is stored in the <code>SortedDict</code>.<
             </script>
 
 
-        <p>Sorted dict with key-function for sorting keys.</p>
-<p><em>key</em> argument defines a <code>Callable</code> that, like the <code>key</code>
-argument to the built-in <code>sorted</code> function, extracts a comparison key from each dictionary key.</p>
-<p>The key-function argument must be provided as a positional argument and must come before all other arguments.</p>
-<p>Optional <em>iterable</em> argument provides an initial <code>Iterable</code> of pairs to initialize the sorted dict.</p>
-<p>Each pair in the <code>Iterable</code> defines the key and corresponding value.</p>
-<p>If a key is seen more than once, the last value associated with it is stored in the new sorted dict.</p>
-<p>Optional mapping argument provides an initial mapping of items to initialize the sorted dict.</p>
-<p>If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.</p>
-<p>If a key is specified both in the positional argument and as a keyword argument,
-the value associated with the keyword is stored in the sorted dict.</p>
-<p>Sorted dict keys must be hashable, per the requirement for Python's dictionaries.</p>
-<p>The result of the key-function must also be comparable, per the requirement for sorted lists.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedDict</span>
+        <p>A <code>MutableMapping</code> whose keys are maintained in sorted order based on a key function.</p>
+<p>The <code>key</code> argument defines a <code>Callable</code> that, like the <code>key</code> argument to Python's <code>sorted</code> function, extracts a comparison key from each dictionary key.</p>
+<p>It must be passed positionally, before all other arguments.</p>
+<p>Keys must be hashable, and the results of the key function must be comparable.</p>
+<p>Optional <code>iterable</code> argument provides an initial <code>Mapping</code>, or <code>Iterable</code> of <code>(key, value)</code> pairs, to initialize the <code>SortedKeyDict</code>.</p>
+<p>If a key is seen more than once, the last value associated with it is stored.</p>
+<p>Keyword arguments are added as items with <code>str</code> keys. If a key is given both in <code>iterable</code> and as a keyword argument, the keyword argument's value is stored.</p>
 
-<span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
-<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">([(</span><span class="s2">"alpha"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"beta"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="n">d</span>
-<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">({</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span> <span class="o">==</span> <span class="n">d</span>
-<span class="k">assert</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">d</span>
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyochain.collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortedKeyDict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">neg</span>
+
+<span class="n">skd</span> <span class="o">=</span> <span class="n">SortedKeyDict</span><span class="p">(</span><span class="n">neg</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)])</span>
+<span class="k">assert</span> <span class="n">skd</span> <span class="o">==</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="nb">repr</span><span class="p">(</span><span class="n">skd</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"SortedKeyDict(&lt;built-in function neg&gt;, {2: 'b', 1: 'a'})"</span>
+<span class="k">assert</span> <span class="n">skd</span><span class="o">.</span><span class="n">peekitem</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)</span>
 </code></pre></div>
-
+</details>
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <a href="../../../../../api/">API overview</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;collections</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_sorted</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="../_core/#pyochain.collections._sorted._core"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;_core</a>
+  </span>
+
+            <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_core/#pyochain.collections._sorted._core.KeyedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;KeyedCollection</a>
+  </span>
+
+      </li>
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb last">
+      <a href="../_core/#pyochain.collections._sorted._core.SortedCollection"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SortedCollection</a>
+  </span>
+
+      </li>
+  </ul>
+
+      </li>
+  </ul>
+
+  </div>
+
 
 
 
@@ -4237,7 +4695,7 @@ the value associated with the keyword is stored in the sorted dict.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["navigation.indexes"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../../../javascripts/mermaid.mjs" type="module"></script>

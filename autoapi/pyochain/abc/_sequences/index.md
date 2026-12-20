@@ -4,10 +4,10 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoReversible` |  |
+| `PyoReversible` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`. |
 | `DoubleEndedIterator` | An `Iterator` that can be reversed. |
-| `PyoSequence` | Extends `PyoCollection[T]` and `collections.abc.Sequence[T]`. |
-| `PyoMutableSequence` | Extends `PyoSequence[T]` and `collections.abc.MutableSequence[T]`. |
+| `PyoSequence` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`. |
+| `PyoMutableSequence` | Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`. |
 
 ## `PyoReversible`
 
@@ -43,6 +43,8 @@ Bases: `PyoIterable[T]`, `Protocol`
               click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
             
 ```
+
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`.
 
 Methods:
 
@@ -112,7 +114,7 @@ Bases: `PyoIterator[T]`, `Protocol`
 
 An `Iterator` that can be reversed.
 
-This is similar to `PyoReversible`, but for iterators instead of sequences.
+This is similar to [`PyoReversible`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoReversible> "            PyoReversible"), but for iterators instead of sequences.
 
 > [!NOTE]
 >
@@ -190,9 +192,9 @@ Bases: `PyoReversible[T]`, `PyoCollection[T]`, `Sequence[T]`
             
 ```
 
-Extends `PyoCollection[T]` and `collections.abc.Sequence[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`.
 
-Is the shared ABC for concrete sequences: `Seq`, `Range` and `Vec`.
+Is the shared ABC for concrete sequences: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Range`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Range> "            Range") and [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
 
 Any concrete subclass must implement the required `Sequence` dunder methods:
 
@@ -389,9 +391,9 @@ Bases: `PyoSequence[T]`, `MutableSequence[T]`
             
 ```
 
-Extends `PyoSequence[T]` and `collections.abc.MutableSequence[T]`.
+Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`.
 
-This ABC is the base class for mutable sequence types in pyochain, such as `Vec`.
+This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
 
 This class notably provides various methods inspired from Rust's `Vec` type, which provides memory-efficient in-place operations.
 
@@ -410,8 +412,8 @@ Methods:
 | `extend` | Extend a `MutableSequence` with the contents of an `Iterable`. |
 | `retain` | Retains only the elements specified by the *predicate*. |
 | `truncate` | Shortens the `MutableSequence`, keeping the first *length* elements and dropping the rest. |
-| `extract_if` | Creates an `Iter` which uses a *predicate* to determine if an element in `Self` should be removed. |
-| `drain` | Removes the subslice indicated by the given *start* and *end* from the `Vec`, returning an `Iterator` over the removed subslice. |
+| `extract_if` | Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed. |
+| `drain` | Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice. |
 
 ### `extend(values: Iterable[T]) -> None`
 
@@ -532,7 +534,7 @@ Parameters:
 
 ### `extract_if(predicate: Callable[[T], bool], start: int = 0, end: int | None = None) -> PyoIterator[T]`
 
-Creates an `Iter` which uses a *predicate* to determine if an element in `Self` should be removed.
+Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed.
 
 If the *predicate* returns `True`, the element is removed from `Self` and yielded.
 
@@ -577,7 +579,7 @@ Returns:
 
 ### `drain(start: int | None = None, end: int | None = None) -> PyoIterator[T]`
 
-Removes the subslice indicated by the given *start* and *end* from the `Vec`, returning an `Iterator` over the removed subslice.
+Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice.
 
 If the `Iterator` is dropped before being fully consumed, it drops the remaining removed elements.
 

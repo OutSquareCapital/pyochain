@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoMutableSet` | ABCs for read-only and mutable sets. |
+| `PyoMutableSet` | Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`. |
 
 ## `PyoMutableSet`
 
@@ -61,7 +61,7 @@ Bases: `PyoSet[T]`, `MutableSet[T]`
             
 ```
 
-ABCs for read-only and mutable sets.
+Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`.
 
 Methods:
 

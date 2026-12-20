@@ -5,7 +5,7 @@ Classes:
 | Name | Description |
 | --- | --- |
 | `BaseSortedSet` |  |
-| `SortedSet` | Sorted set is a `MutableSet` whose values are maintained in sorted order. |
+| `SortedSet` | A `MutableSet` whose values are maintained in sorted order. |
 
 ## `BaseSortedSet`
 
@@ -116,33 +116,31 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__contains__` | Return true if `value` is an element of the sorted set. |
-| `__getitem__` | Lookup value at `index` in sorted set. |
-| `__delitem__` | Remove value at `index` from sorted set. |
-| `__len__` | Return the size of the sorted set. |
-| `__iter__` | Return an iterator over the sorted set. |
-| `__reversed__` | Return a reverse iterator over the sorted set. |
-| `union` | Return new sorted set with values from itself and `iterable`. |
-| `add` | Add `value` to sorted set. |
-| `clear` | Remove all values from sorted set. |
-| `copy` | Return a shallow copy of the sorted set. |
-| `count` | Return number of occurrences of `value` in the sorted set. |
-| `discard` | Remove `value` from sorted set if it is a member. |
-| `pop` | Remove and return value at `index` in sorted set. |
-| `remove` | Remove `value` from sorted set; `value` must be a member. |
-| `difference` | Return the difference with `iterable` as a new sorted set. |
-| `difference_update` | Remove all values of `iterable` from this sorted set. |
-| `intersection` | Return the intersection with `iterable` as a new sorted set. |
-| `intersection_update` | In-place update of the sorted set with the intersection of `iterable`. |
-| `symmetric_difference` | Return the symmetric difference with `other` as a new sorted set. |
-| `symmetric_difference_update` | In-place update of the sorted set with the symmetric difference with `other`. |
-| `update` | In-place update of the sorted set, adding values from `iterable`. |
+| `__contains__` | Return `True` if `value` is an element of the `BaseSortedSet`. |
+| `__getitem__` | Return the value at `index` in the `BaseSortedSet`. |
+| `__delitem__` | Remove the value at `index` from the `BaseSortedSet`. |
+| `__len__` | Return the size of the `BaseSortedSet`. |
+| `__iter__` | Return an `Iterator` over the `BaseSortedSet`. |
+| `__reversed__` | Return a reverse `Iterator` over the `BaseSortedSet`. |
+| `union` | Return a new `BaseSortedSet` with the values of both `self` and `iterable`. |
+| `add` | Add `value` to the `BaseSortedSet`. |
+| `clear` | Remove all values from the `BaseSortedSet`. |
+| `copy` | Return a shallow copy of the `BaseSortedSet`. |
+| `count` | Return the number of occurrences of `value` in the `BaseSortedSet`. |
+| `discard` | Remove `value` from the `BaseSortedSet` if it is a member. |
+| `pop` | Remove and return the value at `index` in the `BaseSortedSet`. |
+| `remove` | Remove `value` from the `BaseSortedSet`. |
+| `difference` | Return the values that are in the `BaseSortedSet` but not in `iterable`, as a new `BaseSortedSet`. |
+| `difference_update` | Remove all values of `iterable` from the `BaseSortedSet`, in place. |
+| `intersection` | Return the values that are both in the `BaseSortedSet` and in `iterable`, as a new `BaseSortedSet`. |
+| `intersection_update` | Keep only the values that are also in `iterable`, in place. |
+| `symmetric_difference` | Return the values that are in exactly one of the `BaseSortedSet` and `other`, as a new `BaseSortedSet`. |
+| `symmetric_difference_update` | Keep only the values that are in exactly one of the `BaseSortedSet` and `other`, in place. |
+| `update` | Add the values from `iterable` to the `BaseSortedSet`, in place. |
 
 ### `__contains__(value: object) -> bool`
 
-Return true if `value` is an element of the sorted set.
-
-`ss.__contains__(value)` \<==\> `value in ss`
+Return `True` if `value` is an element of the `BaseSortedSet`.
 
 Runtime complexity: `O(1)`
 
@@ -150,23 +148,25 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `object` | search for value in sorted set | *required* |
+| `value` | `object` | Value to search for. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | `True` if `value` in sorted set |
+| `bool` | `True` if `value` is in the `BaseSortedSet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert 3 in ss
-assert not 6 in ss
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert 3 in ss
+> assert not 6 in ss
+> ```
 
 ### `__getitem__(index: int | slice) -> T | Vec[T]`
 
@@ -178,11 +178,9 @@ __getitem__(index: int) -> T
 __getitem__(index: slice) -> Vec[T]
 ```
 
-Lookup value at `index` in sorted set.
+Return the value at `index` in the `BaseSortedSet`.
 
-`ss.__getitem__(index)` \<==\> `ss[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -190,33 +188,39 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `T \| Vec[T]` | value or list of values |
+| `T \| Vec[T]` | The value, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of values for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain.collections import SortedSet
-from pyochain import Vec
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-ss = SortedSet("abcde")
-assert ss[2] == "c"
-assert ss[-1] == "e"
-assert ss[2:5] == Vec("c", "d", "e")
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+> from pyochain import Vec
+>
+> ss = SortedSet("abcde")
+> assert ss[2] == "c"
+> assert ss[-1] == "e"
+> assert ss[2:5] == Vec("c", "d", "e")
+> ```
 
 ### `__delitem__(index: int | slice) -> None`
 
-Remove value at `index` from sorted set.
+Remove the value at `index` from the `BaseSortedSet`.
 
-`ss.__delitem__(index)` \<==\> `del ss[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -224,83 +228,83 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
-Examples:
+Raises:
 
-```
-from pyochain.collections import SortedSet
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-ss = SortedSet("abcde")
-del ss[2]
-assert ss == SortedSet(["a", "b", "d", "e"])
-del ss[:2]
-assert ss == SortedSet(["d", "e"])
-with pytest.raises(IndexError):
-    del ss[10]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+> import pytest
+>
+> ss = SortedSet("abcde")
+> del ss[2]
+> assert ss == SortedSet(["a", "b", "d", "e"])
+> del ss[:2]
+> assert ss == SortedSet(["d", "e"])
+> with pytest.raises(IndexError):
+>     del ss[10]
+> ```
 
 ### `__len__() -> int`
 
-Return the size of the sorted set.
-
-`ss.__len__()` \<==\> `len(ss)`
+Return the size of the `BaseSortedSet`.
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `int` | size of sorted set |
+| `int` | Size of the `BaseSortedSet`. |
 
 ### `__iter__() -> PyoIterator[T]`
 
-Return an iterator over the sorted set.
+Return an `Iterator` over the `BaseSortedSet`.
 
-`ss.__iter__()` \<==\> `iter(ss)`
-
-Iterating the sorted set while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
+Adding or deleting values from the `BaseSortedSet` while iterating may skip or repeat values.
 
 ### `__reversed__() -> PyoIterator[T]`
 
-Return a reverse iterator over the sorted set.
+Return a reverse `Iterator` over the `BaseSortedSet`.
 
-`ss.__reversed__()` \<==\> `reversed(ss)`
-
-Iterating the sorted set while adding or deleting values may raise a `RuntimeError` or fail to iterate over all values.
+Adding or deleting values while iterating the `BaseSortedSet` may skip or repeat values.
 
 ### `union[O: SupportsHashableAndRichComparison](iterable: Iterable[O]) -> BaseSortedSet[T | O]`
 
-Return new sorted set with values from itself and `iterable`.
-
-The `union` method also corresponds to operator `|`.
-
-`ss.__or__(iterable)` \<==\> `ss | iterable`
+Return a new `BaseSortedSet` with the values of both `self` and `iterable`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[O]` | iterable argument | *required* |
+| `iterable` | `Iterable[O]` | Values to add. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `BaseSortedSet[T \| O]` | new sorted set |
+| `BaseSortedSet[T \| O]` | A new `BaseSortedSet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert ss.union([4, 5, 6, 7]) == SortedSet([1, 2, 3, 4, 5, 6, 7])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert ss.union([4, 5, 6, 7]) == SortedSet([1, 2, 3, 4, 5, 6, 7])
+> ```
 
 ### `add(value: T) -> None`
 
-Add `value` to sorted set.
+Add `value` to the `BaseSortedSet`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -308,29 +312,44 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `T` | value to add to sorted set | *required* |
+| `value` | `T` | Value to add. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet()
-ss.add(3)
-ss.add(1)
-ss.add(2)
-assert ss == SortedSet([1, 2, 3])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet()
+> ss.add(3)
+> ss.add(1)
+> ss.add(2)
+> ss.add(2)
+> assert ss == SortedSet([1, 2, 3])
+> ```
 
 ### `clear() -> None`
 
-Remove all values from sorted set.
+Remove all values from the `BaseSortedSet`.
 
 Runtime complexity: `O(n)`
 
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3])
+> ss.clear()
+> assert ss.is_empty()
+> ```
+
 ### `copy() -> Self`
 
-Return a shallow copy of the sorted set.
+Return a shallow copy of the `BaseSortedSet`.
 
 Runtime complexity: `O(n)`
 
@@ -338,11 +357,27 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `Self` | A new `BaseSortedSet` with the same values. |
+
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([3, 1, 2])
+> copied = ss.copy()
+> copied.add(4)
+> assert ss == SortedSet([1, 2, 3])
+> assert copied == SortedSet([1, 2, 3, 4])
+> ```
 
 ### `count(value: T) -> int`
 
-Return number of occurrences of `value` in the sorted set.
+Return the number of occurrences of `value` in the `BaseSortedSet`.
+
+Since by definition, a `BaseSortedSet` contains no duplicate values, this method returns either 0 or 1.
 
 Runtime complexity: `O(1)`
 
@@ -350,26 +385,29 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `T` | value to count in sorted set | *required* |
+| `value` | `T` | Value to count. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `int` | number of occurrences of `value` in the sorted set |
+| `int` | Number of occurrences of `value`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert ss.count(3) == 1
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert ss.count(3) == 1
+> assert ss.count(6) == 0
+> ```
 
 ### `discard(value: T) -> None`
 
-Remove `value` from sorted set if it is a member.
+Remove `value` from the `BaseSortedSet` if it is a member.
 
 If `value` is not a member, do nothing.
 
@@ -379,22 +417,24 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `T` | `value` to discard from sorted set | *required* |
+| `value` | `T` | Value to discard. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.discard(5)
-ss.discard(0)
-assert ss == set([1, 2, 3, 4])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.discard(5)
+> ss.discard(0)
+> assert ss == set([1, 2, 3, 4])
+> ```
 
 ### `pop(index: int = -1) -> T`
 
-Remove and return value at `index` in sorted set.
+Remove and return the value at `index` in the `BaseSortedSet`.
 
 Negative indices are supported.
 
@@ -404,30 +444,36 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int` | index of value (default -1) | `-1` |
+| `index` | `int` | Index of the value. | `-1` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `T` | value at `index` |
+| `T` | Value at `index`. |
 
-Examples:
+Raises:
 
-```
-from pyochain.collections import SortedSet
+| Type | Description |
+| --- | --- |
+| `IndexError` | If the `BaseSortedSet` is empty or `index` is out of range. |
 
-ss = SortedSet("abcde")
-assert ss.pop() == "e"
-assert ss.pop(2) == "c"
-assert ss == SortedSet(["a", "b", "d"])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet("abcde")
+> assert ss.pop() == "e"
+> assert ss.pop(2) == "c"
+> assert ss == SortedSet(["a", "b", "d"])
+> ```
 
 ### `remove(value: T) -> None`
 
-Remove `value` from sorted set; `value` must be a member.
-
-If `value` is not a member, raise :exc:`KeyError`.
+Remove `value` from the `BaseSortedSet`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -435,213 +481,199 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `T` | `value` to remove from sorted set | *required* |
+| `value` | `T` | Value to remove. | *required* |
 
-Examples:
+Raises:
 
-```
-from pyochain.collections import SortedSet
-import pytest
+| Type | Description |
+| --- | --- |
+| `KeyError` | If `value` is not a member. |
 
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.remove(5)
-assert ss == set([1, 2, 3, 4])
-with pytest.raises(KeyError):
-    ss.remove(0)
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+> import pytest
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.remove(5)
+> assert ss == set([1, 2, 3, 4])
+> with pytest.raises(KeyError):
+>     ss.remove(0)
+> ```
 
 ### `difference(iterable: Iterable[Any]) -> Self`
 
-Return the difference with `iterable` as a new sorted set.
+Return the values that are in the `BaseSortedSet` but not in `iterable`, as a new `BaseSortedSet`.
 
-The `difference` method also corresponds to operator `-`.
-
-`ss.__sub__(iterable)` \<==\> `ss - iterable`
-
-The difference is all values that are in this sorted set but not in `iterable`.
+`ss.difference(iterable)` \<==\> `ss - iterable`
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[Any]` | iterable argument | *required* |
+| `iterable` | `Iterable[Any]` | Values to remove. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `Self` | A new `BaseSortedSet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert ss.difference([4, 5, 6, 7]) == SortedSet([1, 2, 3])
+> ```
 
 ### `difference_update(iterable: Iterable[T]) -> None`
 
-Remove all values of `iterable` from this sorted set.
-
-The `difference_update` method also corresponds to operator `-=`.
-
-`ss.__isub__(iterable)` \<==\> `ss -= iterable`
+Remove all values of `iterable` from the `BaseSortedSet`, in place.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[T]` | iterable argument | *required* |
+| `iterable` | `Iterable[T]` | Values to remove. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.difference_update([4, 5, 6, 7])
-assert ss == SortedSet([1, 2, 3])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.difference_update([4, 5, 6, 7])
+> assert ss == SortedSet([1, 2, 3])
+> ```
 
 ### `intersection(iterable: Iterable[Any]) -> Self`
 
-Return the intersection with `iterable` as a new sorted set.
-
-The `intersection` method also corresponds to operator `&`.
-
-`ss.__and__(iterable)` \<==\> `ss & iterable`
-
-The intersection is all values that are in this sorted set and in `iterable`.
+Return the values that are both in the `BaseSortedSet` and in `iterable`, as a new `BaseSortedSet`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[Any]` | iterable argument | *required* |
+| `iterable` | `Iterable[Any]` | Values to intersect with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted set |
+| `Self` | A new `BaseSortedSet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert ss.intersection([4, 5, 6, 7]) == SortedSet([4, 5])
+> ```
 
 ### `intersection_update(iterable: Iterable[Any]) -> None`
 
-In-place update of the sorted set with the intersection of `iterable`.
-
-The `intersection_update` method also corresponds to operator `&=`.
-
-`ss.__iand__(iterable)` \<==\> `ss &= iterable`
-
-Keep only values found in itself and `iterable`.
+Keep only the values that are also in `iterable`, in place.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[Any]` | iterable argument | *required* |
+| `iterable` | `Iterable[Any]` | Values to intersect with. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.intersection_update([4, 5, 6, 7])
-assert ss == SortedSet([4, 5])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.intersection_update([4, 5, 6, 7])
+> assert ss == SortedSet([4, 5])
+> ```
 
 ### `symmetric_difference[O: SupportsHashableAndRichComparison](other: Iterable[O]) -> BaseSortedSet[T | O]`
 
-Return the symmetric difference with `other` as a new sorted set.
-
-The `symmetric_difference` method also corresponds to operator `^`.
-
-`ss.__xor__(other)` \<==\> `ss ^ other`
-
-The symmetric difference is all values tha are in exactly one of the sets.
+Return the values that are in exactly one of the `BaseSortedSet` and `other`, as a new `BaseSortedSet`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Iterable[O]` | `other` iterable | *required* |
+| `other` | `Iterable[O]` | Values to compare with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `BaseSortedSet[T \| O]` | new sorted set |
+| `BaseSortedSet[T \| O]` | A new `BaseSortedSet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-assert ss.symmetric_difference([4, 5, 6, 7]) == SortedSet([1, 2, 3, 6, 7])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> assert ss.symmetric_difference([4, 5, 6, 7]) == SortedSet([1, 2, 3, 6, 7])
+> ```
 
 ### `symmetric_difference_update(other: Iterable[T]) -> None`
 
-In-place update of the sorted set with the symmetric difference with `other`.
-
-The `symmetric_difference_update` method also corresponds to operator `^=`.
-
-`ss.__ixor__(other)` \<==\> `ss ^= other`
-
-Keep only values found in exactly one of itself and `other`.
+Keep only the values that are in exactly one of the `BaseSortedSet` and `other`, in place.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `Iterable[T]` | `other` iterable | *required* |
+| `other` | `Iterable[T]` | Values to compare with. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.symmetric_difference_update([4, 5, 6, 7])
-assert ss == SortedSet([1, 2, 3, 6, 7])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.symmetric_difference_update([4, 5, 6, 7])
+> assert ss == SortedSet([1, 2, 3, 6, 7])
+> ```
 
 ### `update(iterable: Iterable[T]) -> None`
 
-In-place update of the sorted set, adding values from `iterable`.
-
-The `update` method also corresponds to operator `|=`.
-
-`ss.__ior__(iterable)` \<==\> `ss |= iterable`
+Add the values from `iterable` to the `BaseSortedSet`, in place.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[T]` | iterable argument | *required* |
+| `iterable` | `Iterable[T]` | Values to add. | *required* |
 
-Examples:
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([1, 2, 3, 4, 5])
-ss.update([4, 5, 6, 7])
-assert ss == SortedSet([1, 2, 3, 4, 5, 6, 7])
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([1, 2, 3, 4, 5])
+> ss.update([4, 5, 6, 7])
+> assert ss == SortedSet([1, 2, 3, 4, 5, 6, 7])
+> ```
 
 ## `SortedSet`
 
@@ -752,35 +784,43 @@ Bases: `BaseSortedSet[T]`
             
 ```
 
-Sorted set is a `MutableSet` whose values are maintained in sorted order.
+A `MutableSet` whose values are maintained in sorted order.
 
-The design of sorted set is simple: sorted set uses a set for set-operations and maintains a sorted list of values.
+A `SortedSet` uses a `set` for membership tests and set operations, and maintains an internal [`SortedList`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/index.md#pyochain.collections._sorted._list.SortedList> "            SortedList") of values.
 
-Sorted set values must be hashable and comparable.
+Values must be hashable and comparable.
 
-The hash and total ordering of values must not change while they are stored in the sorted set.
+The hash and total ordering of values must not change while they are stored in the `SortedSet`.
 
-Sorted set comparisons use subset and superset relations.
+A `SortedSet` can be compared with a `set`, a `frozenset` or another `SortedSet`, using subset and superset relations:
 
-Two sorted sets are equal if and only if every element of each sorted set is contained in the other (each is a subset of the other).
+- They are equal if and only if each is a subset of the other.
+- The `SortedSet` is less than `other` if and only if it is a proper subset of it.
+- The `SortedSet` is greater than `other` if and only if it is a proper superset of it.
 
-A sorted set is less than another sorted set if and only if the first sorted set is a proper subset of the second sorted set (is a subset, but is not equal).
+Comparing with any other type returns `NotImplemented`.
 
-A sorted set is greater than another sorted set if and only if the first sorted set is a proper superset of the second sorted set (is a superset, but is not equal).
-
-Optional `iterable` argument provides an initial iterable of values to initialize the sorted set.
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedSet`.
 
 Runtime complexity: `O(n*log(n))`
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([3, 1, 2, 5, 4])
-assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"
-```
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
+
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([3, 1, 2, 5, 4])
+> assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"
+> assert SortedSet([1, 2]) < SortedSet([1, 2, 3])
+> assert SortedSet([1, 2]) == {1, 2}
+> assert SortedSet([1, 2]) >= frozenset({1})
+> assert SortedSet([1, 2]) != [1, 2]
+> ```

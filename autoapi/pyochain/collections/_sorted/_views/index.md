@@ -5,9 +5,9 @@ Classes:
 | Name | Description |
 | --- | --- |
 | `BaseSortedView` |  |
-| `SortedKeysView` | Sorted keys view is a dynamic view of the sorted dict's keys. |
-| `SortedItemsView` | Sorted items view is a dynamic view of the sorted dict's items. |
-| `SortedValuesView` | Sorted values view is a dynamic view of the sorted dict's values. |
+| `SortedKeysView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys. |
+| `SortedItemsView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items. |
+| `SortedValuesView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys. |
 
 ## `BaseSortedView`
 
@@ -28,15 +28,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__delitem__` | Remove item at `index` from sorted dict. |
+| `__delitem__` | Remove the item at `index` from the underlying [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict"). |
 
 ### `__delitem__[K: SupportsHashableAndRichComparison, V](index: int | slice) -> None`
 
-Remove item at `index` from sorted dict.
+Remove the item at `index` from the underlying [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict").
 
-`view.__delitem__(index)` \<==\> `del view[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -44,25 +42,33 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
-Examples:
+Raises:
 
-```
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-sd = SortedDict(a=1, b=2, c=3)
-view = sd.keys()
-del view[0]
-assert sd == SortedDict(b=2, c=3)
-del view[-1]
-assert sd == SortedDict(b=2)
-del view[:]
-assert sd == SortedDict()
-with pytest.raises(IndexError):
-    del view[10]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> sd = SortedDict(a=1, b=2, c=3)
+> view = sd.keys()
+> del view[0]
+> assert sd == SortedDict(b=2, c=3)
+> del view[-1]
+> assert sd == SortedDict(b=2)
+> del view[:]
+> assert sd == SortedDict()
+> with pytest.raises(IndexError):
+>     del view[10]
+> ```
 
 ## `SortedKeysView`
 
@@ -173,11 +179,11 @@ Bases: `BaseSortedView[_K_co, Any]`, `PyoKeysView[_K_co]`, `PyoSequence[_K_co]`,
             
 ```
 
-Sorted keys view is a dynamic view of the sorted dict's keys.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys.
 
-When the sorted dict's keys change, the view reflects those changes.
+When the `SortedDict`'s keys change, the `SortedKeysView` reflects those changes.
 
-The keys view implements the set and sequence abstract base classes.
+The `SortedKeysView` implements the `Set` and `Sequence` abstract base classes.
 
 > [!NOTE]
 >
@@ -208,7 +214,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup key at `index` in sorted keys views. |
+| `__getitem__` | Return the key at `index` in the `SortedKeysView`. |
 
 ### `__getitem__(index: int | slice) -> _K_co | Vec[_K_co]`
 
@@ -220,11 +226,9 @@ __getitem__(index: int) -> _K_co
 __getitem__(index: slice) -> Vec[_K_co]
 ```
 
-Lookup key at `index` in sorted keys views.
+Return the key at `index` in the `SortedKeysView`.
 
-`skv.__getitem__(index)` \<==\> `skv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -232,28 +236,36 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `_K_co \| Vec[_K_co]` | key or list of keys |
+| `_K_co \| Vec[_K_co]` | The key, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of keys for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Ok, Err, Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-skv = SortedDict(a=1, b=2, c=3).keys()
-assert skv[0] == "a"
-assert skv[-1] == "c"
-assert skv[:] == Vec("a", "b", "c")
-with pytest.raises(IndexError):
-    skv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> skv = SortedDict(a=1, b=2, c=3).keys()
+> assert skv[0] == "a"
+> assert skv[-1] == "c"
+> assert skv[:] == Vec("a", "b", "c")
+> with pytest.raises(IndexError):
+>     skv[100]
+> ```
 
 ## `SortedItemsView`
 
@@ -364,11 +376,11 @@ Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequenc
             
 ```
 
-Sorted items view is a dynamic view of the sorted dict's items.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items.
 
-When the sorted dict's items change, the view reflects those changes.
+When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
 
-The items view implements the set and sequence abstract base classes.
+The `SortedItemsView` implements the `Set` and `Sequence` abstract base classes.
 
 > [!NOTE]
 >
@@ -388,7 +400,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup item at `index` in sorted items view. |
+| `__getitem__` | Return the item at `index` in the `SortedItemsView`. |
 
 ### `__getitem__(index: int | slice) -> tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]`
 
@@ -400,11 +412,9 @@ __getitem__(index: int) -> tuple[_K_co, _V_co]
 __getitem__(index: slice) -> Vec[tuple[_K_co, _V_co]]
 ```
 
-Lookup item at `index` in sorted items view.
+Return the item at `index` in the `SortedItemsView`.
 
-`siv.__getitem__(index)` \<==\> `siv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -412,29 +422,37 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `tuple[_K_co, _V_co] \| Vec[tuple[_K_co, _V_co]]` | item or list of items |
+| `tuple[_K_co, _V_co] \| Vec[tuple[_K_co, _V_co]]` | The item, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of items for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-sd = SortedDict(a=1, b=2, c=3)
-siv = sd.items()
-assert siv[0] == ("a", 1)
-assert siv[-1] == ("c", 3)
-assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
-with pytest.raises(IndexError):
-    siv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> sd = SortedDict(a=1, b=2, c=3)
+> siv = sd.items()
+> assert siv[0] == ("a", 1)
+> assert siv[-1] == ("c", 3)
+> assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
+> with pytest.raises(IndexError):
+>     siv[100]
+> ```
 
 ## `SortedValuesView`
 
@@ -541,11 +559,11 @@ Bases: `BaseSortedView[Any, _V_co]`, `PyoValuesView[_V_co]`, `PyoSequence[_V_co]
             
 ```
 
-Sorted values view is a dynamic view of the sorted dict's values.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys.
 
-When the sorted dict's values change, the view reflects those changes.
+When the `SortedDict`'s values change, the `SortedValuesView` reflects those changes.
 
-The values view implements the sequence abstract base class.
+The `SortedValuesView` implements the `Sequence` abstract base class.
 
 > [!NOTE]
 >
@@ -565,7 +583,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup value at `index` in sorted values view. |
+| `__getitem__` | Return the value at `index` in the `SortedValuesView`. |
 
 ### `__getitem__(index: int | slice) -> _V_co | Vec[_V_co]`
 
@@ -577,11 +595,9 @@ __getitem__(index: int) -> _V_co
 __getitem__(index: slice) -> Vec[_V_co]
 ```
 
-Lookup value at `index` in sorted values view.
+Return the value at `index` in the `SortedValuesView`.
 
-`siv.__getitem__(index)` \<==\> `siv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -589,26 +605,34 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `_V_co \| Vec[_V_co]` | value or list of values |
+| `_V_co \| Vec[_V_co]` | The value, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of values for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-sd = SortedDict(a=2, b=1, c=3)
-svv = sd.values()
-assert svv[0] == 2
-assert svv[-1] == 3
-assert svv[:] == Vec(2, 1, 3)
-with pytest.raises(IndexError):
-    svv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> sd = SortedDict(a=2, b=1, c=3)
+> svv = sd.values()
+> assert svv[0] == 2
+> assert svv[-1] == 3
+> assert svv[:] == Vec(2, 1, 3)
+> with pytest.raises(IndexError):
+>     svv[100]
+> ```

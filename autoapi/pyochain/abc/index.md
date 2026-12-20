@@ -24,22 +24,22 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoCollection` | `Extends`PyoIterable\[T\]`and`collections.abc.Collection\[T\]\`. |
+| `PyoCollection` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`. |
 | `PyoContainer` | ABC for `collections.abc.Container` Protocol. |
-| `PyoSized` |  |
+| `PyoSized` | ABC for `collections.abc.Sized` Protocol. |
 | `PyoIterable` | Base ABC for all pyochain `Iterables`. |
-| `PyoIterator` | Extends `PyoIterable[T]` and `collections.abc.Iterator[T]`. |
-| `PyoMapping` | Extends `PyoCollection[K]` and `collections.abc.Mapping[K, V]`. |
-| `PyoMutableMapping` | Extends `PyoMapping[K, V]` and `collections.abc.MutableMapping[K, V]`. |
-| `PyoMutableSet` | ABCs for read-only and mutable sets. |
+| `PyoIterator` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Iterator[T]`. |
+| `PyoMapping` | Extends [`PyoCollection[K]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Mapping[K, V]`. |
+| `PyoMutableMapping` | Extends [`PyoMapping[K, V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") and `collections.abc.MutableMapping[K, V]`. |
+| `PyoMutableSet` | Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`. |
 | `DoubleEndedIterator` | An `Iterator` that can be reversed. |
-| `PyoMutableSequence` | Extends `PyoSequence[T]` and `collections.abc.MutableSequence[T]`. |
-| `PyoReversible` |  |
-| `PyoSequence` | Extends `PyoCollection[T]` and `collections.abc.Sequence[T]`. |
-| `PyoSet` | Extends `PyoCollection[T]` and `collections.abc.Set[T]`. |
+| `PyoMutableSequence` | Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`. |
+| `PyoReversible` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`. |
+| `PyoSequence` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`. |
+| `PyoSet` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`. |
 | `PyoItemsView` | A view of the items (key-value pairs) in a pyochain mapping. |
 | `PyoKeysView` | A view of the keys in a pyochain mapping. |
-| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and `PyoCollection[T]`. |
+| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection"). |
 | `PyoValuesView` | A view of the values in a pyochain mapping. |
 
 ## `PyoCollection`
@@ -89,9 +89,9 @@ Bases: `PyoIterable[T]`, `PyoContainer[Any]`, `PyoSized`, `Protocol`
             
 ```
 
-`Extends`PyoIterable\[T\]`and`collections.abc.Collection\[T\]\`.
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`.
 
-This includes `Seq`, `Vec`, `Set`, `SetMut`, `Dict`, etc...
+This includes [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict"), etc...
 
 Any concrete subclass must implement the required `Collection` dunder methods:
 
@@ -175,6 +175,8 @@ Bases: `Checkable`, `Protocol`
               click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
             
 ```
+
+ABC for `collections.abc.Sized` Protocol.
 
 Methods:
 
@@ -265,7 +267,7 @@ Base ABC for all pyochain `Iterables`.
 
 It's the common API surface shared by:
 
-- eager `Collections`: `Seq`, `Vec`, `Set`, `SetMut`, `Dict`
+- eager `Collections`: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict")
 - lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter")
 
 It extends the standard `Iterable[T]` protocol, as well as [`Fluent`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Fluent> "            Fluent") and [`Checkable`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable> "            Checkable").
@@ -398,16 +400,16 @@ Bases: `PyoIterable[T]`, `Protocol`
             
 ```
 
-Extends `PyoIterable[T]` and `collections.abc.Iterator[T]`.
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Iterator[T]`.
 
 - An `Iterable` is any object capable of creating an `Iterator` (i.e., it implements the `__iter__()` method).
 - An `Iterator` is an object representing a stream of data, generating the next value with each call to `__next__()`.
 
-`Iterator`s are composable, meaning you can chain operations like `map()`, `filter()`, etc., that will simply add a new step to the processing pipeline without executing it.
+`Iterator`s are composable, meaning you can chain operations like [`map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]"), [`filter()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]"), etc., that will simply add a new step to the processing pipeline without executing it.
 
 Thus, it can be considered akin to a SQL query: An `Iterator` represents a recipe for how to process the data.
 
-Terminal operations (like `collect()`, `count()`, `all()`, etc.) will "execute the query" by consuming the `Iterator` and producing a final result.
+Terminal operations (like [`collect()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.collect> "            collect[R](collector: Callable[[Iterator[T]], R]) -> R"), [`count()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.count> "            count() -> int"), [`all()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.all> "            all(predicate: Callable[[T], bool] | None = None) -> bool"), etc.) will "execute the query" by consuming the `Iterator` and producing a final result.
 
 This is done by calling `__next__()` repeatedly until `StopIteration` is raised, which signals that the `Iterator` is exhausted.
 
@@ -528,7 +530,7 @@ Methods:
 | `next` | Return the next element in the `Iterator`. |
 | `nth` | Return the nth item of the `Iterable` at the specified *n*. |
 | `pairwise` | Return successive overlapping pairs from the `Iterator`. |
-| `partition` | Consumes the `Iterator`, creating two `Vec` from it. |
+| `partition` | Consumes the `Iterator`, creating two [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") from it. |
 | `peekable` | Creates an iterator which can use the peek and peek\_mut methods to look at the next element of the `Iterator` without consuming it. |
 | `permutations` | Return successive *r* length permutations of elements from the `Iterator`. |
 | `product` | Computes the Cartesian product with other `Iterable`. |
@@ -545,8 +547,8 @@ Methods:
 | `take` | Creates an iterator that yields the first n elements, or fewer if the underlying iterator ends sooner. |
 | `take_while` | Yield elements from the `Iterator` as long as the predicate evaluates to `True`. |
 | `tee` | Split `Self` into `n` new independants `Iterators`. |
-| `try_collect` | Fallibly transforms **self** into a `Vec`, short circuiting if a failure is encountered. |
-| `try_find` | Applies a function returning `Result[bool, E]` to find first matching element. |
+| `try_collect` | Fallibly transforms **self** into a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), short circuiting if a failure is encountered. |
+| `try_find` | Applies a function returning [`Result[bool, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") to find first matching element. |
 | `try_fold` | Folds every element into an accumulator, short-circuiting on error. |
 | `try_for_each` | Applies a fallible function to each item in the `Iterator`, stopping at the first error and returning that error. |
 | `try_reduce` | Reduces elements to a single one, short-circuiting on error. |
@@ -562,7 +564,7 @@ Methods:
 
 Create an `Iterator` of evenly spaced values, beginning with *start*.
 
-Can be used with `map()` to generate consecutive data points or with `zip()` to add sequence numbers.
+Can be used with [`map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]") to generate consecutive data points or with [`zip()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]") to add sequence numbers.
 
 > [!WARNING]
 >
@@ -608,7 +610,7 @@ Create an `Iterator` from a generator function.
 The `Callable` must return:
 
 - `Some(value)` to yield a value
-- `NONE` to stop the iteration
+- [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") to stop the iteration
 
 You could consider this as a way to create an `Iterator` where the `__next__()` is the `__call__()` method.
 
@@ -620,7 +622,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `f` | `Callable[P, Option[R]]` | `Callable` that returns the next item wrapped in `Option`. | *required* |
+| `f` | `Callable[P, Option[R]]` | `Callable` that returns the next item wrapped in [`Option`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]"). | *required* |
 | `*args` | `P.args` | Positional arguments to pass to **f**. | `()` |
 | `**kwargs` | `P.kwargs` | Keyword arguments to pass to **f**. | `{}` |
 
@@ -806,7 +808,7 @@ Returns:
 
 Create an iterator of successive values computed from the previous one.
 
-The iterator yields `first` (if it is `Some`), then repeatedly applies **succ** to the previous yielded value until it returns `NONE`.
+The iterator yields `first` (if it is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some")), then repeatedly applies **succ** to the previous yielded value until it returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -1405,7 +1407,7 @@ This is equivalent to `list.extend()`, except it is fully lazy and works with an
 
 > [!TIP]
 >
-> You can use `Iter.once()` with `chain()` for lazily prepending values to an already existing `Iterator`.
+> You can use [`Iter.once()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.once> "            once[V](value: V) -> PyoIterator[V]           classmethod   ") with `chain()` for lazily prepending values to an already existing `Iterator`.
 
 Parameters:
 
@@ -1488,7 +1490,7 @@ Returns:
 >
 > In the example below, without the annotation in `collect()`,
 >
-> BasedPyright infer `data` as `Seq[Result[int, Any] | Result[Any, int]]` because of the conditional expression in the `map()`, which is not very useful.
+> BasedPyright infer `data` as `Seq[Result[int, Any] | Result[Any, int]]` because of the conditional expression in the [`map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]"), which is not very useful.
 >
 > ```
 > from pyochain import Range, Seq, Ok, Err, Result
@@ -1598,7 +1600,7 @@ combinations(r: int) -> PyoIterator[tuple[T, ...]]
 
 Return an `Iterator` of `tuple` with **r** elements of type `T`.
 
-The output is a subsequence of `product()`, keeping only entries that are subsequences of the `Iterator`.
+The output is a subsequence of [`product()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.product> "            product(*iterables: Iterable[Any], repeat: int = 1) -> PyoIterator[tuple[Any, ...]]"), keeping only entries that are subsequences of the `Iterator`.
 
 The length of the output is given by `math.comb()` which computes the following:
 
@@ -1676,7 +1678,7 @@ combinations_with_replacement(
 
 Return r length subsequences of elements from the `Iterator`, allowing individual elements to be repeated more than once.
 
-The output is a subsequence of `product()` that keeps only entries that are subsequences (with possible repeated elements) of the iterable.
+The output is a subsequence of [`product()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.product> "            product(*iterables: Iterable[Any], repeat: int = 1) -> PyoIterator[tuple[Any, ...]]") that keeps only entries that are subsequences (with possible repeated elements) of the iterable.
 
 The number of subsequence returned is:
 
@@ -1830,7 +1832,7 @@ Each element will be a tuple a tuple containing a count, beginning at *start*, a
 
 > [!TIP]
 >
-> `map_star`\[\] can then be used for subsequent operations on the index and value.
+> [`map_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_star> "            map_star[*U, R](func: Callable[[*U], R]) -> PyoIterator[R]") can then be used for subsequent operations on the index and value.
 >
 > This keep the code clean and readable, without index access like `[0]` and `[1]` for inline lambdas.
 
@@ -2057,7 +2059,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoIterator[R]` | An iterable of the results where func returned `Some`. |
+| `PyoIterator[R]` | An iterable of the results where func returned [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some"). |
 
 **See Also**
 
@@ -2095,11 +2097,11 @@ Returns:
 
 Creates an iterator that both filters and maps, where each element is an iterable.
 
-Unlike `.filter_map()`, which passes each element as a single argument, `.filter_map_star()` unpacks each element into positional arguments for the function.
+Unlike [`.filter_map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter_map> "            filter_map[R](func: Callable[[T], Option[R]]) -> PyoIterator[R]"), which passes each element as a single argument, `.filter_map_star()` unpacks each element into positional arguments for the function.
 
 In short, for each `element` in the sequence, it computes `func(*element)`.
 
-This is useful after using methods like `zip`, `product`, or `enumerate` that yield tuples.
+This is useful after using methods like [`zip`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]"), [`product`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.product> "            product(*iterables: Iterable[Any], repeat: int = 1) -> PyoIterator[tuple[Any, ...]]"), or [`enumerate`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.enumerate> "            enumerate(start: int = 0) -> PyoIterator[tuple[int, T]]") that yield tuples.
 
 Parameters:
 
@@ -2111,7 +2113,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoIterator[R]` | An iterable of the results where func returned `Some`. |
+| `PyoIterator[R]` | An iterable of the results where func returned [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some"). |
 
 > [!NOTE]
 >
@@ -2159,11 +2161,11 @@ filter_star[*U](
 
 Creates an `Iterator` which uses a closure **func** to determine if an element should be yielded, where each element is an iterable.
 
-Unlike `.filter()`, which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
+Unlike [`.filter()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]"), which passes each element as a single argument, `.filter_star()` unpacks each element into positional arguments for the **func**.
 
 In short, for each element in the `Iterator`, it computes \`func(\*element)\`\`.
 
-This is useful after using methods like `.zip()`, `.product()`, or `.enumerate()` that yield tuples.
+This is useful after using methods like [`.zip()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]"), [`.product()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.product> "            product(*iterables: Iterable[Any], repeat: int = 1) -> PyoIterator[tuple[Any, ...]]"), or [`.enumerate()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.enumerate> "            enumerate(start: int = 0) -> PyoIterator[tuple[int, T]]") that yield tuples.
 
 Parameters:
 
@@ -2212,7 +2214,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The first element satisfying the predicate. `Some(value)` if found, `NONE` otherwise. |
+| `Option[T]` | The first element satisfying the predicate. `Some(value)` if found, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") otherwise. |
 
 > [!NOTE]
 >
@@ -2242,13 +2244,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `func` | `Callable[[T], Option[R]]` | Function to apply to each element, returning an `Option[R]`. | *required* |
+| `func` | `Callable[[T], Option[R]]` | Function to apply to each element, returning an [`Option[R]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]"). | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[R]` | The first `Some(R)` result from applying `func`, or `NONE` if no such result is found. |
+| `Option[R]` | The first `Some(R)` result from applying `func`, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if no such result is found. |
 
 > [!NOTE]
 >
@@ -2270,7 +2272,7 @@ Returns:
 
 Creates an `Iterator` that applies a function to each element of the original `Iterator` and flattens the result.
 
-This is useful when the **func** you want to pass to `.map()` itself returns an iterable, and you want to avoid having nested iterables in the output.
+This is useful when the **func** you want to pass to [`.map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]") itself returns an iterable, and you want to avoid having nested iterables in the output.
 
 This is equivalent to calling `.map(func).flatten()`.
 
@@ -2407,7 +2409,7 @@ Returns:
 
 > [!NOTE]
 >
-> This is similar to `reduce()` but with an initial value.
+> This is similar to [`reduce()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.reduce> "            reduce[S](func: Callable[[S, S], S]) -> S") but with an initial value.
 
 > [!NOTE]
 >
@@ -2492,7 +2494,7 @@ Consume the `Iterator` by applying a function to each unpacked element in the `I
 
 Is a terminal operation, and is useful for functions that have side effects, or when you want to force evaluation of a lazy `Iterable`.
 
-This is often used after methods like `zip()` or `enumerate()` that yield tuples.
+This is often used after methods like [`zip()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.zip> "            zip(*others: Iterable[Any], strict: bool = False) -> PyoIterator[tuple[Any, ...]]") or [`enumerate()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.enumerate> "            enumerate(start: int = 0) -> PyoIterator[tuple[int, T]]") that yield tuples.
 
 Parameters:
 
@@ -3246,7 +3248,7 @@ Returns:
 >
 > You can then combine this with various other methods to perform complex transformations in a clean and efficient way, without needing to iterate multiple times or create intermediate collections.
 >
-> Example with `filter_star`:
+> Example with [`filter_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.filter_star> "            filter_star[*U](func: Callable[[*U], object]) -> PyoIterator[tuple[*U,]]"):
 >
 > ```
 > res = (
@@ -3263,7 +3265,7 @@ Returns:
 
 Applies a function to each element.where each element is a `tuple`.
 
-Unlike `.map()`, which passes each element as a single argument, `.map_star()` unpacks the tuple into positional arguments for the function.
+Unlike [`.map()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map> "            map[R](func: Callable[[T], R]) -> PyoIterator[R]"), which passes each element as a single argument, `.map_star()` unpacks the tuple into positional arguments for the function.
 
 In short, for each element in the `Iterator`, it computes `func(*element)`.
 
@@ -3323,7 +3325,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoIterator[R]` | An `Iterator` of transformed elements until `NONE` is encountered. |
+| `PyoIterator[R]` | An `Iterator` of transformed elements until [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is encountered. |
 
 Examples:
 
@@ -3401,10 +3403,12 @@ assert result == [4]
 
 The -3 is no longer there, because it was consumed in order to see if the iteration should stop, but wasn't placed back into the `Iterator`.
 
-### `map_windows[R](length: int, func: Callable[[tuple[T, ...]], R]) -> PyoIterator[R]`
+### `map_windows[R](length: int, func: Callable[..., R]) -> PyoIterator[R]`
 
 ```
-map_windows(length: Literal[0], func: object) -> Never
+map_windows(
+    length: Literal[0], func: Callable[..., object]
+) -> Never
 ```
 
 ```
@@ -3488,6 +3492,8 @@ The windows during mapping overlaps.
 
 The provided function is called with the entire window as a single tuple argument.
 
+The function must accept a tuple argument with the same length as the window.
+
 Parameters:
 
 | Name | Type | Description | Default |
@@ -3510,7 +3516,7 @@ Raises:
 
 **See Also**
 
-[`map_windows_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows_star> "            map_windows_star[R](length: int, func: Callable[[*tuple[T, ...]], R]) -> PyoIterator[R]") for a version that unpacks the window into separate arguments.
+[`map_windows_star`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows_star> "            map_windows_star[R](length: int, func: Callable[..., R]) -> PyoIterator[R]") for a version that unpacks the window into separate arguments.
 
 > [!NOTE]
 >
@@ -3526,10 +3532,12 @@ Raises:
 > assert lengths == Seq(3, 3)
 > ```
 
-### `map_windows_star[R](length: int, func: Callable[[*tuple[T, ...]], R]) -> PyoIterator[R]`
+### `map_windows_star[R](length: int, func: Callable[..., R]) -> PyoIterator[R]`
 
 ```
-map_windows_star(length: Literal[0], func: object) -> Never
+map_windows_star(
+    length: Literal[0], func: Callable[..., object]
+) -> Never
 ```
 
 ```
@@ -3605,6 +3613,8 @@ map_windows_star[R](
 
 Similar to `map_windows`, but the provided function is called with each element of the window as separate arguments.
 
+The signature of the function must match the length of the window.
+
 Parameters:
 
 | Name | Type | Description | Default |
@@ -3627,7 +3637,7 @@ Raises:
 
 **See Also**
 
-[`map_windows`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows> "            map_windows[R](length: int, func: Callable[[tuple[T, ...]], R]) -> PyoIterator[R]") for a version that passes the entire window as a single tuple argument.
+[`map_windows`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.map_windows> "            map_windows[R](length: int, func: Callable[..., R]) -> PyoIterator[R]") for a version that passes the entire window as a single tuple argument.
 
 > [!NOTE]
 >
@@ -3899,7 +3909,7 @@ Returns:
 
 Return `True` if **self** and *other* differ in value or length.
 
-This is the logical opposite of `eq()`.
+This is the logical opposite of [`eq()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.eq> "            eq(other: Iterable[object]) -> bool").
 
 The result becomes `True` as soon as:
 
@@ -3942,13 +3952,13 @@ Return the next element in the `Iterator`.
 
 The actual `__next__()` method must be conform to the Python `Iterator` Protocol, and is what will be actually called if you iterate over the `PyoIterator` instance.
 
-`next` is a convenience method that wraps the result in an `Option` to handle exhaustion gracefully, for custom use cases.
+`next` is a convenience method that wraps the result in an [`Option`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") to handle exhaustion gracefully, for custom use cases.
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next element in the iterator. `Some[T]`, or `NONE` if the iterator is exhausted. |
+| `Option[T]` | The next element in the iterator. [`Some[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some"), or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the iterator is exhausted. |
 
 > [!NOTE]
 >
@@ -3971,7 +3981,7 @@ Return the nth item of the `Iterable` at the specified *n*.
 
 This is similar to `__getitem__` but for lazy `Iterators`.
 
-If *n* is out of bounds, returns `NONE`.
+If *n* is out of bounds, returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -4031,7 +4041,7 @@ Returns:
 
 ### `partition[S](predicate: Callable[[S], bool]) -> tuple[Vec[S], Vec[S]]`
 
-Consumes the `Iterator`, creating two `Vec` from it.
+Consumes the `Iterator`, creating two [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") from it.
 
 The predicate passed to `partition()` can return true, or false.
 
@@ -4176,22 +4186,24 @@ Returns:
 ### `product(*iterables: Iterable[Any], repeat: int = 1) -> PyoIterator[tuple[Any, ...]]`
 
 ```
-product(repeat: Literal[2]) -> PyoIterator[tuple[T, T]]
-```
-
-```
-product(repeat: Literal[3]) -> PyoIterator[tuple[T, T, T]]
+product(*, repeat: Literal[2]) -> PyoIterator[tuple[T, T]]
 ```
 
 ```
 product(
-    repeat: Literal[4],
+    *, repeat: Literal[3]
+) -> PyoIterator[tuple[T, T, T]]
+```
+
+```
+product(
+    *, repeat: Literal[4]
 ) -> PyoIterator[tuple[T, T, T, T]]
 ```
 
 ```
 product(
-    repeat: Literal[5],
+    *, repeat: Literal[5]
 ) -> PyoIterator[tuple[T, T, T, T, T]]
 ```
 
@@ -4436,7 +4448,7 @@ The **func** can assign to the internal state to share state between iterations.
 
 On iteration, the **func** will be applied to each element of the iterator and the return value from the func, an Option, is returned by the next method.
 
-Thus the **func** can return `Some(value)` to yield value, or `NONE` to end the iteration.
+Thus the **func** can return `Some(value)` to yield value, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") to end the iteration.
 
 Parameters:
 
@@ -4598,7 +4610,7 @@ This is strictly equivalent to `sorted(iterable, reverse=reverse)`.
 >
 > This method must consume the entire `Iterator` to perform the sort.
 >
-> The result is a new `Vec` over the sorted sequence.
+> The result is a new [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") over the sorted sequence.
 
 Parameters:
 
@@ -4630,7 +4642,7 @@ Sort the elements of the sequence transformed by the key function.
 >
 > This method must consume the entire `Iterator` to perform the sort.
 >
-> The result is a new `Vec` over the sorted sequence.
+> The result is a new [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") over the sorted sequence.
 
 Parameters:
 
@@ -4862,7 +4874,7 @@ A `RuntimeError` may be raised when simultaneously using iterators returned by t
 
 This `Iterator` may require significant auxiliary storage (depending on how much temporary data needs to be stored).
 
-In general, if one `Iterator` uses most or all of the data before another `Iterator` starts, it is faster to use `collect()` instead of `tee()`.
+In general, if one `Iterator` uses most or all of the data before another `Iterator` starts, it is faster to use [`collect()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.collect> "            collect[R](collector: Callable[[Iterator[T]], R]) -> R") instead of `tee()`.
 
 Parameters:
 
@@ -4922,11 +4934,11 @@ try_collect[U]() -> Option[Vec[U]]
 try_collect[U, E]() -> Option[Vec[U]]
 ```
 
-Fallibly transforms **self** into a `Vec`, short circuiting if a failure is encountered.
+Fallibly transforms **self** into a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), short circuiting if a failure is encountered.
 
-`try_collect()` is a variation of `collect()` that allows fallible conversions during collection.
+`try_collect()` is a variation of [`collect()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.collect> "            collect[R](collector: Callable[[Iterator[T]], R]) -> R") that allows fallible conversions during collection.
 
-Its main use case is simplifying conversions from iterators yielding `Option[T]` or `Result[T, E]` into `Option[Vec[T]]`.
+Its main use case is simplifying conversions from iterators yielding [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") or [`Result[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") into `Option[Vec[T]]`.
 
 Also, if a failure is encountered during `try_collect()`, the `Iterator` is still valid and may continue to be used, in which case it will continue iterating starting after the element that triggered the failure.
 
@@ -4940,7 +4952,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[Vec[U]]` | `Some[Vec[U]]` if all elements were successfully collected, or `NONE` if a failure was encountered. |
+| `Option[Vec[U]]` | [`Some[Vec[U]]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some") if all elements were successfully collected, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if a failure was encountered. |
 
 > [!NOTE]
 >
@@ -4972,7 +4984,7 @@ Returns:
 
 ### `try_find[E](predicate: Callable[[T], Result[bool, E]]) -> Result[Option[T], E]`
 
-Applies a function returning `Result[bool, E]` to find first matching element.
+Applies a function returning [`Result[bool, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") to find first matching element.
 
 Short-circuits: stops at the first successful `True` or on the first error.
 
@@ -5014,7 +5026,7 @@ Parameters:
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
 | `init` | `B` | Initial accumulator value. | *required* |
-| `func` | `Callable[[B, T], Result[B, E]]` | Function that takes the accumulator and element, returns a `Result[B, E]`. | *required* |
+| `func` | `Callable[[B, T], Result[B, E]]` | Function that takes the accumulator and element, returns a [`Result[B, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]"). | *required* |
 
 Returns:
 
@@ -5046,19 +5058,19 @@ Returns:
 
 Applies a fallible function to each item in the `Iterator`, stopping at the first error and returning that error.
 
-This can also be thought of as the fallible form of `.for_each()`.
+This can also be thought of as the fallible form of [`.for_each()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/index.md#pyochain.abc._iterator.PyoIterator.for_each> "            for_each[**P](func: Callable[Concatenate[T, P], Any], *args: P.args, **kwargs: P.kwargs) -> None").
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `f` | `Callable[[T], Result[Any, E]]` | A function that takes an item of type `T` and returns a `Result`. | *required* |
+| `f` | `Callable[[T], Result[Any, E]]` | A function that takes an item of type `T` and returns a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]"). | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Result[tuple[()], E]` | Returns `Ok(())` if all applications of **f** were successful (i.e., returned `Ok`), or the first error `E` encountered. |
+| `Result[tuple[()], E]` | Returns `Ok(())` if all applications of **f** were successful (i.e., returned [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Ok> "            Ok")), or the first error `E` encountered. |
 
 > [!NOTE]
 >
@@ -5089,7 +5101,7 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `func` | `Callable[[S, S], Result[S, E]]` | Function that reduces two items, returns a `Result[S, E]`. | *required* |
+| `func` | `Callable[[S, S], Result[S, E]]` | Function that reduces two items, returns a [`Result[S, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]"). | *required* |
 
 Returns:
 
@@ -5119,7 +5131,7 @@ Returns:
 
 Return only unique elements of the `Iterator`.
 
-This has the same effect as collecting the `Iterator` into a `StableSet` (keeps original ordering), but this returns a new `Iterator`.
+This has the same effect as collecting the `Iterator` into a [`StableSet`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/index.md#pyochain.collections.StableSet> "            StableSet") (keeps original ordering), but this returns a new `Iterator`.
 
 This means that this operation stay lazy, and can be more efficient depending on the situation.
 
@@ -5413,9 +5425,9 @@ zip_longest[T2, T3, T4, T5](
 
 Make an `Iterator` that aggregates elements from each of `Self` and input `Iterable`s.
 
-If the iterables are of uneven length, missing values are filled-in with `Null`.
+If the iterables are of uneven length, missing values are filled-in with [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Null> "            Null").
 
-Otherwise, wrap elements in `Some` when they are present.
+Otherwise, wrap elements in [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some") when they are present.
 
 Iteration continues until the longest iterable is exhausted.
 
@@ -5501,9 +5513,9 @@ Bases: `PyoCollection[_K]`, `Mapping[_K, _V_co]`, `Generic[_K, _V_co]`
             
 ```
 
-Extends `PyoCollection[K]` and `collections.abc.Mapping[K, V]`.
+Extends [`PyoCollection[K]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Mapping[K, V]`.
 
-Serves as a base class for pyochain mappings, such as `Dict`.
+Serves as a base class for pyochain mappings, such as [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Any concrete subclass must implement the required `Mapping` dunder methods:
 
@@ -5599,7 +5611,7 @@ Returns:
 
 Retrieve a value from the `MutableMapping`.
 
-Returns `Some(value)` if the **key** exists, or `Null` if it does not.
+Returns `Some(value)` if the **key** exists, or [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Null> "            Null") if it does not.
 
 Parameters:
 
@@ -5681,9 +5693,9 @@ Bases: `PyoMapping[K, V]`, `MutableMapping[K, V]`
             
 ```
 
-Extends `PyoMapping[K, V]` and `collections.abc.MutableMapping[K, V]`.
+Extends [`PyoMapping[K, V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") and `collections.abc.MutableMapping[K, V]`.
 
-Serves as a base class for pyochain mutable mappings, such as `Dict`.
+Serves as a base class for pyochain mutable mappings, such as [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Any concrete subclass must implement the required `MutableMapping` dunder methods:
 
@@ -5700,7 +5712,7 @@ Methods:
 | `popitem` | Remove and return a (key, value) pair from the `PyoMutableMapping`. |
 | `update` | In-place update of *self*, with key-value pairs from another `Mapping` or `Iterable`. |
 | `insert` | Insert a key-value pair into the `MutableMapping`. |
-| `try_insert` | Tries to insert a key-value pair into the `MutableMapping`, and returns a `Result[V, KeyError]` containing the value in the entry (if successful). |
+| `try_insert` | Tries to insert a key-value pair into the `MutableMapping`, and returns a [`Result[V, KeyError]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") containing the value in the entry (if successful). |
 | `remove` | Remove a **key** from the `MutableMapping` and return its value if it existed. |
 | `remove_entry` | Remove a key from the `MutableMapping` and return the item if it existed. |
 
@@ -5775,7 +5787,7 @@ Keywords will be applied after the *m* argument, allowing for additional updates
 
 If a key already exists in *self*, its value will be overwritten.
 
-If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting `Dict`.
+If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Parameters:
 
@@ -5805,7 +5817,7 @@ Parameters:
 
 Insert a key-value pair into the `MutableMapping`.
 
-If the `MutableMapping` did not have this **key** present, `NONE` is returned.
+If the `MutableMapping` did not have this **key** present, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is returned.
 
 If the `MutableMapping` did have this **key** present, the **value** is updated, and the old value is returned.
 
@@ -5842,7 +5854,7 @@ Returns:
 
 ### `try_insert(key: K, value: V) -> Result[V, KeyError]`
 
-Tries to insert a key-value pair into the `MutableMapping`, and returns a `Result[V, KeyError]` containing the value in the entry (if successful).
+Tries to insert a key-value pair into the `MutableMapping`, and returns a [`Result[V, KeyError]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") containing the value in the entry (if successful).
 
 If the `MutableMapping` already had this **key** present, nothing is updated, and an error containing the occupied entry and the value is returned.
 
@@ -5857,7 +5869,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Result[V, KeyError]` | `Ok` containing the value if the **key** was not present, or `Err` containing a `KeyError` if the **key** already existed. |
+| `Result[V, KeyError]` | [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Ok> "            Ok") containing the value if the **key** was not present, or [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Err> "            Err") containing a `KeyError` if the **key** already existed. |
 
 > [!NOTE]
 >
@@ -5882,7 +5894,7 @@ Returns:
 
 Remove a **key** from the `MutableMapping` and return its value if it existed.
 
-Equivalent to `dict.pop(key, None)`, with an `Option` return type.
+Equivalent to `dict.pop(key, None)`, with an [`Option`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") return type.
 
 Parameters:
 
@@ -5912,7 +5924,7 @@ Returns:
 
 Remove a key from the `MutableMapping` and return the item if it existed.
 
-Return an `Option[tuple[K, V]]` containing the (key, value) pair if the key was present.
+Return an [`Option[tuple[K, V]]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") containing the (key, value) pair if the key was present.
 
 Parameters:
 
@@ -5993,7 +6005,7 @@ Bases: `PyoSet[T]`, `MutableSet[T]`
             
 ```
 
-ABCs for read-only and mutable sets.
+Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`.
 
 Methods:
 
@@ -6058,7 +6070,7 @@ Bases: `PyoIterator[T]`, `Protocol`
 
 An `Iterator` that can be reversed.
 
-This is similar to `PyoReversible`, but for iterators instead of sequences.
+This is similar to [`PyoReversible`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoReversible> "            PyoReversible"), but for iterators instead of sequences.
 
 > [!NOTE]
 >
@@ -6140,9 +6152,9 @@ Bases: `PyoSequence[T]`, `MutableSequence[T]`
             
 ```
 
-Extends `PyoSequence[T]` and `collections.abc.MutableSequence[T]`.
+Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`.
 
-This ABC is the base class for mutable sequence types in pyochain, such as `Vec`.
+This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
 
 This class notably provides various methods inspired from Rust's `Vec` type, which provides memory-efficient in-place operations.
 
@@ -6161,8 +6173,8 @@ Methods:
 | `extend` | Extend a `MutableSequence` with the contents of an `Iterable`. |
 | `retain` | Retains only the elements specified by the *predicate*. |
 | `truncate` | Shortens the `MutableSequence`, keeping the first *length* elements and dropping the rest. |
-| `extract_if` | Creates an `Iter` which uses a *predicate* to determine if an element in `Self` should be removed. |
-| `drain` | Removes the subslice indicated by the given *start* and *end* from the `Vec`, returning an `Iterator` over the removed subslice. |
+| `extract_if` | Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed. |
+| `drain` | Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice. |
 
 ### `extend(values: Iterable[T]) -> None`
 
@@ -6283,7 +6295,7 @@ Parameters:
 
 ### `extract_if(predicate: Callable[[T], bool], start: int = 0, end: int | None = None) -> PyoIterator[T]`
 
-Creates an `Iter` which uses a *predicate* to determine if an element in `Self` should be removed.
+Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed.
 
 If the *predicate* returns `True`, the element is removed from `Self` and yielded.
 
@@ -6328,7 +6340,7 @@ Returns:
 
 ### `drain(start: int | None = None, end: int | None = None) -> PyoIterator[T]`
 
-Removes the subslice indicated by the given *start* and *end* from the `Vec`, returning an `Iterator` over the removed subslice.
+Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice.
 
 If the `Iterator` is dropped before being fully consumed, it drops the remaining removed elements.
 
@@ -6411,6 +6423,8 @@ Bases: `PyoIterable[T]`, `Protocol`
               click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
             
 ```
+
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`.
 
 Methods:
 
@@ -6504,9 +6518,9 @@ Bases: `PyoReversible[T]`, `PyoCollection[T]`, `Sequence[T]`
             
 ```
 
-Extends `PyoCollection[T]` and `collections.abc.Sequence[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`.
 
-Is the shared ABC for concrete sequences: `Seq`, `Range` and `Vec`.
+Is the shared ABC for concrete sequences: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Range`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Range> "            Range") and [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
 
 Any concrete subclass must implement the required `Sequence` dunder methods:
 
@@ -6685,9 +6699,9 @@ Bases: `PyoCollection[T]`, `Set[T]`, `ABC`
             
 ```
 
-Extends `PyoCollection[T]` and `collections.abc.Set[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`.
 
-Is the shared ABC for concrete set-like collections: `Set` and `FrozenSet`.
+Is the shared ABC for concrete set-like collections: [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set") and [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut").
 
 Any concrete subclass must implement the required `Set` dunder methods:
 
@@ -6790,7 +6804,7 @@ Returns `True` if every element in this set is also present in `other`.
 
 This includes the case where both sets are identical.
 
-Use `is_subset_strict()` to exclude the equality case.
+Use [`is_subset_strict()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset_strict> "            is_subset_strict(other: AbstractSet[Any]) -> bool") to exclude the equality case.
 
 This is equivalent to the `self <= other` operator.
 
@@ -6827,7 +6841,7 @@ Returns `True` if every element in this set is also present in `other`, AND `oth
 
 This is a proper (or strict) subset relation.
 
-Use `is_subset()` if you want to accept equal sets as well.
+Use [`is_subset()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_set/index.md#pyochain.abc._set.PyoSet.is_subset> "            is_subset(other: AbstractSet[Any]) -> bool") if you want to accept equal sets as well.
 
 This is equivalent to the `self < other` operator.
 
@@ -7327,9 +7341,9 @@ Bases: `MappingView`, `PyoSized`
             
 ```
 
-Extends both `MappingView` from `collections.abc` and `PyoCollection[T]`.
+Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection").
 
-Is the base class shared by the views returned by `PyoMapping` methods.
+Is the base class shared by the views returned by [`PyoMapping`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") methods.
 
 ## `PyoValuesView`
 

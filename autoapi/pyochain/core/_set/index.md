@@ -4,7 +4,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `Set` | `Set` represent an in- memory **unordered** collection of **unique** elements. |
+| `Set` | `Set` represents an in-memory **unordered** collection of **unique** elements. |
 | `SetMut` | A mutable, unordered collection of unique elements. |
 
 ## `Set`
@@ -78,7 +78,7 @@ Bases: `PyoSet[T]`, `ArgsWrapper[T]`
             
 ```
 
-`Set` represent an in- memory **unordered** collection of **unique** elements.
+`Set` represents an in-memory **unordered** collection of **unique** elements.
 
 Implements the `collections::abc::Collection` Protocol, so it can be used as a standard immutable collection.
 
@@ -519,7 +519,7 @@ __new__(data: Iterable[T]) -> Self
 ```
 
 ```
-__new__(data: T, *more: T) -> Self
+__new__(data: T, /, *more: T) -> Self
 ```
 
 ```

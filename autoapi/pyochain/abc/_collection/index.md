@@ -5,8 +5,8 @@ Classes:
 | Name | Description |
 | --- | --- |
 | `PyoContainer` | ABC for `collections.abc.Container` Protocol. |
-| `PyoSized` |  |
-| `PyoCollection` | `Extends`PyoIterable\[T\]`and`collections.abc.Collection\[T\]\`. |
+| `PyoSized` | ABC for `collections.abc.Sized` Protocol. |
+| `PyoCollection` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`. |
 
 ## `PyoContainer`
 
@@ -84,6 +84,8 @@ Bases: `Checkable`, `Protocol`
               click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
             
 ```
+
+ABC for `collections.abc.Sized` Protocol.
 
 Methods:
 
@@ -186,9 +188,9 @@ Bases: `PyoIterable[T]`, `PyoContainer[Any]`, `PyoSized`, `Protocol`
             
 ```
 
-`Extends`PyoIterable\[T\]`and`collections.abc.Collection\[T\]\`.
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`.
 
-This includes `Seq`, `Vec`, `Set`, `SetMut`, `Dict`, etc...
+This includes [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict"), etc...
 
 Any concrete subclass must implement the required `Collection` dunder methods:
 

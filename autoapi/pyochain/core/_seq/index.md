@@ -93,7 +93,7 @@ Bases: `PyoSequence[T]`, `ArgsWrapper[T]`
 
 Represent an in memory `Sequence`.
 
-Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
+Implements the `Sequence` Protocol from `collections.abc`, as well as [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence").
 
 The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec").
 

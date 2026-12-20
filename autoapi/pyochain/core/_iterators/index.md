@@ -5,7 +5,7 @@ Classes:
 | Name | Description |
 | --- | --- |
 | `Iter` | Concrete implementation for `abc::PyoIterator`. |
-| `Peekable` |  |
+| `Peekable` | An `Iterator` whose next value can be read without consuming it, returned by `PyoIterator::peekable`. |
 
 ## `Iter`
 
@@ -220,24 +220,26 @@ Bases: `PyoIterator[T]`
             
 ```
 
+An `Iterator` whose next value can be read without consuming it, returned by `PyoIterator::peekable`.
+
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `peek` | Returns the `next()` value without advancing the `Iterator`. |
+| `peek` | Returns the [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") value without advancing the `Iterator`. |
 | `next_if` | Consume and return the next value of this iterator if a condition is `True`. |
 | `next_if_eq` | Return the next item if it is equal to expected. |
-| `next_if_map` | Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns `Ok`. |
+| `next_if_map` | Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"). |
 
 ### `peek() -> Option[T]`
 
-Returns the `next()` value without advancing the `Iterator`.
+Returns the [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") value without advancing the `Iterator`.
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if available, or `NONE` if the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if available, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the iteration is over. |
 
 Examples:
 
@@ -272,7 +274,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if the condition is true, or `NONE` if the condition is false or the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if the condition is true, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the condition is false or the iteration is over. |
 
 Examples:
 
@@ -320,7 +322,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if it is equal to expected, or `NONE` if it is not equal or the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if it is equal to expected, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if it is not equal or the iteration is over. |
 
 > [!NOTE]
 >
@@ -345,13 +347,13 @@ Returns:
 
 ### `next_if_map[S, R](f: Callable[[S], Result[R, S]]) -> Option[R]`
 
-Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns `Ok`.
+Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
-Otherwise if the closure returns `Err` the value is put back for the next iteration.
+Otherwise if the closure returns [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") the value is put back for the next iteration.
 
 The content of the `Err` variant is typically the original value of the closure, but this is not required.
 
-If a different value is returned, the next `peek()` or `next()` call will result in this new value.
+If a different value is returned, the next [`peek()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/index.md#pyochain.core._iterators.Peekable.peek> "            peek() -> Option[T]") or [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") call will result in this new value.
 
 Parameters:
 
@@ -363,7 +365,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[R]` | The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or `NONE` if the function returns `Err(S)` or the iteration is over. |
+| `Option[R]` | The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the function returns `Err(S)` or the iteration is over. |
 
 Examples:
 

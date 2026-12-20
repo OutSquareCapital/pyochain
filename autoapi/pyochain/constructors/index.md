@@ -48,7 +48,7 @@ Create the instance from an `Iterable`.
 
 > [!TIP]
 >
-> For converting a literal `tuple[T, ...]` to a `Seq[T]`, [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of[E](*elements: E) -> FromArgs[E]           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
+> For converting a literal `tuple[T, ...]` to a [`Seq[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of[E](*elements: E) -> FromArgs[E]           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
 >
 > Keep in mind that it's an exception rather than the rule.
 
@@ -211,7 +211,7 @@ Create the instance from a reference to an existing data structure corresponding
 
 E.g, `Vec.wrap(list)` or `Dict.wrap(dict)`.
 
-If you have an `Iterator`, prefer using `from_iter` instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
+If you have an `Iterator`, prefer using [`from_iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromIter.from_iter> "            from_iter[I](iterable: Iterable[I]) -> FromIter[I]           abstractmethod       staticmethod   ") instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
 
 It guarantees no-copy behavior, regardless of the mutability of the underlying data structure.
 

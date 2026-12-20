@@ -94,7 +94,7 @@ Any object that implements `__len__` and `__getitem__` with integer indices is a
 
 No major changes besides linter/type-checker/docstring related-changes were made, besides the name (titled `SliceView` here instead of `sliceview` in the original repos).
 
-And of course the pyochain integration with `PyoSequence`.
+And of course the pyochain integration with [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence").
 
 Examples:
 

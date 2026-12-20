@@ -97,7 +97,7 @@ Bases: `PyoMutableSequence[T]`, `ArgsWrapper[T]`
 
 Represent a mutable sequence of elements.
 
-Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
+Implement `collections::abc::MutableSequence`, and pyochain's [`PyoMutableSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoMutableSequence> "            PyoMutableSequence") ABC.
 
 Unlike [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") which is immutable, `Vec` allows in-place modification of elements.
 

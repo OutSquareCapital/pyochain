@@ -5,7 +5,7 @@ Type Aliases:
 | Name | Description |
 | --- | --- |
 | `Option` | Type `Option[T]` represents an optional value. |
-| `Result` | Type union representing the two variants of `Result`, `Ok` and `Err`. |
+| `Result` | Type union representing the two variants of `Result`, [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
 
 Classes:
 
@@ -13,16 +13,18 @@ Classes:
 | --- | --- |
 | `Dict` | A `Dict` is a key-value store similar to Python's built-in `dict`, but with additional methods inspired by Rust's `HashMap`. |
 | `Iter` | Concrete implementation for `abc::PyoIterator`. |
-| `Peekable` |  |
+| `Peekable` | An `Iterator` whose next value can be read without consuming it, returned by `PyoIterator::peekable`. |
 | `Null` | Option variant representing the absence of a value. |
 | `OptionType` | OptionType is the common interface for an optional value. |
+| `OptionUnwrapError` | Raised when calling `unwrap` or `expect` on a [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null"). |
 | `Some` | Option variant representing the presence of a value. |
-| `Range` | A wrapper around the built-in `range` type that implements the `PyoSequence` protocol. |
+| `Range` | A wrapper around the built-in `range` type that implements the [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence") protocol. |
 | `Err` | Represents an error value. |
 | `Ok` | Represents a successful value. |
 | `ResultType` | This is the base Protocol defined for returning and propagating errors. |
+| `ResultUnwrapError` | Raised when calling `unwrap` or `expect` on an [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), or `unwrap_err` or `expect_err` on an [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"). |
 | `Seq` | Represent an in memory `Sequence`. |
-| `Set` | `Set` represent an in- memory **unordered** collection of **unique** elements. |
+| `Set` | `Set` represents an in-memory **unordered** collection of **unique** elements. |
 | `SetMut` | A mutable, unordered collection of unique elements. |
 | `SliceView` | A zero-copy, composable slice view over any `collections::abc::Sequence`. |
 | `Vec` | Represent a mutable sequence of elements. |
@@ -31,9 +33,9 @@ Functions:
 
 | Name | Description |
 | --- | --- |
-| `option` | Creates an `Option[V]` from a value that may be `None`. |
-| `then_if_some` | Creates an `Option[T]` based on the truthiness of a value. |
-| `then_if_true` | Creates an `Option[T]` based on a **predicate** condition on the provided **value**. |
+| `option` | Creates an [`Option[V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] \| Null[T]") from a value that may be `None`. |
+| `then_if_some` | Creates an [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]") based on the truthiness of a value. |
+| `then_if_true` | Creates an [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]") based on a **predicate** condition on the provided **value**. |
 
 Attributes:
 
@@ -45,7 +47,7 @@ Attributes:
 
 Singleton instance representing the absence of a value.
 
-This is the only instance of `Null` who exists, and is similar to the logic used by `None` in standard Python.
+This is the only instance of [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null") who exists, and is similar to the logic used by `None` in standard Python.
 
 This allows you to improve performance by avoiding unnecessary calls to `Null::__new__`.
 
@@ -57,13 +59,13 @@ This allows you to improve performance by avoiding unnecessary calls to `Null::_
 
 Type `Option[T]` represents an optional value.
 
-See `OptionType` for more details.
+See [`OptionType`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType> "            OptionType") for more details.
 
 ## `Result[T, E] = Ok[T, E] | Err[T, E]`
 
-Type union representing the two variants of `Result`, `Ok` and `Err`.
+Type union representing the two variants of `Result`, [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err").
 
-See the `ResultType` Protocol for documentation on the methods available on `Result`, and the behavior of each variant.
+See the [`ResultType`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.ResultType> "            ResultType") Protocol for documentation on the methods available on `Result`, and the behavior of each variant.
 
 ## `Dict`
 
@@ -676,24 +678,26 @@ Bases: `PyoIterator[T]`
             
 ```
 
+An `Iterator` whose next value can be read without consuming it, returned by `PyoIterator::peekable`.
+
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `peek` | Returns the `next()` value without advancing the `Iterator`. |
+| `peek` | Returns the [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") value without advancing the `Iterator`. |
 | `next_if` | Consume and return the next value of this iterator if a condition is `True`. |
 | `next_if_eq` | Return the next item if it is equal to expected. |
-| `next_if_map` | Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns `Ok`. |
+| `next_if_map` | Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"). |
 
 ### `peek() -> Option[T]`
 
-Returns the `next()` value without advancing the `Iterator`.
+Returns the [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") value without advancing the `Iterator`.
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if available, or `NONE` if the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if available, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the iteration is over. |
 
 Examples:
 
@@ -728,7 +732,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if the condition is true, or `NONE` if the condition is false or the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if the condition is true, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the condition is false or the iteration is over. |
 
 Examples:
 
@@ -776,7 +780,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | The next value wrapped in `Some(T)` if it is equal to expected, or `NONE` if it is not equal or the iteration is over. |
+| `Option[T]` | The next value wrapped in `Some(T)` if it is equal to expected, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if it is not equal or the iteration is over. |
 
 > [!NOTE]
 >
@@ -801,13 +805,13 @@ Returns:
 
 ### `next_if_map[S, R](f: Callable[[S], Result[R, S]]) -> Option[R]`
 
-Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns `Ok`.
+Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
-Otherwise if the closure returns `Err` the value is put back for the next iteration.
+Otherwise if the closure returns [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") the value is put back for the next iteration.
 
 The content of the `Err` variant is typically the original value of the closure, but this is not required.
 
-If a different value is returned, the next `peek()` or `next()` call will result in this new value.
+If a different value is returned, the next [`peek()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/index.md#pyochain.core._iterators.Peekable.peek> "            peek() -> Option[T]") or [`next()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.next> "            next() -> Option[T]") call will result in this new value.
 
 Parameters:
 
@@ -819,7 +823,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[R]` | The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or `NONE` if the function returns `Err(S)` or the iteration is over. |
+| `Option[R]` | The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the function returns `Err(S)` or the iteration is over. |
 
 Examples:
 
@@ -873,11 +877,11 @@ Bases: `OptionType[T]`
 
 Option variant representing the absence of a value.
 
-This class or `NONE` can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
+This class or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
 
 For pattern matching, you must use `Null`, as `NONE` isn't special cased by type checkers the same way python `None` is, and thus can't be narrowed to `Null`.
 
-For more documentation, see the `Option[T]` class.
+For more documentation, see the [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") class.
 
 > [!NOTE]
 >
@@ -921,7 +925,7 @@ Bases: `Pipe`, `Protocol`
 
 OptionType is the common interface for an optional value.
 
-`Option[T]` is the union of `Some[T]` and `Null[T]`, and represents a value that can only have two states:
+`Option[T]` is the union of [`Some[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") and [`Null[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null"), and represents a value that can only have two states:
 
 - `Some(value)`
 - `Null()`.
@@ -970,36 +974,36 @@ Methods:
 | `__eq__` | Checks if this `Option` and *other* are equal. |
 | `flatten` | Flattens a nested `Option`. |
 | `map_star` | Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function. |
-| `and_then_star` | Calls a function if the option is `Some`, unpacking the iterable into the function. |
+| `and_then_star` | Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), unpacking the iterable into the function. |
 | `ne` | Checks if two `Option[T]` instances are not equal. |
 | `eq` | Checks if two `Option[T]` instances are equal. |
-| `is_some` | Returns `True` if the option is a `Some` value. |
+| `is_some` | Returns `True` if the option is a [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
 | `is_some_and` | Returns true if the option is a Some and the value inside of it matches a predicate. |
 | `is_none` | Returns `True` if the option is a `None` value. |
 | `is_none_or` | Returns true if the option is a None or the value inside of it matches a predicate. |
-| `unwrap` | Returns the contained `Some` value. |
-| `expect` | Returns the contained `Some` value. |
-| `unwrap_or` | Returns the contained `Some` value or a provided default. |
-| `unwrap_or_else` | Returns the contained `Some` value or computes it from a function. |
+| `unwrap` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
+| `expect` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
+| `unwrap_or` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or a provided default. |
+| `unwrap_or_else` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or computes it from a function. |
 | `map` | Maps an `Option[T]` to `Option[U]`. |
-| `and_` | Returns `NONE` if the option is `NONE`, otherwise returns optb. |
+| `and_` | Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise returns optb. |
 | `or_` | Returns the option if it contains a value, otherwise returns optb. |
-| `and_then` | Calls a function if the option is `Some`, otherwise returns `None`. |
+| `and_then` | Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns `None`. |
 | `or_else` | Returns the `Option[T]` if it contains a value, otherwise calls a function and returns the result. |
-| `ok_or` | Converts the option to a `Result`. |
+| `ok_or` | Converts the option to a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]"). |
 | `ok_or_else` | Converts the option to a Result. |
 | `map_or` | Returns the result of applying a function to the contained value if Some, otherwise returns the default value. |
 | `map_or_else` | Returns the result of applying a function to the contained value if Some, otherwise computes a default value. |
-| `filter` | Returns `NONE` if the option is `NONE`, otherwise calls predicate with the wrapped value. |
+| `filter` | Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise calls predicate with the wrapped value. |
 | `iter` | Creates an `Iterator` over the optional value. |
-| `inspect` | Applies a function to the contained `Some` value, returning the original `Option`. |
+| `inspect` | Applies a function to the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, returning the original `Option`. |
 | `unzip` | Unzips an `Option` of a tuple into a tuple of `Option`s. |
-| `zip` | Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are `Some`, otherwise returns `NONE`. |
+| `zip` | Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
 | `zip_with` | Zips `self` and another `Option` with function `f`. |
 | `reduce` | Reduces two options into one, using the provided function if both are Some. |
-| `transpose` | Transposes an `Option` of a `Result` into a `Result` of an `Option`. |
-| `xor` | Returns `Some` if exactly one of **self**, optb is `Some`, otherwise returns `NONE`. |
-| `unwrap_or_none` | Returns the contained `Some` value or `None`. |
+| `transpose` | Transposes an `Option` of a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") into a `Result` of an `Option`. |
+| `xor` | Returns [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
+| `unwrap_or_none` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or `None`. |
 
 ### `__bool__() -> Never`
 
@@ -1104,7 +1108,7 @@ Returns:
 
 Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function.
 
-Done by applying a function to a contained `Some` value, leaving a `None` value untouched.
+Done by applying a function to a contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, leaving a `None` value untouched.
 
 Parameters:
 
@@ -1131,7 +1135,7 @@ Returns:
 
 ### `and_then_star[*U, R](func: Callable[[*U], Option[R]]) -> Option[R]`
 
-Calls a function if the option is `Some`, unpacking the iterable into the function.
+Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), unpacking the iterable into the function.
 
 Parameters:
 
@@ -1230,7 +1234,7 @@ is_some() -> Literal[True]
 is_some() -> Literal[False]
 ```
 
-Returns `True` if the option is a `Some` value.
+Returns `True` if the option is a [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 Returns:
 
@@ -1265,7 +1269,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | `True` if the option is `Some` and the predicate returns `True` for the contained value, `False` otherwise. |
+| `bool` | `True` if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") and the predicate returns `True` for the contained value, `False` otherwise. |
 
 > [!NOTE]
 >
@@ -1360,7 +1364,7 @@ unwrap() -> Never
 unwrap() -> T
 ```
 
-Returns the contained `Some` value.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 raises `OptionUnwrapError` if the option is `None`.
 
@@ -1387,7 +1391,7 @@ Returns:
 
 ### `expect(msg: str) -> T`
 
-Returns the contained `Some` value.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 Raises an exception with a provided message if the value is `None`.
 
@@ -1428,7 +1432,7 @@ unwrap_or[S](default: object) -> T
 unwrap_or[S](default: S) -> S
 ```
 
-Returns the contained `Some` value or a provided default.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or a provided default.
 
 Parameters:
 
@@ -1463,7 +1467,7 @@ unwrap_or_else[S](f: Callable[[], object]) -> T
 unwrap_or_else[S](f: Callable[[], S]) -> S
 ```
 
-Returns the contained `Some` value or computes it from a function.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or computes it from a function.
 
 Parameters:
 
@@ -1518,7 +1522,7 @@ map[**P, R](
 
 Maps an `Option[T]` to `Option[U]`.
 
-Done by applying a function to a contained `Some` value, leaving a `None` value untouched.
+Done by applying a function to a contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, leaving a `None` value untouched.
 
 Parameters:
 
@@ -1555,9 +1559,9 @@ and_[U](optb: Option[U]) -> Option[U]
 and_[U](optb: Option[U]) -> Null[U]
 ```
 
-Returns `NONE` if the option is `NONE`, otherwise returns optb.
+Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise returns optb.
 
-This is similar to `and_then`, except that the value is passed directly instead of through a closure.
+This is similar to [`and_then`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType.and_then> "            and_then[**P, R](f: Callable[Concatenate[T, P], Option[R]], *args: P.args, **kwargs: P.kwargs) -> Option[R]"), except that the value is passed directly instead of through a closure.
 
 Parameters:
 
@@ -1600,13 +1604,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `optb` | `Option[S]` | The option to return if the original option is `NONE`. | *required* |
+| `optb` | `Option[S]` | The option to return if the original option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T \| S]` | The original option if it is `Some`, otherwise `optb`. |
+| `Option[T \| S]` | The original option if it is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise `optb`. |
 
 > [!NOTE]
 >
@@ -1647,7 +1651,7 @@ and_then[**P, R](
 ) -> Option[R]
 ```
 
-Calls a function if the option is `Some`, otherwise returns `None`.
+Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns `None`.
 
 Parameters:
 
@@ -1704,7 +1708,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T \| S]` | The original `Option` if it is `Some`, otherwise the result of the function. |
+| `Option[T \| S]` | The original `Option` if it is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise the result of the function. |
 
 > [!NOTE]
 >
@@ -1734,13 +1738,13 @@ ok_or[E](err: object) -> Ok[T, E]
 ok_or[E](err: E) -> Err[T, E]
 ```
 
-Converts the option to a `Result`.
+Converts the option to a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]").
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `err` | `E` | The error value to use if the option is `NONE`. | *required* |
+| `err` | `E` | The error value to use if the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). | *required* |
 
 Returns:
 
@@ -1854,9 +1858,9 @@ Returns:
 
 ### `filter[**P](predicate: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Option[T]`
 
-Returns `NONE` if the option is `NONE`, otherwise calls predicate with the wrapped value.
+Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise calls predicate with the wrapped value.
 
-This function works similar to `PyoIterator::filter` in the sense that we only keep the value if it matches a predicate.
+This function works similar to [`PyoIterator::filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]") in the sense that we only keep the value if it matches a predicate.
 
 You can imagine the `Option[T]` being an iterator over one or zero elements.
 
@@ -1872,7 +1876,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | `Some[T]` if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false. |
+| `Option[T]` | [`Some[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false. |
 
 > [!NOTE]
 >
@@ -1894,9 +1898,9 @@ Returns:
 Creates an `Iterator` over the optional value.
 
 - If the option is `Some(value)`, the iterator yields `value`.
-- If the option is `NONE`, the iterator yields nothing.
+- If the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), the iterator yields nothing.
 
-Equivalent to `Iter(self.unwrap())` if `Some`, or `Iter()` if `NONE`.
+Equivalent to `Iter(self.unwrap())` if [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), or `Iter()` if `NONE`.
 
 Returns:
 
@@ -1941,7 +1945,7 @@ inspect[**P](
 ) -> Option[T]
 ```
 
-Applies a function to the contained `Some` value, returning the original `Option`.
+Applies a function to the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, returning the original `Option`.
 
 This allows side effects (logging, debugging, metrics, etc.) on the wrapped value without changing it.
 
@@ -1987,7 +1991,7 @@ unzip[S, U]() -> tuple[Null[S], Null[U]]
 
 Unzips an `Option` of a tuple into a tuple of `Option`s.
 
-If the option is `Some((a, b))`, this method returns `(Some(a), Some(b))`. If the option is `NONE`, it returns `(NONE, NONE)`.
+If the option is `Some((a, b))`, this method returns `(Some(a), Some(b))`. If the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), it returns `(NONE, NONE)`.
 
 Returns:
 
@@ -2016,7 +2020,7 @@ zip[U](other: Some[U]) -> Some[tuple[T, U]]
 zip[U](other: Option[U]) -> Option[tuple[T, U]]
 ```
 
-Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are `Some`, otherwise returns `NONE`.
+Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -2060,7 +2064,7 @@ Zips `self` and another `Option` with function `f`.
 
 If `self` is `Some(s)` and other is `Some(o)`, this method returns `Some(f(s, o))`.
 
-Otherwise, `NONE` is returned.
+Otherwise, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is returned.
 
 Parameters:
 
@@ -2132,9 +2136,9 @@ Reduces two options into one, using the provided function if both are Some.
 
 If **self** is `Some(s)` and **other** is `Some(o)`, this method returns `Some(func(s, o))`.
 
-Otherwise, if only one of **self** and **other** is `Some`, that value is returned.
+Otherwise, if only one of **self** and **other** is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), that value is returned.
 
-If both **self** and **other** are `NONE`, `NONE` is returned.
+If both **self** and **other** are [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), `NONE` is returned.
 
 Parameters:
 
@@ -2178,13 +2182,13 @@ Returns:
 
 ### `transpose[S, E]() -> Result[Option[S], E]`
 
-Transposes an `Option` of a `Result` into a `Result` of an `Option`.
+Transposes an `Option` of a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") into a `Result` of an `Option`.
 
 The mapping is as follows:
 
 - `Some(Ok[T])` is mapped to `Ok(Some[T])`
 - `Some(Err[E])` is mapped to `Err[E]`
-- `NONE` is mapped to `Ok(NONE)`
+- [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is mapped to `Ok(NONE)`
 
 Returns:
 
@@ -2226,7 +2230,7 @@ xor(optb: Null[object]) -> Null[T]
 xor[O](optb: Option[object]) -> Option[T]
 ```
 
-Returns `Some` if exactly one of **self**, optb is `Some`, otherwise returns `NONE`.
+Returns [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -2264,7 +2268,7 @@ unwrap_or_none() -> T
 unwrap_or_none() -> None
 ```
 
-Returns the contained `Some` value or `None`.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or `None`.
 
 This is a convenience method for interoperability with APIs that use `None` to represent the absence of a value,
 
@@ -2288,6 +2292,23 @@ Returns:
 > assert NONE.unwrap_or_none() is None
 > assert Some(42).unwrap_or_none() == 42
 > ```
+
+## `OptionUnwrapError`
+
+Bases: `RuntimeError`
+
+```
+
+              flowchart TD
+              pyochain.core.OptionUnwrapError[OptionUnwrapError]
+
+              
+
+              click pyochain.core.OptionUnwrapError href "" "pyochain.core.OptionUnwrapError"
+            
+```
+
+Raised when calling `unwrap` or `expect` on a [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null").
 
 ## `Some`
 
@@ -2314,7 +2335,7 @@ Bases: `OptionType[T]`
 
 Option variant representing the presence of a value.
 
-For more documentation, see the `Option[T]` class.
+For more documentation, see the [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") class.
 
 > [!NOTE]
 >
@@ -2412,7 +2433,7 @@ Bases: `PyoSequence[int]`
             
 ```
 
-A wrapper around the built-in `range` type that implements the `PyoSequence` protocol.
+A wrapper around the built-in `range` type that implements the [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence") protocol.
 
 Behaves identically to Python's built-in range type.
 
@@ -2512,9 +2533,9 @@ Bases: `ResultType[T, E]`
 
 Represents an error value.
 
-One of the two variants of `Result[T, E]`, where `E` is the type of the value in `Err`.
+One of the two variants of [`Result[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]"), where `E` is the type of the value in `Err`.
 
-For more documentation, see the `ResultType[T, E]` Protocol.
+For more documentation, see the [`ResultType[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.ResultType> "            ResultType") Protocol.
 
 Attributes:
 
@@ -2551,9 +2572,9 @@ Bases: `ResultType[T, E]`
 
 Represents a successful value.
 
-One of the two variants of `Result[T, E]`, where `T` is the type of the value in `Ok`.
+One of the two variants of [`Result[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]"), where `T` is the type of the value in `Ok`.
 
-For more documentation, see the `ResultType[T, E]` Protocol.
+For more documentation, see the [`ResultType[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.ResultType> "            ResultType") Protocol.
 
 Attributes:
 
@@ -2586,10 +2607,10 @@ Bases: `Pipe`, `Protocol`
 
 This is the base Protocol defined for returning and propagating errors.
 
-`Result[T, E]` is a the type union of the two possibles variants of the Protocol:
+[`Result[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") is a the type union of the two possibles variants of the Protocol:
 
-- `Ok[T, E]`, representing success and containing a value
-- `Err[T, E]`, representing error and containing an error value
+- [`Ok[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), representing success and containing a value
+- [`Err[T, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), representing error and containing an error value
 
 Functions return `Result` whenever errors are expected and recoverable.
 
@@ -2644,34 +2665,34 @@ Methods:
 | --- | --- |
 | `__eq__` | Checks equality between two `Result` instances. |
 | `__ne__` | Checks inequality between two `Result` instances. |
-| `swap` | Swaps the `Ok` and `Err` variants. |
+| `swap` | Swaps the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") variants. |
 | `flatten` | Flattens a nested `Result`. |
 | `iter` | Returns an `Iterator` over the possibly contained value. |
 | `map_star` | Maps a `Result[tuple[*U], E1]` to `Result[R, E1]` by unpacking the tuple. |
-| `and_then_star` | Calls a function if the result is `Ok`, unpacking the tuple. |
-| `is_ok` | Returns `True` if the result is `Ok`. |
-| `is_err` | Returns `True` if the result is `Err`. |
-| `unwrap` | Returns the contained `Ok` value. |
-| `unwrap_err` | Returns the contained `Err` value. |
+| `and_then_star` | Calls a function if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), unpacking the tuple. |
+| `is_ok` | Returns `True` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"). |
+| `is_err` | Returns `True` if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
+| `unwrap` | Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value. |
+| `unwrap_err` | Returns the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value. |
 | `map_or_else` | Maps a `Result[T, E]` to `U`. |
-| `expect` | Returns the contained `Ok` value. |
-| `expect_err` | Returns the contained `Err` value. |
-| `unwrap_or` | Returns the contained `Ok` value or a provided default. |
-| `unwrap_or_else` | Returns the contained `Ok` value or computes it from a function. |
+| `expect` | Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value. |
+| `expect_err` | Returns the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value. |
+| `unwrap_or` | Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value or a provided default. |
+| `unwrap_or_else` | Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value or computes it from a function. |
 | `map` | Maps a `Result[T, E]` to `Result[U, E]`. |
 | `map_err` | Maps a `Result[T, E]` to `Result[T, R]`. |
-| `inspect` | Applies a function to the contained `Ok` value, returning the original `Result`. |
-| `inspect_err` | Applies a function to the contained `Err` value, returning the original `Result`. |
-| `and_` | Returns `res` if the result is `Ok`, otherwise returns the `Err` value. |
-| `and_then` | Calls `fn` if the result is \[`Ok`\], otherwise returns the \[`Err`\] value of `self`. |
-| `or_else` | Calls a function if the result is `Err`, otherwise returns the `Ok` value. |
-| `ok` | Converts from `Result[T, E]` to `Option[T]`. |
-| `err` | Converts from `Result[T, E]` to `Option[E]`. |
-| `is_ok_and` | Returns True if the result is `Ok` and the predicate is true for the contained value. |
+| `inspect` | Applies a function to the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value, returning the original `Result`. |
+| `inspect_err` | Applies a function to the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value, returning the original `Result`. |
+| `and_` | Returns `res` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), otherwise returns the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value. |
+| `and_then` | Calls `fn` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), otherwise returns the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value of `self`. |
+| `or_else` | Calls a function if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), otherwise returns the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value. |
+| `ok` | Converts from `Result[T, E]` to [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]"). |
+| `err` | Converts from `Result[T, E]` to [`Option[E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] \| Null[T]"). |
+| `is_ok_and` | Returns True if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and the predicate is true for the contained value. |
 | `is_err_and` | Returns True if the result is Err and the predicate is true for the error value. |
-| `map_or` | Applies a function to the `Ok` value if present, otherwise returns the default value. |
+| `map_or` | Applies a function to the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value if present, otherwise returns the default value. |
 | `transpose` | Transposes a Result containing an Option into an Option containing a Result. |
-| `or_` | Returns res if the result is `Err`, otherwise returns the `Ok` value of **self**. |
+| `or_` | Returns res if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), otherwise returns the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value of **self**. |
 
 ### `__eq__(other: object) -> bool`
 
@@ -2731,7 +2752,7 @@ Returns:
 
 ### `swap() -> Result[E, T]`
 
-Swaps the `Ok` and `Err` variants.
+Swaps the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") variants.
 
 Converts an `Ok[T]` into an `Err[T]` and an `Err[E]` into an `Ok[E]`.
 
@@ -2766,7 +2787,7 @@ Flattens a nested `Result`.
 
 Converts from `Result[Result[T1, E1], E1]` to `Result[T1, E1]`.
 
-Equivalent to calling `Result.and_then(lambda x: x)`, but more convenient when there's no need to process the inner `Ok` value.
+Equivalent to calling `Result.and_then(lambda x: x)`, but more convenient when there's no need to process the inner [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value.
 
 Returns:
 
@@ -2801,7 +2822,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoIterator[T]` | An `Iterator` over the `Ok` value, or empty if `Err`. |
+| `PyoIterator[T]` | An `Iterator` over the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value, or empty if [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
 
 > [!NOTE]
 >
@@ -2818,7 +2839,7 @@ Returns:
 
 Maps a `Result[tuple[*U], E1]` to `Result[R, E1]` by unpacking the tuple.
 
-Done by applying a function to a contained `Ok` value (which is expected to be a `tuple`).
+Done by applying a function to a contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value (which is expected to be a `tuple`).
 
 Parameters:
 
@@ -2830,7 +2851,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Result[R, E1]` | A new `Result` with the mapped value if `Ok`, otherwise the original `Err`. |
+| `Result[R, E1]` | A new `Result` with the mapped value if `Ok`, otherwise the original [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
 
 > [!NOTE]
 >
@@ -2846,7 +2867,7 @@ Returns:
 
 ### `and_then_star[*U, E1, R](func: Callable[[*U], Result[R, E1]]) -> Result[R, E1]`
 
-Calls a function if the result is `Ok`, unpacking the tuple.
+Calls a function if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), unpacking the tuple.
 
 Done by applying a function to a contained `Ok` value (which is expected to be a tuple).
 
@@ -2860,7 +2881,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Result[R, E1]` | The result of the function if `Ok`, otherwise the original `Err`. |
+| `Result[R, E1]` | The result of the function if `Ok`, otherwise the original [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
 
 > [!NOTE]
 >
@@ -2878,7 +2899,7 @@ Returns:
 
 ### `is_ok() -> bool`
 
-Returns `True` if the result is `Ok`.
+Returns `True` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
 Returns:
 
@@ -2902,7 +2923,7 @@ Returns:
 
 ### `is_err() -> bool`
 
-Returns `True` if the result is `Err`.
+Returns `True` if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err").
 
 Returns:
 
@@ -2926,9 +2947,9 @@ Returns:
 
 ### `unwrap() -> T`
 
-Returns the contained `Ok` value.
+Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value.
 
-raises `ResultUnwrapError` if the result is `Err`.
+raises `ResultUnwrapError` if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err").
 
 Returns:
 
@@ -2953,9 +2974,9 @@ Returns:
 
 ### `unwrap_err() -> E`
 
-Returns the contained `Err` value.
+Returns the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value.
 
-raises `ResultUnwrapError` if the result is `Ok`.
+raises `ResultUnwrapError` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
 Returns:
 
@@ -2986,7 +3007,7 @@ Returns:
 
 Maps a `Result[T, E]` to `U`.
 
-Done by applying a fallback function to a contained `Err` value, or a default function to a contained `Ok` value.
+Done by applying a fallback function to a contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value, or a default function to a contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value.
 
 Parameters:
 
@@ -3015,9 +3036,9 @@ Returns:
 
 ### `expect(msg: str) -> T`
 
-Returns the contained `Ok` value.
+Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value.
 
-raises `ResultUnwrapError` with a provided message if the value is an `Err`.
+raises `ResultUnwrapError` with a provided message if the value is an [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err").
 
 Parameters:
 
@@ -3047,9 +3068,9 @@ Returns:
 
 ### `expect_err(msg: str) -> E`
 
-Returns the contained `Err` value.
+Returns the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value.
 
-raises `ResultUnwrapError` with a provided message if the value is an `Ok`.
+raises `ResultUnwrapError` with a provided message if the value is an [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
 Parameters:
 
@@ -3080,13 +3101,13 @@ Returns:
 
 ### `unwrap_or[D](default: D) -> T | D`
 
-Returns the contained `Ok` value or a provided default.
+Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value or a provided default.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `default` | `D` | The value to return if the result is `Err`. | *required* |
+| `default` | `D` | The value to return if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). | *required* |
 
 Returns:
 
@@ -3131,13 +3152,13 @@ unwrap_or_else[**P, O](
 ) -> T | O
 ```
 
-Returns the contained `Ok` value or computes it from a function.
+Returns the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value or computes it from a function.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `fn` | `Callable[Concatenate[E, P], O]` | A function that takes the `Err` value and returns a default value. | *required* |
+| `fn` | `Callable[Concatenate[E, P], O]` | A function that takes the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value and returns a default value. | *required* |
 | `*args` | `P.args` | Additional positional arguments to pass to fn. | `()` |
 | `**kwargs` | `P.kwargs` | Additional keyword arguments to pass to fn. | `{}` |
 
@@ -3162,7 +3183,7 @@ Returns:
 
 Maps a `Result[T, E]` to `Result[U, E]`.
 
-Done by applying a function to a contained `Ok` value, leaving an `Err` value untouched.
+Done by applying a function to a contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value, leaving an [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value untouched.
 
 Parameters:
 
@@ -3217,7 +3238,7 @@ map_err[**P, R](
 
 Maps a `Result[T, E]` to `Result[T, R]`.
 
-Done by applying a function to a contained `Err` value, leaving an `Ok` value untouched.
+Done by applying a function to a contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value, leaving an [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value untouched.
 
 Parameters:
 
@@ -3270,7 +3291,7 @@ inspect[**P](
 ) -> Result[T, E]
 ```
 
-Applies a function to the contained `Ok` value, returning the original `Result`.
+Applies a function to the contained [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value, returning the original `Result`.
 
 This is primarily useful for debugging or logging, allowing side effects to be performed on the `Ok` value without changing the result.
 
@@ -3326,9 +3347,9 @@ inspect_err[**P](
 ) -> Result[T, E]
 ```
 
-Applies a function to the contained `Err` value, returning the original `Result`.
+Applies a function to the contained [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value, returning the original `Result`.
 
-This mirrors :meth:`inspect` but operates on the error value.
+This mirrors [`inspect`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.ResultType.inspect> "            inspect[**P](fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Result[T, E]") but operates on the error value.
 
 It is useful for logging or debugging error paths while keeping the `Result` unchanged.
 
@@ -3369,7 +3390,7 @@ and_[O, U](res: Result[U, O]) -> Result[U, O]
 and_[O, U](res: Result[U, O]) -> Err[T, O]
 ```
 
-Returns `res` if the result is `Ok`, otherwise returns the `Err` value.
+Returns `res` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), otherwise returns the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value.
 
 This is often used for chaining operations that might fail.
 
@@ -3425,7 +3446,7 @@ and_then[**P, T1, E1, E2, R](
 ) -> Result[R, E1 | E2]
 ```
 
-Calls `fn` if the result is \[`Ok`\], otherwise returns the \[`Err`\] value of `self`.
+Calls `fn` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"), otherwise returns the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value of `self`.
 
 This function can be used for control flow based on `Result` values.
 
@@ -3459,7 +3480,7 @@ assert Ok(1_000_000).and_then(try_mul_to_str) == Err("overflow")
 assert Err("hi").and_then(try_mul_to_str) == Err("hi")
 ```
 
-Often used to chain fallible operations that may return \[`Err`\].
+Often used to chain fallible operations that may return `Err`.
 
 ```
 from pyochain import Option, Some, NONE
@@ -3527,7 +3548,7 @@ or_else[**P, R](
 ) -> Result[T, R]
 ```
 
-Calls a function if the result is `Err`, otherwise returns the `Ok` value.
+Calls a function if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), otherwise returns the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value.
 
 This is often used for handling errors by trying an alternative operation.
 
@@ -3569,7 +3590,7 @@ ok() -> Some[T]
 ok() -> Null[T]
 ```
 
-Converts from `Result[T, E]` to `Option[T]`.
+Converts from `Result[T, E]` to [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]").
 
 `Ok(v)` becomes `Some(v)`, and `Err(e)` becomes `None`.
 
@@ -3577,7 +3598,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | An `Option` containing the `Ok` value, or `None` if the result is `Err`. |
+| `Option[T]` | An `Option` containing the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value, or `None` if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"). |
 
 > [!NOTE]
 >
@@ -3600,7 +3621,7 @@ err() -> Null[E]
 err() -> Some[E]
 ```
 
-Converts from `Result[T, E]` to `Option[E]`.
+Converts from `Result[T, E]` to [`Option[E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]").
 
 `Err(e)` becomes `Some(e)`, and `Ok(v)` becomes `None`.
 
@@ -3608,7 +3629,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[E]` | An `Option` containing the `Err` value, or `None` if the result is `Ok`. |
+| `Option[E]` | An `Option` containing the [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err") value, or `None` if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok"). |
 
 > [!NOTE]
 >
@@ -3623,7 +3644,7 @@ Returns:
 
 ### `is_ok_and[**P](pred: Callable[Concatenate[T, P], bool], *args: P.args, **kwargs: P.kwargs) -> bool`
 
-Returns True if the result is `Ok` and the predicate is true for the contained value.
+Returns True if the result is [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") and the predicate is true for the contained value.
 
 Parameters:
 
@@ -3683,7 +3704,7 @@ Returns:
 
 ### `map_or[**P, R](default: R, f: Callable[Concatenate[T, P], R], *args: P.args, **kwargs: P.kwargs) -> R`
 
-Applies a function to the `Ok` value if present, otherwise returns the default value.
+Applies a function to the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value if present, otherwise returns the default value.
 
 Parameters:
 
@@ -3715,12 +3736,12 @@ Returns:
 
 Transposes a Result containing an Option into an Option containing a Result.
 
-Can only be called if the inner type is `Option[S, E]`.
+Can only be called if the inner type is [`Option[S, E]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]").
 
 The mapping is as follows:
 
 - `Ok(Some(v))` becomes `Some(Ok(v))`
-- `Ok(NONE)` becomes `NONE`
+- `Ok(NONE)` becomes [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ")
 - `Err(e)` becomes `Some(Err(e))`
 
 Returns:
@@ -3751,7 +3772,7 @@ or_[S, F](res: Result[S, F]) -> Ok[T, F]
 or_[S, F](res: Result[S, F]) -> Result[S, F]
 ```
 
-Returns res if the result is `Err`, otherwise returns the `Ok` value of **self**.
+Returns res if the result is [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), otherwise returns the [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok") value of **self**.
 
 Parameters:
 
@@ -3777,6 +3798,23 @@ Returns:
 > assert Err("not a 2").or_(Err("late error")).unwrap_err() == "late error"
 > assert Ok(2).or_(Ok(100)).unwrap() == 2
 > ```
+
+## `ResultUnwrapError`
+
+Bases: `RuntimeError`
+
+```
+
+              flowchart TD
+              pyochain.core.ResultUnwrapError[ResultUnwrapError]
+
+              
+
+              click pyochain.core.ResultUnwrapError href "" "pyochain.core.ResultUnwrapError"
+            
+```
+
+Raised when calling `unwrap` or `expect` on an [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Err> "            Err"), or `unwrap_err` or `expect_err` on an [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/index.md#pyochain.core._result.Ok> "            Ok").
 
 ## `Seq`
 
@@ -3865,7 +3903,7 @@ Bases: `PyoSequence[T]`, `ArgsWrapper[T]`
 
 Represent an in memory `Sequence`.
 
-Implements the `Sequence` Protocol from `collections.abc`, as well as `PyoSequence`.
+Implements the `Sequence` Protocol from `collections.abc`, as well as [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence").
 
 The underlying data structure is an immutable `tuple`, hence the memory efficiency is better than a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/index.md#pyochain.core._vec.Vec> "            Vec").
 
@@ -4113,7 +4151,7 @@ Bases: `PyoSet[T]`, `ArgsWrapper[T]`
             
 ```
 
-`Set` represent an in- memory **unordered** collection of **unique** elements.
+`Set` represents an in-memory **unordered** collection of **unique** elements.
 
 Implements the `collections::abc::Collection` Protocol, so it can be used as a standard immutable collection.
 
@@ -4554,7 +4592,7 @@ __new__(data: Iterable[T]) -> Self
 ```
 
 ```
-__new__(data: T, *more: T) -> Self
+__new__(data: T, /, *more: T) -> Self
 ```
 
 ```
@@ -5081,7 +5119,7 @@ Any object that implements `__len__` and `__getitem__` with integer indices is a
 
 No major changes besides linter/type-checker/docstring related-changes were made, besides the name (titled `SliceView` here instead of `sliceview` in the original repos).
 
-And of course the pyochain integration with `PyoSequence`.
+And of course the pyochain integration with [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence").
 
 Examples:
 
@@ -5271,7 +5309,7 @@ Bases: `PyoMutableSequence[T]`, `ArgsWrapper[T]`
 
 Represent a mutable sequence of elements.
 
-Implement `collections::abc::MutableSequence`, and pyochain's `PyoMutableSequence` ABC.
+Implement `collections::abc::MutableSequence`, and pyochain's [`PyoMutableSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoMutableSequence> "            PyoMutableSequence") ABC.
 
 Unlike [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/index.md#pyochain.core._seq.Seq> "            Seq") which is immutable, `Vec` allows in-place modification of elements.
 
@@ -5620,9 +5658,9 @@ Returns:
 
 ## `option[T](value: T | None) -> Option[T]`
 
-Creates an `Option[V]` from a value that may be `None`.
+Creates an [`Option[V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") from a value that may be `None`.
 
-When calling `Option(value)`, this method automatically redirects to: - `Some(value)` if the value is not `None` - `NONE` if the value is `None`
+When calling `Option(value)`, this method automatically redirects to: - `Some(value)` if the value is not `None` - [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the value is `None`
 
 Parameters:
 
@@ -5649,7 +5687,7 @@ Returns:
 
 ## `then_if_some[T](value: T) -> Option[T]`
 
-Creates an `Option[T]` based on the truthiness of a value.
+Creates an [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") based on the truthiness of a value.
 
 Parameters:
 
@@ -5661,7 +5699,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | `Some(value)` if the value is truthy, otherwise `NONE`. |
+| `Option[T]` | `Some(value)` if the value is truthy, otherwise [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
 
 > [!NOTE]
 >
@@ -5679,20 +5717,20 @@ Returns:
 
 ## `then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -> Option[T]`
 
-Creates an `Option[T]` based on a **predicate** condition on the provided **value**.
+Creates an [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") based on a **predicate** condition on the provided **value**.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `value` | `T` | The value to wrap in `Some` if the condition is `True`. | *required* |
+| `value` | `T` | The value to wrap in [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Some> "            Some") if the condition is `True`. | *required* |
 | `predicate` | `Callable[[T], bool]` | The condition to evaluate. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | `Some(value)` if the condition is `True`, otherwise `NONE`. |
+| `Option[T]` | `Some(value)` if the condition is `True`, otherwise [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
 
 > [!NOTE]
 >

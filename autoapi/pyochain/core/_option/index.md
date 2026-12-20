@@ -10,6 +10,7 @@ Classes:
 
 | Name | Description |
 | --- | --- |
+| `OptionUnwrapError` | Raised when calling `unwrap` or `expect` on a [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null"). |
 | `OptionType` | OptionType is the common interface for an optional value. |
 | `Some` | Option variant representing the presence of a value. |
 | `Null` | Option variant representing the absence of a value. |
@@ -18,7 +19,7 @@ Functions:
 
 | Name | Description |
 | --- | --- |
-| `option` | Creates an `Option[V]` from a value that may be `None`. |
+| `option` | Creates an [`Option[V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] \| Null[T]") from a value that may be `None`. |
 
 Attributes:
 
@@ -30,7 +31,7 @@ Attributes:
 
 Singleton instance representing the absence of a value.
 
-This is the only instance of `Null` who exists, and is similar to the logic used by `None` in standard Python.
+This is the only instance of [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null") who exists, and is similar to the logic used by `None` in standard Python.
 
 This allows you to improve performance by avoiding unnecessary calls to `Null::__new__`.
 
@@ -42,7 +43,24 @@ This allows you to improve performance by avoiding unnecessary calls to `Null::_
 
 Type `Option[T]` represents an optional value.
 
-See `OptionType` for more details.
+See [`OptionType`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType> "            OptionType") for more details.
+
+## `OptionUnwrapError`
+
+Bases: `RuntimeError`
+
+```
+
+              flowchart TD
+              pyochain.core._option.OptionUnwrapError[OptionUnwrapError]
+
+              
+
+              click pyochain.core._option.OptionUnwrapError href "" "pyochain.core._option.OptionUnwrapError"
+            
+```
+
+Raised when calling `unwrap` or `expect` on a [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null").
 
 ## `OptionType`
 
@@ -65,7 +83,7 @@ Bases: `Pipe`, `Protocol`
 
 OptionType is the common interface for an optional value.
 
-`Option[T]` is the union of `Some[T]` and `Null[T]`, and represents a value that can only have two states:
+`Option[T]` is the union of [`Some[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") and [`Null[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Null> "            Null"), and represents a value that can only have two states:
 
 - `Some(value)`
 - `Null()`.
@@ -114,36 +132,36 @@ Methods:
 | `__eq__` | Checks if this `Option` and *other* are equal. |
 | `flatten` | Flattens a nested `Option`. |
 | `map_star` | Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function. |
-| `and_then_star` | Calls a function if the option is `Some`, unpacking the iterable into the function. |
+| `and_then_star` | Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), unpacking the iterable into the function. |
 | `ne` | Checks if two `Option[T]` instances are not equal. |
 | `eq` | Checks if two `Option[T]` instances are equal. |
-| `is_some` | Returns `True` if the option is a `Some` value. |
+| `is_some` | Returns `True` if the option is a [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
 | `is_some_and` | Returns true if the option is a Some and the value inside of it matches a predicate. |
 | `is_none` | Returns `True` if the option is a `None` value. |
 | `is_none_or` | Returns true if the option is a None or the value inside of it matches a predicate. |
-| `unwrap` | Returns the contained `Some` value. |
-| `expect` | Returns the contained `Some` value. |
-| `unwrap_or` | Returns the contained `Some` value or a provided default. |
-| `unwrap_or_else` | Returns the contained `Some` value or computes it from a function. |
+| `unwrap` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
+| `expect` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value. |
+| `unwrap_or` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or a provided default. |
+| `unwrap_or_else` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or computes it from a function. |
 | `map` | Maps an `Option[T]` to `Option[U]`. |
-| `and_` | Returns `NONE` if the option is `NONE`, otherwise returns optb. |
+| `and_` | Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise returns optb. |
 | `or_` | Returns the option if it contains a value, otherwise returns optb. |
-| `and_then` | Calls a function if the option is `Some`, otherwise returns `None`. |
+| `and_then` | Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns `None`. |
 | `or_else` | Returns the `Option[T]` if it contains a value, otherwise calls a function and returns the result. |
-| `ok_or` | Converts the option to a `Result`. |
+| `ok_or` | Converts the option to a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]"). |
 | `ok_or_else` | Converts the option to a Result. |
 | `map_or` | Returns the result of applying a function to the contained value if Some, otherwise returns the default value. |
 | `map_or_else` | Returns the result of applying a function to the contained value if Some, otherwise computes a default value. |
-| `filter` | Returns `NONE` if the option is `NONE`, otherwise calls predicate with the wrapped value. |
+| `filter` | Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise calls predicate with the wrapped value. |
 | `iter` | Creates an `Iterator` over the optional value. |
-| `inspect` | Applies a function to the contained `Some` value, returning the original `Option`. |
+| `inspect` | Applies a function to the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, returning the original `Option`. |
 | `unzip` | Unzips an `Option` of a tuple into a tuple of `Option`s. |
-| `zip` | Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are `Some`, otherwise returns `NONE`. |
+| `zip` | Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
 | `zip_with` | Zips `self` and another `Option` with function `f`. |
 | `reduce` | Reduces two options into one, using the provided function if both are Some. |
-| `transpose` | Transposes an `Option` of a `Result` into a `Result` of an `Option`. |
-| `xor` | Returns `Some` if exactly one of **self**, optb is `Some`, otherwise returns `NONE`. |
-| `unwrap_or_none` | Returns the contained `Some` value or `None`. |
+| `transpose` | Transposes an `Option` of a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") into a `Result` of an `Option`. |
+| `xor` | Returns [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). |
+| `unwrap_or_none` | Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or `None`. |
 
 ### `__bool__() -> Never`
 
@@ -248,7 +266,7 @@ Returns:
 
 Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function.
 
-Done by applying a function to a contained `Some` value, leaving a `None` value untouched.
+Done by applying a function to a contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, leaving a `None` value untouched.
 
 Parameters:
 
@@ -275,7 +293,7 @@ Returns:
 
 ### `and_then_star[*U, R](func: Callable[[*U], Option[R]]) -> Option[R]`
 
-Calls a function if the option is `Some`, unpacking the iterable into the function.
+Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), unpacking the iterable into the function.
 
 Parameters:
 
@@ -374,7 +392,7 @@ is_some() -> Literal[True]
 is_some() -> Literal[False]
 ```
 
-Returns `True` if the option is a `Some` value.
+Returns `True` if the option is a [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 Returns:
 
@@ -409,7 +427,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | `True` if the option is `Some` and the predicate returns `True` for the contained value, `False` otherwise. |
+| `bool` | `True` if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") and the predicate returns `True` for the contained value, `False` otherwise. |
 
 > [!NOTE]
 >
@@ -504,7 +522,7 @@ unwrap() -> Never
 unwrap() -> T
 ```
 
-Returns the contained `Some` value.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 raises `OptionUnwrapError` if the option is `None`.
 
@@ -531,7 +549,7 @@ Returns:
 
 ### `expect(msg: str) -> T`
 
-Returns the contained `Some` value.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value.
 
 Raises an exception with a provided message if the value is `None`.
 
@@ -572,7 +590,7 @@ unwrap_or[S](default: object) -> T
 unwrap_or[S](default: S) -> S
 ```
 
-Returns the contained `Some` value or a provided default.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or a provided default.
 
 Parameters:
 
@@ -607,7 +625,7 @@ unwrap_or_else[S](f: Callable[[], object]) -> T
 unwrap_or_else[S](f: Callable[[], S]) -> S
 ```
 
-Returns the contained `Some` value or computes it from a function.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or computes it from a function.
 
 Parameters:
 
@@ -662,7 +680,7 @@ map[**P, R](
 
 Maps an `Option[T]` to `Option[U]`.
 
-Done by applying a function to a contained `Some` value, leaving a `None` value untouched.
+Done by applying a function to a contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, leaving a `None` value untouched.
 
 Parameters:
 
@@ -699,9 +717,9 @@ and_[U](optb: Option[U]) -> Option[U]
 and_[U](optb: Option[U]) -> Null[U]
 ```
 
-Returns `NONE` if the option is `NONE`, otherwise returns optb.
+Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise returns optb.
 
-This is similar to `and_then`, except that the value is passed directly instead of through a closure.
+This is similar to [`and_then`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.OptionType.and_then> "            and_then[**P, R](f: Callable[Concatenate[T, P], Option[R]], *args: P.args, **kwargs: P.kwargs) -> Option[R]"), except that the value is passed directly instead of through a closure.
 
 Parameters:
 
@@ -744,13 +762,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `optb` | `Option[S]` | The option to return if the original option is `NONE`. | *required* |
+| `optb` | `Option[S]` | The option to return if the original option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T \| S]` | The original option if it is `Some`, otherwise `optb`. |
+| `Option[T \| S]` | The original option if it is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise `optb`. |
 
 > [!NOTE]
 >
@@ -791,7 +809,7 @@ and_then[**P, R](
 ) -> Option[R]
 ```
 
-Calls a function if the option is `Some`, otherwise returns `None`.
+Calls a function if the option is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns `None`.
 
 Parameters:
 
@@ -848,7 +866,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T \| S]` | The original `Option` if it is `Some`, otherwise the result of the function. |
+| `Option[T \| S]` | The original `Option` if it is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise the result of the function. |
 
 > [!NOTE]
 >
@@ -878,13 +896,13 @@ ok_or[E](err: object) -> Ok[T, E]
 ok_or[E](err: E) -> Err[T, E]
 ```
 
-Converts the option to a `Result`.
+Converts the option to a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]").
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `err` | `E` | The error value to use if the option is `NONE`. | *required* |
+| `err` | `E` | The error value to use if the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "). | *required* |
 
 Returns:
 
@@ -998,9 +1016,9 @@ Returns:
 
 ### `filter[**P](predicate: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs) -> Option[T]`
 
-Returns `NONE` if the option is `NONE`, otherwise calls predicate with the wrapped value.
+Returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the option is `NONE`, otherwise calls predicate with the wrapped value.
 
-This function works similar to `PyoIterator::filter` in the sense that we only keep the value if it matches a predicate.
+This function works similar to [`PyoIterator::filter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator.filter> "            filter[R, N](func: FilterFn[T, R] = None) -> PyoIterator[T] | PyoIterator[R]") in the sense that we only keep the value if it matches a predicate.
 
 You can imagine the `Option[T]` being an iterator over one or zero elements.
 
@@ -1016,7 +1034,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Option[T]` | `Some[T]` if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false. |
+| `Option[T]` | [`Some[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if predicate returns true (where T is the wrapped value), `NONE` if predicate returns false. |
 
 > [!NOTE]
 >
@@ -1038,9 +1056,9 @@ Returns:
 Creates an `Iterator` over the optional value.
 
 - If the option is `Some(value)`, the iterator yields `value`.
-- If the option is `NONE`, the iterator yields nothing.
+- If the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), the iterator yields nothing.
 
-Equivalent to `Iter(self.unwrap())` if `Some`, or `Iter()` if `NONE`.
+Equivalent to `Iter(self.unwrap())` if [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), or `Iter()` if `NONE`.
 
 Returns:
 
@@ -1085,7 +1103,7 @@ inspect[**P](
 ) -> Option[T]
 ```
 
-Applies a function to the contained `Some` value, returning the original `Option`.
+Applies a function to the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value, returning the original `Option`.
 
 This allows side effects (logging, debugging, metrics, etc.) on the wrapped value without changing it.
 
@@ -1131,7 +1149,7 @@ unzip[S, U]() -> tuple[Null[S], Null[U]]
 
 Unzips an `Option` of a tuple into a tuple of `Option`s.
 
-If the option is `Some((a, b))`, this method returns `(Some(a), Some(b))`. If the option is `NONE`, it returns `(NONE, NONE)`.
+If the option is `Some((a, b))`, this method returns `(Some(a), Some(b))`. If the option is [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), it returns `(NONE, NONE)`.
 
 Returns:
 
@@ -1160,7 +1178,7 @@ zip[U](other: Some[U]) -> Some[tuple[T, U]]
 zip[U](other: Option[U]) -> Option[tuple[T, U]]
 ```
 
-Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are `Some`, otherwise returns `NONE`.
+Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -1204,7 +1222,7 @@ Zips `self` and another `Option` with function `f`.
 
 If `self` is `Some(s)` and other is `Some(o)`, this method returns `Some(f(s, o))`.
 
-Otherwise, `NONE` is returned.
+Otherwise, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is returned.
 
 Parameters:
 
@@ -1276,9 +1294,9 @@ Reduces two options into one, using the provided function if both are Some.
 
 If **self** is `Some(s)` and **other** is `Some(o)`, this method returns `Some(func(s, o))`.
 
-Otherwise, if only one of **self** and **other** is `Some`, that value is returned.
+Otherwise, if only one of **self** and **other** is [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some"), that value is returned.
 
-If both **self** and **other** are `NONE`, `NONE` is returned.
+If both **self** and **other** are [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   "), `NONE` is returned.
 
 Parameters:
 
@@ -1322,13 +1340,13 @@ Returns:
 
 ### `transpose[S, E]() -> Result[Option[S], E]`
 
-Transposes an `Option` of a `Result` into a `Result` of an `Option`.
+Transposes an `Option` of a [`Result`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") into a `Result` of an `Option`.
 
 The mapping is as follows:
 
 - `Some(Ok[T])` is mapped to `Ok(Some[T])`
 - `Some(Err[E])` is mapped to `Err[E]`
-- `NONE` is mapped to `Ok(NONE)`
+- [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is mapped to `Ok(NONE)`
 
 Returns:
 
@@ -1370,7 +1388,7 @@ xor(optb: Null[object]) -> Null[T]
 xor[O](optb: Option[object]) -> Option[T]
 ```
 
-Returns `Some` if exactly one of **self**, optb is `Some`, otherwise returns `NONE`.
+Returns [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ").
 
 Parameters:
 
@@ -1408,7 +1426,7 @@ unwrap_or_none() -> T
 unwrap_or_none() -> None
 ```
 
-Returns the contained `Some` value or `None`.
+Returns the contained [`Some`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Some> "            Some") value or `None`.
 
 This is a convenience method for interoperability with APIs that use `None` to represent the absence of a value,
 
@@ -1458,7 +1476,7 @@ Bases: `OptionType[T]`
 
 Option variant representing the presence of a value.
 
-For more documentation, see the `Option[T]` class.
+For more documentation, see the [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") class.
 
 > [!NOTE]
 >
@@ -1512,11 +1530,11 @@ Bases: `OptionType[T]`
 
 Option variant representing the absence of a value.
 
-This class or `NONE` can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
+This class or [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") can be used interchangeably, as calling `Null()` will always return the singleton instance `NONE`.
 
 For pattern matching, you must use `Null`, as `NONE` isn't special cased by type checkers the same way python `None` is, and thus can't be narrowed to `Null`.
 
-For more documentation, see the `Option[T]` class.
+For more documentation, see the [`Option[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") class.
 
 > [!NOTE]
 >
@@ -1541,9 +1559,9 @@ For more documentation, see the `Option[T]` class.
 
 ## `option[T](value: T | None) -> Option[T]`
 
-Creates an `Option[V]` from a value that may be `None`.
+Creates an [`Option[V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.Option> "            Option[T] = Some[T] | Null[T]") from a value that may be `None`.
 
-When calling `Option(value)`, this method automatically redirects to: - `Some(value)` if the value is not `None` - `NONE` if the value is `None`
+When calling `Option(value)`, this method automatically redirects to: - `Some(value)` if the value is not `None` - [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/index.md#pyochain.core._option.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") if the value is `None`
 
 Parameters:
 

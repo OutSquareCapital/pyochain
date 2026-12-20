@@ -11,15 +11,15 @@ Classes:
 | `Heap` | Abstract base class for heaps. |
 | `HeapMax` | Heap implementation that maintains the largest element at the top. |
 | `HeapMin` | Heap implementation that maintains the smallest element at the top. |
-| `SortedDict` | Sorted dict is a `MutableMapping` whose keys are maintained in sorted order. |
-| `SortedItemsView` | Sorted items view is a dynamic view of the sorted dict's items. |
-| `SortedKeyDict` | Sorted dict with key-function for sorting keys. |
-| `SortedKeyList` | a `MutableSequence` that maintains its values in sorted order based on a key function. |
-| `SortedKeySet` |  |
-| `SortedKeysView` | Sorted keys view is a dynamic view of the sorted dict's keys. |
-| `SortedList` | Sorted list is a sorted `MutableSequence`. |
-| `SortedSet` | Sorted set is a `MutableSet` whose values are maintained in sorted order. |
-| `SortedValuesView` | Sorted values view is a dynamic view of the sorted dict's values. |
+| `SortedDict` | A `MutableMapping` whose keys are maintained in sorted order. |
+| `SortedItemsView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items. |
+| `SortedKeyDict` | A `MutableMapping` whose keys are maintained in sorted order based on a key function. |
+| `SortedKeyList` | A `MutableSequence` that maintains its values in sorted order based on a key function. |
+| `SortedKeySet` | A `MutableSet` whose values are maintained in sorted order based on a key function. |
+| `SortedKeysView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys. |
+| `SortedList` | A `MutableSequence` that maintains its values in sorted order. |
+| `SortedSet` | A `MutableSet` whose values are maintained in sorted order. |
+| `SortedValuesView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys. |
 | `StableSet` | A mutable collection of unique elements which remember their insertion order. |
 
 ## `PyoCounter`
@@ -879,12 +879,12 @@ If not specified or None, the `Deque` is unbounded.
 ### `__new__(data: Iterable[T] | T = (), /, *elements: T, max_length: int | None = None) -> Self`
 
 ```
-__new__(max_length: int | None = ...) -> Self
+__new__(*, max_length: int | None = ...) -> Self
 ```
 
 ```
 __new__(
-    data: Iterable[T], *, max_length: int | None = ...
+    data: Iterable[T], /, *, max_length: int | None = ...
 ) -> Self
 ```
 
@@ -1253,7 +1253,7 @@ Push item onto heap, maintaining the heap invariant.
 
 Pop and return the current smallest value, and add the new item.
 
-This is more efficient than `pop()` followed by `push()`, and can be more appropriate when using a fixed-size heap.
+This is more efficient than [`pop()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/index.md#pyochain.collections._heap.Heap.pop> "            pop(_index: int = -1) -> T           abstractmethod   ") followed by [`push()`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/index.md#pyochain.collections._heap.Heap.push> "            push(item: T) -> None           abstractmethod   "), and can be more appropriate when using a fixed-size heap.
 
 Note that the value returned may be larger than item!
 
@@ -1659,41 +1659,42 @@ Bases: `BaseSortedDict[K, V]`
             
 ```
 
-Sorted dict is a `MutableMapping` whose keys are maintained in sorted order.
+A `MutableMapping` whose keys are maintained in sorted order.
 
-The design of sorted dict is simple: a `SortedDict` uses an internal `dict` to store items and maintains a sorted list of keys.
+A `SortedDict` uses an internal `dict` to store items and maintains a [`SortedList`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/index.md#pyochain.collections._sorted._list.SortedList> "            SortedList") of keys.
 
-Sorted dict keys must be hashable and comparable.
+Keys must be hashable and comparable.
 
-The hash and total ordering of keys must not change while they are stored in the sorted dict.
+The hash and total ordering of keys must not change while they are stored in the `SortedDict`.
 
-Sorted dicts may only be compared for equality and inequality.
+A `SortedDict` may only be compared for equality and inequality, with any other `Mapping`.
 
-Optional iterable argument provides an initial sequence of pairs to initialize the sorted dict.
+Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedDict`.
 
-Each pair in the sequence defines the key and corresponding value.
+If a key is seen more than once, the last value associated with it is stored.
 
-If a key is seen more than once, the last value associated with it is stored in the new sorted dict.
+Keyword arguments are added as items with `str` keys.
 
-Optional mapping argument provides an initial mapping of items to initialize the sorted dict.
+If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
 
-If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.
-
-If a key is specified both in the positional argument and as a keyword argument, the value associated with the keyword is stored in the `SortedDict`.
-
-Sorted dict keys must be hashable, per the requirement for Python's `dict`.
-
-Keys must also be comparable, per the requirement for sorted lists.
-
-```
-from pyochain.collections import SortedDict
-
-d = {"a": 1, "b": 2}
-
-assert SortedDict([("a", 1), ("b", 2)]) == d
-assert SortedDict({"a": 1, "b": 2}) == d
-assert SortedDict(a=1, b=2) == d
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> d = {"a": 1, "b": 2}
+>
+> assert SortedDict([("a", 1), ("b", 2)]) == d
+> assert SortedDict({"a": 1, "b": 2}) == d
+> assert SortedDict(a=1, b=2) == d
+> assert SortedDict([("a", 0), ("a", 1)], b=2) == d
+> assert SortedDict(a=1) != d
+> with pytest.raises(TypeError):
+>     SortedDict(a=1) < SortedDict(a=1, b=2)
+> ```
 
 ## `SortedItemsView`
 
@@ -1804,11 +1805,11 @@ Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequenc
             
 ```
 
-Sorted items view is a dynamic view of the sorted dict's items.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items.
 
-When the sorted dict's items change, the view reflects those changes.
+When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
 
-The items view implements the set and sequence abstract base classes.
+The `SortedItemsView` implements the `Set` and `Sequence` abstract base classes.
 
 > [!NOTE]
 >
@@ -1828,7 +1829,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup item at `index` in sorted items view. |
+| `__getitem__` | Return the item at `index` in the `SortedItemsView`. |
 
 ### `__getitem__(index: int | slice) -> tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]`
 
@@ -1840,11 +1841,9 @@ __getitem__(index: int) -> tuple[_K_co, _V_co]
 __getitem__(index: slice) -> Vec[tuple[_K_co, _V_co]]
 ```
 
-Lookup item at `index` in sorted items view.
+Return the item at `index` in the `SortedItemsView`.
 
-`siv.__getitem__(index)` \<==\> `siv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -1852,29 +1851,37 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `tuple[_K_co, _V_co] \| Vec[tuple[_K_co, _V_co]]` | item or list of items |
+| `tuple[_K_co, _V_co] \| Vec[tuple[_K_co, _V_co]]` | The item, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of items for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-sd = SortedDict(a=1, b=2, c=3)
-siv = sd.items()
-assert siv[0] == ("a", 1)
-assert siv[-1] == ("c", 3)
-assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
-with pytest.raises(IndexError):
-    siv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> sd = SortedDict(a=1, b=2, c=3)
+> siv = sd.items()
+> assert siv[0] == ("a", 1)
+> assert siv[-1] == ("c", 3)
+> assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
+> with pytest.raises(IndexError):
+>     siv[100]
+> ```
 
 ## `SortedKeyDict`
 
@@ -1963,36 +1970,33 @@ Bases: `BaseSortedDict[K, V]`, `KeyedCollection[K, OT]`
             
 ```
 
-Sorted dict with key-function for sorting keys.
+A `MutableMapping` whose keys are maintained in sorted order based on a key function.
 
-*key* argument defines a `Callable` that, like the `key` argument to the built-in `sorted` function, extracts a comparison key from each dictionary key.
+The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each dictionary key.
 
-The key-function argument must be provided as a positional argument and must come before all other arguments.
+It must be passed positionally, before all other arguments.
 
-Optional *iterable* argument provides an initial `Iterable` of pairs to initialize the sorted dict.
+Keys must be hashable, and the results of the key function must be comparable.
 
-Each pair in the `Iterable` defines the key and corresponding value.
+Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedKeyDict`.
 
-If a key is seen more than once, the last value associated with it is stored in the new sorted dict.
+If a key is seen more than once, the last value associated with it is stored.
 
-Optional mapping argument provides an initial mapping of items to initialize the sorted dict.
+Keyword arguments are added as items with `str` keys. If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
 
-If keyword arguments are given, the keywords themselves, with their associated values, are added as items to the dictionary.
-
-If a key is specified both in the positional argument and as a keyword argument, the value associated with the keyword is stored in the sorted dict.
-
-Sorted dict keys must be hashable, per the requirement for Python's dictionaries.
-
-The result of the key-function must also be comparable, per the requirement for sorted lists.
-
-```
-from pyochain.collections import SortedDict
-
-d = {"alpha": 1, "beta": 2}
-assert SortedDict([("alpha", 1), ("beta", 2)]) == d
-assert SortedDict({"alpha": 1, "beta": 2}) == d
-assert SortedDict(alpha=1, beta=2) == d
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedKeyDict
+> from operator import neg
+>
+> skd = SortedKeyDict(neg, [(1, "a"), (2, "b")])
+> assert skd == {1: "a", 2: "b"}
+> assert repr(skd) == "SortedKeyDict(<built-in function neg>, {2: 'b', 1: 'a'})"
+> assert skd.peekitem(0) == (2, "b")
+> ```
 
 ## `SortedKeyList`
 
@@ -2085,48 +2089,52 @@ Bases: `BaseSortedList[T]`, `KeyedCollection[T, OT]`
             
 ```
 
-a `MutableSequence` that maintains its values in sorted order based on a key function.
+A `MutableSequence` that maintains its values in sorted order based on a key function.
 
-The sorted-key list maintains values in comparison order based on the result of a key function applied to every value.
+Values are ordered by the result of the key function applied to each of them.
 
-Optional `iterable` argument provides an initial iterable of values to initialize the sorted-key list.
+The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
 
-`key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeyList`.
 
 Runtime complexity: `O(n*log(n))`
 
-```
-from pyochain.collections import SortedKeyList
-from operator import neg
-
-skl = SortedKeyList(neg)
-assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
-skl = SortedKeyList(neg, [3, 1, 2])
-assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedKeyList
+> from operator import neg
+>
+> skl = SortedKeyList(neg)
+> assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
+> skl = SortedKeyList(neg, [3, 1, 2])
+> assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
+> ```
 
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `__new__` | Create a new sorted-key list. |
+| `__new__` | Create a new `SortedKeyList`. |
 
 ### `__new__(key: KeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
 
-Create a new sorted-key list.
+Create a new `SortedKeyList`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `key` | `KeyFunc[T, OT]` | function used to extract comparison key. | *required* |
-| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+| `key` | `KeyFunc[T, OT]` | Function used to extract the comparison key. | *required* |
+| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted-key list |
+| `Self` | A new `SortedKeyList`. |
 
 ## `SortedKeySet`
 
@@ -2243,19 +2251,21 @@ Bases: `BaseSortedSet[T]`, `KeyedCollection[T, OT]`
             
 ```
 
+A `MutableSet` whose values are maintained in sorted order based on a key function.
+
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `__new__` | Initialize sorted set instance based on a key function. |
+| `__new__` | Create a new `SortedKeySet`, whose values are ordered by a key function. |
 
 ### `__new__(key: SetKeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
 
-Initialize sorted set instance based on a key function.
-
-Optional *iterable* argument provides an initial iterable of values to initialize the sorted key set.
+Create a new `SortedKeySet`, whose values are ordered by a key function.
 
 The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
+
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeySet`.
 
 Runtime complexity: `O(n*log(n))`
 
@@ -2263,24 +2273,26 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `key` | `SetKeyFunc[T, OT]` | function used to extract comparison key | *required* |
-| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+| `key` | `SetKeyFunc[T, OT]` | Function used to extract the comparison key. | *required* |
+| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | new sorted-key set |
+| `Self` | A new `SortedKeySet`. |
 
-Examples:
-
-```
-from pyochain.collections import SortedKeySet
-from operator import neg
-
-ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
-assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedKeySet
+> from operator import neg
+>
+> ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
+> assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
+> ```
 
 ## `SortedKeysView`
 
@@ -2391,11 +2403,11 @@ Bases: `BaseSortedView[_K_co, Any]`, `PyoKeysView[_K_co]`, `PyoSequence[_K_co]`,
             
 ```
 
-Sorted keys view is a dynamic view of the sorted dict's keys.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys.
 
-When the sorted dict's keys change, the view reflects those changes.
+When the `SortedDict`'s keys change, the `SortedKeysView` reflects those changes.
 
-The keys view implements the set and sequence abstract base classes.
+The `SortedKeysView` implements the `Set` and `Sequence` abstract base classes.
 
 > [!NOTE]
 >
@@ -2426,7 +2438,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup key at `index` in sorted keys views. |
+| `__getitem__` | Return the key at `index` in the `SortedKeysView`. |
 
 ### `__getitem__(index: int | slice) -> _K_co | Vec[_K_co]`
 
@@ -2438,11 +2450,9 @@ __getitem__(index: int) -> _K_co
 __getitem__(index: slice) -> Vec[_K_co]
 ```
 
-Lookup key at `index` in sorted keys views.
+Return the key at `index` in the `SortedKeysView`.
 
-`skv.__getitem__(index)` \<==\> `skv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -2450,28 +2460,36 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `_K_co \| Vec[_K_co]` | key or list of keys |
+| `_K_co \| Vec[_K_co]` | The key, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of keys for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Ok, Err, Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-skv = SortedDict(a=1, b=2, c=3).keys()
-assert skv[0] == "a"
-assert skv[-1] == "c"
-assert skv[:] == Vec("a", "b", "c")
-with pytest.raises(IndexError):
-    skv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> skv = SortedDict(a=1, b=2, c=3).keys()
+> assert skv[0] == "a"
+> assert skv[-1] == "c"
+> assert skv[:] == Vec("a", "b", "c")
+> with pytest.raises(IndexError):
+>     skv[100]
+> ```
 
 ## `SortedList`
 
@@ -2558,28 +2576,32 @@ Bases: `BaseSortedList[T]`
             
 ```
 
-Sorted list is a sorted `MutableSequence`.
+A `MutableSequence` that maintains its values in sorted order.
 
-Sorted list values are maintained in sorted order and must be comparable.
+Values must be comparable.
 
 The total ordering of values must not change while they are stored in the `SortedList`.
 
-Sorted lists use lexicographical ordering semantics when compared to other sequences.
+A `SortedList` uses lexicographical ordering semantics when compared to any other `Sequence`.
 
-Some methods of `MutableSequence` are not supported and will raise not-implemented error.
+Some methods of `MutableSequence` are not supported: `reverse` and `slice` assignment.
 
-Optional `iterable` argument provides an initial iterable of values to initialize the sorted list.
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedList`.
 
 Runtime complexity: `O(n*log(n))`
 
-```
-from pyochain.collections import SortedList
-
-sl = SortedList()
-assert repr(sl) == "SortedList([])"
-sl = SortedList([3, 1, 2, 5, 4])
-assert repr(sl) == "SortedList([1, 2, 3, 4, 5])"
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedList
+>
+> sl = SortedList()
+> assert repr(sl) == "SortedList([])"
+> sl = SortedList([3, 1, 2, 5, 4])
+> assert repr(sl) == "SortedList([1, 2, 3, 4, 5])"
+> ```
 
 ## `SortedSet`
 
@@ -2690,38 +2712,46 @@ Bases: `BaseSortedSet[T]`
             
 ```
 
-Sorted set is a `MutableSet` whose values are maintained in sorted order.
+A `MutableSet` whose values are maintained in sorted order.
 
-The design of sorted set is simple: sorted set uses a set for set-operations and maintains a sorted list of values.
+A `SortedSet` uses a `set` for membership tests and set operations, and maintains an internal [`SortedList`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/index.md#pyochain.collections._sorted._list.SortedList> "            SortedList") of values.
 
-Sorted set values must be hashable and comparable.
+Values must be hashable and comparable.
 
-The hash and total ordering of values must not change while they are stored in the sorted set.
+The hash and total ordering of values must not change while they are stored in the `SortedSet`.
 
-Sorted set comparisons use subset and superset relations.
+A `SortedSet` can be compared with a `set`, a `frozenset` or another `SortedSet`, using subset and superset relations:
 
-Two sorted sets are equal if and only if every element of each sorted set is contained in the other (each is a subset of the other).
+- They are equal if and only if each is a subset of the other.
+- The `SortedSet` is less than `other` if and only if it is a proper subset of it.
+- The `SortedSet` is greater than `other` if and only if it is a proper superset of it.
 
-A sorted set is less than another sorted set if and only if the first sorted set is a proper subset of the second sorted set (is a subset, but is not equal).
+Comparing with any other type returns `NotImplemented`.
 
-A sorted set is greater than another sorted set if and only if the first sorted set is a proper superset of the second sorted set (is a superset, but is not equal).
-
-Optional `iterable` argument provides an initial iterable of values to initialize the sorted set.
+Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedSet`.
 
 Runtime complexity: `O(n*log(n))`
-
-```
-from pyochain.collections import SortedSet
-
-ss = SortedSet([3, 1, 2, 5, 4])
-assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"
-```
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[T] \| None` | initial values (optional) | `None` |
+| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
+
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain.collections import SortedSet
+>
+> ss = SortedSet([3, 1, 2, 5, 4])
+> assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"
+> assert SortedSet([1, 2]) < SortedSet([1, 2, 3])
+> assert SortedSet([1, 2]) == {1, 2}
+> assert SortedSet([1, 2]) >= frozenset({1})
+> assert SortedSet([1, 2]) != [1, 2]
+> ```
 
 ## `SortedValuesView`
 
@@ -2828,11 +2858,11 @@ Bases: `BaseSortedView[Any, _V_co]`, `PyoValuesView[_V_co]`, `PyoSequence[_V_co]
             
 ```
 
-Sorted values view is a dynamic view of the sorted dict's values.
+A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys.
 
-When the sorted dict's values change, the view reflects those changes.
+When the `SortedDict`'s values change, the `SortedValuesView` reflects those changes.
 
-The values view implements the sequence abstract base class.
+The `SortedValuesView` implements the `Sequence` abstract base class.
 
 > [!NOTE]
 >
@@ -2852,7 +2882,7 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Lookup value at `index` in sorted values view. |
+| `__getitem__` | Return the value at `index` in the `SortedValuesView`. |
 
 ### `__getitem__(index: int | slice) -> _V_co | Vec[_V_co]`
 
@@ -2864,11 +2894,9 @@ __getitem__(index: int) -> _V_co
 __getitem__(index: slice) -> Vec[_V_co]
 ```
 
-Lookup value at `index` in sorted values view.
+Return the value at `index` in the `SortedValuesView`.
 
-`siv.__getitem__(index)` \<==\> `siv[index]`
-
-Supports slicing.
+Supports `slice`.
 
 Runtime complexity: `O(log(n))` -- approximate.
 
@@ -2876,29 +2904,37 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | integer or slice for indexing | *required* |
+| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `_V_co \| Vec[_V_co]` | value or list of values |
+| `_V_co \| Vec[_V_co]` | The value, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of values for a `slice`. |
 
-Examples:
+Raises:
 
-```
-from pyochain import Vec
-from pyochain.collections import SortedDict
-import pytest
+| Type | Description |
+| --- | --- |
+| `IndexError` | If `index` is out of range. |
 
-sd = SortedDict(a=2, b=1, c=3)
-svv = sd.values()
-assert svv[0] == 2
-assert svv[-1] == 3
-assert svv[:] == Vec(2, 1, 3)
-with pytest.raises(IndexError):
-    svv[100]
-```
+> [!NOTE]
+>
+> **Example**
+>
+> ```
+> from pyochain import Vec
+> from pyochain.collections import SortedDict
+> import pytest
+>
+> sd = SortedDict(a=2, b=1, c=3)
+> svv = sd.values()
+> assert svv[0] == 2
+> assert svv[-1] == 3
+> assert svv[:] == Vec(2, 1, 3)
+> with pytest.raises(IndexError):
+>     svv[100]
+> ```
 
 ## `StableSet`
 

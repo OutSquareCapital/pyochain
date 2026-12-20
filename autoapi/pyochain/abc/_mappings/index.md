@@ -4,8 +4,8 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoMapping` | Extends `PyoCollection[K]` and `collections.abc.Mapping[K, V]`. |
-| `PyoMutableMapping` | Extends `PyoMapping[K, V]` and `collections.abc.MutableMapping[K, V]`. |
+| `PyoMapping` | Extends [`PyoCollection[K]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Mapping[K, V]`. |
+| `PyoMutableMapping` | Extends [`PyoMapping[K, V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") and `collections.abc.MutableMapping[K, V]`. |
 
 ## `PyoMapping`
 
@@ -58,9 +58,9 @@ Bases: `PyoCollection[_K]`, `Mapping[_K, _V_co]`, `Generic[_K, _V_co]`
             
 ```
 
-Extends `PyoCollection[K]` and `collections.abc.Mapping[K, V]`.
+Extends [`PyoCollection[K]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Mapping[K, V]`.
 
-Serves as a base class for pyochain mappings, such as `Dict`.
+Serves as a base class for pyochain mappings, such as [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Any concrete subclass must implement the required `Mapping` dunder methods:
 
@@ -156,7 +156,7 @@ Returns:
 
 Retrieve a value from the `MutableMapping`.
 
-Returns `Some(value)` if the **key** exists, or `Null` if it does not.
+Returns `Some(value)` if the **key** exists, or [`Null`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Null> "            Null") if it does not.
 
 Parameters:
 
@@ -238,9 +238,9 @@ Bases: `PyoMapping[K, V]`, `MutableMapping[K, V]`
             
 ```
 
-Extends `PyoMapping[K, V]` and `collections.abc.MutableMapping[K, V]`.
+Extends [`PyoMapping[K, V]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") and `collections.abc.MutableMapping[K, V]`.
 
-Serves as a base class for pyochain mutable mappings, such as `Dict`.
+Serves as a base class for pyochain mutable mappings, such as [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Any concrete subclass must implement the required `MutableMapping` dunder methods:
 
@@ -257,7 +257,7 @@ Methods:
 | `popitem` | Remove and return a (key, value) pair from the `PyoMutableMapping`. |
 | `update` | In-place update of *self*, with key-value pairs from another `Mapping` or `Iterable`. |
 | `insert` | Insert a key-value pair into the `MutableMapping`. |
-| `try_insert` | Tries to insert a key-value pair into the `MutableMapping`, and returns a `Result[V, KeyError]` containing the value in the entry (if successful). |
+| `try_insert` | Tries to insert a key-value pair into the `MutableMapping`, and returns a [`Result[V, KeyError]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] \| Err[T, E]") containing the value in the entry (if successful). |
 | `remove` | Remove a **key** from the `MutableMapping` and return its value if it existed. |
 | `remove_entry` | Remove a key from the `MutableMapping` and return the item if it existed. |
 
@@ -332,7 +332,7 @@ Keywords will be applied after the *m* argument, allowing for additional updates
 
 If a key already exists in *self*, its value will be overwritten.
 
-If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting `Dict`.
+If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict").
 
 Parameters:
 
@@ -362,7 +362,7 @@ Parameters:
 
 Insert a key-value pair into the `MutableMapping`.
 
-If the `MutableMapping` did not have this **key** present, `NONE` is returned.
+If the `MutableMapping` did not have this **key** present, [`NONE`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.NONE> "            NONE: Final[Null[Any]] = ...           module-attribute   ") is returned.
 
 If the `MutableMapping` did have this **key** present, the **value** is updated, and the old value is returned.
 
@@ -399,7 +399,7 @@ Returns:
 
 ### `try_insert(key: K, value: V) -> Result[V, KeyError]`
 
-Tries to insert a key-value pair into the `MutableMapping`, and returns a `Result[V, KeyError]` containing the value in the entry (if successful).
+Tries to insert a key-value pair into the `MutableMapping`, and returns a [`Result[V, KeyError]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Result> "            Result[T, E] = Ok[T, E] | Err[T, E]") containing the value in the entry (if successful).
 
 If the `MutableMapping` already had this **key** present, nothing is updated, and an error containing the occupied entry and the value is returned.
 
@@ -414,7 +414,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `Result[V, KeyError]` | `Ok` containing the value if the **key** was not present, or `Err` containing a `KeyError` if the **key** already existed. |
+| `Result[V, KeyError]` | [`Ok`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Ok> "            Ok") containing the value if the **key** was not present, or [`Err`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Err> "            Err") containing a `KeyError` if the **key** already existed. |
 
 > [!NOTE]
 >
@@ -439,7 +439,7 @@ Returns:
 
 Remove a **key** from the `MutableMapping` and return its value if it existed.
 
-Equivalent to `dict.pop(key, None)`, with an `Option` return type.
+Equivalent to `dict.pop(key, None)`, with an [`Option`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") return type.
 
 Parameters:
 
@@ -469,7 +469,7 @@ Returns:
 
 Remove a key from the `MutableMapping` and return the item if it existed.
 
-Return an `Option[tuple[K, V]]` containing the (key, value) pair if the key was present.
+Return an [`Option[tuple[K, V]]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Option> "            Option[T] = Some[T] | Null[T]") containing the (key, value) pair if the key was present.
 
 Parameters:
 
