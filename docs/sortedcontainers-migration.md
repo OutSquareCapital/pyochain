@@ -151,7 +151,7 @@ Performance for common case over convenience in rare cases is, and will stay, th
 
 ```python
 import sortedcontainers as sc
-from pyochain.collections import SortedKeyList
+from pyochain.collections import SortedKeySet
 
 MAX_SIZE = 100
 
@@ -162,14 +162,14 @@ def key(x: int) -> int:
     return x
 
 
-REGISTRY = sc.SortedKeyList(key=key)
+REGISTRY = sc.SortedSet(key=key)
 REGISTRY.add(5)
 REGISTRY.add(3)
-assert REGISTRY == [3, 5]
+assert REGISTRY == {3, 5}
 
-# deadlock: `key` reads `REGISTRY` while `append` modifies it
-# REGISTRY = SortedKeyList(key)
-# REGISTRY.append(5)
+# deadlock: `key` reads `REGISTRY` while `add` modifies it
+# REGISTRY = SortedKeySet(key)
+# REGISTRY.add(5)
 ```
 
 The same applies to `__lt__`, `__eq__` and `__hash__` of the elements: they are called by `pyochain` during the operation, so they must not access the collection either.
