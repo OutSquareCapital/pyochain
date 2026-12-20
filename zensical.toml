@@ -53,6 +53,9 @@ full_output = "llms-full.txt"
 [project.plugins.llmstxt.sections]
 "API" = ["autoapi/**/*.md"]
 
+[project.markdown_extensions.pymdownx.snippets]
+check_paths = true
+
 [project.markdown_extensions.pymdownx.superfences]
 custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
