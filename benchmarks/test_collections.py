@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range, Set
+from pyochain.builtins import Range, Set
 
 from ._utils import SIZES
 

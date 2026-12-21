@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Protocol
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter
 from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
+from pyochain.iterators import Iter
 
 if TYPE_CHECKING:
     from _pytest.mark import MarkDecorator

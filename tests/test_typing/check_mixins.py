@@ -1,7 +1,8 @@
 import operator
 from typing import assert_type
 
-from pyochain import Option, Seq, Some, Vec
+from pyochain.builtins import Seq, Vec
+from pyochain.option import Option, Some
 
 
 def check_constructor_call_context() -> None:

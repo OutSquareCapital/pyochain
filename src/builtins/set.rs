@@ -140,7 +140,7 @@ trait SetCmpMethods:
     }
 }
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoSet)]
+#[pyclass(module = "pyochain.builtins",frozen, generic, extends=abc::PyoSet)]
 pub struct Set(Py<PyFrozenSet>);
 #[pymethods]
 impl Set {
@@ -170,7 +170,7 @@ impl Set {
     }
 }
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoMutableSet)]
+#[pyclass(module = "pyochain.builtins",frozen, generic, extends=abc::PyoMutableSet)]
 pub struct SetMut(Py<PySet>);
 #[pymethods]
 impl SetMut {

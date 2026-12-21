@@ -10,54 +10,9 @@ from typing import (
     type_check_only,
 )
 
-from pyochain import Null, Option, Some
 from pyochain.abc import PyoIterator
 from pyochain.mixins import Pipe
-
-def then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -> Option[T]:
-    """Creates an [`Option[T]`][Option] based on a **predicate** condition on the provided **value**.
-
-    Args:
-        value (T): The value to wrap in [`Some`][] if the condition is `True`.
-        predicate (Callable[[T], bool]): The condition to evaluate.
-
-    Returns:
-        Option[T]: `Some(value)` if the condition is `True`, otherwise [`NONE`][].
-
-    Example:
-        ```python
-        from pyochain import then_if_true, Some
-
-        assert then_if_true(42, predicate=lambda x: x == 42) == Some(42)
-        assert then_if_true(21, predicate=lambda x: x == 42).is_none()
-
-        from pathlib import Path
-
-        readme_path = then_if_true(Path("README.md"), predicate=Path.exists).map(str)
-        assert readme_path == Some("README.md")
-        ```
-    """
-
-def then_if_some[T](value: T) -> Option[T]:
-    """Creates an [`Option[T]`][Option] based on the truthiness of a value.
-
-    Args:
-        value (T): The value to evaluate.
-
-    Returns:
-        Option[T]: `Some(value)` if the value is truthy, otherwise [`NONE`][].
-
-    Example:
-        ```python
-        from pyochain import then_if_some, Some
-
-        assert then_if_some(42) == Some(42)
-        assert then_if_some(0).is_none()
-        assert then_if_some("hello") == Some("hello")
-        assert then_if_some("").is_none()
-        assert then_if_some(()).is_none()  # Empty sequence is falsy
-        ```
-    """
+from pyochain.option import Null, Option, Some
 
 class ResultUnwrapError(RuntimeError):
     """Raised when calling `unwrap` or `expect` on an [`Err`][], or `unwrap_err` or `expect_err` on an [`Ok`][]."""
@@ -97,7 +52,7 @@ class ResultType[T, E](Pipe, Protocol):
 
     Example:
         ```python
-        from pyochain import Err, Ok, Result
+        from pyochain.result import Err, Ok, Result
 
         def is_positive(x: int) -> Result[str, ValueError]:
             if x > 0:
@@ -131,7 +86,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2) == Ok(2)
             assert Err("error") == Err("error")
@@ -149,7 +104,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2) != Err("error")
             assert Err("error") != Ok(2)
@@ -167,7 +122,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).swap().unwrap_err() == 2
             assert Err("error").swap().unwrap() == "error"
@@ -189,7 +144,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             a: Result[Result[str, int], int] = Ok(Ok("hello"))
             assert Ok("hello") == a.flatten()
@@ -212,7 +167,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Some
+            from pyochain.option import Some
+            from pyochain.result import Ok, Err
 
             assert Ok(7).iter().next() == Some(7)
             assert Err("nothing!").iter().next().is_none()
@@ -234,7 +190,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
             from operator import add
 
             assert Ok((2, 3)).map_star(add).unwrap() == 5
@@ -257,7 +213,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             def to_str(x: int, y: int) -> Result[str, str]:
                 return Ok(f"{x},{y}")
@@ -275,7 +231,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             x: Result[int, str] = Ok(2)
             assert x.is_ok()
@@ -293,7 +249,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             x: Result[int, str] = Ok(2)
             assert not x.is_err()
@@ -313,7 +269,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, ResultUnwrapError
+            from pyochain.result import Ok, Err, ResultUnwrapError
 
             assert Ok(2).unwrap() == 2
 
@@ -334,12 +290,12 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Err
+            from pyochain.result import Err
 
             assert Err("emergency failure").unwrap_err() == "emergency failure"
             ```
             ```python
-            from pyochain import Ok, ResultUnwrapError
+            from pyochain.result import Ok, ResultUnwrapError
 
             try:
                 _ = Ok(2).unwrap_err()
@@ -363,7 +319,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             k = 21
             assert Ok("foo").map_or_else(len, lambda e: k * 2) == 3
@@ -384,7 +340,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Err, Ok, ResultUnwrapError
+            from pyochain.result import Err, Ok, ResultUnwrapError
 
             assert Ok(2).expect("No error") == 2
             try:
@@ -407,7 +363,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Err, Ok, ResultUnwrapError
+            from pyochain.result import Err, Ok, ResultUnwrapError
 
             e = Err("emergency failure").expect_err("Testing expect_err")
             assert str(e) == "emergency failure"
@@ -429,7 +385,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).unwrap_or(10) == 2
             assert Err("error").unwrap_or(10) == 10
@@ -469,7 +425,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).unwrap_or_else(len) == 2
             assert Err("foo").unwrap_or_else(len) == 3
@@ -493,7 +449,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).map(lambda x: x * 2).unwrap() == 4
             assert Err("error").map(lambda x: x * 2).unwrap_err() == "error"
@@ -536,7 +492,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).map_err(len).unwrap() == 2
             assert Err("foo").map_err(len).unwrap_err() == 3
@@ -577,7 +533,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Vec
+            from pyochain.builtins import Vec
+            from pyochain.result import Ok
 
             seen = Vec[int](())
             assert Ok(2).inspect(lambda x: seen.append(x)).unwrap() == 2
@@ -622,7 +579,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Err, Vec
+            from pyochain.builtins import Vec
+            from pyochain.result import Err
 
             seen = Vec[str](())
             res = Err("oops").inspect_err(lambda e: seen.append(e)).unwrap_err()
@@ -648,7 +606,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             x = Ok(2)
             y = Err("late error")
@@ -699,7 +657,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Examples:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             def try_mul_to_str(x: int) -> Result[str, str]:
                 if x < 100_000:
@@ -715,7 +673,7 @@ class ResultType[T, E](Pipe, Protocol):
             Often used to chain fallible operations that may return `Err`.
 
             ```python
-            from pyochain import Option, Some, NONE
+            from pyochain.option import Option, Some, NONE
             from pathlib import Path
 
             CONFIG = Path("pyproject")
@@ -796,7 +754,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result
+            from pyochain.result import Ok, Err, Result
 
             def fallback(e: str) -> Result[int, str]:
                 return Ok(len(e))
@@ -820,7 +778,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
                 ```python
-                from pyochain import Ok, Err, Some
+                from pyochain.option import Some
+                from pyochain.result import Ok, Err
 
                 assert Ok(2).ok().unwrap() == 2
                 assert Err("error").ok().is_none()
@@ -841,7 +800,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Some
+            from pyochain.option import Some
+            from pyochain.result import Ok, Err
 
             assert Ok(2).err().is_none()
             assert Err("error").err().unwrap() == "error"
@@ -863,7 +823,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).is_ok_and(lambda x: x > 1)
             assert not Ok(0).is_ok_and(lambda x: x > 1)
@@ -886,7 +846,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Err, Ok
+            from pyochain.result import Err, Ok
 
             assert Err("foo").is_err_and(lambda e: len(e) == 3)
             assert not Err("bar").is_err_and(lambda e: e == "baz")
@@ -914,7 +874,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).map_or(10, lambda x: x * 2) == 4
             assert Err("err").map_or(10, lambda x: x * 2) == 10
@@ -937,7 +897,8 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Some, NONE
+            from pyochain.option import Some, NONE
+            from pyochain.result import Ok, Err
 
             assert Ok(Some(2)).transpose().unwrap().unwrap() == 2
             assert Ok(NONE).transpose().is_none()
@@ -960,7 +921,7 @@ class ResultType[T, E](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err
+            from pyochain.result import Ok, Err
 
             assert Ok(2).or_(Err("late error")).unwrap() == 2
             assert Err("early error").or_(Ok(2)).unwrap() == 2

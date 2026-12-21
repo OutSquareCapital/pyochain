@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from pyochain import Seq
+from pyochain.builtins import Seq
 
 from .._utils import SIZE_PARAMS, BenchFixture
 from ._utils import (

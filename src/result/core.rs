@@ -20,7 +20,7 @@ pub(super) trait ResultMethods: Sized {
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>>;
 }
 /// Exception raised when unwrapping fails on Result types
-#[pyclass(module = "pyochain",frozen, extends = PyValueError)]
+#[pyclass(module = "pyochain.result",frozen, extends = PyValueError)]
 pub struct ResultUnwrapError;
 #[pymethods]
 impl ResultUnwrapError {
@@ -31,9 +31,9 @@ impl ResultUnwrapError {
 }
 
 /// Result[T, E] - Generic Result type with Ok and Err variants for Python typing
-#[pyclass(module = "pyochain", frozen, name = "Result", generic)]
+#[pyclass(module = "pyochain.result", frozen, name = "Result", generic)]
 pub struct PyochainResult;
-#[pyclass(module = "pyochain", frozen, name = "ResultType", generic)]
+#[pyclass(module = "pyochain.result", frozen, name = "ResultType", generic)]
 pub struct PyochainResultType;
 
 pub(super) fn format_err_value(error: &Bound<'_, PyAny>) -> PyResult<String> {

@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, Any, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoMapping, PyoMutableMapping, PyoReversible, PyoSequence
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 from pyochain.collections import PyoCounter
 from pyochain.collections.sorted import SortedDict
 

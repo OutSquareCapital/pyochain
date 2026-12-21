@@ -873,7 +873,7 @@ impl Tail {
 }
 
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterators",frozen, generic, extends=abc::PyoIterator)]
 pub struct Iter(Py<PyIterator>);
 impl Iter {
     pub fn empty(py: Python<'_>) -> PyResult<Bound<'_, Self>> {
@@ -947,7 +947,7 @@ impl<'py> Iterator for PyUnsafeIterator<'py> {
     }
 }
 #[derive(new)]
-#[pyclass(module = "pyochain.core",generic, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterators",generic, extends=abc::PyoIterator)]
 pub struct Peekable {
     #[new(into)]
     iterator: Py<PyIterator>,

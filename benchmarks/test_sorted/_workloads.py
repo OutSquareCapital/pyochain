@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Vec
+from pyochain.builtins import Vec
+from pyochain.iterators import Iter
 
 from .._utils import consume
 from ._utils import RANDOM, AddFn

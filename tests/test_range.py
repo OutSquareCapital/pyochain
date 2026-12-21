@@ -1,6 +1,6 @@
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 
 
 @pytest.mark.parametrize(

@@ -32,7 +32,7 @@ class PyoMutableSet[T](PyoSet[T], MutableSet[T]):  # pyright: ignore[reportImpli
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s = SetMut(1, 2, 3)
             s.clear()

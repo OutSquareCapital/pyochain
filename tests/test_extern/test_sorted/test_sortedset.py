@@ -14,7 +14,7 @@ from typing import override
 
 import pytest
 
-from pyochain import Range, Seq
+from pyochain.builtins import Range, Seq
 from pyochain.collections.sorted import SortedKeySet, SortedSet, check_set
 
 _neg_set = partial(SortedKeySet[int, int], operator.neg)

@@ -10,8 +10,8 @@ use pyochain_macros::{py_abc, try_cast_into};
 use tap::prelude::*;
 
 use crate::{
-    collections,
-    core::{Dict, PyoVec, Seq, Set, SetMut, iterators},
+    builtins::{Dict, PyoVec, Seq, Set, SetMut},
+    collections, iterators,
 };
 #[pyclass(frozen, generic)]
 pub struct FromIter;

@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import pytest
 
-from pyochain import Option, Some
+from pyochain.option import Option, Some
 
 
 def test_map_basic_callable() -> None:

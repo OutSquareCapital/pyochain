@@ -9,8 +9,8 @@ use pyo3_ext::prelude::*;
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, sequence, extends=abc::PyoSequence)]
-pub struct Seq(pub Py<PyTuple>);
+#[pyclass(module = "pyochain.builtins",frozen, generic, sequence, extends=abc::PyoSequence)]
+pub struct Seq(Py<PyTuple>);
 #[pymethods]
 impl Seq {
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {

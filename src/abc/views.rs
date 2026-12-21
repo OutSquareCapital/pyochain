@@ -1,6 +1,7 @@
 use crate::{
     abc::{PyoCollection, PyoSet, PyoSized, traits::MappingView},
-    core::{SetMut, iterators},
+    builtins::SetMut,
+    iterators,
     mixins::Checkable,
 };
 use derive_more::{Deref, From};

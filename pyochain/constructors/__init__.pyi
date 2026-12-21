@@ -35,7 +35,7 @@ class FromIter[T](ABC):
 
         Example:
             ```python
-            from pyochain import Vec, Seq
+            from pyochain.builtins import Vec, Seq
 
             assert Vec.from_iter([1, 2, 3]) == Vec(1, 2, 3)
             assert Seq.from_iter((1, 2, 3)) == Seq(1, 2, 3)
@@ -58,7 +58,7 @@ class FromArgs[T](FromIter[T], ABC):
 
         Example:
             ```python
-            from pyochain import Vec, Seq
+            from pyochain.builtins import Vec, Seq
 
             assert Vec.of(1, 2, 3) == Vec(1, 2, 3)
             assert Seq.of(1, 2, 3) == Seq(1, 2, 3)
@@ -82,7 +82,7 @@ class FromKwargs[K, V](FromIter[tuple[K, V]], ABC):
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
 
             d = Dict.of(a=1, b=2)
             assert d == Dict(a=1, b=2)
@@ -119,7 +119,7 @@ class Wrapper[T](ABC):
 
         Example:
             ```python
-            from pyochain import Vec, Seq, SetMut, Dict
+            from pyochain.builtins import Vec, Seq, SetMut, Dict
             from pyochain.collections import StableSet, Deque
             from collections import deque
 

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range, Vec
+from pyochain.builtins import Range, Vec
 
 from ._utils import LIST_CLASSES, LOAD, SORTED_CLS, List, reset_list
 

@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range, Seq
+from pyochain.builtins import Range, Seq
 from pyochain.collections.sorted import SortedSet
+from pyochain.iterators import Iter
 
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (

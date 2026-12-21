@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Literal, Self, override
 
 import pytest
 
-from pyochain import Seq, Vec
+from pyochain.builtins import Seq, Vec
 from pyochain.collections import Deque
 
 if TYPE_CHECKING:

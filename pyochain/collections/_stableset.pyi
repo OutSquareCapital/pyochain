@@ -1,8 +1,8 @@
 from collections.abc import Iterable, Iterator
 from typing import Any, Self, override
 
-from pyochain import SetMut
 from pyochain.abc import PyoMutableSet
+from pyochain.builtins import SetMut
 from pyochain.constructors import ArgsWrapper
 
 class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
@@ -19,7 +19,7 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
 
     Example:
         ```python
-        from pyochain import Some
+        from pyochain.option import Some
         from pyochain.collections import StableSet
 
         s = StableSet("a", "b", "c")

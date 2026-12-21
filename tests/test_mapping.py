@@ -4,9 +4,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Dict, Iter, Seq
 from pyochain.abc import PyoMutableMapping
+from pyochain.builtins import Dict, Seq
 from pyochain.collections import PyoCounter
+from pyochain.iterators import Iter
 
 from .test_abc._utils import ImplMutableMapping
 from .test_sorted._utils import DICT_CLS

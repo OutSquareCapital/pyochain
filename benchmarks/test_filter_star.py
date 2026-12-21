@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pyochain import Range, Seq
+from pyochain.builtins import Range, Seq
 
 from ._utils import SIZE_PARAMS, Sizes
 

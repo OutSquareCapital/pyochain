@@ -11,7 +11,7 @@ use pyo3_ext::{prelude::*, pylibs, types::PyCmpOut};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, sequence, extends=abc::PyoMutableSequence, name="Vec")]
+#[pyclass(module = "pyochain.builtins",frozen, generic, sequence, extends=abc::PyoMutableSequence, name="Vec")]
 pub struct PyoVec(Py<PyList>);
 #[pymethods]
 impl PyoVec {

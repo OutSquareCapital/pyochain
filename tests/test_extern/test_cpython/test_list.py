@@ -11,7 +11,7 @@ from typing import Self, override
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 
 from .test_seq import ALWAYS_EQ, NEVER_EQ
 

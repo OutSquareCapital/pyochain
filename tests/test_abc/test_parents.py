@@ -5,9 +5,9 @@ from typing import ClassVar
 
 import pytest
 
-from pyochain import Seq, abc, collections, core
+from pyochain import abc, builtins, collections, iterators
 
-type Classes = Seq[type]
+type Classes = builtins.Seq[type]
 check_slf = partial(pytest.mark.parametrize, "slf")
 """The child class."""
 check_other = partial(pytest.mark.parametrize, "other")
@@ -15,7 +15,7 @@ check_other = partial(pytest.mark.parametrize, "other")
 
 
 class Parents:
-    COLLECTION: ClassVar[Classes] = Seq(
+    COLLECTION: ClassVar[Classes] = builtins.Seq(
         abc.PyoIterable,
         abc.PyoContainer,
         abc.PyoSized,
@@ -31,13 +31,15 @@ class Parents:
         pyabc.Sequence,
     ))
     MAPPING: ClassVar[Classes] = COLLECTION.concat((abc.PyoMapping, pyabc.Mapping))
-    MAPPING_VIEW: ClassVar[Classes] = Seq(abc.PyoMappingView, pyabc.MappingView)
+    MAPPING_VIEW: ClassVar[Classes] = builtins.Seq(
+        abc.PyoMappingView, pyabc.MappingView
+    )
     VIEW_SET: ClassVar[Classes] = SET.concat(MAPPING_VIEW)
 
 
 class Childs:
-    DICTS: ClassVar[Classes] = Seq(
-        core.Dict,
+    DICTS: ClassVar[Classes] = builtins.Seq(
+        builtins.Dict,
         collections.PyoCounter,
         collections.sorted.SortedDict,
         collections.sorted.SortedKeyDict,
@@ -45,12 +47,12 @@ class Childs:
     KEY_DICT: ClassVar[collections.sorted.SortedKeyDict[int, int, int]] = (
         collections.sorted.SortedKeyDict(abs)
     )
-    SORTED_SETS: ClassVar[Classes] = Seq(
+    SORTED_SETS: ClassVar[Classes] = builtins.Seq(
         collections.sorted.SortedSet, collections.sorted.SortedKeySet
     )
 
 
-@check_slf((abc.PyoIterator, core.Iter, core.Peekable))
+@check_slf((abc.PyoIterator, iterators.Iter, iterators.Peekable))
 @check_other((abc.PyoIterable, abc.PyoIterator, pyabc.Iterable, pyabc.Iterator))
 def test_iterators(slf: type, other: type) -> None:
     assert issubclass(slf, other)
@@ -63,9 +65,9 @@ def test_collection(other: type) -> None:
 
 @check_slf((
     abc.PyoSequence,
-    core.Seq,
-    core.Range,
-    core.SliceView,
+    builtins.Seq,
+    builtins.Range,
+    collections.SliceView,
     *Childs.SORTED_SETS,
     collections.sorted.SortedKeysView,
     collections.sorted.SortedItemsView,
@@ -81,7 +83,7 @@ def test_sequences(slf: type, other: type) -> None:
 
 @check_slf((
     abc.PyoMutableSequence,
-    core.Vec,
+    builtins.Vec,
     collections.Deque,
     collections.Heap,
     collections.HeapMax,
@@ -94,13 +96,18 @@ def test_mutable_sequences(slf: type, other: type) -> None:
     assert issubclass(slf, other)
 
 
-@check_slf((abc.PyoSet, core.Set))
+@check_slf((abc.PyoSet, builtins.Set))
 @check_other(Parents.SET)
 def test_sets(slf: type, other: type) -> None:
     assert issubclass(slf, other)
 
 
-@check_slf((abc.PyoMutableSet, core.SetMut, collections.StableSet, *Childs.SORTED_SETS))
+@check_slf((
+    abc.PyoMutableSet,
+    builtins.SetMut,
+    collections.StableSet,
+    *Childs.SORTED_SETS,
+))
 @check_other(Parents.SET.concat((abc.PyoMutableSet, pyabc.MutableSet)))
 def test_mutable_sets(slf: type, other: type) -> None:
     assert issubclass(slf, other)

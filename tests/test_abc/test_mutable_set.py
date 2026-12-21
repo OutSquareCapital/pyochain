@@ -5,8 +5,8 @@ from collections.abc import MutableSet as AbstractMutableSet
 
 import pytest
 
-from pyochain import SetMut
 from pyochain.abc import PyoMutableSet
+from pyochain.builtins import SetMut
 from pyochain.collections.sorted import SortedSet
 
 from . import checks

@@ -50,7 +50,7 @@ impl<'py> PyInit<'py, PySlice, SliceArgs<'py>> for PySlice {
 }
 
 #[derive(Constructor, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, sequence, extends=abc::PyoSequence)]
+#[pyclass(module = "pyochain.collections",frozen, generic, sequence, extends=abc::PyoSequence)]
 pub struct SliceView {
     #[as_ref]
     #[pyo3(get)]

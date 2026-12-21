@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Never, Self, override
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 from pyochain.collections import Deque
 
 from . import test_seq

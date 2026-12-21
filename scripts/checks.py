@@ -13,7 +13,10 @@ from typing import TYPE_CHECKING, Final, Self
 from rich.console import Console
 from rich.text import Text
 
-from pyochain import Err, Iter, Null, Ok, Option, Result, Some, Vec
+from pyochain.builtins import Vec
+from pyochain.iterators import Iter
+from pyochain.option import Null, Option, Some
+from pyochain.result import Err, Ok, Result
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

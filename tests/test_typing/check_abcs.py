@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import abc
 from typing import TYPE_CHECKING, assert_type
 
-from pyochain import Dict, Peekable, Seq, Set, Vec
+from pyochain.builtins import Dict, Seq, Set, Vec
 
 from ._utils import Animal, Dog
 
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
         PyoSized,
         PyoValuesView,
     )
+    from pyochain.iterators import Peekable
 
 
 def check_dict() -> None:

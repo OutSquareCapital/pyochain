@@ -1,6 +1,6 @@
 use crate::{
     abc::PyoIterator,
-    core::iterators,
+    iterators,
     option::{PyNull, PySome},
     result::{
         PyoOk,
@@ -17,7 +17,7 @@ use pyo3_ext::{args::CallConcat, tuple};
 use tap::Pipe;
 /// Err(error) - Result variant containing an error value
 #[derive(PyMatchArgs)]
-#[pyclass(module = "pyochain", frozen, name = "Err", generic)]
+#[pyclass(module = "pyochain.result", frozen, name = "Err", generic)]
 pub struct PyoErr {
     #[pyo3(get)]
     pub error: Py<PyAny>,

@@ -4,13 +4,14 @@ from typing import Generic, TypeVar, overload, override
 
 from _typeshed import SupportsGetItem, SupportsKeysAndGetItem
 
-from pyochain import Option, Result
 from pyochain.abc import (
     PyoCollection,
     PyoItemsView,
     PyoKeysView,
     PyoValuesView,
 )
+from pyochain.option import Option
+from pyochain.result import Result
 
 # NOTE: We are forced to use legacy `TypeVar` syntax here due to concrete limitations of the typing system. Typeshed explicitely ignore some typing warnings.
 # https://github.com/python/typing/pull/273
@@ -46,7 +47,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
             from pyochain.abc import PyoKeysView
 
             data = Dict(a=1, b=2)
@@ -66,7 +67,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
             from pyochain.abc import PyoValuesView
 
             data = Dict(a=1, b=2)
@@ -86,7 +87,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
             from pyochain.abc import PyoItemsView
 
             data = Dict(a=1, b=2)
@@ -124,7 +125,8 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain import Dict, Some
+            from pyochain.builtins import Dict
+            from pyochain.option import Some
 
             data = Dict(a=1)
             item = data.get_item("a")
@@ -178,7 +180,8 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict, Ok, Err
+            from pyochain.builtins import Dict
+            from pyochain.result import Ok, Err
 
             d = Dict(a=1, b=2)
             popped = d.popitem()
@@ -230,7 +233,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
 
             d = Dict({1: "a", 2: "b"})
             d.update({2: "c", 3: "d"})
@@ -261,7 +264,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
             d = Dict(a=1, b=2)
             assert d.setdefault("b", 3) == 2
             assert d.setdefault("c", 4) == 4
@@ -289,7 +292,8 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict, Some
+            from pyochain.builtins import Dict
+            from pyochain.option import Some
 
             data = Dict(())
             assert data.insert(37, "a").is_none()
@@ -314,7 +318,8 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict, Err
+            from pyochain.builtins import Dict
+            from pyochain.result import Err
 
             d = Dict(())
             assert d.try_insert("a", 1).unwrap() == 1
@@ -342,7 +347,8 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict, Some
+            from pyochain.builtins import Dict
+            from pyochain.option import Some
 
             data = Dict(a=1, b=2)
             assert data.remove("a") == Some(1)
@@ -363,7 +369,8 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Dict, Some
+            from pyochain.builtins import Dict
+            from pyochain.option import Some
 
             data = Dict(a=1, b=2)
             assert data.remove_entry("a") == Some(("a", 1))

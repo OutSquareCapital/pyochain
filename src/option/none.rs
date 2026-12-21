@@ -16,7 +16,7 @@ impl IsNull<'_> for Bound<'_, PyAny> {
         self.as_ptr() == PyNull::get_ref(self.py()).as_ptr()
     }
 }
-#[pyclass(module = "pyochain", frozen, name = "Null")]
+#[pyclass(module = "pyochain.option", frozen, name = "Null")]
 pub struct PyNull;
 
 impl PyNull {

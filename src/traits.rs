@@ -1,4 +1,4 @@
-use crate::{abc, collections, core, mixins};
+use crate::{abc, builtins, collections, iterators, mixins};
 use pyo3::{
     PyTypeInfo,
     exceptions::PyTypeError,
@@ -57,19 +57,19 @@ macro_rules! impl_py_wrapper {
     };
 }
 impl_py_wrapper! {
-    core::Seq => types::PyTuple,
-    core::PyoVec => types::PyList,
-    core::Set => types::PyFrozenSet,
-    core::SetMut => types::PySet,
-    core::Range => types::PyRange,
-    core::Dict => types::PyDict,
-    core::iterators::Iter => types::PyIterator,
+    builtins::Seq => types::PyTuple,
+    builtins::PyoVec => types::PyList,
+    builtins::Set => types::PyFrozenSet,
+    builtins::SetMut => types::PySet,
+    builtins::Range => types::PyRange,
+    builtins::Dict => types::PyDict,
+    iterators::Iter => types::PyIterator,
     collections::StableSet => types::PyDict,
     collections::PyoCounter => types::PyDict,
     collections::HeapMin => types::PyList,
     collections::HeapMax => types::PyList,
     collections::Deque => PyDeque,
-    core::SliceView => types::PySequence,
+    collections::SliceView => types::PySequence,
 }
 macro_rules! impl_try_from_py {
     ($($py:ty => $pyochain:path),* $(,)?) => {
@@ -85,13 +85,13 @@ macro_rules! impl_try_from_py {
 }
 
 impl_try_from_py!(
-    types::PyTuple => core::Seq,
-    types::PyList => core::PyoVec,
-    types::PyFrozenSet => core::Set,
-    types::PySet => core::SetMut,
-    types::PyRange => core::Range,
-    types::PyDict => core::Dict,
-    types::PyIterator => core::iterators::Iter,
+    types::PyTuple => builtins::Seq,
+    types::PyList => builtins::PyoVec,
+    types::PyFrozenSet => builtins::Set,
+    types::PySet => builtins::SetMut,
+    types::PyRange => builtins::Range,
+    types::PyDict => builtins::Dict,
+    types::PyIterator => iterators::Iter,
     PyDeque => collections::Deque,
     types::PyDict => collections::StableSet,
     types::PyDict => collections::PyoCounter,
@@ -153,13 +153,13 @@ impl Abc for mixins::Checkable {
     }
 }
 #[py_abc(
-    core::Seq,
-    core::PyoVec,
-    core::Set,
-    core::SetMut,
+    builtins::Seq,
+    builtins::PyoVec,
+    builtins::Set,
+    builtins::SetMut,
     collections::StableSet,
-    core::iterators::Iter,
-    core::Dict,
+    iterators::Iter,
+    builtins::Dict,
     collections::PyoCounter
 )]
 pub trait FlexWrapper: PyWrapper + TryFromPy<Self::Wrapped> {

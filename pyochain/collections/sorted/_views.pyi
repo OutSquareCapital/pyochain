@@ -4,8 +4,8 @@
 from collections.abc import Iterable
 from typing import Any, Generic, TypeVar, final, overload, override, type_check_only
 
-from pyochain import Vec
 from pyochain.abc import PyoItemsView, PyoKeysView, PyoSequence, PyoValuesView
+from pyochain.builtins import Vec
 from pyochain.collections.sorted import SortedSet
 
 from ..._types import SupportsHashableAndRichComparison
@@ -63,7 +63,7 @@ class SortedKeysView(
 
     Example:
         ```python
-        from pyochain import Vec, Set, Seq
+        from pyochain.builtins import Vec, Set, Seq
         from pyochain.collections.sorted import SortedDict
 
         data = Seq("a", "b", "c")
@@ -107,7 +107,7 @@ class SortedKeysView(
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 
@@ -141,7 +141,7 @@ class SortedItemsView(
 
     Example:
         ```python
-        from pyochain import Vec
+        from pyochain.builtins import Vec
         from pyochain.collections.sorted import SortedDict
 
         siv = SortedDict(a=1, b=2, c=3).items()
@@ -177,7 +177,7 @@ class SortedItemsView(
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 
@@ -215,7 +215,7 @@ class SortedValuesView(
 
     Example:
         ```python
-        from pyochain import Vec
+        from pyochain.builtins import Vec
         from pyochain.collections.sorted import SortedDict
 
         svv = SortedDict(a=2, b=1, c=3).values()
@@ -249,7 +249,7 @@ class SortedValuesView(
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 

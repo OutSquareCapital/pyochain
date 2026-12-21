@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range
+from pyochain.builtins import Range
 from pyochain.collections.sorted import (
     SortedDict,
     SortedKeyList,
@@ -12,6 +12,7 @@ from pyochain.collections.sorted import (
     check_key_list,
     check_list,
 )
+from pyochain.iterators import Iter
 
 from ._utils import LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
 

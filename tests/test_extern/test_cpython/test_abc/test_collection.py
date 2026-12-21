@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import (
     PyoCollection,
     PyoMapping,
@@ -14,6 +13,7 @@ from pyochain.abc import (
     PyoSequence,
     PyoSet,
 )
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 

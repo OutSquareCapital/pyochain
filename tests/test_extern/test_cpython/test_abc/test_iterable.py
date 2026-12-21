@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoIterable
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import (
     NO_ABSTRACT_METHODS,

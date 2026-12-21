@@ -5,8 +5,9 @@ import multiprocessing
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range, Seq
+from pyochain.builtins import Range, Seq
 from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
+from pyochain.iterators import Iter
 
 from ._utils import (
     DICT_CLS,

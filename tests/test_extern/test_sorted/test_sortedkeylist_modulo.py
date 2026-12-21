@@ -14,8 +14,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range, Vec
 from pyochain.abc import PyoMutableSequence
+from pyochain.builtins import Range, Vec
 from pyochain.collections.sorted import (
     SortedKeyList,
     SortedList,

@@ -1,9 +1,11 @@
 mod counter;
 mod deque;
 mod heap;
+mod sliceview;
 pub mod sorted;
 mod stableset;
 pub use counter::PyoCounter;
 pub use deque::Deque;
 pub use heap::{Heap, HeapMax, HeapMin};
+pub(crate) use sliceview::{SliceView, SliceViewIterator, SliceViewReverseIterator};
 pub use stableset::StableSet;

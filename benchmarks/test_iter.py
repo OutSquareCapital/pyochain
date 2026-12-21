@@ -6,17 +6,9 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
-from pyochain import (
-    NONE,
-    Iter,
-    Null,
-    Option,
-    Range,
-    Seq,
-    Some,
-    Vec,
-    then_if_true,
-)
+from pyochain.builtins import Range, Seq, Vec
+from pyochain.iterators import Iter
+from pyochain.option import NONE, Null, Option, Some, then_if_true
 
 from ._utils import SIZE_PARAMS, SIZES, Sizes, identity, identity_vargs
 

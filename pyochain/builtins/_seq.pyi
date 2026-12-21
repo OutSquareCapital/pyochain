@@ -47,7 +47,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             py_tuple = (1, 2, 3)
             # Create a Seq from an iterable
@@ -95,7 +95,8 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Seq, Err, Ok
+            from pyochain.builtins import Seq
+            from pyochain.result import Err, Ok
 
             s1 = Seq(1, 2, 3)
             s2 = Seq(1, 2, 4)
@@ -150,7 +151,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             s = Seq(1, 2, 3)
             assert s.repeat(2) == Seq(1, 2, 3, 1, 2, 3)
@@ -170,7 +171,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             s1 = Seq(1, 2, 3)
             s2 = (4, 5, 6)  # Can also concatenate a standard tuple

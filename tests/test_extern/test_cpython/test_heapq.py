@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, Never, Self, final, override
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 from pyochain.collections import Heap, HeapMax, HeapMin
 
 if TYPE_CHECKING:

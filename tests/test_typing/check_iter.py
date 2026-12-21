@@ -4,8 +4,10 @@ import itertools
 import operator
 from typing import TYPE_CHECKING, Any, Literal, Never, assert_never, assert_type
 
-from pyochain import Iter, Range, Seq, Some
 from pyochain.abc import PyoIterator
+from pyochain.builtins import Range, Seq
+from pyochain.iterators import Iter
+from pyochain.option import Some
 
 from ._utils import Animal, Dog
 

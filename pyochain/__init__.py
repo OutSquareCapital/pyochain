@@ -8,9 +8,10 @@ Basic usage:
 from dataclasses import dataclass
 from typing import override
 
-from pyochain import NONE, Range, Seq, Some, Vec
 from pyochain.abc import PyoIterable, PyoIterator, PyoMutableSequence, PyoSequence
+from pyochain.builtins import Range, Seq, Vec
 from pyochain.collections.sorted import SortedList
+from pyochain.option import NONE, Some
 
 type Person = tuple[str, int, str]
 
@@ -61,58 +62,24 @@ Python API Documentation: https://outsquarecapital.github.io/pyochain/
 Source Code: https://github.com/OutSquareCapital/pyochain
 """
 
-from . import abc, collections, mixins
 from .pyochain import (
-    NONE,
-    Dict,
-    Err,
-    Iter,
-    Null,
-    Ok,
-    Option,
-    OptionType,
-    OptionUnwrapError,
-    Peekable,
-    Range,
-    Result,
-    ResultType,
-    ResultUnwrapError,
-    Seq,
-    Set,
-    SetMut,
-    SliceView,
-    Some,
-    Vec,
+    abc,
+    builtins,
+    collections,
+    constructors,
+    iterators,
+    mixins,
     option,
-    then_if_some,
-    then_if_true,
+    result,
 )
 
 __all__ = [
-    "NONE",
-    "Dict",
-    "Err",
-    "Iter",
-    "Null",
-    "Ok",
-    "Option",
-    "OptionType",
-    "OptionUnwrapError",
-    "Peekable",
-    "Range",
-    "Result",
-    "ResultType",
-    "ResultUnwrapError",
-    "Seq",
-    "Set",
-    "SetMut",
-    "SliceView",
-    "Some",
-    "Vec",
     "abc",
+    "builtins",
     "collections",
+    "constructors",
+    "iterators",
     "mixins",
     "option",
-    "then_if_some",
-    "then_if_true",
+    "result",
 ]

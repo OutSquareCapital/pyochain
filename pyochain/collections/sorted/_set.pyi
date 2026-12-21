@@ -5,9 +5,9 @@ from abc import ABC
 from collections.abc import Iterable
 from typing import Any, Self, final, overload, override, type_check_only
 
-from pyochain import Vec
 from pyochain._types import SupportsHashableAndRichComparison
 from pyochain.abc import PyoIterator, PyoMutableSet, PyoSequence
+from pyochain.builtins import Vec
 
 from ._core import BaseSortedListSet
 
@@ -61,7 +61,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         Example:
             ```python
             from pyochain.collections.sorted import SortedSet
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             ss = SortedSet("abcde")
             assert ss[2] == "c"

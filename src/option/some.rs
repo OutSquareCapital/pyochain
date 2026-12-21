@@ -8,7 +8,7 @@ use pyo3::{
 };
 use pyo3_ext::prelude::*;
 use tap::prelude::*;
-#[pyclass(module = "pyochain", frozen, name = "Some", generic)]
+#[pyclass(module = "pyochain.option", frozen, name = "Some", generic)]
 pub struct PySome {
     #[pyo3(get)]
     pub value: Py<PyAny>,

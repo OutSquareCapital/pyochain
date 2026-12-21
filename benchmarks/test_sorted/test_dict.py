@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 
 from ._utils import (
     DICT_PARAMS,

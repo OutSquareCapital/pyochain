@@ -15,8 +15,11 @@ from typing import (
 
 from _typeshed import SupportsRichComparison
 
-from pyochain import Option, Peekable, Result, Vec
 from pyochain.abc import PyoIterable, PyoMutableSequence
+from pyochain.builtins import Vec
+from pyochain.iterators import Peekable
+from pyochain.option import Option
+from pyochain.result import Result
 
 from .._types import (
     LiteralInteger,
@@ -79,7 +82,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
     Example:
         ```python
-        from pyochain import Seq, Some
+        from pyochain.builtins import Seq
+        from pyochain.option import Some
         from pyochain.abc import PyoIterator
 
         class Count(PyoIterator[int]):
@@ -126,7 +130,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             assert Iter.from_count(10, 2).take(3).collect(Seq) == Seq(10, 12, 14)
             assert Iter.from_count(-5, 5).take(4).collect(Seq) == Seq(-5, 0, 5, 10)
@@ -171,7 +176,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Closure with captured local variable:
             ```python
-            from pyochain import Iter, Some, NONE, Option
+            from pyochain.iterators import Iter
+            from pyochain.option import Some, NONE, Option
 
             def make_counter(max_val: int):
                 counter = 0
@@ -218,7 +224,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             assert Iter.once(42).collect(Seq) == Seq(42)
             ```
@@ -242,7 +249,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             assert Iter.once_with(lambda: 42).collect(Seq) == Seq(42)
             ```
@@ -273,14 +281,15 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Iter
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             assert Iter.repeat(1, 3).collect(Seq) == (1, 1, 1)
             assert Iter.repeat(("a", "b"), 2).collect(Seq) == (("a", "b"), ("a", "b"))
             ```
             A common use for repeat is to supply a stream of constant values to map or zip:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             out = Range(10).iter().map_with(pow, Iter.repeat(2)).collect(Seq)
             assert out == (0, 1, 4, 9, 16, 25, 36, 49, 64, 81)
@@ -288,7 +297,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             Shared reference behavior:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             base = ["Alice", "Bob", "Charlie"]
 
@@ -320,7 +329,9 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Some, NONE, Option, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
+            from pyochain.option import Some, NONE, Option
 
             def next_pow10(x: int) -> Option[int]:
                 return Some(x * 10) if x < 10_000 else NONE
@@ -367,7 +378,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             ```python
             import operator as op
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             s = Seq(1, 2, 3)
             assert s.iter().accumulate().collect(tuple) == (1, 3, 6)
@@ -387,7 +398,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             To build an amortization table, accumulate the interest and apply payments:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
             import operator
 
             data = Seq(3, 4, 6, 2, 1, 9, 0, 7, 5, 8)
@@ -423,7 +434,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(1, True).iter().all()
             assert Seq().iter().all()
@@ -453,7 +464,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             assert Seq("AaaA").iter().all_equal(key=str.casefold)
             assert Range(9).iter().all_equal(key=lambda x: x < 10)
@@ -486,7 +497,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Set
+            from pyochain.builtins import Seq, Set
 
             assert not Seq("ABCB").iter().all_unique()
             assert Seq("ABCb").iter().all_unique()
@@ -512,7 +523,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq("ABCb").iter().all_unique()
             assert not Seq("ABCb").iter().all_unique_by(str.lower)
@@ -538,7 +549,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             assert Seq(0, 1).iter().any()
             assert not Range(0).iter().any()
@@ -561,7 +572,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Basic usage:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             assert Iter("abcdefghabcd").arg_max() == 7
             assert Iter(0, 1, 2, 3, 3, 2, 1, 0).arg_max() == 3
@@ -595,7 +607,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Basic usage:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq("a", "bbb", "cc").iter().arg_max_by(len) == 1
             assert Seq("Alice", "bob", "charlie").iter().arg_max_by(str.lower) == 2
@@ -623,7 +635,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq("efghabcdijkl").iter().arg_min() == 4
             assert Seq(3, 2, 1, 0, 4, 2, 1, 0).iter().arg_min() == 3
@@ -646,7 +658,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Basic usage:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq("aaa", "b", "cc").iter().arg_min_by(len) == 1
             assert Seq("Alice", "bob", "Charlie").iter().arg_min_by(str.lower) == 0
@@ -713,7 +725,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             a = Seq("ABCDEFG").iter().batched(3).collect(Seq)
             b = (("A", "B", "C"), ("D", "E", "F"), ("G",))
@@ -724,7 +736,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             You can use it to group elements into fixed-size groups.
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             flattened_data = Vec("roses", "red", "violets", "blue", "sugar", "sweet")
             unflattened = flattened_data.iter().batched(2).collect(Vec)
@@ -785,7 +797,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Iter, Range
+            from pyochain.builtins import Seq, Range
+            from pyochain.iterators import Iter
 
             data = Seq(1, 2)
             # Multiple iterables of different types can be chained together:
@@ -822,7 +835,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Range, Vec, Dict
+            from pyochain.builtins import Range, Vec, Dict
+            from pyochain.iterators import Iter
 
             data = Range(4)
             assert data.iter().collect(list) == [0, 1, 2, 3]
@@ -840,7 +854,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             BasedPyright infer `data` as `Seq[Result[int, Any] | Result[Any, int]]` because of the conditional expression in the [`map()`][map], which is not very useful.
             ```python
-            from pyochain import Range, Seq, Ok, Err, Result
+            from pyochain.builtins import Range, Seq
+            from pyochain.result import Ok, Err, Result
 
             data = (
                 Range(5)
@@ -881,7 +896,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Basic usage:
             ```python
-            from pyochain import Seq, Iter, Vec
+            from pyochain.builtins import Seq, Vec
+            from pyochain.iterators import Iter
 
             a = Seq(2, 3)
             vec = Vec(1)
@@ -892,7 +908,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             The returned mutable sequence can be used to continue the call chain:
             ```python
-            from pyochain import Seq, Vec
+            from pyochain.builtins import Seq, Vec
 
             a = Seq(1, 2, 3)
             vec = Vec()
@@ -932,7 +948,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Iter, Range
+            from pyochain.builtins import Seq, Range
+            from pyochain.iterators import Iter
 
             a = Iter("ABCD").combinations(2).collect(Seq)
             assert a == (
@@ -999,7 +1016,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Seq, Iter
+            from pyochain.builtins import Range, Seq
+            from pyochain.iterators import Iter
 
             a = Seq(1, 2, 3).iter().combinations_with_replacement(2).collect(Seq)
             assert a == ((1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3))
@@ -1028,7 +1046,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             data = Seq("ABCDEF")
             selectors = (1, 0, 1, 0, 1, 1)
@@ -1056,7 +1075,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
 
             data = Iter(1, 2, 3)
             assert data.count() == 3
@@ -1086,7 +1105,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(1, 2).iter().cycle().take(5).collect(Seq) == (1, 2, 1, 2, 1)
             assert Seq("ABC").iter().cycle().take(5).join("") == "ABCAB"
@@ -1111,7 +1130,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             fruits = Seq("apple", "banana", "cherry")
             out = fruits.iter().enumerate().collect(Seq)
@@ -1145,7 +1164,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Seq
+            from pyochain.builtins import Range, Seq
 
             data = Range(1, 4)
             assert data.iter().eq((1, 2, 3)) and data.iter().eq(data)
@@ -1193,7 +1212,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Some
+            from pyochain.builtins import Seq
+            from pyochain.option import Some
 
             data = Seq(1, 2, 3)
             assert data.iter().filter(lambda x: x > 1).collect(Seq) == Seq(2, 3)
@@ -1240,7 +1260,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             a = Range(5).iter().filter_false(lambda x: x > 1).collect(Seq)
             assert a == (0, 1)
@@ -1271,7 +1291,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Result, Ok, Err, Seq
+            from pyochain.builtins import Seq
+            from pyochain.result import Result, Ok, Err
 
             def _parse(s: str) -> Result[int, str]:
                 try:
@@ -1314,7 +1335,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Result, Ok, Err, Seq
+            from pyochain.builtins import Seq
+            from pyochain.result import Result, Ok, Err
 
             data = Seq(("1", "10"), ("two", "20"), ("3", "thirty"))
 
@@ -1365,7 +1387,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq("apple", "banana", "cherry", "date")
             output = (
@@ -1393,7 +1415,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
 
             def gt_five(x: int) -> bool:
                 return x > 5
@@ -1420,7 +1443,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Some, NONE, Option
+            from pyochain.builtins import Seq
+            from pyochain.option import Some, NONE, Option
 
             def _parse(s: str) -> Option[int]:
                 try:
@@ -1447,7 +1471,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Seq
+            from pyochain.builtins import Range, Seq
 
             out = Range(1, 4).iter().flat_map(range).collect(Seq)
             assert out == Seq(0, 0, 1, 0, 1, 2)
@@ -1468,7 +1492,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             fruits = Seq("apple", "banana", "cherry", "orange")
             qty = (2, 1, 0, 1)
@@ -1493,7 +1518,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Basic usage:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq((1, 2, 3, 4), (5, 6))
             flattened = data.iter().flatten().collect(Seq)
@@ -1538,7 +1563,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             import operator
 
             data = Seq(1, 2, 3)
@@ -1568,7 +1593,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq((1, 2), (3, 4))
             assert data.iter().fold_star(0, lambda acc, x, y: acc + x + y) == 10
@@ -1595,7 +1620,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Vec
+            from pyochain.builtins import Range, Vec
 
             out = Vec()
             Range(1, 4).iter().for_each(out.append)
@@ -1615,7 +1640,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Vec
+            from pyochain.builtins import Seq, Vec
 
             vec = Vec[str]()
             names = Seq("Alice", "Bob", "Charlie", "Eve")
@@ -1652,7 +1677,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
 
@@ -1702,7 +1727,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Example:
             Simple usage:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             out = (
                 Seq("AAAABBBCCDAABBB")
@@ -1730,7 +1755,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             For example, if we want to group even and odd numbers, we can do it like this:
             ```python
-            from pyochain import Iter, Dict, Seq
+            from pyochain.builtins import Dict, Seq
+            from pyochain.iterators import Iter
             from operator import itemgetter
 
             # Example 1: Group even and odd numbers
@@ -1752,7 +1778,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             If we have a dataset who's items have a common key and who's already sorted by that key, we can easily perform grouped operations on it, like this:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(
                 {"name": "Alice", "gender": "F"},
@@ -1772,7 +1798,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             However, you must be careful to materialize the group values immediately when iterating over groups, see below how the values of the groups are empty::
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             groups = (
                 Seq("a1", "a2", "b1")
@@ -1787,7 +1813,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             As such, the correct pattern is the following:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             groups = (
                 Seq("a1", "a2", "b1", "b2")
@@ -1820,7 +1846,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
             assert data.iter().gt((1, 2))
@@ -1840,7 +1866,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
             # Simple example with numbers
@@ -1885,13 +1911,13 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
 
             assert Iter(1, 2, 3, 4, 5).is_sorted()
             ```
             If strict, tests for strict sorting, that is, returns False if equal elements are found:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 2)
             assert data.iter().is_sorted()
@@ -1924,7 +1950,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Seq
+            from pyochain.builtins import Range, Seq
 
             assert Range(1, 6).iter().map(str).is_sorted_by(int)
             by_int = Seq(1, 5, 3).iter().map(str).is_sorted_by(int, reverse=True)
@@ -1932,7 +1958,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             If strict, tests for strict sorting, that is, returns False if equal elements are found:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq("1", "2", "2")
             assert data.iter().is_sorted_by(int)
@@ -1953,7 +1979,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
 
             assert Iter("a", "b", "c").join("-") == "a-b-c"
             ```
@@ -1970,7 +1996,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Dict, Seq
+            from pyochain.builtins import Dict, Seq
 
             data = Dict(a=1, b=2, c=3)
             assert data.iter().last() == "c"
@@ -2000,7 +2026,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
             assert not data.iter().le((1, 2))
@@ -2028,7 +2054,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
             assert not data.iter().lt((1, 2))
@@ -2060,7 +2086,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(1, 2).iter().map(lambda x: x + 1).collect(Seq) == Seq(2, 3)
             # You can use methods on the class rather than on instance for convenience:
@@ -2192,7 +2218,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             def is_even(n: int) -> bool:
                 return n % 2 == 0
@@ -2205,7 +2231,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             If you need to pass additional args and kwargs to the functions, you can use `functools::partial` or create curried functions like this:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
             from collections.abc import Callable
 
             def curried_add(a: int) -> Callable[[int], int]:
@@ -2261,7 +2287,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             def make_sku(color: str, size: str) -> str:
                 return f"{color}-{size}"
@@ -2291,7 +2317,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Examples:
             Basic usage:
             ```python
-            from pyochain import Vec, Some, NONE
+            from pyochain.builtins import Vec
+            from pyochain.option import Some, NONE
 
             a = Vec(-1, 4, 0, 1)
 
@@ -2324,7 +2351,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
             Stopping after an initial None:
             ```python
-            from pyochain import Result, Ok, Err
+            from pyochain.result import Result, Ok, Err
 
             a = Vec(0, 1, 2, -3, 4, 5, -6)
 
@@ -2431,7 +2458,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             data = Seq(1, 2, 3, 4)
             summed = data.iter().map_windows(2, sum).collect(Seq)
@@ -2511,7 +2538,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Iter
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
             import operator
 
             a = Iter("abcd").map_windows_star(2, lambda x, y: f"{x}+{y}").collect(Seq)
@@ -2598,7 +2626,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             from dataclasses import dataclass
 
             @dataclass
@@ -2635,7 +2663,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(3, 1, 2).iter().max() == 3
             ```
@@ -2654,7 +2682,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             from dataclasses import dataclass
 
             @dataclass
@@ -2691,7 +2719,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(3, 1, 2).iter().min() == 1
             ```
@@ -2710,7 +2738,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             from dataclasses import dataclass
 
             @dataclass
@@ -2755,7 +2783,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             data = Range(1, 4)
 
@@ -2777,7 +2805,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Some, Null
+            from pyochain.builtins import Seq
+            from pyochain.option import Some, Null
 
             it = Seq(1, 2, 3).iter()
             assert it.next() == Some(1)
@@ -2803,7 +2832,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             data = Range(10)
             assert data.iter().nth(1).unwrap() == 1
@@ -2823,7 +2852,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(1, 2, 3).iter().pairwise().collect(Seq) == ((1, 2), (2, 3))
             assert Seq("ABCDEFG").iter().pairwise().collect(Seq) == (
@@ -2854,7 +2883,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Vec, Range
+            from pyochain.builtins import Vec, Range
 
             a, b = Range(1, 6).iter().partition(lambda x: x % 2 == 0)
             assert a == Vec(2, 4)
@@ -2877,7 +2906,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Examples:
             Basic usage:
             ```python
-            from pyochain import Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
 
             xs = Range(1, 4)
             iterator = xs.iter().peekable()
@@ -2931,7 +2961,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             a = Seq(1, 2, 3).iter().permutations(2).collect(Seq)
             assert a == ((1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2))
@@ -3049,7 +3079,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Roughly equivalent to nested for-loops as an `Iterator` method.
 
         ```python
-        from pyochain import Iter
+        from pyochain.iterators import Iter
 
         assert Iter.once("A").iter().product("B").collect(tuple) == tuple(
             (x, y) for x in "A" for y in "B"
@@ -3063,7 +3093,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         To compute the product of the current `Iterator` with itself, specify the number of repetitions with the optional repeat keyword argument.
 
         ```python
-        from pyochain import Seq
+        from pyochain.builtins import Seq
 
         x = Seq(["A"])
         a = x.iter().product(repeat=4).collect(Seq)
@@ -3083,7 +3113,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range, Iter
+            from pyochain.builtins import Seq, Range
+            from pyochain.iterators import Iter
 
             colors = Seq("blue", "red")
             sizes = Seq("S", "M")
@@ -3147,7 +3178,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             assert Range(1, 4).iter().reduce(lambda a, b: a + b) == 6
             ```
@@ -3178,7 +3209,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Some, NONE, Range, Seq, Option
+            from pyochain.builtins import Range, Seq
+            from pyochain.option import Some, NONE, Option
 
             def accumulate_until_limit(state: int, item: int) -> Option[int]:
                 new_state = state + item
@@ -3212,7 +3244,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
 
@@ -3240,7 +3272,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             out = Seq(1, 2, 0, -1).iter().skip_while(lambda x: x > 0).collect(Seq)
             assert out == Seq(0, -1)
@@ -3269,7 +3301,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             txt = Seq("ABCDEFG")
 
@@ -3308,7 +3340,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             assert Vec(3, 1, 2).iter().sort() == Vec(1, 2, 3)
             ```
@@ -3336,7 +3368,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Vec
+            from pyochain.builtins import Seq, Vec
 
             str_numbers = Seq("3", "1", "2")
             assert str_numbers.iter().sort_by(int) == Vec("1", "2", "3")
@@ -3375,7 +3407,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             out = Seq(0, 1, 2, 3, 4, 5).iter().step_by(2).collect(Seq)
             assert out == Seq(0, 2, 4)
@@ -3410,7 +3442,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             data = Vec(1, 2, 3)
 
@@ -3432,7 +3464,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             assert Range(10).iter().tail(2).collect(tuple) == (8, 9)
             ```
@@ -3456,7 +3488,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
 
@@ -3476,7 +3508,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             a = Seq(1, 2, 0).iter().take_while(lambda x: x > 0).collect(Seq)
             assert a == (1, 2)
@@ -3509,7 +3541,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Some
+            from pyochain.builtins import Seq
+            from pyochain.option import Some
 
             data = Seq(1, 2, 3)
             it1, it2 = data.iter().tee()
@@ -3520,7 +3553,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
             The flattening property makes tee iterators efficiently peekable:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
             from pyochain.abc import PyoIterator
 
             def lookahead[T](tee_iterator: PyoIterator[T]) -> Option[T]:
@@ -3565,7 +3598,10 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Range, Some, Ok, Err, NONE, Vec, Option, Seq, Iter
+            from pyochain.builtins import Range, Vec, Seq
+            from pyochain.iterators import Iter
+            from pyochain.option import Some, NONE, Option
+            from pyochain.result import Ok, Err
 
             # Successfully collecting an iterator of Option[int] into Option[Vec[int]]:
             assert Range(1, 4).iter().map(Some).try_collect().unwrap() == Vec(1, 2, 3)
@@ -3604,7 +3640,9 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Result, Err, Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
+            from pyochain.result import Ok, Result, Err
 
             def is_even(x: int) -> Result[bool, str]:
                 return Ok(x % 2 == 0) if x >= 0 else Err("negative number")
@@ -3631,7 +3669,9 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result, Range, Iter, Seq
+            from pyochain.builtins import Range, Seq
+            from pyochain.iterators import Iter
+            from pyochain.result import Ok, Err, Result
 
             def checked_add(acc: int, x: int) -> Result[int, str]:
                 new_val = acc + x
@@ -3660,7 +3700,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Result, Ok, Err
+            from pyochain.iterators import Iter
+            from pyochain.result import Result, Ok, Err
 
             def validate_positive(n: int) -> Result[tuple[()], str]:
                 if n > 0:
@@ -3690,7 +3731,8 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Ok, Err, Result, Range, Seq
+            from pyochain.builtins import Range, Seq
+            from pyochain.result import Ok, Err, Result
 
             def checked_add(x: int, y: int) -> Result[int, str]:
                 if x + y > 100:
@@ -3720,7 +3762,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Vec, Set, Seq
+            from pyochain.builtins import Vec, Set, Seq
 
             data = Seq(1, 1, 2, 2, 3, 3)
 
@@ -3740,7 +3782,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq("cat", "mouse", "dog", "hen")
             assert data.iter().unique_by(key=len).collect(Seq) == Seq("cat", "mouse")
@@ -3772,7 +3814,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq(1, 2, 3)
 
@@ -3801,7 +3843,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq("a", "b", "c")
             left, right = data.iter().enumerate().unzip()
@@ -3821,7 +3863,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             data = Seq("a", "b", "c", "d", "e")
             a = data.iter().with_position().collect(Seq)
@@ -3898,7 +3940,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             a = Seq(1, 2).iter().zip((10, 20)).collect(Seq)
             assert a == Seq((1, 10), (2, 20))
@@ -3956,7 +3998,9 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Iter, Some, NONE, Vec, Seq
+            from pyochain.builtins import Vec, Seq
+            from pyochain.iterators import Iter
+            from pyochain.option import Some, NONE
 
             out = Seq(1, 2).iter().zip_longest([10]).collect(Vec)
             assert out == [(Some(1), Some(10)), (Some(2), NONE)]

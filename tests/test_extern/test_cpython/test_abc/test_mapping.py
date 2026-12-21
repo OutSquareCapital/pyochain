@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from pyochain import Dict, Seq
 from pyochain.abc import PyoMapping
+from pyochain.builtins import Dict, Seq
 from pyochain.collections.sorted import SortedDict
 
 from ._utils import (

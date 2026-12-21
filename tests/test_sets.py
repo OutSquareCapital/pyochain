@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from pyochain import Seq, Set, SetMut
+from pyochain.builtins import Seq, Set, SetMut
 
 type AnySet = Set[int] | SetMut[int]
 type BinOp = Callable[[object, object], object]

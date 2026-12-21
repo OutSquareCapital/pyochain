@@ -11,8 +11,8 @@ from typing import Any, Generic, Self, TypeVar, override
 
 from _typeshed import SupportsGetItemViewable, Viewable
 
-from pyochain import SetMut
 from pyochain.abc import PyoCollection, PyoSet, PyoSized
+from pyochain.builtins import SetMut
 
 # NOTE: We are forced to use legacy `TypeVar` syntax here due to concrete limitations of the typing system. Typeshed explicitely ignore some typing warnings.
 # https://github.com/python/typing/pull/273

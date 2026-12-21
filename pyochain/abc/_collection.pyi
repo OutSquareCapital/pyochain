@@ -22,7 +22,7 @@ class PyoContainer[T](Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
 
             data = Dict(a=1, b=2)
 
@@ -46,7 +46,7 @@ class PyoSized(Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
 
             assert Dict(a=1, b=2).len() == 2
             ```
@@ -62,7 +62,7 @@ class PyoSized(Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
+            from pyochain.builtins import Dict
 
             d = Dict(())
             assert d.is_empty()

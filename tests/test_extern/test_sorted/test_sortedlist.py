@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 from pyochain.collections.sorted import SortedList, assert_list_empty, check_list
 
 if TYPE_CHECKING:

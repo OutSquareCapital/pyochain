@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from _pytest.mark.structures import MarkDecorator
 
-from pyochain import Dict, Range, Seq, Set, SetMut, Vec
+from pyochain.builtins import Dict, Range, Seq, Set, SetMut, Vec
 from pyochain.collections import Deque
 
 type Fn[T] = Callable[[T], Any]

@@ -15,7 +15,7 @@ use pyo3::{
 use pyo3_ext::{args::CallConcat, tuple};
 use tap::Pipe;
 #[derive(PyMatchArgs)]
-#[pyclass(module = "pyochain", frozen, name = "Ok", generic)]
+#[pyclass(module = "pyochain.result", frozen, name = "Ok", generic)]
 pub struct PyoOk {
     #[pyo3(get)]
     pub value: Py<PyAny>,

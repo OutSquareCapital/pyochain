@@ -7,7 +7,6 @@ from typing import override
 
 import pytest
 
-from pyochain import Dict, SetMut
 from pyochain.abc import (
     PyoCollection,
     PyoItemsView,
@@ -16,6 +15,7 @@ from pyochain.abc import (
     PyoSet,
     PyoValuesView,
 )
+from pyochain.builtins import Dict, SetMut
 from pyochain.collections.sorted import SortedDict
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods

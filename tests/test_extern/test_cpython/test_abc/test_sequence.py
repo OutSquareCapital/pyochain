@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any, override
 
 import pytest
 
-from pyochain import Range, Seq, Set, Vec
 from pyochain.abc import PyoSequence
+from pyochain.builtins import Range, Seq, Set, Vec
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 

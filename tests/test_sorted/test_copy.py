@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Dict, Range, Vec
+from pyochain.builtins import Dict, Range, Vec
 from pyochain.collections.sorted import SortedKeyDict, SortedKeyList, SortedKeySet
 
 if TYPE_CHECKING:

@@ -1,4 +1,4 @@
-from pyochain import Seq
+from pyochain.builtins import Seq
 
 DATA = Seq("cat", "mouse", "dog", "hen")
 

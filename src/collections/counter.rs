@@ -1,6 +1,7 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
-    core::{PyoVec, iterators},
+    builtins::PyoVec,
+    iterators,
     traits::FlexWrapper,
 };
 use derive_more::{AsRef, From};

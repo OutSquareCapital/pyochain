@@ -82,7 +82,7 @@ class PyoIterable[T](Checkable, Fluent, Protocol):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             seq = Seq(1, 2, 3)
             iterator = seq.iter()

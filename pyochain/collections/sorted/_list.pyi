@@ -8,8 +8,8 @@ from typing import Never, Self, final, overload, override, type_check_only
 
 from _typeshed import SupportsRichComparison
 
-from pyochain import Vec
 from pyochain.abc import PyoIterator, PyoMutableSequence
+from pyochain.builtins import Vec
 
 from ._core import BaseSortedListSet
 
@@ -123,7 +123,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedList, SortedSet
 
             sl = SortedList([3, 1, 2])
@@ -324,7 +324,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
         Example:
             ```python
             from pyochain.collections.sorted import SortedList
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             sl = SortedList("abcde")
 
@@ -566,7 +566,7 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             from pyochain.collections.sorted import SortedList
             import pytest
 

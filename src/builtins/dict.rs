@@ -1,7 +1,6 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
-    collections,
-    core::iterators,
+    collections, iterators,
     traits::PyWrapper,
 };
 use derive_more::{AsRef, From};
@@ -33,7 +32,7 @@ trait DictPop: AsRef<Py<PyDict>> {
 }
 
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, generic, extends=abc::PyoMutableMapping)]
+#[pyclass(module = "pyochain.builtins",frozen, generic, extends=abc::PyoMutableMapping)]
 pub struct Dict(Py<PyDict>);
 #[pymethods]
 impl Dict {

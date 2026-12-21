@@ -1,6 +1,6 @@
 use crate::{
     abc::PyoIterator,
-    core::iterators,
+    iterators,
     option::{
         none::{IsNull, PyNull},
         some::PySome,
@@ -16,7 +16,7 @@ use pyochain_macros::py_abc;
 use tap::prelude::*;
 
 /// Exception raised when unwrapping fails on Option types
-#[pyclass(module = "pyochain",frozen, extends = PyValueError)]
+#[pyclass(module = "pyochain.option",frozen, extends = PyValueError)]
 pub struct OptionUnwrapError;
 
 #[pymethods]
@@ -28,10 +28,10 @@ impl OptionUnwrapError {
 }
 
 /// Option[T] - Generic Option type with Some and None variants for Python typing
-#[pyclass(module = "pyochain", frozen, name = "Option", generic)]
+#[pyclass(module = "pyochain.option", frozen, name = "Option", generic)]
 pub struct PyochainOption;
 
-#[pyclass(module = "pyochain", frozen, name = "OptionType", generic)]
+#[pyclass(module = "pyochain.option", frozen, name = "OptionType", generic)]
 pub struct PyochainOptionType;
 #[py_abc(PySome, PyNull)]
 trait OptionMethods {

@@ -1,60 +1,28 @@
 """Re-export to allow to make it work with both package layouts, LSPs, etc...
 
 Duplication of import here and in `__init__.py` is unfortunately necessary.
+
+Importing the submodules from here in `__init__.py` is also faster than `from . import ...`, which would first create an empty namespace package for each of them.
 """
 
-from ._option import (
-    NONE,
-    Null,
-    Option,
-    OptionType,
-    OptionUnwrapError,
-    Some,
+from . import (
+    abc,
+    builtins,
+    collections,
+    constructors,
+    iterators,
+    mixins,
     option,
-)
-from ._result import (
-    Err,
-    Ok,
-    Result,
-    ResultType,
-    ResultUnwrapError,
-    then_if_some,
-    then_if_true,
-)
-from .core import (
-    Dict,
-    Iter,
-    Peekable,
-    Range,
-    Seq,
-    Set,
-    SetMut,
-    SliceView,
-    Vec,
+    result,
 )
 
 __all__ = [
-    "NONE",
-    "Dict",
-    "Err",
-    "Iter",
-    "Null",
-    "Ok",
-    "Option",
-    "OptionType",
-    "OptionUnwrapError",
-    "Peekable",
-    "Range",
-    "Result",
-    "ResultType",
-    "ResultUnwrapError",
-    "Seq",
-    "Set",
-    "SetMut",
-    "SliceView",
-    "Some",
-    "Vec",
+    "abc",
+    "builtins",
+    "collections",
+    "constructors",
+    "iterators",
+    "mixins",
     "option",
-    "then_if_some",
-    "then_if_true",
+    "result",
 ]

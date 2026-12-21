@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Final
 
 import polars as pl
 
-from pyochain import Iter
+from pyochain.iterators import Iter
 
 from .._utils import Lib, PlEnum
 from ._common import GET_PATH

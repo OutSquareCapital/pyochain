@@ -4,7 +4,6 @@ from typing import override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import (
     PyoContainer,
     PyoItemsView,
@@ -12,6 +11,7 @@ from pyochain.abc import (
     PyoSequence,
     PyoValuesView,
 )
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import (
     NEVER_EQ,

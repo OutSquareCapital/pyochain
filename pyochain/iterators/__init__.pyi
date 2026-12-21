@@ -1,9 +1,10 @@
 from collections.abc import Callable, Iterable, Iterator
 from typing import Self, final, overload, override
 
-from pyochain import Option, Result
 from pyochain.abc import PyoIterator
 from pyochain.constructors import ArgsWrapper
+from pyochain.option import Option
+from pyochain.result import Result
 
 @final
 class Iter[T](PyoIterator[T], ArgsWrapper[T]):
@@ -23,7 +24,8 @@ class Iter[T](PyoIterator[T], ArgsWrapper[T]):
 
     Example:
         ```python
-        from pyochain import Iter, Seq
+        from pyochain.builtins import Seq
+        from pyochain.iterators import Iter
 
         data = (0, 1, 2, 3, 4)
 
@@ -64,7 +66,8 @@ class Iter[T](PyoIterator[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Iter, Range
+            from pyochain.builtins import Range
+            from pyochain.iterators import Iter
 
             data = (0, 1, 2, 3)
 
@@ -79,14 +82,15 @@ class Iter[T](PyoIterator[T], ArgsWrapper[T]):
             ```
             You can also easily create an `Iter` from a generator expression:
             ```python
-            from pyochain import Iter, Seq
+            from pyochain.builtins import Seq
+            from pyochain.iterators import Iter
 
             gen_expr = (x * x for x in range(5))
             assert Iter(gen_expr).collect(Seq) == Seq(0, 1, 4, 9, 16)
             ```
             Or from a generator function:
             ```python
-            from pyochain import Iter
+            from pyochain.iterators import Iter
 
             def gen_func():
                 for x in range(5):
@@ -128,7 +132,8 @@ class Peekable[T](PyoIterator[T]):
         Examples:
             Peek at the next value of an iterator without consuming it.
             ```python
-            from pyochain import Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
 
             iterator = Range(5).iter().peekable()
 
@@ -154,7 +159,8 @@ class Peekable[T](PyoIterator[T]):
         Examples:
             Consume a number if it's equal to 0.
             ```python
-            from pyochain import Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
 
             iterator = Range(5).iter().peekable()
 
@@ -191,7 +197,8 @@ class Peekable[T](PyoIterator[T]):
         Example:
             Consume a number if it's equal to 0.
             ```python
-            from pyochain import Range, Some
+            from pyochain.builtins import Range
+            from pyochain.option import Some
 
             iterator = Range(5).iter().peekable()
 
@@ -226,7 +233,9 @@ class Peekable[T](PyoIterator[T]):
         Examples:
             Parse the leading decimal number from an iterator of characters.
             ```python
-            from pyochain import Iter, Option, Some, NONE, Result
+            from pyochain.iterators import Iter
+            from pyochain.option import Option, Some, NONE
+            from pyochain.result import Result
             import unicodedata
 
             iterator = Iter("125 GOTO 10").peekable()

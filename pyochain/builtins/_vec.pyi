@@ -45,7 +45,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             py_list = [1, 2, 3]
 
@@ -136,7 +136,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             v1 = Vec(1, 2, 3)
             v2 = v1.copy()
@@ -161,7 +161,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             v = Vec(1, 2, 3).repeat(2)
             assert v == Vec(1, 2, 3, 1, 2, 3)
@@ -187,7 +187,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             vec = Vec(1, 2, 3).repeat_mut(2)
             assert vec == Vec(1, 2, 3, 1, 2, 3)
@@ -204,7 +204,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             vec = Vec("a", "b", "c")
             vec.insert(1, "d")
@@ -230,7 +230,8 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec, Iter
+            from pyochain.builtins import Vec
+            from pyochain.iterators import Iter
 
             x = Vec(3, 1, 2).sort()
             assert x == Vec(1, 2, 3)
@@ -256,7 +257,8 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec, Iter
+            from pyochain.builtins import Vec
+            from pyochain.iterators import Iter
 
             x = Vec("3", "1", "2").sort_by(int)
             y = Vec("1", "2", "3")
@@ -281,7 +283,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             v1 = Vec(1, 2, 3)
             v2 = [4, 5, 6]  # Can also concatenate a standard list
@@ -315,7 +317,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             v1 = Vec(1, 2, 3)
             v2 = [4, 5, 6]  # Can also concatenate a standard list

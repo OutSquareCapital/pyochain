@@ -12,7 +12,7 @@ use pyo3_ext::{prelude::*, pylibs};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]
-#[pyclass(module = "pyochain.core",frozen, sequence, extends=abc::PyoSequence)]
+#[pyclass(module = "pyochain.builtins",frozen, sequence, extends=abc::PyoSequence)]
 pub struct Range(Py<PyRange>);
 impl Range {
     pub fn new(py: Python<'_>, start: isize, stop: isize) -> PyResult<Self> {

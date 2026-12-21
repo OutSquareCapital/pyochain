@@ -38,7 +38,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         ```python
         from pyochain.abc import PyoSet
         from collections.abc import Iterator
-        from pyochain import Vec
+        from pyochain.builtins import Vec
 
         class MySet(PyoSet[int]):
             def __init__(self, data: set[int]):
@@ -124,7 +124,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2).is_subset({1, 2, 3})  # All elements present
 
@@ -152,7 +152,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2).is_subset_strict({1, 2, 3})  # Proper subset
             assert not Set(1, 2).is_subset_strict({1, 2})  # Equal, not proper
@@ -175,7 +175,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2).eq({2, 1})  # Same elements, different order
             assert not Set(1, 2).eq({1, 2, 3})  # Different number of elements
@@ -204,7 +204,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2, 3).is_superset({1, 2})  # Contains all
             assert Set(1, 2).is_superset({1, 2})  # Also True: they're equal
@@ -231,7 +231,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2, 3).is_superset_strict({1, 2})  # Proper superset
             assert not Set(1, 2).is_superset_strict({1, 2})  # Equal, not proper
@@ -256,7 +256,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             assert Set(1, 2).is_disjoint((3, 4))  # No overlap
             assert not Set(1, 2).is_disjoint((2, 3))  # Share element 2
@@ -281,7 +281,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
+            from pyochain.builtins import Set, Dict, Vec
 
             from_set = Set(1, 2)
             assert from_set.intersection({2, 3}) == Set(2)
@@ -311,7 +311,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
+            from pyochain.builtins import Set, Dict, Vec
 
             x = Set(1, 2).union({2, 3}).union({4}).iter().sort()
             assert x == Vec(1, 2, 3, 4)
@@ -338,7 +338,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
+            from pyochain.builtins import Set, Dict, Vec
 
             x = Set(1, 2).difference({2, 3})
             assert x == Set(1)
@@ -373,7 +373,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
+            from pyochain.builtins import Set, Dict, Vec
 
             x = Set(1, 2).symmetric_difference({2, 3}).iter().sort()
             assert x == Vec(1, 3)

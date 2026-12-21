@@ -4,8 +4,9 @@ import math
 
 import pytest
 
-from pyochain import Dict, Iter, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoIterator
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
+from pyochain.iterators import Iter
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Self, override
 
-from pyochain import Set, SetMut
 from pyochain.abc import PyoMutableSet
+from pyochain.builtins import Set, SetMut
 
 from ._utils import NO_ABSTRACT_METHODS, WithSet, validate_abstract_methods
 

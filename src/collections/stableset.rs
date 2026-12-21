@@ -1,6 +1,6 @@
 use crate::{
     abc::{self},
-    core::SetMut,
+    builtins::SetMut,
     traits::{FlexWrapper, PyWrapper},
 };
 use derive_more::{AsRef, From};

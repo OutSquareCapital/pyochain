@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 
 from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, Set, run_pedantic
 

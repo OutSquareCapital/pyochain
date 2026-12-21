@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Range
+from pyochain.builtins import Range
 from pyochain.collections.sorted import SortedKeySet, SortedSet
+from pyochain.iterators import Iter
 
 from ._utils import SET_CLASSES, SORTED_SET_CLS
 

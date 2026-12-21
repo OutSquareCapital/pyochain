@@ -1,9 +1,9 @@
 use crate::{
+    builtins::PyoVec,
     collections::sorted::{
         self,
         iter::{SortedIter, SortedIterBounded, SortedIterRev},
     },
-    core::PyoVec,
 };
 use either::Either;
 use parking_lot::RwLock;

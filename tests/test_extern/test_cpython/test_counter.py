@@ -18,8 +18,8 @@ from typing import Any, override
 
 import pytest
 
-from pyochain import Seq
 from pyochain.abc import PyoMutableMapping
+from pyochain.builtins import Seq
 from pyochain.collections import PyoCounter
 
 type Ops[T] = list[

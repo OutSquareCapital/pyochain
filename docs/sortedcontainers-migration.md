@@ -67,7 +67,7 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 [^2]: The mappings protocol don't support this method, who's specific to `builtins::dict`. You can replace it by the equivalent iterators:
 
 ```python
-from pyochain import Seq
+from pyochain.builtins import Seq
 from pyochain.collections import StableSet
 from pyochain.collections.sorted import SortedDict
 import sortedcontainers as sc

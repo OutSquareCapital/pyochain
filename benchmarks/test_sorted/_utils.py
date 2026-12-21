@@ -10,8 +10,9 @@ from typing import TYPE_CHECKING, Final, TypeIs
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range, Seq, Vec
+from pyochain.builtins import Range, Seq, Vec
 from pyochain.collections.sorted import SortedDict, SortedKeyList, SortedList, SortedSet
+from pyochain.iterators import Iter
 
 from .._utils import SIZES, Lib
 

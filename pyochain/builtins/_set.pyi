@@ -39,7 +39,8 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set, Iter, Range
+            from pyochain.builtins import Set, Range
+            from pyochain.iterators import Iter
 
             data = (0, 1, 2, 3)
 
@@ -85,7 +86,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
@@ -106,7 +107,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(3, 4, 5)
@@ -127,7 +128,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
@@ -149,7 +150,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
@@ -177,7 +178,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2)
             s2 = Set(1, 2, 3)
@@ -198,7 +199,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2)
             s2 = Set(1, 2, 3)
@@ -219,7 +220,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(1, 2)
@@ -240,7 +241,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import Set
+            from pyochain.builtins import Set
 
             s1 = Set(1, 2, 3)
             s2 = Set(1, 2)
@@ -310,7 +311,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             data = (0, 1, 2, 3)
 
@@ -357,7 +358,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
@@ -378,7 +379,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
@@ -399,7 +400,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(2, 3, 4)
@@ -420,7 +421,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(2, 3, 4)
@@ -441,7 +442,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
@@ -462,7 +463,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
@@ -490,7 +491,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2)
             s2 = SetMut(1, 2, 3)
@@ -511,7 +512,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2)
             s2 = SetMut(1, 2, 3)
@@ -532,7 +533,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(1, 2)
@@ -553,7 +554,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(1, 2)
@@ -581,7 +582,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut, Vec
+            from pyochain.builtins import SetMut, Vec
 
             s = SetMut("a", "b")
             s.add("c")
@@ -597,7 +598,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut
+            from pyochain.builtins import SetMut
 
             s = SetMut("a", "b")
             s_copy = s.copy()
@@ -618,7 +619,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain import SetMut, Vec
+            from pyochain.builtins import SetMut, Vec
 
             s = SetMut("a", "b", "c")
             s.discard("b")

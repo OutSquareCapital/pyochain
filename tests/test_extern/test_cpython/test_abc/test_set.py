@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Any, NamedTuple, override
 
 import pytest
 
-from pyochain import Dict, Set, SetMut, Vec
 from pyochain.abc import PyoSet
+from pyochain.builtins import Dict, Set, SetMut, Vec
 from pyochain.collections.sorted import SortedSet
 
 from ._utils import (

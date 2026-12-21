@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING, Final
 import pytest
 
 from benchmarks._utils import SIZE_PARAMS, SIZES
-from pyochain import Iter, Range, Seq
+from pyochain.builtins import Range, Seq
+from pyochain.iterators import Iter
 
 from ._utils import (
     DICT_PARAMS,

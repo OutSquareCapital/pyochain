@@ -3,8 +3,8 @@ from __future__ import annotations
 import array
 from typing import override
 
-from pyochain import Seq, Vec
 from pyochain.abc import PyoMutableSequence
+from pyochain.builtins import Seq, Vec
 from pyochain.collections import Deque
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods

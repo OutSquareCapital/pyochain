@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING, cast
 
 import polars as pl
 
-from pyochain import NONE, Iter, Some, option
+from pyochain.iterators import Iter
+from pyochain.option import NONE, Some, option
 
 if TYPE_CHECKING:
     from pathlib import Path

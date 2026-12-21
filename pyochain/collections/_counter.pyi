@@ -3,8 +3,8 @@ from typing import Any, Self, final, overload, override
 
 from _typeshed import SupportsItems, SupportsKeysAndGetItem
 
-from pyochain import Vec
 from pyochain.abc import PyoIterator, PyoMutableMapping, PyoReversible
+from pyochain.builtins import Vec
 
 @final
 class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):

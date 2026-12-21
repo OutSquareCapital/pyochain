@@ -1,8 +1,8 @@
 use crate::{
     abc,
-    collections::{self, sorted},
-    core::{Dict, SliceViewIterator, SliceViewReverseIterator, iterators},
-    mixins,
+    builtins::Dict,
+    collections::{self, SliceViewIterator, SliceViewReverseIterator, sorted},
+    iterators, mixins,
     option::{PyNull, PySome},
     result::{PyoErr, PyoOk},
 };

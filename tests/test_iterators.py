@@ -2,7 +2,10 @@ from collections.abc import Callable
 
 import pytest
 
-from pyochain import Iter, Ok, Option, Peekable, Range, Seq, Some
+from pyochain.builtins import Range, Seq
+from pyochain.iterators import Iter, Peekable
+from pyochain.option import Option, Some
+from pyochain.result import Ok
 
 type NextIf = Callable[[Peekable[int]], Option[int]]
 

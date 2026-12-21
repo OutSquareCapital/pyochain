@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from pyochain import Seq
+from pyochain.builtins import Seq
 
 RUN_ALL_HASH_TESTS = False
 JUST_SHOW_HASH_RESULTS = False  # if RUN_ALL_HASH_TESTS, just display

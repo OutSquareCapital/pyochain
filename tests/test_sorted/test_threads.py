@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Range
+from pyochain.builtins import Range
 from pyochain.collections.sorted import (
     SortedDict,
     SortedList,
@@ -16,6 +16,7 @@ from pyochain.collections.sorted import (
     check_list,
     check_set,
 )
+from pyochain.iterators import Iter
 
 from ._utils import LOAD
 

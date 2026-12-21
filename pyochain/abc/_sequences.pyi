@@ -10,8 +10,8 @@ from typing import (
     type_check_only,
 )
 
-from pyochain import Option
 from pyochain.abc import PyoCollection, PyoIterable, PyoIterator
+from pyochain.option import Option
 
 @runtime_checkable
 class PyoReversible[T](PyoIterable[T], Protocol):
@@ -26,7 +26,7 @@ class PyoReversible[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain import Seq, Range
+            from pyochain.builtins import Seq, Range
 
             assert Seq(1, 2, 3).rev().collect(Seq) == Seq(3, 2, 1)
             assert Range(5).rev().collect(Seq) == Seq(4, 3, 2, 1, 0)
@@ -68,7 +68,8 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
         ```python
         from collections.abc import Iterator
         from pyochain.abc import PyoSequence
-        from pyochain import Seq, Some
+        from pyochain.builtins import Seq
+        from pyochain.option import Some
 
         class MySeq(PyoSequence[int]):
             def __init__(self, data: list[int]):
@@ -114,7 +115,7 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
             from pyochain.collections import StableSet
 
             data = Seq(1, 2)
@@ -134,7 +135,7 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Seq
+            from pyochain.builtins import Seq
 
             assert Seq(1, 2, 3).last() == 3
             ```
@@ -155,7 +156,8 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain import Seq, Some
+            from pyochain.builtins import Seq
+            from pyochain.option import Some
 
             data = Seq(10, 20, 30)
             assert data.get(1) == Some(20)
@@ -228,7 +230,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain import Vec, Range
+            from pyochain.builtins import Vec, Range
 
             a = Vec(1, 2)
             b = Vec(3, 4)
@@ -264,7 +266,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain import Vec, Seq
+            from pyochain.builtins import Vec, Seq
 
             vec = Vec(1, 2, 3, 4)
             assert vec.retain(lambda x: x % 2 == 0) is None
@@ -294,7 +296,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             # Truncating a five element vector to two elements:
             vec = Vec(1, 2, 3, 4, 5)
@@ -338,7 +340,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             data = (1, 2, 3, 4, 5)
             vec = Vec(data)
@@ -367,7 +369,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain import Vec
+            from pyochain.builtins import Vec
 
             v = Vec(1, 2, 3)
             u = v.drain(1).collect(Vec)

@@ -1,13 +1,10 @@
 mod dict;
-pub mod iterators;
 mod range;
 mod seq;
 mod set;
-mod sliceview;
 mod vec;
 pub use dict::Dict;
 pub use range::Range;
 pub use seq::Seq;
 pub use set::{Set, SetMut};
-pub(crate) use sliceview::{SliceView, SliceViewIterator, SliceViewReverseIterator};
 pub use vec::PyoVec;

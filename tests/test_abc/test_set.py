@@ -4,8 +4,8 @@ from typing import override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut
 from pyochain.abc import PyoMutableSet, PyoSet
+from pyochain.builtins import Dict, Seq, Set, SetMut
 from tests.test_abc._utils import ImplContainer, ImplSized
 
 from . import checks

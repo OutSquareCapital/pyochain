@@ -11,7 +11,7 @@ class Range(PyoSequence[int]):
 
     Example:
         ```python
-        from pyochain import Range, Dict, Seq
+        from pyochain.builtins import Range, Dict, Seq
 
         r = Range(1, 6, 2)
         assert r == Range(1, 6, 2)
@@ -51,7 +51,7 @@ class Range(PyoSequence[int]):
 
         Examples:
             ```python
-            from pyochain import Range
+            from pyochain.builtins import Range
 
             assert tuple(Range(5)) == (0, 1, 2, 3, 4)
             assert tuple(Range(1, 5)) == (1, 2, 3, 4)

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Self
 
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 from pyochain.collections.sorted import SortedList
 
 from ._utils import LIST_CLASSES, SORTED_CLS, List

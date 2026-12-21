@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Final, Protocol
 
 import pytest
 
-from pyochain import Seq
+from pyochain.builtins import Seq
 
 if TYPE_CHECKING:
     import polars as pl
