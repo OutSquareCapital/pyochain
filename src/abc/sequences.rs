@@ -29,17 +29,19 @@ impl PyoReversible {
 pub struct PyoSequence;
 #[pymethods]
 impl PyoSequence {
-    fn __iter__(slf: Bound<'_, Self>) -> iterators::SequenceIterator {
+    fn __iter__(slf: Bound<'_, Self>) -> iterators::collections::SequenceIterator {
         slf.pipe(|x| unsafe { x.cast_into_unchecked::<PySequence>() })
-            .conv::<iterators::SequenceIterator>()
+            .conv::<iterators::collections::SequenceIterator>()
     }
     fn __contains__(slf: &Bound<'_, Self>, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         slf.try_iter()?
             .try_any(|v| v.and_then(|item| Ok(item.is(value) || item.eq(value)?)))
     }
-    fn __reversed__(slf: Bound<'_, Self>) -> PyResult<iterators::SequenceReverseIterator> {
+    fn __reversed__(
+        slf: Bound<'_, Self>,
+    ) -> PyResult<iterators::collections::SequenceReverseIterator> {
         slf.pipe(|x| unsafe { x.cast_into_unchecked::<PySequence>() })
-            .pipe(iterators::SequenceReverseIterator::new)
+            .pipe(iterators::collections::SequenceReverseIterator::new)
     }
 
     #[pyo3(signature = (value, start=0, stop=None))]
@@ -199,7 +201,7 @@ impl PyoMutableSequence {
     ) -> PyResult<Bound<'py, iterators::Iter>> {
         let py = slf.py();
         unsafe { slf.cast_into_unchecked::<PySequence>() }
-            .pipe(|x| iterators::ExtractIf::new(x, predicate, start, end))?
+            .pipe(|x| iterators::sequences::ExtractIf::new(x, predicate, start, end))?
             .into_bound_py_any(py)?
             .try_iter()?
             .try_into_py()
@@ -212,7 +214,7 @@ impl PyoMutableSequence {
     ) -> PyResult<Bound<'_, iterators::Iter>> {
         let py = slf.py();
         unsafe { slf.cast_into_unchecked::<PySequence>() }
-            .pipe(|x| iterators::Drain::new(x, start, end))?
+            .pipe(|x| iterators::sequences::Drain::new(x, start, end))?
             .into_bound_py_any(py)?
             .try_iter()?
             .try_into_py()

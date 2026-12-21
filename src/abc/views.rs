@@ -44,13 +44,13 @@ impl PyoValuesView {
             .try_any(|item| item.and_then(|v| Ok(v.is(value) || v.eq(value)?)))
     }
 
-    fn __iter__(slf: &Bound<'_, Self>) -> PyResult<iterators::ValuesViewIterator> {
+    fn __iter__(slf: &Bound<'_, Self>) -> PyResult<iterators::collections::ValuesViewIterator> {
         let py = slf.py();
         slf.get()
             .mapping()
             .clone_ref(py)
             .into_bound(py)
-            .try_conv::<iterators::ValuesViewIterator>()
+            .try_conv::<iterators::collections::ValuesViewIterator>()
     }
 }
 #[derive(From, Deref)]
@@ -161,13 +161,13 @@ impl PyoItemsView {
             Err(_) => Ok(false),
         }
     }
-    fn __iter__(slf: &Bound<'_, Self>) -> PyResult<iterators::ItemsViewIterator> {
+    fn __iter__(slf: &Bound<'_, Self>) -> PyResult<iterators::collections::ItemsViewIterator> {
         let py = slf.py();
         slf.get()
             .mapping()
             .clone_ref(py)
             .into_bound(py)
-            .try_conv::<iterators::ItemsViewIterator>()
+            .try_conv::<iterators::collections::ItemsViewIterator>()
     }
 
     fn intersection<'py>(

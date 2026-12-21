@@ -841,7 +841,7 @@ impl PyoIterator {
         predicate: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
-            .map(|x| iterators::FilterStar::new(x.unbind(), predicate.unbind()))
+            .map(|x| iterators::filters::FilterStar::new(x.unbind(), predicate.unbind()))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     #[pyo3(signature = (func=None))]
@@ -858,7 +858,7 @@ impl PyoIterator {
         func: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
-            .map(|x| iterators::FilterMap::new(x.unbind(), func.unbind()))
+            .map(|x| iterators::filters::FilterMap::new(x.unbind(), func.unbind()))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     fn filter_map_star<'py>(
@@ -866,7 +866,7 @@ impl PyoIterator {
         func: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
-            .map(|x| iterators::FilterMapStar::new(x.unbind(), func.unbind()))
+            .map(|x| iterators::filters::FilterMapStar::new(x.unbind(), func.unbind()))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     fn find_map<'py>(
@@ -926,7 +926,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(Bound::unbind)
-            .map(|x| iterators::MapJuxt::new(x, funcs))
+            .map(|x| iterators::maps::MapJuxt::new(x, funcs))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     fn map_while<'py>(
@@ -934,7 +934,7 @@ impl PyoIterator {
         func: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
-            .map(|x| iterators::MapWhile::new(x.unbind(), func.unbind()))
+            .map(|x| iterators::maps::MapWhile::new(x.unbind(), func.unbind()))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
 
@@ -1118,7 +1118,7 @@ impl PyoIterator {
     }
     fn unique<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()?
-            .try_conv::<iterators::UniqueIdentity>()
+            .try_conv::<iterators::unique::UniqueIdentity>()
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     fn unique_by<'py>(
@@ -1126,7 +1126,7 @@ impl PyoIterator {
         key: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
-            .and_then(|iter| iterators::UniqueKey::try_new(iter, key))
+            .and_then(|iter| iterators::unique::UniqueKey::try_new(iter, key))
             .and_then(|x| iterator_into_iter(x, slf.py()))
     }
     fn unzip<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, Self>, Bound<'py, Self>)> {
