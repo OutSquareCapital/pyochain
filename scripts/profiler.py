@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, cast
 
 import polars as pl
 
-from pyochain.iterators import Iter
+from pyochain import iterator
 from pyochain.option import NONE, Some, option
 
 if TYPE_CHECKING:
@@ -178,7 +178,7 @@ def show(path: Path, top: int) -> None:  # ruff: ignore[undocumented-public-func
         .drop_nulls()
     )
     ancestors = (
-        Iter
+        iterator
         .successors(
             Some(stacks.select(pl.col("stack").alias("leaf"), "prefix", "outer")),
             lambda level: (

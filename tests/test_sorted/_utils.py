@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Protocol
 import pytest
 import sortedcontainers as sc
 
+from pyochain import iterator
 from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
-from pyochain.iterators import Iter
 
 if TYPE_CHECKING:
     from _pytest.mark import MarkDecorator
@@ -134,7 +134,7 @@ def update_list(sl: List | Dict | AnySet, values: Iterable[int]) -> None:
         case list() | SortedList():
             sl.extend(values)
         case dict() | SortedDict() | sc.SortedDict():
-            sl.update(Iter(values).map(lambda v: (v, v)))
+            sl.update(iterator.from_iter(values).map(lambda v: (v, v)))
         case _:
             _ = sl.update(values)
 

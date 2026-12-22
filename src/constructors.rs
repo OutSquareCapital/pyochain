@@ -9,10 +9,7 @@ use pyo3_ext::{prelude::*, types::PyIterable};
 use pyochain_macros::{py_abc, try_cast_into};
 use tap::prelude::*;
 
-use crate::{
-    builtins::{Dict, PyoVec, Seq, Set, SetMut},
-    collections, iterators,
-};
+use crate::{builtins, collections};
 #[pyclass(frozen, generic)]
 pub struct FromIter;
 #[pyclass(frozen, generic)]
@@ -27,20 +24,25 @@ pub struct FromKwargs;
 pub struct FromArgs;
 
 #[py_abc(
-    Seq,
-    PyoVec,
-    Set,
-    SetMut,
+    builtins::Seq,
+    builtins::PyoVec,
+    builtins::Set,
+    builtins::SetMut,
     collections::StableSet,
-    iterators::Iter,
-    Dict
+    builtins::Dict
 )]
 pub trait FromPyIter: Sized {
     #[pyo3(signature = (iterable, /))]
     #[staticmethod]
     fn from_iter(iterable: Bound<'_, PyAny>) -> PyResult<Bound<'_, Self>>;
 }
-#[py_abc(Seq, PyoVec, Set, SetMut, collections::StableSet, iterators::Iter)]
+#[py_abc(
+    builtins::Seq,
+    builtins::PyoVec,
+    builtins::Set,
+    builtins::SetMut,
+    collections::StableSet
+)]
 pub trait FromPyArgs: PyClass + FromPyIter {
     #[pyo3(signature = (*elements))]
     #[new]
@@ -49,7 +51,7 @@ pub trait FromPyArgs: PyClass + FromPyIter {
     #[pyo3(signature = (*elements))]
     fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>>;
 }
-#[py_abc(Dict)]
+#[py_abc(builtins::Dict)]
 pub trait FromPyKwargs: PyClass + FromPyIter {
     #[pyo3(signature = (iterable = None,/, **kwargs))]
     #[new]
@@ -74,12 +76,7 @@ macro_rules! impl_from_py_iter {
         )*
     };
 }
-impl_from_py_iter!(PyDict => Dict, PyTuple => Seq, PyList => PyoVec, PyFrozenSet => Set, PySet => SetMut);
-impl FromPyIter for iterators::Iter {
-    fn from_iter(iterable: Bound<'_, PyAny>) -> PyResult<Bound<'_, Self>> {
-        iterable.try_iter().and_then(Bound::try_into_py)
-    }
-}
+impl_from_py_iter!(PyDict => builtins::Dict, PyTuple => builtins::Seq, PyList => builtins::PyoVec, PyFrozenSet => builtins::Set, PySet => builtins::SetMut);
 impl FromPyIter for collections::StableSet {
     fn from_iter(iterable: Bound<'_, PyAny>) -> PyResult<Bound<'_, Self>> {
         PyDict::from_keys(&iterable)?
@@ -89,7 +86,7 @@ impl FromPyIter for collections::StableSet {
             .into_bound(iterable.py())
     }
 }
-impl FromPyKwargs for Dict {
+impl FromPyKwargs for builtins::Dict {
     fn new(
         iterable: Option<Bound<'_, PyAny>>,
         kwargs: Option<Bound<'_, PyDict>>,
@@ -114,26 +111,10 @@ impl FromPyKwargs for Dict {
         kwargs.unwrap_or_else(|| PyDict::new(py)).try_into_py()
     }
 }
-impl FromPyArgs for iterators::Iter {
+impl FromPyArgs for builtins::Seq {
     fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
         let py = elements.py();
-        match Args::<Self>::new(elements) {
-            Args::Value(elem) => tuple!(elem)?.iter_py(),
-            Args::Same(slf) => slf.get().as_ref().clone_ref(py).into_bound(py),
-            Args::Iterable(it) => it.try_iter()?,
-            Args::Empty(tuple) | Args::Multiple(tuple) => tuple.iter_py(),
-        }
-        .pipe(into_target)
-        .pipe(Ok)
-    }
-    fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>> {
-        elements.iter_py().try_into_py()
-    }
-}
-impl FromPyArgs for Seq {
-    fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
-        let py = elements.py();
-        match Args::<Self>::new(elements) {
+        match Args::<Self>::from(elements) {
             Args::Value(elem) => tuple!(elem),
             Args::Same(slf) => slf.get().as_ref().clone_ref(py).into_bound(py).pipe(Ok),
             Args::Iterable(it) => it.try_into_py(),
@@ -145,10 +126,10 @@ impl FromPyArgs for Seq {
         elements.try_into_py()
     }
 }
-impl FromPyArgs for PyoVec {
+impl FromPyArgs for builtins::PyoVec {
     fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
         let py = elements.py();
-        match Args::<Self>::new(elements) {
+        match Args::<Self>::from(elements) {
             Args::Empty(_) => Ok(PyList::empty(py)),
             Args::Same(slf) => slf.get().as_ref().bind(py).copy(),
             Args::Iterable(it) => it.try_into_py(),
@@ -164,7 +145,7 @@ impl FromPyArgs for PyoVec {
 impl FromPyArgs for collections::StableSet {
     fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
         let py = elements.py();
-        match Args::<Self>::new(elements) {
+        match Args::<Self>::from(elements) {
             Args::Empty(_) => Ok(PyDict::new(py)),
             Args::Same(slf) => slf.get().as_ref().bind(py).copy(),
             Args::Iterable(iterable) => PyDict::from_keys(&iterable),
@@ -186,10 +167,10 @@ impl FromPyArgs for collections::StableSet {
             .into_bound(elements.py())
     }
 }
-impl FromPyArgs for Set {
+impl FromPyArgs for builtins::Set {
     fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
         let py = elements.py();
-        match Args::<Self>::new(elements) {
+        match Args::<Self>::from(elements) {
             Args::Empty(_) => PyFrozenSet::empty(py),
             Args::Same(inner) => inner.get().as_ref().clone_ref(py).into_bound(py).pipe(Ok),
             Args::Iterable(iterable) => iterable.try_into_py(),
@@ -206,10 +187,10 @@ impl FromPyArgs for Set {
             .try_into_py()
     }
 }
-impl FromPyArgs for SetMut {
+impl FromPyArgs for builtins::SetMut {
     fn new(elements: Bound<'_, PyTuple>) -> PyResult<PyClassInitializer<Self>> {
         let py = elements.py();
-        match Args::<Self>::new(elements) {
+        match Args::<Self>::from(elements) {
             Args::Empty(_) => PySet::empty(py),
             Args::Same(inner) => inner.get().as_ref().bind(py).copy(),
             Args::Iterable(it) => it.try_into_py(),
@@ -231,16 +212,16 @@ fn into_target<T: Init + From<Py<O>>, O>(obj: Bound<'_, O>) -> PyClassInitialize
     obj.unbind().conv::<T>().init()
 }
 #[derive(Debug)]
-enum Args<'py, T> {
+pub enum Args<'py, T> {
     Empty(Bound<'py, PyTuple>),
     Same(Bound<'py, T>),
     Iterable(Bound<'py, PyIterable>),
     Value(Bound<'py, PyAny>),
     Multiple(Bound<'py, PyTuple>),
 }
-impl<'py, T: PyTypeInfo> Args<'py, T> {
+impl<'py, T: PyTypeInfo> From<Bound<'py, PyTuple>> for Args<'py, T> {
     #[inline]
-    fn new(tuple: Bound<'py, PyTuple>) -> Self {
+    fn from(tuple: Bound<'py, PyTuple>) -> Self {
         match tuple.len().cmp(&1) {
             Ordering::Less => Self::Empty(tuple),
             Ordering::Equal => try_cast_into! {match unsafe { tuple.get_item_unchecked(0) } {

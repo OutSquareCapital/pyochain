@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Final, TypeIs
 import pytest
 import sortedcontainers as sc
 
+from pyochain import iterator
 from pyochain.builtins import Range, Seq, Vec
 from pyochain.collections.sorted import SortedDict, SortedKeyList, SortedList, SortedSet
-from pyochain.iterators import Iter
 
 from .._utils import SIZES, Lib
 
@@ -45,7 +45,8 @@ class ParamEnum(Enum):
     @classmethod
     def as_params(cls) -> MarkDecorator:
         return (
-            Iter(cls)
+            iterator
+            .from_iter(cls)
             .map(lambda slf: pytest.param(slf, id=slf.name))
             .collect(Seq)
             .pipe(lambda params: pytest.mark.parametrize(cls.__name__.lower(), params))

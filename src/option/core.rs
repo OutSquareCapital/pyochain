@@ -83,7 +83,8 @@ impl OptionMethods for PySome {
         self.value
             .clone_ref(py)
             .into_bound(py)
-            .pipe(PyoIterator::once)
+            .pipe(iterators::once)
+            .map(Bound::into_super)
     }
 }
 impl OptionMethods for PyNull {
@@ -107,6 +108,6 @@ impl OptionMethods for PyNull {
     }
 
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>> {
-        iterators::Iter::empty(py).map(Bound::into_super)
+        iterators::empty(py).map(Bound::into_super)
     }
 }

@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pyochain import iterator
 from pyochain.builtins import Vec
-from pyochain.iterators import Iter
 
 from .._utils import consume
 from ._utils import RANDOM, AddFn
@@ -102,4 +102,4 @@ def _intervals(sl: List, value: int, pos: int, add_fn: AddFn) -> None:
 
 
 def _iterate(sl: Iterable[object]) -> None:
-    Iter(sl).take(102).pipe(consume)
+    iterator.from_iter(sl).take(102).pipe(consume)

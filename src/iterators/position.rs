@@ -34,7 +34,7 @@ impl PosKinds {
     }
 }
 #[derive(new)]
-#[pyclass(module = "pyochain._iterators")]
+#[pyclass(module = "pyochain.iterator")]
 pub struct WithPosition {
     #[new(into)]
     iter: Py<PyIterator>,

@@ -55,7 +55,7 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
             Another common case is when you have an iterable of key-value pairs, such as the one returned by `dict::items`, or an `Iterator` of tuples.
             ```python
             from pyochain.builtins import Dict, Seq
-            from pyochain.iterators import Iter
+            from pyochain.iterator import Iter
 
             names = Seq("alice", "bob", "charlie", "dave")
             ages = (30, 25, 35, 40)

@@ -1104,7 +1104,7 @@ dev = [
     { name = "pydoclint", specifier = ">=0.9.1" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "pytest-benchmark", specifier = ">=5.2.3" },
-    { name = "pytest-docflex", git = "https://github.com/OutSquareCapital/pytest-docflex.git?rev=60c79944bcb63e16d1929cee773d1155ab696add" },
+    { name = "pytest-docflex", git = "https://github.com/OutSquareCapital/pytest-docflex.git?rev=6e27205ab2dcab85883b8255a313fea11e0d251a" },
     { name = "ruff", specifier = ">=0.16.5" },
     { name = "sdsort", git = "https://github.com/OutSquareCapital/sdsort.git?branch=decorators-kind" },
     { name = "sortedcontainers", specifier = ">=2.4.0" },
@@ -1173,7 +1173,7 @@ wheels = [
 [[package]]
 name = "pytest-docflex"
 version = "0.10.1"
-source = { git = "https://github.com/OutSquareCapital/pytest-docflex.git?rev=60c79944bcb63e16d1929cee773d1155ab696add#60c79944bcb63e16d1929cee773d1155ab696add" }
+source = { git = "https://github.com/OutSquareCapital/pytest-docflex.git?rev=6e27205ab2dcab85883b8255a313fea11e0d251a#6e27205ab2dcab85883b8255a313fea11e0d251a" }
 dependencies = [
     { name = "pyochain" },
     { name = "pytest" },

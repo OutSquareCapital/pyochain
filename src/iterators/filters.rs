@@ -9,7 +9,7 @@ use std_tools::prelude::TryIterator;
 use crate::option::PySome;
 
 #[derive(Constructor)]
-#[pyclass(module = "pyochain._iterators", frozen)]
+#[pyclass(module = "pyochain.iterator", frozen)]
 pub struct FilterStar {
     iter: Py<PyIterator>,
     predicate: Py<PyAny>,
@@ -38,7 +38,7 @@ impl FilterStar {
 }
 
 #[derive(Constructor)]
-#[pyclass(frozen, module = "pyochain._iterators")]
+#[pyclass(frozen, module = "pyochain.iterator")]
 pub struct FilterMap {
     iter: Py<PyIterator>,
     func: Py<PyAny>,
@@ -57,7 +57,7 @@ impl FilterMap {
     }
 }
 #[derive(Constructor)]
-#[pyclass(module = "pyochain._iterators", frozen)]
+#[pyclass(module = "pyochain.iterator", frozen)]
 pub struct FilterMapStar {
     iter: Py<PyIterator>,
     func: Py<PyAny>,

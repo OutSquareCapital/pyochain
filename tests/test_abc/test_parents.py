@@ -5,7 +5,7 @@ from typing import ClassVar
 
 import pytest
 
-from pyochain import abc, builtins, collections, iterators
+from pyochain import abc, builtins, collections, iterator
 
 type Classes = builtins.Seq[type]
 check_slf = partial(pytest.mark.parametrize, "slf")
@@ -52,7 +52,7 @@ class Childs:
     )
 
 
-@check_slf((abc.PyoIterator, iterators.Iter, iterators.Peekable))
+@check_slf((abc.PyoIterator, iterator.Iter, iterator.Peekable))
 @check_other((abc.PyoIterable, abc.PyoIterator, pyabc.Iterable, pyabc.Iterator))
 def test_iterators(slf: type, other: type) -> None:
     assert issubclass(slf, other)

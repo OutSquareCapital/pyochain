@@ -5,8 +5,10 @@ use crate::{
     pylibs::iter::NativeIter,
     types::{PyDeque, PyIterable},
 };
-/// Trait for types that we know can safely be converted into a `PyIterator` (i.e. they implement the `__iter__` method in Python).
-pub trait IntoPyIterator<'py> {
+/// Trait for types that we know can safely be converted into a `PyIterator`
+/// # Safety
+/// Types must be valid Python iterables, i.e calling `.try_iter()` on them must always succeed.
+pub unsafe trait IntoPyIterator<'py> {
     /// Unchecked conversion to a `PyIterator` with `unwrap_unchecked`, as we know that the type implements `__iter__` and thus can be safely converted into a `PyIterator`.
     fn iter_py(&self) -> Bound<'py, types::PyIterator>;
     fn iter_native(&self) -> NativeIter<Bound<'py, types::PyIterator>> {
@@ -15,7 +17,7 @@ pub trait IntoPyIterator<'py> {
     //TODO: Check if the conversions Iterable -> Iterator can be unsafe as well
     fn as_iterable(&self) -> &Bound<'py, PyIterable>;
 }
-impl<'py> IntoPyIterator<'py> for Bound<'py, types::PyIterator> {
+unsafe impl<'py> IntoPyIterator<'py> for Bound<'py, types::PyIterator> {
     fn iter_py(&self) -> Bound<'py, types::PyIterator> {
         self.to_owned()
     }
@@ -26,7 +28,7 @@ impl<'py> IntoPyIterator<'py> for Bound<'py, types::PyIterator> {
 macro_rules! impl_into_py_iterator_for_iterable {
     ($($t:ty),* $(,)?) => {
         $(
-            impl<'py> IntoPyIterator<'py> for Bound<'py, $t> {
+            unsafe impl<'py> IntoPyIterator<'py> for Bound<'py, $t> {
                 /// Returns a `PyIterator` with `unwrap_unchecked`, as we know that the type implements `__iter__` and thus can be safely converted into a `PyIterator`.
                 fn iter_py(&self) -> Bound<'py, types::PyIterator> {
                     unsafe { self.try_iter().unwrap_unchecked() }

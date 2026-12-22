@@ -735,7 +735,7 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.iterators import Iter
+            from pyochain.iterator import Iter
             from pyochain.option import Some, NONE
 
             assert Some(42).iter().next() == Some(42)

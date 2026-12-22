@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use tap::prelude::*;
 
 #[derive(From)]
-#[pyclass(module = "pyochain._iterators")]
+#[pyclass(module = "pyochain.iterator")]
 pub struct Tail(VecDeque<PyResult<Py<PyAny>>>);
 #[pymethods]
 impl Tail {

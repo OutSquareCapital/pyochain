@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from pyochain import iterator
 from pyochain.builtins import Range, Seq, Vec
-from pyochain.iterators import Iter
 from pyochain.option import NONE, Null, Option, Some, then_if_true
 
 from ._utils import SIZE_PARAMS, SIZES, Sizes, identity, identity_vargs
@@ -33,10 +33,11 @@ def test_init(benchmark: BenchFixture, size: int) -> None:
 
 
 def _init(size: int) -> PyoIterator[int]:
+    f = iterator.from_iter
     data = ()
     for _ in range(size):
-        _ = Iter(data)
-    return Iter(data)
+        _ = f(data)
+    return f(data)
 
 
 @pytest.mark.parametrize("size", SIZES)
@@ -215,28 +216,28 @@ def _map_while(data: Range, size: int) -> int:
 
 
 def _from_fn() -> int:
-    return Iter.from_fn(lambda: Some(0)).take(Sizes.SIZE_4096).last()
+    return iterator.from_fn(lambda: Some(0)).take(Sizes.SIZE_4096).last()
 
 
 def _from_fn_args() -> int:
     def fn(a: int, b: int, c: int) -> Option[int]:
         return Some(a + b + c)
 
-    return Iter.from_fn(fn, 1, 2, 3).take(Sizes.SIZE_4096).last()
+    return iterator.from_fn(fn, 1, 2, 3).take(Sizes.SIZE_4096).last()
 
 
 def _from_fn_kwargs() -> int:
     def fn(a: int, b: int, c: int) -> Option[int]:
         return Some(a + b + c)
 
-    return Iter.from_fn(fn, a=1, b=2, c=3).take(Sizes.SIZE_4096).last()
+    return iterator.from_fn(fn, a=1, b=2, c=3).take(Sizes.SIZE_4096).last()
 
 
 def _from_fn_args_and_kwargs() -> int:
     def fn(a: int, b: int, c: int, d: int, e: int) -> Option[int]:
         return Some(a + b + c + d + e)
 
-    return Iter.from_fn(fn, 1, 2, 3, d=4, e=5).take(Sizes.SIZE_4096).last()
+    return iterator.from_fn(fn, 1, 2, 3, d=4, e=5).take(Sizes.SIZE_4096).last()
 
 
 @pytest.mark.parametrize(
@@ -261,7 +262,7 @@ def _successors(size: int) -> int:
     def f(x: int) -> Option[int]:
         return Some(x + 1) if x < size else Null()
 
-    return Iter.successors(Some(0), f).last()
+    return iterator.successors(Some(0), f).last()
 
 
 @SIZE_PARAMS
@@ -516,7 +517,7 @@ def _product(data: Range, others: Seq[Iterable[int]]) -> tuple[int, ...]:
 
 
 def test_once(benchmark: BenchFixture) -> None:
-    assert benchmark(lambda: Iter.once(1)) is not None
+    assert benchmark(lambda: iterator.once(1)) is not None
 
 
 @SIZE_PARAMS
@@ -531,8 +532,8 @@ def test_once_with(benchmark: BenchFixture, size: int) -> None:
 
 def _once_with(data: Range, fn: Callable[[], int]) -> int:
     for _ in data:
-        _ = next(Iter.once_with(fn))
-    return Iter.once_with(fn).next().unwrap()
+        _ = next(iterator.once_with(fn))
+    return iterator.once_with(fn).next().unwrap()
 
 
 @SIZE_PARAMS

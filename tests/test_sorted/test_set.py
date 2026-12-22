@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pyochain import iterator
 from pyochain.builtins import Range
 from pyochain.collections.sorted import SortedKeySet, SortedSet
-from pyochain.iterators import Iter
 
 from ._utils import SET_CLASSES, SORTED_SET_CLS
 
@@ -95,7 +95,7 @@ def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
 )
 def test_mut_reads_self(method: UpdateFn1[object], expected: set[int]) -> None:
     a = DATA_SET.copy()
-    _ = method(a, Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in a))
+    _ = method(a, iterator.of(3, 5, 6).filter(lambda x: x == 3 or x not in a))
     assert a == expected
 
 

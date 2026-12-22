@@ -18,7 +18,7 @@ use sorted_rs::iter::PySortedIter;
 pub(super) enum Package {
     Option,
     Result,
-    Iterators,
+    Iterator,
     Builtins,
     Abc,
     Collections,
@@ -40,7 +40,7 @@ impl Package {
         Self::Option.add_to(m)?;
         Self::Result.add_to(m)?;
         Self::Builtins.add_to(m)?;
-        Self::Iterators.add_to(m)?;
+        Self::Iterator.add_to(m)?;
         Self::Abc.add_to(m)?;
         Self::Mixins.add_to(m)?;
         Self::Constructors.add_to(m)?;
@@ -56,7 +56,7 @@ impl Package {
         match self {
             Self::Option => "option",
             Self::Result => "result",
-            Self::Iterators => "iterators",
+            Self::Iterator => "iterator",
             Self::Abc => "abc",
             Self::Builtins => "builtins",
             Self::Collections => "collections",
@@ -98,12 +98,24 @@ impl Package {
                 m.add_class::<builtins::Dict>()?;
                 Ok(())
             }
-            Self::Iterators => {
+            Self::Iterator => {
                 m.add_class::<iterators::Iter>()?;
                 m.add_class::<iterators::Peekable>()?;
                 m.add_class::<iterators::window::MapWindow>()?;
                 m.add_class::<iterators::window::MapWindowStar>()?;
-                m.add_class::<iterators::window::MapWindowStarMedium>()
+                m.add_class::<iterators::window::MapWindowStarMedium>()?;
+                m.add_function(wrap_pyfunction!(iterators::once, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::once_with, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_count, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_fn, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::repeat, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::successors, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::new, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_iter, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::of, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::empty, m)?)?;
+
+                Ok(())
             }
             Self::Abc => {
                 m.add_class::<abc::PyoIterable>()?;

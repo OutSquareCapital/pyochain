@@ -86,7 +86,7 @@ fn move_window(vec: &mut WindowVec, item: Py<PyAny>) {
 /// **0.93x** -> `n=8`\
 /// **1.17x** -> `n=32`\
 /// **1.40x** -> `n=128`\
-#[pyclass(module = "pyochain._iterators", frozen, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterator", frozen, extends=abc::PyoIterator)]
 pub struct MapWindow(InnerWindow);
 
 #[pymethods]
@@ -100,7 +100,7 @@ impl MapWindow {
     }
 }
 
-#[pyclass(module = "pyochain._iterators", frozen, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterator", frozen, extends=abc::PyoIterator)]
 pub struct MapWindowStar(InnerWindow);
 
 #[pymethods]
@@ -115,7 +115,7 @@ impl MapWindowStar {
 }
 
 // TODO: One regression on iterators of 100k elements with 32 window size, need to investigate.
-#[pyclass(module = "pyochain._iterators", frozen, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterator", frozen, extends=abc::PyoIterator)]
 pub struct MapWindowStarMedium(InnerWindow);
 
 #[pymethods]

@@ -4,8 +4,7 @@ use pyo3::{
     ffi, intern,
     prelude::*,
     types::{
-        PyBool, PyDict, PyFunction, PyInt, PyIterator, PyList, PySequence, PySet, PyString,
-        PyTuple, PyType,
+        PyBool, PyDict, PyFunction, PyInt, PyIterator, PyList, PySequence, PySet, PyString, PyTuple,
     },
 };
 use tap::prelude::*;
@@ -20,72 +19,28 @@ use crate::{
 use pyo3_ext::{
     prelude::*,
     pylibs::{self, iter::NativeIter},
-    types::pyitertools,
 };
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoIterable)]
 pub struct PyoIterator;
-
-#[pymethods]
 impl PyoIterator {
-    #[staticmethod]
-    pub fn once(value: Bound<'_, PyAny>) -> PyResult<Bound<'_, Self>> {
-        tuple!(value)?
-            .iter_py()
+    pub fn from_native(obj: NativeIter<Bound<'_, PyIterator>>) -> PyResult<Bound<'_, Self>> {
+        obj.into_inner()
             .try_into_py::<iterators::Iter>()
             .map(Bound::into_super)
     }
-    #[pyo3(signature = (func, *args, **kwargs))]
-    #[classmethod]
-    fn once_with<'py>(
-        cls: &Bound<'py, PyType>,
-        func: Bound<'py, PyAny>,
-        args: Bound<'_, PyTuple>,
-        kwargs: Option<Bound<'_, PyDict>>,
-    ) -> PyResult<Bound<'py, Self>> {
-        iterators::OnceWith::new(func, args, kwargs).pipe(|x| iterator_into_iter(x, cls.py()))
-    }
-    #[pyo3(signature = (f, *args, **kwargs))]
-    #[classmethod]
-    fn from_fn<'py>(
-        cls: &Bound<'py, PyType>,
-        f: Bound<'py, PyAny>,
-        args: Bound<'_, PyTuple>,
-        kwargs: Option<Bound<'_, PyDict>>,
-    ) -> PyResult<Bound<'py, Self>> {
-        iterators::FromFn::new(f.unbind(), args, kwargs).pipe(|x| iterator_into_iter(x, cls.py()))
-    }
-    #[allow(unused)]
-    #[pyo3(signature = (obj, n=None))]
-    #[classmethod]
-    fn repeat<'py>(
-        cls: &Bound<'py, PyType>,
-        obj: &Bound<'py, PyAny>,
-        n: Option<&Bound<'py, PyInt>>,
-    ) -> PyResult<Bound<'py, Self>> {
-        pyitertools::PyRepeat::new(obj, n)
-            .map(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-            .and_then(Bound::try_into_py::<iterators::Iter>)
+    #[inline(always)]
+    pub fn from_pyclass<'py, T>(obj: T, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>>
+    where
+        T: IntoPyObjectExt<'py> + ImplPyoIterator,
+    {
+        obj.into_bound_py_any(py)?
+            .pipe(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
+            .try_into_py::<iterators::Iter>()
             .map(Bound::into_super)
     }
-    #[classmethod]
-    fn successors<'py>(
-        cls: &Bound<'py, PyType>,
-        first: Bound<'py, PyAny>,
-        succ: Bound<'py, PyAny>,
-    ) -> PyResult<Bound<'py, Self>> {
-        iterators::Successors::new(first.unbind(), succ.unbind())
-            .pipe(|x| iterator_into_iter(x, cls.py()))
-    }
-    #[classmethod]
-    #[pyo3(signature = (start=0, step=1))]
-    fn from_count<'py>(
-        cls: &Bound<'py, PyType>,
-        start: i32,
-        step: i32,
-    ) -> PyResult<Bound<'py, Self>> {
-        pylibs::iter::count(cls.py(), &start, &step).and_then(native_into_iter)
-    }
-
+}
+#[pymethods]
+impl PyoIterator {
     /// We use unsafe code here to match the performance of a Cython implementation
     fn last(slf: &Bound<'_, Self>) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
@@ -501,13 +456,13 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .chain(others)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (start = 0))]
     fn enumerate<'py>(slf: &Bound<'py, Self>, start: usize) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .enumerate(start)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (func, *args, **kwargs))]
     fn for_each(
@@ -723,7 +678,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .and_then(|x| iterators::Intersperse::new(x, element.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
 
     fn skip_while<'py>(
@@ -732,7 +687,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .drop_while(predicate)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn take_while<'py>(
         slf: &Bound<'py, Self>,
@@ -740,7 +695,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .take_while(predicate)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (func=None, initial=None))]
     fn accumulate<'py>(
@@ -750,7 +705,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .accumulate(func, initial)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (n, strict=false))]
     fn batched<'py>(
@@ -760,7 +715,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .batched(n, &strict)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
 
     #[pyo3(signature = (*selectors))]
@@ -770,10 +725,10 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .compress(selectors)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn cycle<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.cycle().and_then(native_into_iter)
+        slf.try_iter_native()?.cycle().and_then(Self::from_native)
     }
     fn combinations<'py>(
         slf: &Bound<'py, Self>,
@@ -781,7 +736,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .combinations(r)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn combinations_with_replacement<'py>(
         slf: &Bound<'py, Self>,
@@ -789,7 +744,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .combinations_with_replacement(r)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn fold<'py>(
         slf: &Bound<'py, Self>,
@@ -808,7 +763,7 @@ impl PyoIterator {
             .into_inner()
             .unbind()
             .pipe(iterators::GroupBy)
-            .pipe(|x| iterator_into_iter(x, slf.py()))
+            .pipe(|x| Self::from_pyclass(x, slf.py()))
     }
     fn join<'py>(
         slf: &Bound<'py, Self>,
@@ -819,13 +774,15 @@ impl PyoIterator {
             .map(|x| unsafe { x.cast_into_unchecked::<PyString>() })
     }
     fn pairwise<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.pairwise().and_then(native_into_iter)
+        slf.try_iter_native()?
+            .pairwise()
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (r=None))]
     fn permutations<'py>(slf: &Bound<'py, Self>, r: Option<usize>) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .permutations(r)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (func=None))]
     fn filter<'py>(
@@ -834,7 +791,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .filter(func)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn filter_star<'py>(
         slf: &Bound<'py, Self>,
@@ -842,7 +799,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(|x| iterators::filters::FilterStar::new(x.unbind(), predicate.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     #[pyo3(signature = (func=None))]
     fn filter_false<'py>(
@@ -851,7 +808,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .filter_false(func)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn filter_map<'py>(
         slf: &Bound<'py, Self>,
@@ -859,7 +816,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(|x| iterators::filters::FilterMap::new(x.unbind(), func.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     fn filter_map_star<'py>(
         slf: &Bound<'py, Self>,
@@ -867,7 +824,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(|x| iterators::filters::FilterMapStar::new(x.unbind(), func.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     fn find_map<'py>(
         slf: &Bound<'py, Self>,
@@ -894,7 +851,7 @@ impl PyoIterator {
         slf.try_iter_native()?
             .map(func)?
             .flatten()
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn flat_map_star<'py>(
         slf: &Bound<'py, Self>,
@@ -903,13 +860,13 @@ impl PyoIterator {
         slf.try_iter_native()?
             .map_star(func)?
             .flatten()
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn flatten<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.flatten().and_then(native_into_iter)
+        slf.try_iter_native()?.flatten().and_then(Self::from_native)
     }
     fn map<'py>(slf: &Bound<'py, Self>, func: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.map(func).and_then(native_into_iter)
+        slf.try_iter_native()?.map(func).and_then(Self::from_native)
     }
     fn map_star<'py>(
         slf: &Bound<'py, Self>,
@@ -917,7 +874,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .map_star(func)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (*funcs))]
     fn map_juxt<'py>(
@@ -927,7 +884,7 @@ impl PyoIterator {
         slf.try_iter()
             .map(Bound::unbind)
             .map(|x| iterators::maps::MapJuxt::new(x, funcs))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     fn map_while<'py>(
         slf: &Bound<'py, Self>,
@@ -935,7 +892,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(|x| iterators::maps::MapWhile::new(x.unbind(), func.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
 
     fn map_windows<'py>(
@@ -962,7 +919,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .map_with(func, iterables)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
 
     fn max<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
@@ -1025,7 +982,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .product(others, repeat)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn reduce<'py>(
         slf: &Bound<'py, Self>,
@@ -1040,7 +997,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .map(|x| iterators::Scan::new(x.unbind(), initial.unbind(), func.unbind()))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     #[pyo3(signature = (start=None, stop=None, step=None))]
     fn slice<'py>(
@@ -1051,10 +1008,10 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .slice(start, stop, step)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     fn skip<'py>(slf: &Bound<'py, Self>, n: &Bound<'py, PyInt>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.skip(n).and_then(native_into_iter)
+        slf.try_iter_native()?.skip(n).and_then(Self::from_native)
     }
     #[pyo3(signature = (*, reverse=false))]
     fn sort<'py>(slf: &Bound<'py, Self>, reverse: bool) -> PyResult<Bound<'py, PyoVec>> {
@@ -1076,7 +1033,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .step_by(step)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3 (signature = (start=0))]
     fn sum<'py>(slf: &Bound<'py, Self>, start: i32) -> PyResult<Bound<'py, PyAny>> {
@@ -1085,20 +1042,24 @@ impl PyoIterator {
     fn tail<'py>(slf: &Bound<'py, Self>, n: usize) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .and_then(|x| iterators::Tail::new(x, n))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
 
     fn take<'py>(slf: &Bound<'py, Self>, n: &Bound<'py, PyInt>) -> PyResult<Bound<'py, Self>> {
-        slf.try_iter_native()?.take(n).and_then(native_into_iter)
+        slf.try_iter_native()?.take(n).and_then(Self::from_native)
     }
     #[pyo3(signature = (n=2))]
     fn tee<'py>(slf: &Bound<'py, Self>, n: usize) -> PyResult<Bound<'py, PyTuple>> {
+        let py = slf.py();
         slf.try_iter_native()?
             .tee(n)?
-            .iter()
-            .map(|x| slf.get_type().call1((x,)))
-            .collect::<PyResult<Vec<_>>>()
-            .and_then(|v| PyTuple::new(slf.py(), v))
+            .into_iter()
+            .map(|x| {
+                x.cast_into::<PyIterator>()?
+                    .try_into_py::<iterators::Iter>()?
+                    .into_bound_py_any(py)
+            })
+            .try_collect_bound(py)
     }
 
     #[pyo3(signature = (func, *args, **kwargs))]
@@ -1119,7 +1080,7 @@ impl PyoIterator {
     fn unique<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()?
             .try_conv::<iterators::unique::UniqueIdentity>()
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     fn unique_by<'py>(
         slf: &Bound<'py, Self>,
@@ -1127,7 +1088,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()
             .and_then(|iter| iterators::unique::UniqueKey::try_new(iter, key))
-            .and_then(|x| iterator_into_iter(x, slf.py()))
+            .and_then(|x| Self::from_pyclass(x, slf.py()))
     }
     fn unzip<'py>(slf: &Bound<'py, Self>) -> PyResult<(Bound<'py, Self>, Bound<'py, Self>)> {
         let py = slf.py();
@@ -1135,8 +1096,8 @@ impl PyoIterator {
             .tee(2)
             .map(|iterators| {
                 (
-                    iterators::Unzip::new(&iterators, 0).pipe(|x| iterator_into_iter(x, py)),
-                    iterators::Unzip::new(&iterators, 1).pipe(|y| iterator_into_iter(y, py)),
+                    iterators::zips::Unzip::new(&iterators, 0).pipe(|x| Self::from_pyclass(x, py)),
+                    iterators::zips::Unzip::new(&iterators, 1).pipe(|y| Self::from_pyclass(y, py)),
                 )
             })
             .and_then(|results| match results {
@@ -1147,7 +1108,7 @@ impl PyoIterator {
     fn with_position<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
         slf.try_iter()?
             .pipe(iterators::WithPosition::new)
-            .pipe(|x| iterator_into_iter(x, slf.py()))
+            .pipe(|x| Self::from_pyclass(x, slf.py()))
     }
     #[pyo3(signature = (*others, strict=false))]
     fn zip<'py>(
@@ -1157,7 +1118,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
             .zip(others, strict)
-            .and_then(native_into_iter)
+            .and_then(Self::from_native)
     }
     #[pyo3(signature = (*others))]
     fn zip_longest<'py>(
@@ -1168,8 +1129,8 @@ impl PyoIterator {
             .zip_longest(others)?
             .into_inner()
             .unbind()
-            .pipe(iterators::ZipLongest)
-            .pipe(|x| iterator_into_iter(x, slf.py()))
+            .pipe(iterators::zips::ZipLongest)
+            .pipe(|x| Self::from_pyclass(x, slf.py()))
     }
 }
 
@@ -1184,19 +1145,4 @@ fn is_sorted_cmp_fn(
         (true, true) => |prev: &Bound<'_, PyAny>, curr: &Bound<'_, PyAny>| prev.gt(curr),
         (false, true) => |prev: &Bound<'_, PyAny>, curr: &Bound<'_, PyAny>| prev.ge(curr),
     }
-}
-#[inline(always)]
-fn iterator_into_iter<'py, T: IntoPyObjectExt<'py> + ImplPyoIterator>(
-    obj: T,
-    py: Python<'py>,
-) -> PyResult<Bound<'py, PyoIterator>> {
-    obj.into_bound_py_any(py)?
-        .pipe(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-        .try_into_py::<iterators::Iter>()
-        .map(Bound::into_super)
-}
-fn native_into_iter(obj: NativeIter<Bound<'_, PyIterator>>) -> PyResult<Bound<'_, PyoIterator>> {
-    obj.into_inner()
-        .try_into_py::<iterators::Iter>()
-        .map(Bound::into_super)
 }

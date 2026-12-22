@@ -90,15 +90,15 @@ assert message == "invalid port: 80a"
 
 ### Iterators
 
-Call [`iter`][pyochain.abc._iterable.PyoIterable.iter] on any `pyochain` collection, or wrap any other iterable with [`Iter`][pyochain.iterators.Iter].
+Call [`iter`][pyochain.abc._iterable.PyoIterable.iter] on any `pyochain` collection, or wrap any other iterable with [`Iter`][pyochain.iterator.Iter].
 
-You then get [`itertools`](https://docs.python.org/3/library/itertools.html), many functions of [`more-itertools`](https://github.com/more-itertools/more-itertools) and [`toolz`](https://github.com/pytoolz/toolz), and most of Rust's [`Iterator`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) as [methods][pyochain.abc._iterator.PyoIterator].
+You then get [`itertools`](https://docs.python.org/3/library/itertools.html), many functions of [`more-itertools`](https://github.com/more-itertools/more-itertools) and [`toolz`](https://github.com/pytoolz/toolz), and most of Rust's [`Iterator`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) as [methods][pyochain.abc.iterator.PyoIterator].
 
 They are lazy: no intermediate collection is created between two steps.
 
 ```python
 from pyochain.builtins import Seq
-from pyochain.iterators import Iter
+from pyochain import iterator
 
 
 def average(steps: Seq[int]) -> float:
@@ -121,7 +121,7 @@ assert (
 
 # The first 3 odd squares, from an infinite iterator
 assert (
-    Iter
+    iterator
     .from_count(1)
     .map(lambda x: x**2)
     .filter(lambda x: x % 2 == 1)
@@ -156,7 +156,7 @@ assert Vec[int]().then(lambda data: data.iter().max()).unwrap_or(0) == 0
 
 [`pyochain.abc`](https://outsquarecapital.github.io/pyochain/api/#pyochainabc) has an equivalent for each [collection ABC](https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes) of the standard library: [`PyoSequence`][pyochain.abc._sequences.PyoSequence] for `Sequence`, [`PyoMutableMapping`][pyochain.abc._mappings.PyoMutableMapping] for `MutableMapping`, etc.
 
-They require the same methods, and provide more of them: [`first`][pyochain.abc._sequences.PyoSequence.first], [`last`][pyochain.abc._sequences.PyoSequence.last] and [`get`][pyochain.abc._sequences.PyoSequence.get] on sequences, [`try_insert`][pyochain.abc._mappings.PyoMutableMapping.try_insert] on mutable mappings, and all the [iterator methods][pyochain.abc._iterator.PyoIterator] with [`iter`][pyochain.abc._iterable.PyoIterable.iter].
+They require the same methods, and provide more of them: [`first`][pyochain.abc._sequences.PyoSequence.first], [`last`][pyochain.abc._sequences.PyoSequence.last] and [`get`][pyochain.abc._sequences.PyoSequence.get] on sequences, [`try_insert`][pyochain.abc._mappings.PyoMutableMapping.try_insert] on mutable mappings, and all the [iterator methods][pyochain.abc.iterator.PyoIterator] with [`iter`][pyochain.abc._iterable.PyoIterable.iter].
 
 All `pyochain` collections implement them.
 
@@ -211,7 +211,7 @@ A few examples:
 
 #### Iterator methods
 
-On 10k items, [`arg_max`][pyochain.abc._iterator.PyoIterator.arg_max] and [`arg_min`][pyochain.abc._iterator.PyoIterator.arg_min] are **4.2x** faster than the algorithm of their [`more-itertools` equivalents](https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.argmax).
+On 10k items, [`arg_max`][pyochain.abc.iterator.PyoIterator.arg_max] and [`arg_min`][pyochain.abc.iterator.PyoIterator.arg_min] are **4.2x** faster than the algorithm of their [`more-itertools` equivalents](https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.argmax).
 
 #### Cheap operations
 
@@ -219,7 +219,7 @@ When an operation does very little work, most of its cost is the method call and
 
 Both are cheaper in Rust. Compared to the previous version, written in Python:
 
-- Wrapping an iterable with [`Iter`][pyochain.iterators.Iter] is **1.9x** faster.
+- Wrapping an iterable with [`Iter`][pyochain.iterator.Iter] is **1.9x** faster.
 - Going from a `Result` to an iterator with [`iter`][pyochain.result.ResultType.iter] is more than **5x** faster.
 
 ---
@@ -232,7 +232,7 @@ Both are cheaper in Rust. Compared to the previous version, written in Python:
 
 It also has [its own typing tests](https://github.com/OutSquareCapital/pyochain/tree/master/tests/test_typing).
 
-Some methods are more precisely typed than their standard library equivalent: [`map_star`][pyochain.abc._iterator.PyoIterator.map_star] checks the arguments of the function, unlike [`itertools.starmap`](https://docs.python.org/3/library/itertools.html#itertools.starmap).
+Some methods are more precisely typed than their standard library equivalent: [`map_star`][pyochain.abc.iterator.PyoIterator.map_star] checks the arguments of the function, unlike [`itertools.starmap`](https://docs.python.org/3/library/itertools.html#itertools.starmap).
 
 ### 🧩 Fluent API
 
@@ -278,10 +278,10 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 <!-- --8<-- [end:content] -->
 
 [pyochain.abc._iterable.PyoIterable.iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterable/#pyochain.abc._iterable.PyoIterable.iter
-[pyochain.abc._iterator.PyoIterator]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc._iterator.PyoIterator
-[pyochain.abc._iterator.PyoIterator.arg_max]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc._iterator.PyoIterator.arg_max
-[pyochain.abc._iterator.PyoIterator.arg_min]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc._iterator.PyoIterator.arg_min
-[pyochain.abc._iterator.PyoIterator.map_star]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc._iterator.PyoIterator.map_star
+[pyochain.abc.iterator.PyoIterator]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc.iterator.PyoIterator
+[pyochain.abc.iterator.PyoIterator.arg_max]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc.iterator.PyoIterator.arg_max
+[pyochain.abc.iterator.PyoIterator.arg_min]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc.iterator.PyoIterator.arg_min
+[pyochain.abc.iterator.PyoIterator.map_star]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_iterator/#pyochain.abc.iterator.PyoIterator.map_star
 [pyochain.abc._mappings.PyoMutableMapping]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping
 [pyochain.abc._mappings.PyoMutableMapping.try_insert]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/#pyochain.abc._mappings.PyoMutableMapping.try_insert
 [pyochain.abc._sequences.PyoSequence]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/#pyochain.abc._sequences.PyoSequence
@@ -295,7 +295,7 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 [pyochain.collections.sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_list/#pyochain.collections.sorted._list.SortedList
 [pyochain.collections.sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/#pyochain.collections.sorted._set.SortedSet
 [pyochain.collections._stableset.StableSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/#pyochain.collections._stableset.StableSet
-[pyochain.iterators.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterators/#pyochain.iterators.Iter
+[pyochain.iterator.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterators/#pyochain.iterator.Iter
 [pyochain.collections._sliceview.SliceView]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sliceview/#pyochain.collections._sliceview.SliceView
 [pyochain.option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/option/#pyochain.option.OptionType
 [pyochain.result.ResultType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/result/#pyochain.result.ResultType

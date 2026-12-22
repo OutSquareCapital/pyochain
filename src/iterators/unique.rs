@@ -10,7 +10,7 @@ use crate::iterators::NextOk;
 /// TODO: speed is 0.76x compared to the Cython implementation.
 /// Saved in `.benchmarks/unique_cy`
 #[derive(new)]
-#[pyclass(module = "pyochain._iterators", frozen)]
+#[pyclass(module = "pyochain.iterator", frozen)]
 pub struct UniqueIdentity {
     #[new(into)]
     iter: Py<PyIterator>,
@@ -53,7 +53,7 @@ impl UniqueIdentity {
 /// TODO: speed is 0.95x compared to the Cython implementation.
 /// Saved in `.benchmarks/unique_cy`
 #[derive(new)]
-#[pyclass(module = "pyochain._iterators", frozen)]
+#[pyclass(module = "pyochain.iterator", frozen)]
 pub struct UniqueKey {
     inner: UniqueIdentity,
     #[new(into)]

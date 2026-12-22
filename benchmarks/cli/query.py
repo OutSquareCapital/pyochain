@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Final
 
 import polars as pl
 
-from pyochain.iterators import Iter
+from pyochain import iterator
 
 from .._utils import Lib, PlEnum
 from ._common import GET_PATH
@@ -98,7 +98,8 @@ def run(
 def read_jsons(unnest: bool) -> pl.LazyFrame:
     cols = _selected_cols() if unnest else pl.all()
     return (
-        Iter(GET_PATH.glob("*.json"))
+        iterator
+        .from_iter(GET_PATH.glob("*.json"))
         .map(lambda path: pl.read_json(path).lazy().select(cols))
         .collect(pl.concat)
     )

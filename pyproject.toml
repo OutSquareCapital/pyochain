@@ -103,5 +103,5 @@ behavior-order = ["classmethod", "staticmethod", "property", "instancemethod"]
 contract-order = ["abstractmethod", "abstract_override"]
 
 [tool.uv.sources]
-pytest-docflex = { git = "https://github.com/OutSquareCapital/pytest-docflex.git", rev = "60c79944bcb63e16d1929cee773d1155ab696add" }
+pytest-docflex = { git = "https://github.com/OutSquareCapital/pytest-docflex.git", rev = "6e27205ab2dcab85883b8255a313fea11e0d251a" }
 sdsort = { git = "https://github.com/OutSquareCapital/sdsort.git", branch = "decorators-kind" }

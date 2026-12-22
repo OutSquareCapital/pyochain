@@ -5,9 +5,9 @@ import multiprocessing
 import pytest
 import sortedcontainers as sc
 
+from pyochain import iterator
 from pyochain.builtins import Range, Seq
 from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
-from pyochain.iterators import Iter
 
 from ._utils import (
     DICT_CLS,
@@ -56,8 +56,8 @@ def test_pop[T: List](cls: type[T], into_iter: IntoIter[T]) -> None:
 def test_add_after_last_consumed[T: List](cls: type[T]) -> None:
     stop = 10
     sl = cls(range(stop))
-    it = iter(sl)
-    _ = Iter(it).take(stop).last()
+    it = iterator.from_iter(sl)
+    _ = it.take(stop).last()
     update_list(sl, [stop])
     assert next(it) == stop
     assert_stop_iter(it)
@@ -67,8 +67,8 @@ def test_add_after_last_consumed[T: List](cls: type[T]) -> None:
 def test_remove_consumed_in_chunk[T: List](cls: type[T]) -> None:
     stop = LOAD * 2
     sl = cls(range(stop))
-    it = iter(sl)
-    _ = Iter(it).take(LOAD - 1).last()
+    it = iterator.from_iter(sl)
+    _ = it.take(LOAD - 1).last()
     sl.remove(0)
     assert tuple(it) == tuple(range(LOAD, stop))
 
@@ -104,7 +104,7 @@ def test_remove_far_chunk_rev[T: List](cls: type[T]) -> None:
     start = LOAD * 2
     sl = cls(range(start))
     it = reversed(sl)
-    _ = Iter(it).take(LOAD).last()
+    _ = iterator.from_iter(it).take(LOAD).last()
     for value in range(LOAD):
         sl.remove(value)
     assert tuple(it) == tuple(range(start - 1, LOAD - 1, -1))

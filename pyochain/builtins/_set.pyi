@@ -40,7 +40,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
         Example:
             ```python
             from pyochain.builtins import Set, Range
-            from pyochain.iterators import Iter
+            from pyochain import iterator
 
             data = (0, 1, 2, 3)
 
@@ -63,7 +63,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
             assert s2 == Set(data)
             find_one: Callable[[object], bool] = lambda x: x == 0
             a = s2.iter().find(find_one).unwrap()
-            b = Iter(fs).find(find_one).unwrap()
+            b = iterator.from_iter(fs).find(find_one).unwrap()
             assert a is b
             ```
         """

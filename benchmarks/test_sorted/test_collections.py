@@ -9,7 +9,6 @@ import sortedcontainers as sc
 
 from pyochain.builtins import Range, Seq
 from pyochain.collections.sorted import SortedSet
-from pyochain.iterators import Iter
 
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (
@@ -47,12 +46,13 @@ type Lookup = tuple[FnFactory, str, Seq[ParameterSet]]
 
 
 LOOKUP_FNS = (
-    Iter[Lookup](
+    Seq[Lookup](
         (lambda lst: partial(operator.getitem, lst), "getitem", LISTS.concat(DICTS)),
         (lambda lst: lst.__contains__, "contains", COLLECTIONS),
         (lambda lst: lst.index, "index", LISTS),
         (lambda lst: lst.bisect_right, "bisect_right", LISTS),
     )
+    .iter()
     .flat_map_star(
         lambda f, name, classes: classes.iter().map(
             lambda cls: pytest.param(*cls.values, f, id=f"{cls.id}-{name}")

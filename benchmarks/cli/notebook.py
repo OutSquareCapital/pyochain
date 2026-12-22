@@ -13,7 +13,7 @@ with app.setup(hide_code=True):
     from benchmarks._utils import Lib
     from benchmarks.cli import query
     from pyochain.builtins import Vec
-    from pyochain.iterators import Iter
+    from pyochain.iterator import Iter
 
     def absolute(
         df: pl.DataFrame, title: str, x_axis: query.Cols

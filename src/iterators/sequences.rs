@@ -1,6 +1,6 @@
 use pyo3::{prelude::*, types::PySequence};
 use tap::Pipe;
-#[pyclass(module = "pyochain._iterators")]
+#[pyclass(module = "pyochain.iterator")]
 pub struct Drain {
     vec: Py<PySequence>,
     start: usize,
@@ -63,7 +63,7 @@ impl Drop for Drain {
         });
     }
 }
-#[pyclass(module = "pyochain._iterators")]
+#[pyclass(module = "pyochain.iterator")]
 pub struct ExtractIf {
     data: Py<PySequence>,
     pred: Py<PyAny>,

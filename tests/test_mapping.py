@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pyochain import iterator
 from pyochain.abc import PyoMutableMapping
 from pyochain.builtins import Dict, Seq
 from pyochain.collections import PyoCounter
-from pyochain.iterators import Iter
 
 from .test_abc._utils import ImplMutableMapping
 from .test_sorted._utils import DICT_CLS
@@ -21,9 +21,10 @@ class _Custom(ImplMutableMapping, PyoMutableMapping[int, int]): ...
 
 MAPPING_CLASSES = pytest.mark.parametrize(
     "cls",
-    Iter(DICT_CLS)
+    iterator
+    .from_iter(DICT_CLS)
     .chain(
-        Iter((Dict, PyoCounter, _Custom)).map(
+        iterator.from_iter((Dict, PyoCounter, _Custom)).map(
             lambda cls: pytest.param(cls, id=cls.__name__)
         )
     )

@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 import sortedcontainers as sc
 
+from pyochain import iterator
 from pyochain.builtins import Range
 from pyochain.collections.sorted import (
     SortedDict,
@@ -12,7 +13,6 @@ from pyochain.collections.sorted import (
     check_key_list,
     check_list,
 )
-from pyochain.iterators import Iter
 
 from ._utils import LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
 
@@ -92,7 +92,7 @@ def test_update_reads_self(
 ) -> None:
     c = cls()
     update_list(c, data)
-    update_list(c, Iter((3, 4)).filter(lambda x: x not in c))
+    update_list(c, iterator.of(3, 4).filter(lambda x: x not in c))
     assert tuple(c) == expected
 
 

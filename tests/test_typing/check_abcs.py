@@ -25,7 +25,7 @@ if TYPE_CHECKING:
         PyoSized,
         PyoValuesView,
     )
-    from pyochain.iterators import Peekable
+    from pyochain.iterator import Peekable
 
 
 def check_dict() -> None:

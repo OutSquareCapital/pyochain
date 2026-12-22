@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING, Final, Self
 from rich.console import Console
 from rich.text import Text
 
+from pyochain import iterator
 from pyochain.builtins import Vec
-from pyochain.iterators import Iter
 from pyochain.option import Null, Option, Some
 from pyochain.result import Err, Ok, Result
 
@@ -27,15 +27,13 @@ CACHE: Final[Path] = Path(".cache", f"{REPO}-check")
 CONSOLE: Final[Console] = Console()
 STUBS_PATH: Final[Path] = Path(REPO)
 ENV: Final[dict[str, str]] = os.environ | (
-    Iter("PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
+    iterator
+    .of("PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
     .map(
         lambda var: (
             var,
-            Iter(
-                os.environ.get(var),
-                sys.base_prefix,
-                str(Path(sys.base_prefix, "lib")),
-            )
+            iterator
+            .of(os.environ.get(var), sys.base_prefix, str(Path(sys.base_prefix, "lib")))
             .filter()
             .join(os.pathsep),
         )

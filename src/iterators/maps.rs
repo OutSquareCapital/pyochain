@@ -8,7 +8,7 @@ use smallvec::SmallVec;
 use tap::Pipe;
 
 use crate::option::PySome;
-#[pyclass(frozen, module = "pyochain._iterators")]
+#[pyclass(frozen, module = "pyochain.iterator")]
 pub struct MapJuxt {
     iterator: Py<PyIterator>,
     funcs: SmallVec<[Py<PyAny>; 8]>,
@@ -39,7 +39,7 @@ impl MapJuxt {
     }
 }
 #[derive(Constructor)]
-#[pyclass(module = "pyochain._iterators", frozen)]
+#[pyclass(module = "pyochain.iterator", frozen)]
 pub struct MapWhile {
     iter: Py<PyIterator>,
     func: Py<PyAny>,

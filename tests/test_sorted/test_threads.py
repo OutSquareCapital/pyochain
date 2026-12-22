@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pyochain import iterator
 from pyochain.builtins import Range
 from pyochain.collections.sorted import (
     SortedDict,
@@ -16,7 +17,6 @@ from pyochain.collections.sorted import (
     check_list,
     check_set,
 )
-from pyochain.iterators import Iter
 
 from ._utils import LOAD
 
@@ -72,7 +72,7 @@ def test_concurrent_updates[C: SortedList[int] | SortedSet[int] | SortedDict[int
         return work(collection, Range(i * PER_THREAD, (i + 1) * PER_THREAD))
 
     with ThreadPoolExecutor(THREADS) as pool:
-        assert Iter(pool.map(task, Range(THREADS))).count() == THREADS
+        assert iterator.from_iter(pool.map(task, Range(THREADS))).count() == THREADS
     check(collection)
     assert collection.iter().eq(
         Range(THREADS * PER_THREAD).iter().filter(lambda x: x % 4 != 1)

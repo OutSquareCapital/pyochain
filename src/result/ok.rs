@@ -1,5 +1,6 @@
 use crate::{
     abc::PyoIterator,
+    iterators,
     option::{PyNull, PySome},
     result::{
         PyoErr,
@@ -247,6 +248,7 @@ impl ResultMethods for PyoOk {
         self.value
             .clone_ref(py)
             .into_bound(py)
-            .pipe(PyoIterator::once)
+            .pipe(iterators::once)
+            .map(Bound::into_super)
     }
 }

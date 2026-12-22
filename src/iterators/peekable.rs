@@ -11,7 +11,7 @@ use crate::{
 };
 
 #[derive(new)]
-#[pyclass(module = "pyochain.iterators",generic, extends=abc::PyoIterator)]
+#[pyclass(module = "pyochain.iterator",generic, extends=abc::PyoIterator)]
 pub struct Peekable {
     #[new(into)]
     iterator: Py<PyIterator>,

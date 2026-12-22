@@ -6,7 +6,7 @@ use pyo3::{
 };
 
 use crate::iterators::NextOk;
-#[pyclass(module = "pyochain._iterators", generic)]
+#[pyclass(module = "pyochain.iterator", generic)]
 pub struct SequenceIterator {
     i: usize,
     sequence: Py<PySequence>,
@@ -36,7 +36,7 @@ impl SequenceIterator {
         }
     }
 }
-#[pyclass(module = "pyochain._iterators", generic)]
+#[pyclass(module = "pyochain.iterator", generic)]
 pub struct SequenceReverseIterator {
     iterator: std::iter::Rev<std::ops::Range<usize>>,
     sequence: Py<PySequence>,
@@ -59,7 +59,7 @@ impl SequenceReverseIterator {
     }
 }
 #[derive(Constructor)]
-#[pyclass(module = "pyochain._iterators", generic)]
+#[pyclass(module = "pyochain.iterator", generic)]
 pub struct ValuesViewIterator {
     iterator: Py<PyIterator>,
     mapping: Py<PyAny>,
@@ -87,7 +87,7 @@ impl ValuesViewIterator {
     }
 }
 #[derive(Constructor)]
-#[pyclass(module = "pyochain._iterators", generic)]
+#[pyclass(module = "pyochain.iterator", generic)]
 pub struct ItemsViewIterator {
     iterator: Py<PyIterator>,
     mapping: Py<PyAny>,

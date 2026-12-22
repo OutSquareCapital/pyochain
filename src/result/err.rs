@@ -234,6 +234,6 @@ impl ResultMethods for PyoErr {
     }
 
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>> {
-        iterators::Iter::empty(py).map(Bound::into_super)
+        iterators::empty(py).map(Bound::into_super)
     }
 }
