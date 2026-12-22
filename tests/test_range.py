@@ -136,18 +136,24 @@ def test_range() -> None:
     with pytest.raises(TypeError):
         _ = Range(0.0, 2, 1)
     with pytest.raises(TypeError):
-        _ = Range(1, 2.0, 1) 
+        _ = Range(1, 2.0, 1)
     with pytest.raises(TypeError):
-        _ = Range(1, 2, 1.0) 
+        _ = Range(1, 2, 1.0)
     with pytest.raises(TypeError):
-        _ = Range(1e100, 1e101, 1e101) 
+        _ = Range(1e100, 1e101, 1e101)
 
     with pytest.raises(TypeError):
-        _ = Range(0, "spam") 
+        _ = Range(0, "spam")
     with pytest.raises(TypeError):
-        _ = Range(0, 42, "spam") 
+        _ = Range(0, 42, "spam")
 
     assert len(Range(0, sys.maxsize, sys.maxsize - 1)) == 2
 
     r = Range(-sys.maxsize, sys.maxsize, 2)
     assert len(r) == sys.maxsize
+
+
+def test_repr() -> None:
+    assert repr(Range(1)) == "Range(0, 1)"
+    assert repr(Range(1, 2)) == "Range(1, 2)"
+    assert repr(Range(1, 2, 3)) == "Range(1, 2, 3)"
