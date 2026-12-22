@@ -284,3 +284,30 @@ def test_index() -> None:
     # Large-integer index cases from CPython's test_index.
 
     assert Range(10).index(ALWAYS_EQ) == 0
+
+
+def test_types() -> None:
+    assert 1.0 in Range(3)
+    assert True in Range(3)
+    assert 1 + 0j in Range(3)
+
+    assert ALWAYS_EQ in Range(3)
+
+    class C2:
+        def __int__(self) -> int:
+            return 1
+
+        def __index__(self) -> int:
+            return 1
+
+    assert C2() not in Range(3)
+    assert int(C2()) in Range(3)
+
+    class C3(int):
+        __hash__ = None
+
+        def __eq__(self, other: object) -> bool:
+            return True
+
+    assert C3(11) in Range(10)
+    assert C3(11) in list(Range(10))
