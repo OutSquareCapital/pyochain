@@ -432,3 +432,13 @@ def test_iterator_setstate() -> None:
 
     # TODO: Revisit the -2**65 and 2**65 iterator __setstate__ cases when Range
     # supports integers outside the isize range.
+
+
+def test_iterator_invalid_setstate() -> None:
+    for invalid_value in (1.0, ""):
+        # TODO: Revisit longrangeiter (Range(10, 2**65, 2)) when Range supports
+        # integers outside the isize range.
+        for rng in (Range(10, 100, 2),):
+            it = iter(rng)
+            with pytest.raises(TypeError):
+                it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue]
