@@ -341,3 +341,12 @@ def test_count() -> None:
     # (10**20, 2**100, and sys.maxsize + 10 cases).
 
     assert Range(10).count(ALWAYS_EQ) == 10
+
+
+def test_range_iterators_invocation() -> None:
+    rangeiter_type = type(iter(Range(0)))
+    with pytest.raises(TypeError):
+        _ = rangeiter_type(1, 3, 1)
+
+    # TODO: Revisit long_rangeiter_type (Range(1 << 1000)) when Range supports
+    # integers outside the isize range.
