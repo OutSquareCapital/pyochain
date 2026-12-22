@@ -325,3 +325,19 @@ def test_reverse_iteration() -> None:
 
 # TODO: Revisit the large-integer reverse-iteration case when Range supports
 # integers outside the isize range.
+
+
+def test_count() -> None:
+    assert Range(3).count(-1) == 0
+    assert Range(3).count(0) == 1
+    assert Range(3).count(1) == 1
+    assert Range(3).count(2) == 1
+    assert Range(3).count(3) == 0
+    assert type(Range(3).count(-1)) is int
+    assert type(Range(3).count(1)) is int
+    assert Range(3).index(1) == 1
+
+    # TODO: Revisit when Range supports integers outside the isize range
+    # (10**20, 2**100, and sys.maxsize + 10 cases).
+
+    assert Range(10).count(ALWAYS_EQ) == 10
