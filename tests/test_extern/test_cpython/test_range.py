@@ -298,8 +298,24 @@ def test_slice() -> None:
         check(r, -1, -3, -1)
 
 
-# TODO: Revisit the large-integer slicing case when Range supports
-# integers outside the isize range.
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support sys.maxsize + 1"
+)
+def test_slice_large() -> None:
+    r = Range(sys.maxsize + 1, sys.maxsize + 10)
+    for start, stop, step in (
+        (0, 2, None),
+        (0, 20, None),
+        (1, 2, None),
+        (20, 30, None),
+        (-30, -20, None),
+        (-1, 100, 2),
+        (0, -1, None),
+        (-1, -3, -1),
+    ):
+        i = slice(start, stop, step)
+        assert list(r[i]) == list(r)[i]
+        assert len(r[i]) == len(list(r)[i])
 
 
 def test_invalid_invocation() -> None:
@@ -358,8 +374,13 @@ def test_invalid_invocation() -> None:
         _ = Range(0.0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]
 
 
-# TODO: Revisit the large-integer zero-step case when Range supports
-# integers outside the isize range.
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds, raising OverflowError before step=0 ValueError"
+)
+def test_invalid_invocation_large_zero_step() -> None:
+    a = int(10 * sys.maxsize)
+    with pytest.raises(ValueError):
+        _ = Range(a, a + 1, 0)
 
 
 def test_index() -> None:
@@ -400,10 +421,22 @@ def test_index() -> None:
     assert Range(1, 10, 3).index(4) == 1
     assert Range(1, -10, -3).index(-5) == 2
 
-    # TODO: Revisit when Range supports integers outside the isize range.
-    # Large-integer index cases from CPython's test_index.
-
     assert Range(10).index(ALWAYS_EQ) == 0
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support integers outside isize"
+)
+def test_index_large_integers() -> None:
+    ten_20: int = 10**20
+    two_100: int = 2**100
+    two_87: int = 2**87
+    two_86: int = 2**86
+    assert Range(ten_20).index(1) == 1
+    assert Range(ten_20).index(ten_20 - 1) == ten_20 - 1
+    with pytest.raises(ValueError):
+        _ = Range(1, two_100, 2).index(two_87)
+    assert Range(1, two_100, 2).index(two_87 + 1) == two_86
 
 
 @pytest.mark.skip(reason="Range does not support pickling")
@@ -575,8 +608,12 @@ def test_reverse_iteration() -> None:
         assert list(reversed(r)) == list(r)[::-1]
 
 
-# TODO: Revisit the large-integer reverse-iteration case when Range supports
-# integers outside the isize range.
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support sys.maxsize + 1"
+)
+def test_reverse_iteration_large() -> None:
+    r = Range(sys.maxsize + 1, sys.maxsize + 10)
+    assert list(reversed(r)) == list(r)[::-1]
 
 
 def test_count() -> None:
@@ -589,10 +626,21 @@ def test_count() -> None:
     assert type(Range(3).count(1)) is int
     assert Range(3).index(1) == 1
 
-    # TODO: Revisit when Range supports integers outside the isize range
-    # (10**20, 2**100, and sys.maxsize + 10 cases).
-
     assert Range(10).count(ALWAYS_EQ) == 10
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support integers outside isize"
+)
+def test_count_large_integers() -> None:
+    ten_20: int = 10**20
+    two_100: int = 2**100
+    two_87: int = 2**87
+    assert Range(ten_20).count(1) == 1
+    assert Range(ten_20).count(ten_20) == 0
+    assert Range(1, two_100, 2).count(two_87) == 0
+    assert Range(1, two_100, 2).count(two_87 + 1) == 1
+    assert len(Range(sys.maxsize, sys.maxsize + 10)) == 10
 
 
 def test_range_iterators_invocation() -> None:
@@ -600,8 +648,15 @@ def test_range_iterators_invocation() -> None:
     with pytest.raises(TypeError):
         _ = rangeiter_type(1, 3, 1)  # pyright: ignore[reportCallIssue]
 
-    # TODO: Revisit long_rangeiter_type (Range(1 << 1000)) when Range supports
-    # integers outside the isize range.
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 1 << 1000"
+)
+def test_range_iterators_invocation_large() -> None:
+    big: int = 1 << 1000
+    long_rangeiter_type = type(iter(Range(big)))
+    with pytest.raises(TypeError):
+        _ = long_rangeiter_type(1, 3, 1)  # pyright: ignore[reportCallIssue]
 
 
 def test_user_index_method() -> None:
@@ -615,8 +670,6 @@ def test_user_index_method() -> None:
         def __index__(self) -> int:
             return self.n
 
-    # TODO: Revisit bignum = 2 * sys.maxsize when Range supports integers
-    # outside the isize range.
     assert list(Range(Idx(smallnum), Idx(smallnum + 1))) == [smallnum]  # pyright: ignore[reportArgumentType]
 
     class IX:
@@ -640,6 +693,23 @@ def test_user_index_method() -> None:
 
     with pytest.raises(TypeError):
         _ = Range(0, 10)[: IN()]  # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2 * sys.maxsize"
+)
+def test_user_index_method_large() -> None:
+    bignum = 2 * sys.maxsize
+
+    @final
+    class Idx:
+        def __init__(self, n: int) -> None:
+            self.n = int(n)
+
+        def __index__(self) -> int:
+            return self.n
+
+    assert list(Range(Idx(bignum), Idx(bignum + 1))) == [bignum]  # pyright: ignore[reportArgumentType]
 
 
 def test_comparison() -> None:
@@ -674,9 +744,6 @@ def test_comparison() -> None:
     assert (() == Range(0)) is False  # ruff: ignore[yoda-conditions]
     assert (Range(2) == [0, 1]) is False
 
-    # TODO: Revisit huge-integer comparison cases (2**100, 2**200) when Range
-    # supports integers outside the isize range.
-
     with pytest.raises(TypeError):
         _ = Range(0) < Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
     with pytest.raises(TypeError):
@@ -687,6 +754,24 @@ def test_comparison() -> None:
         _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
 
 
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**100 / 2**200"
+)
+def test_comparison_large_integers() -> None:
+    two_100: int = 2**100
+    two_200: int = 2**200
+    two_201: int = 2**201
+    two_99: int = 2**99
+    assert Range(0, two_100 - 1, 2) == Range(0, two_100, 2)
+    assert hash(Range(0, two_100 - 1, 2)) == hash(Range(0, two_100, 2))
+    assert Range(0, two_100, 2) != Range(0, two_100 + 1, 2)
+    assert Range(two_200, two_201 - two_99, two_100) == Range(two_200, two_201, two_100)
+    assert hash(Range(two_200, two_201 - two_99, two_100)) == hash(
+        Range(two_200, two_201, two_100)
+    )
+    assert Range(two_200, two_201, two_100) != Range(two_200, two_201 + 1, two_100)
+
+
 def test_iterator_setstate() -> None:
     it = iter(Range(10, 20, 2))
     it.__setstate__(2)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
@@ -695,22 +780,39 @@ def test_iterator_setstate() -> None:
     it.__setstate__(3)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     assert list(it) == [12, 10]
 
-    # TODO: Revisit the -2**65 and 2**65 iterator __setstate__ cases when Range
-    # supports integers outside the isize range.
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**65"
+)
+def test_iterator_setstate_large() -> None:
+    two_65: int = 2**65
+    two_64: int = 2**64
+    it = iter(Range(-two_65, 20, 2))
+    it.__setstate__(two_64 + 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert list(it) == [14, 16, 18]
+    it = reversed(Range(10, two_65, 2))
+    it.__setstate__(two_64 - 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert list(it) == [12, 10]
 
 
 def test_iterator_invalid_setstate() -> None:
-    # TODO: Revisit longrangeiter (Range(10, 2**65, 2)) when Range supports
-    # integers outside the isize range.
     for invalid_value in (1.0, ""):
         it = iter(Range(10, 100, 2))
         with pytest.raises(TypeError):
             it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
 
-# TODO: Range does not yet expose `.start`, `.stop`, and `.step` properties
-# (the underlying PyRange provides them via PyRangeMethods, used in __repr__,
-# but no #[getter] methods are exposed on Range or declared in _range.pyi).
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**65"
+)
+def test_iterator_invalid_setstate_large() -> None:
+    two_65: int = 2**65
+    for invalid_value in (1.0, ""):
+        it = iter(Range(10, two_65, 2))
+        with pytest.raises(TypeError):
+            it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+
+
 @pytest.mark.skip(
     reason="Range does not currently expose start, stop, and step attributes"
 )
@@ -750,7 +852,6 @@ def test_attributes() -> None:
 
 
 def test_range_iterators() -> None:
-    # TODO: Revisit M = 2**64 limits when Range supports integers outside the isize range.
     limits = [
         base + jiggle
         for m in (2**32,)
@@ -765,6 +866,34 @@ def test_range_iterators() -> None:
     ]
     test_ranges += [(-(2**63), 2**63 - 2, 1)]
 
+    for start, end, step in test_ranges:
+        iter1 = Range(start, end, step)
+        iter2 = _pyrange(start, end, step)
+        test_id = f"Range({start}, {end}, {step})"
+        _assert_iterators_equal(iter1, iter2, test_id, limit=100)
+
+        iter1_rev = reversed(Range(start, end, step))
+        iter2_rev = _pyrange_reversed(start, end, step)
+        test_id_rev = f"reversed(Range({start}, {end}, {step}))"
+        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev, limit=100)
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**64 limits"
+)
+def test_range_iterators_large() -> None:
+    m: int = 2**64
+    limits = [
+        base + jiggle
+        for base in (-m, -m // 2, 0, m // 2, m)
+        for jiggle in (-2, -1, 0, 1, 2)
+    ]
+    test_ranges = [
+        (start, end, step)
+        for start in limits
+        for end in limits
+        for step in (-(2**63), -(2**31), -2, -1, 1, 2)
+    ]
     for start, end, step in test_ranges:
         iter1 = Range(start, end, step)
         iter2 = _pyrange(start, end, step)
