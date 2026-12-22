@@ -350,3 +350,40 @@ def test_range_iterators_invocation() -> None:
 
     # TODO: Revisit long_rangeiter_type (Range(1 << 1000)) when Range supports
     # integers outside the isize range.
+
+
+def test_user_index_method() -> None:
+    smallnum = 42
+
+    class Idx:
+        def __init__(self, n: int) -> None:
+            self.n = int(n)
+
+        def __index__(self) -> int:
+            return self.n
+
+    # TODO: Revisit bignum = 2 * sys.maxsize when Range supports integers
+    # outside the isize range.
+    assert list(Range(Idx(smallnum), Idx(smallnum + 1))) == [smallnum]
+
+    class IX:
+        def __index__(self) -> int:
+            raise RuntimeError
+
+    with pytest.raises(RuntimeError):
+        _ = Range(IX())
+
+    class IN:
+        def __index__(self) -> str:
+            return "not a number"  # ruff: ignore[invalid-index-return-type]
+
+    with pytest.raises(TypeError):
+        _ = Range(IN())
+
+    assert Range(10)[: Idx(5)] == Range(5)
+
+    with pytest.raises(RuntimeError):
+        _ = Range(0, 10)[: IX()]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 10)[: IN()]
