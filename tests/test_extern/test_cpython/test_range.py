@@ -142,6 +142,133 @@ def test_range() -> None:
     assert len(r) == sys.maxsize
 
 
+def test_range_constructor_error_messages() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Range expected at most 3 arguments, got 6",
+    ):
+        _ = Range(1, 2, 3, 4, 5, 6)  # pyright: ignore[reportCallIssue]
+
+
+@pytest.mark.skip(
+    reason="Range() raises 'expected at most 3 arguments, got 0' instead of 'expected at least 1 argument, got 0'"
+)
+def test_range_constructor_zero_arg_error_message() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Range expected at least 1 argument, got 0",
+    ):
+        _ = Range()  # pyright: ignore[reportCallIssue]
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support integers outside isize"
+)
+def test_large_operands() -> None:
+    x = Range(10**20, 10**20 + 10, 3)
+    assert len(x) == 4
+    assert len(list(x)) == 4
+
+    x = Range(10**20 + 10, 10**20, 3)
+    assert len(x) == 0
+    assert len(list(x)) == 0
+    assert not x
+
+    x = Range(10**20, 10**20 + 10, -3)
+    assert len(x) == 0
+    assert len(list(x)) == 0
+    assert not x
+
+    x = Range(10**20 + 10, 10**20, -3)
+    assert len(x) == 4
+    assert len(list(x)) == 4
+    assert x
+
+    big: int = 2**100
+    for x in (
+        Range(-big),
+        Range(0, -big),
+        Range(0, big, -1),
+    ):
+        assert list(x) == []
+        assert not x
+
+    a = int(10 * sys.maxsize)
+    b = int(100 * sys.maxsize)
+    c = int(50 * sys.maxsize)
+
+    assert list(Range(a, a + 2)) == [a, a + 1]
+    assert list(Range(a + 2, a, -1)) == [a + 2, a + 1]
+    assert list(Range(a + 4, a, -2)) == [a + 4, a + 2]
+
+    seq = list(Range(a, b, c))
+    assert a in seq
+    assert b not in seq
+    assert len(seq) == 2
+    assert seq[0] == a
+    assert seq[-1] == a + c
+
+    seq = list(Range(b, a, -c))
+    assert b in seq
+    assert a not in seq
+    assert len(seq) == 2
+    assert seq[0] == b
+    assert seq[-1] == b - c
+
+    seq = list(Range(-a, -b, -c))
+    assert -a in seq
+    assert -b not in seq
+    assert len(seq) == 2
+    assert seq[0] == -a
+    assert seq[-1] == -a - c
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and Range::__len__ panics on len > sys.maxsize"
+)
+@pytest.mark.parametrize(
+    ("a", "b", "c"),
+    (
+        (-sys.maxsize, sys.maxsize, None),
+        (0, 2 * sys.maxsize, None),
+        (0, sys.maxsize**10, 2 * sys.maxsize),
+        (sys.maxsize**10, 0, -2 * sys.maxsize),
+    ),
+)
+def test_large_range(a: int, b: int, c: int | None) -> None:
+    def _range_len(x: Range) -> int:
+        try:
+            length = len(x)
+        except OverflowError:
+            step = x[1] - x[0]
+            length = 1 + ((x[-1] - x[0]) // step)
+        return length
+
+    if c is None:
+        expected_len = b - a
+        x = Range(a, b)
+        step = 1
+    else:
+        expected_len = 1 + (b - a) // c
+        x = Range(a, b, c)
+        step = c
+
+    assert a in x
+    assert b not in x
+    with pytest.raises(OverflowError):
+        _ = len(x)
+    assert x
+    assert _range_len(x) == expected_len
+    assert x[0] == a
+    idx = sys.maxsize + 1
+    assert x[idx] == a + (idx * step)
+    assert x[idx : idx + 1][0] == a + (idx * step)
+    with pytest.raises(IndexError):
+        _ = x[-expected_len - 1]
+    with pytest.raises(IndexError):
+        _ = x[expected_len]
+
+
 def test_repr() -> None:
     assert repr(Range(1)) == "Range(0, 1, 1)"
     assert repr(Range(1, 2)) == "Range(1, 2, 1)"
@@ -172,7 +299,6 @@ def test_slice() -> None:
 
 # TODO: Revisit the large-integer slicing case when Range supports
 # integers outside the isize range.
-# TODO: Port test_large_operands, test_large_range when Range supports integers outside the isize range.
 # TODO: Port pickling tests (test_pickling, test_iterator_pickling,
 # test_iterator_pickling_overflowing_index, test_exhausted_iterator_pickling,
 # test_large_exhausted_iterator_pickling) if Range gains pickle support.
