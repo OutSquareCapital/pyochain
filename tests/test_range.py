@@ -20,6 +20,40 @@ def test_range_invalid_args() -> None:
         # pyrefly: ignore [no-matching-overload]
         _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
+def test_contains() -> None:
+    r = Range(10)
+    assert 0 in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(9, -1, -1)
+    assert 0 in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(0, 10, 2)
+    assert 0 in r
+    assert 1 not in r
+    assert 5.0 not in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(9, -1, -2)
+    assert 0 not in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+
 def test_empty() -> None:
     r = Range(0)
     assert 0 not in r
