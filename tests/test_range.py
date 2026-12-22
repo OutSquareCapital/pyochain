@@ -19,3 +19,34 @@ def test_range_invalid_args() -> None:
     with pytest.raises(TypeError, match="expected at most 3 arguments"):
         # pyrefly: ignore [no-matching-overload]
         _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+
+def test_empty() -> None:
+    r = Range(0)
+    assert 0 not in r
+    assert 1 not in r
+
+    r = Range(0, -10)
+    assert 0 not in r
+    assert -1 not in r
+    assert 1 not in r
+
+
+def test_strided_limits() -> None:
+    r = Range(0, 101, 2)
+    assert 0 in r
+    assert 1 not in r
+    assert 2 in r
+    assert 99 not in r
+    assert 100 in r
+    assert 101 not in r
+
+    r = Range(0, -20, -1)
+    assert 0 in r
+    assert -1 in r
+    assert -19 in r
+    assert -20 not in r
+
+    r = Range(0, -20, -2)
+    assert -18 in r
+    assert -19 not in r
+    assert -20 not in r
