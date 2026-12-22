@@ -9,6 +9,8 @@ from pyochain.option import Option
 def new[T](data: Iterable[T], /, *more: T) -> Iter[T]: ...
 @overload
 def new[T](data: T, /, *more: T) -> Iter[T]: ...
+@overload
+def new[T]() -> Iter[T]: ...
 def new[T](data: Iterable[T] | T = (), /, *more: T) -> Iter[T]:
     """Create a new `Iter` instance.
 
@@ -30,21 +32,6 @@ def new[T](data: Iterable[T] | T = (), /, *more: T) -> Iter[T]:
             iterator.new(data).collect(tuple)
             == iterator.new(Range(0, 4)).collect(tuple)
             == data
-        )
-
-        # Create an `Iter` from individual elements
-        assert (
-            iterator.new(0, 1, 2, 3).collect(tuple)
-            == iterator.new(*data).collect(tuple)
-            == data
-        )
-
-        # Create an empty `Iter`
-        assert (
-            0
-            == iterator.new().count()
-            == iterator.from_iter(()).count()
-            == iterator.empty().count()
         )
         ```
         You can also easily create an `Iter` from a generator expression:
@@ -70,8 +57,13 @@ def empty[T]() -> Iter[T]:
 
     Example:
         ```python
-        assert iterator.empty().count() == 0
         assert iterator.empty().collect(tuple) == ()
+        assert (
+            0
+            == iterator.from_iter(()).count()
+            == iterator.empty().count()
+            == iterator.of().count()
+        )
         ```
     """
 
@@ -95,7 +87,7 @@ def from_iter[T](iterable: Iterable[T], /) -> Iter[T]:
         data = range(4)
         it = iterator.from_iter(data)
 
-        # First we have a tuple iterator
+        # First we have a range iterator
         assert it.__iter__().__class__.__name__ == "range_iterator"
         assert isinstance(it.iter(), iterator.Iter)
 
@@ -112,7 +104,22 @@ def from_iter[T](iterable: Iterable[T], /) -> Iter[T]:
         ```
     """
 
-def of[I](*elements: I) -> PyoIterator[I]: ...
+def of[I](*elements: I) -> PyoIterator[I]:
+    """Create an `Iterator` from the provided elements.
+
+    Args:
+    *elements (I): Elements to yield from the iterator.
+
+    Returns:
+    PyoIterator[I]: An `Iterator` yielding the specified elements.
+
+    Example:
+    ```python
+    data = Range(4)
+    assert tuple(data) == iterator.of(*data).collect(tuple)
+    ```
+    """
+
 def from_count(start: int = 0, step: int = 1) -> PyoIterator[int]:
     """Create an `Iterator` of evenly spaced values, beginning with *start*.
 
@@ -158,7 +165,7 @@ def from_fn[**P, R](
 
     As such, you can either provide lambdas, partials, closures, or pre-existing classes where `__call__()` is implemented, but a `__next__()` is not desired.
 
-    If you do have an `Iterator` class, simply pass it to the regular constructor, as this will be more efficient, ergonomic and idiomatic.
+    If you do have an `Iterator` class, simply pass it to [`from_iter`][], as this will be more efficient, ergonomic and idiomatic.
 
     Args:
         f (Callable[P, Option[R]]): `Callable` that returns the next item wrapped in [`Option`][].
@@ -210,7 +217,7 @@ def from_fn[**P, R](
 def once[V](value: V) -> PyoIterator[V]:
     """Create an `Iterator` that yields a single value.
 
-    It's a bit more performant compared to `Iter(value)`, since this bypass the runtime checks in its constructor.
+    It's a bit more performant compared to `iterator.new(value)`, since this bypass its runtime checks.
 
     Useful if you want to create an `Iterator` of `Iterable`s.
 

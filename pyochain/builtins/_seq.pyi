@@ -22,7 +22,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         If you have an existing `list`, consider using [`Vec`][Vec] instead to avoid unnecessary copying.
 
-        If you need immediate iteration anyway, you can directly use [`Iter`][iterator.Iter] instead.
+        If you need immediate iteration anyway, you can directly use [`iterator.from_iter`][iterator.from_iter] instead.
 
     """
     @overload

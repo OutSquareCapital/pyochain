@@ -1,4 +1,5 @@
 from ._functions import (
+    empty,
     from_count,
     from_fn,
     from_iter,
@@ -15,6 +16,7 @@ from ._peekable import Peekable
 __all__ = [
     "Iter",
     "Peekable",
+    "empty",
     "from_count",
     "from_fn",
     "from_iter",

@@ -525,7 +525,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         This is equivalent to `list.extend()`, except it is fully lazy and works with any `Iterable`.
 
         Tip:
-            You can use [`Iter.once()`][iterator.once] with `chain()` for lazily prepending values to an already existing `Iterator`.
+            You can use [`iterator.once()`][iterator.once] with `chain()` for lazily prepending values to an already existing `Iterator`.
 
         Args:
             *others (Iterable[O]): Other iterables to concatenate.

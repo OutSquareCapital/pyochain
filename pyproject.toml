@@ -1,6 +1,6 @@
 [project]
 name = "pyochain"
-version = "0.30.2"
+version = "0.31.0"
 description = "Iterators, Option, Result, a fast alternative to sortedcontainers (SortedList, SortedDict, SortedSet), and more, written in Rust."
 readme = "README.md"
 requires-python = ">=3.13"

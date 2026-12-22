@@ -675,7 +675,7 @@ class OptionType[T](Pipe, Protocol):
         - If the option is `Some(value)`, the iterator yields `value`.
         - If the option is [`NONE`][], the iterator yields nothing.
 
-        Equivalent to `Iter(self.unwrap())` if [`Some`][], or `Iter()` if `NONE`.
+        Equivalent to `iterator.once(self.unwrap())` if [`Some`][], or `iterator.empty()` if `NONE`.
 
         Returns:
             PyoIterator[T]: An `Iterator` over the optional value.

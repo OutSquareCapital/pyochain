@@ -5,7 +5,7 @@ description = "Makes the most used pyochain names available everywhere, without 
 readme = "README.md"
 requires-python = ">=3.13"
 
-dependencies = ["pyochain>=0.30.2"]
+dependencies = ["pyochain>=0.31.0"]
 
 [project.urls]
 Documentation = "https://outsquarecapital.github.io/pyochain/"
