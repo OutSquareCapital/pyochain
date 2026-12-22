@@ -442,3 +442,44 @@ def test_iterator_invalid_setstate() -> None:
             it = iter(rng)
             with pytest.raises(TypeError):
                 it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue]
+
+
+# TODO: Range does not yet expose `.start`, `.stop`, and `.step` properties
+# (the underlying PyRange provides them via PyRangeMethods, used in __repr__,
+# but no #[getter] methods are exposed on Range or declared in _range.pyi).
+@pytest.mark.skip(
+    reason="Range does not currently expose start, stop, and step attributes"
+)
+def test_attributes() -> None:
+    def assert_attrs(rangeobj: Range, start: int, stop: int, step: int) -> None:
+        assert rangeobj.start == start  # pyright: ignore[reportAttributeAccessIssue]
+        assert rangeobj.stop == stop  # pyright: ignore[reportAttributeAccessIssue]
+        assert rangeobj.step == step  # pyright: ignore[reportAttributeAccessIssue]
+        assert type(rangeobj.start) is int  # pyright: ignore[reportAttributeAccessIssue]
+        assert type(rangeobj.stop) is int  # pyright: ignore[reportAttributeAccessIssue]
+        assert type(rangeobj.step) is int  # pyright: ignore[reportAttributeAccessIssue]
+
+        with pytest.raises(AttributeError):
+            rangeobj.start = 0  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            rangeobj.stop = 10  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            rangeobj.step = 1  # pyright: ignore[reportAttributeAccessIssue]
+
+        with pytest.raises(AttributeError):
+            del rangeobj.start  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            del rangeobj.stop  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            del rangeobj.step  # pyright: ignore[reportAttributeAccessIssue]
+
+    assert_attrs(Range(0), 0, 0, 1)
+    assert_attrs(Range(10), 0, 10, 1)
+    assert_attrs(Range(-10), 0, -10, 1)
+    assert_attrs(Range(0, 10, 1), 0, 10, 1)
+    assert_attrs(Range(0, 10, 3), 0, 10, 3)
+    assert_attrs(Range(10, 0, -1), 10, 0, -1)
+    assert_attrs(Range(10, 0, -3), 10, 0, -3)
+    assert_attrs(Range(True), 0, 1, 1)
+    assert_attrs(Range(False, True), 0, 1, 1)
+    assert_attrs(Range(False, True, True), 0, 1, 1)
