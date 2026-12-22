@@ -158,6 +158,7 @@ def test_repr() -> None:
     assert repr(Range(1, 2)) == "Range(1, 2, 1)"
     assert repr(Range(1, 2, 3)) == "Range(1, 2, 3)"
 
+
 def test_slice() -> None:
     def check(r: Range, start: int, stop: int, step: int | None = None) -> None:
         i = slice(start, stop, step)
@@ -178,6 +179,64 @@ def test_slice() -> None:
         check(r, -1, 100, 2)
         check(r, 0, -1)
         check(r, -1, -3, -1)
+# TODO: Revisit the large-integer slicing case when Range supports
+# integers outside the isize range.
+# TODO: Port test_large_operands, test_large_range when Range supports
 
-    # TODO: Revisit when Range supports integers larger than isize.
-    # Range(sys.maxsize + 1, sys.maxsize + 10)
+
+def test_invalid_invocation() -> None:
+    with pytest.raises(TypeError):
+        Range()
+
+    with pytest.raises(TypeError):
+        Range(1, 2, 3, 4)
+
+    with pytest.raises(ValueError):
+        Range(1, 2, 0)
+
+    with pytest.raises(TypeError):
+        Range(1.0, 1.0, 1.0)
+
+    with pytest.raises(TypeError):
+        Range(1e100, 1e101, 1e101)
+
+    with pytest.raises(TypeError):
+        Range(0, "spam")
+
+    with pytest.raises(TypeError):
+        Range(0, 42, "spam")
+
+    with pytest.raises(TypeError):
+        Range(0.0)
+
+    with pytest.raises(TypeError):
+        Range(0, 0.0)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0.0)
+
+    with pytest.raises(TypeError):
+        Range(0, 0, 1.0)
+
+    with pytest.raises(TypeError):
+        Range(0, 0.0, 1)
+
+    with pytest.raises(TypeError):
+        Range(0, 0.0, 1.0)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0, 1)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0, 1.0)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0.0, 1)
+
+    with pytest.raises(TypeError):
+        Range(0.0, 0.0, 1.0)
+# TODO: Revisit the large-integer zero-step case when Range supports
+# integers outside the isize range.
