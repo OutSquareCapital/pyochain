@@ -230,7 +230,6 @@ class BaseSortedListSet[T](SortedCollection[T], ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Range
             from pyochain.collections.sorted import SortedList, SortedKeyList
             from operator import neg
 

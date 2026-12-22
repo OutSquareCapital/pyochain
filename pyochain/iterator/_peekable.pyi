@@ -18,14 +18,11 @@ class Peekable[T](PyoIterator[T]):
         """Returns the [`next()`][abc.PyoIterator.next] value without advancing the `Iterator`.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if available, or [`NONE`][] if the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if available, or [`NONE`][option.NONE] if the iteration is over.
 
         Examples:
             Peek at the next value of an iterator without consuming it.
             ```python
-            from pyochain.builtins import Range
-            from pyochain.option import Some
-
             iterator = Range(5).iter().peekable()
 
             # Peek at the first item of the iterator without consuming it.
@@ -45,14 +42,11 @@ class Peekable[T](PyoIterator[T]):
             func (Callable[[T], bool]): A function that takes the next value and returns a boolean.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if the condition is true, or [`NONE`][] if the condition is false or the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if the condition is true, or [`NONE`][option.NONE] if the condition is false or the iteration is over.
 
         Examples:
             Consume a number if it's equal to 0.
             ```python
-            from pyochain.builtins import Range
-            from pyochain.option import Some
-
             iterator = Range(5).iter().peekable()
 
             # The first item of the iterator is 0; consume it.
@@ -83,14 +77,11 @@ class Peekable[T](PyoIterator[T]):
             expected (object): The value to compare the next item against.
 
         Returns:
-            Option[T]: The next value wrapped in `Some(T)` if it is equal to expected, or [`NONE`][] if it is not equal or the iteration is over.
+            Option[T]: The next value wrapped in `Some(T)` if it is equal to expected, or [`NONE`][option.NONE] if it is not equal or the iteration is over.
 
         Example:
             Consume a number if it's equal to 0.
             ```python
-            from pyochain.builtins import Range
-            from pyochain.option import Some
-
             iterator = Range(5).iter().peekable()
 
             # The first item of the iterator is 0; consume it.
@@ -107,9 +98,9 @@ class Peekable[T](PyoIterator[T]):
     def next_if_map[S, R](
         self: Peekable[S], f: Callable[[S], Result[R, S]]
     ) -> Option[R]:
-        """Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`][].
+        """Consumes the next value of this `Iterator` and applies a function *f* on it, returning the result if the closure returns [`Ok`][result.Ok].
 
-        Otherwise if the closure returns [`Err`][] the value is put back for the next iteration.
+        Otherwise if the closure returns [`Err`][result.Err] the value is put back for the next iteration.
 
         The content of the `Err` variant is typically the original value of the closure, but this is not required.
 
@@ -119,17 +110,14 @@ class Peekable[T](PyoIterator[T]):
             f (Callable[[S], Result[R, S]]): A function that takes the next value and returns a Result.
 
         Returns:
-            Option[R]: The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or [`NONE`][] if the function returns `Err(S)` or the iteration is over.
+            Option[R]: The result of the function wrapped in `Some(R)` if the function returns `Ok(R)`, or [`NONE`][option.NONE] if the function returns `Err(S)` or the iteration is over.
 
         Examples:
             Parse the leading decimal number from an iterator of characters.
             ```python
-            from pyochain import iterator
-            from pyochain.option import Option, Some, NONE
-            from pyochain.result import Result
             import unicodedata
 
-            iterator = iterator.from_iter("125 GOTO 10").peekable()
+            it = iterator.from_iter("125 GOTO 10").peekable()
             line_num = 0
 
             def try_parse_digit(c: str) -> Result[int, str]:
@@ -139,12 +127,12 @@ class Peekable[T](PyoIterator[T]):
                     res = NONE
                 return res.ok_or(c)
 
-            digit = iterator.next_if_map(try_parse_digit)
+            digit = it.next_if_map(try_parse_digit)
             while digit.is_some():
                 line_num = line_num * 10 + digit.unwrap()
-                digit = iterator.next_if_map(try_parse_digit)
+                digit = it.next_if_map(try_parse_digit)
 
             assert line_num == 125
-            assert iterator.join("") == " GOTO 10"
+            assert it.join("") == " GOTO 10"
             ```
         """

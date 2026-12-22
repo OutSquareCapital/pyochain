@@ -26,8 +26,6 @@ class PyoReversible[T](PyoIterable[T], Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq, Range
-
             assert Seq(1, 2, 3).rev().collect(Seq) == Seq(3, 2, 1)
             assert Range(5).rev().collect(Seq) == Seq(4, 3, 2, 1, 0)
             ```
@@ -55,7 +53,7 @@ class DoubleEndedIterator[T](PyoIterator[T], Protocol):
 class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyright: ignore[reportImplicitAbstractClass]
     """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Sequence[T]`.
 
-    Is the shared ABC for concrete sequences: [`Seq`][], [`Range`][] and [`Vec`][].
+    Is the shared ABC for concrete sequences: [`Seq`][builtins.Seq], [`Range`][builtins.Range] and [`Vec`][builtins.Vec].
 
     Any concrete subclass must implement the required `Sequence` dunder methods:
 
@@ -68,8 +66,6 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
         ```python
         from collections.abc import Iterator
         from pyochain.abc import PyoSequence
-        from pyochain.builtins import Seq
-        from pyochain.option import Some
 
         class MySeq(PyoSequence[int]):
             def __init__(self, data: list[int]):
@@ -115,7 +111,6 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Seq
             from pyochain.collections import StableSet
 
             data = Seq(1, 2)
@@ -135,8 +130,6 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             assert Seq(1, 2, 3).last() == 3
             ```
         """
@@ -156,9 +149,6 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-            from pyochain.option import Some
-
             data = Seq(10, 20, 30)
             assert data.get(1) == Some(20)
             assert data.get(5).is_none()
@@ -169,7 +159,7 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyrigh
 class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ignore[reportImplicitAbstractClass]
     """Extends [`PyoSequence[T]`][PyoSequence] and `collections.abc.MutableSequence[T]`.
 
-    This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`][].
+    This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`][builtins.Vec].
 
     This class notably provides various methods inspired from Rust's `Vec` type, which provides memory-efficient in-place operations.
 
@@ -230,8 +220,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain.builtins import Vec, Range
-
             a = Vec(1, 2)
             b = Vec(3, 4)
             a.extend(b)
@@ -266,8 +254,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain.builtins import Vec, Seq
-
             vec = Vec(1, 2, 3, 4)
             assert vec.retain(lambda x: x % 2 == 0) is None
             assert vec == Vec(2, 4)
@@ -296,8 +282,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             # Truncating a five element vector to two elements:
             vec = Vec(1, 2, 3, 4, 5)
             vec.truncate(2)
@@ -320,7 +304,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
     def extract_if(
         self, predicate: Callable[[T], bool], start: int = 0, end: int | None = None
     ) -> PyoIterator[T]:
-        """Creates an [`Iter`][] which uses a *predicate* to determine if an element in `Self` should be removed.
+        """Creates an [`Iter`][iterator.Iter] which uses a *predicate* to determine if an element in `Self` should be removed.
 
         If the *predicate* returns `True`, the element is removed from `Self` and yielded.
 
@@ -340,8 +324,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             data = (1, 2, 3, 4, 5)
             vec = Vec(data)
             extracted = vec.extract_if(lambda x: x % 2 == 0).collect(Vec)
@@ -356,7 +338,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
         """
 
     def drain(self, start: int | None = None, end: int | None = None) -> PyoIterator[T]:
-        """Removes the subslice indicated by the given *start* and *end* from the [`Vec`][], returning an `Iterator` over the removed subslice.
+        """Removes the subslice indicated by the given *start* and *end* from the [`Vec`][builtins.Vec], returning an `Iterator` over the removed subslice.
 
         If the `Iterator` is dropped before being fully consumed, it drops the remaining removed elements.
 
@@ -369,8 +351,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             v = Vec(1, 2, 3)
             u = v.drain(1).collect(Vec)
             assert v == Vec(

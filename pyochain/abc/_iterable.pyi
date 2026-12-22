@@ -11,8 +11,8 @@ class PyoIterable[T](Checkable, Fluent, Protocol):
 
     It's the common API surface shared by:
 
-    - eager `Collections`: [`Seq`][], [`Vec`][], [`Set`][], [`SetMut`][], [`Dict`][]
-    - lazy `Iterator`: [`Iter`][]
+    - eager `Collections`: [`Seq`][builtins.Seq], [`Vec`][builtins.Vec], [`Set`][builtins.Set], [`SetMut`][builtins.SetMut], [`Dict`][builtins.Dict]
+    - lazy `Iterator`: [`Iter`][iterator.Iter]
 
     It extends the standard `Iterable[T]` protocol, as well as [`Fluent`][] and [`Checkable`][].
 
@@ -73,7 +73,7 @@ class PyoIterable[T](Checkable, Fluent, Protocol):
     def iter[I](self: PyoIterable[I]) -> PyoIterator[I]:
         """Returns a [`PyoIterator`][] object over `Self`.
 
-        By default, this returns an [`Iter`][], but can be overriden by concrete subclasses.
+        By default, this returns an [`Iter`][iterator.Iter], but can be overriden by concrete subclasses.
 
         This method is the pyochain equivalent of the `__iter__` dunder method.
 
@@ -82,8 +82,6 @@ class PyoIterable[T](Checkable, Fluent, Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             seq = Seq(1, 2, 3)
             iterator = seq.iter()
 

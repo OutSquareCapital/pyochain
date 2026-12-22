@@ -1,0 +1,1 @@
+import pyochain.prelude; pyochain.prelude.__install()

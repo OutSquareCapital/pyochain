@@ -39,9 +39,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set, Range
-            from pyochain import iterator
-
             data = (0, 1, 2, 3)
 
             # Create a `Set` from an iterable
@@ -86,8 +83,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
             s3 = s1 & s2
@@ -107,8 +102,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(3, 4, 5)
             s3 = s1 | s2
@@ -128,8 +121,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
             s3 = s1 - s2
@@ -150,8 +141,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(2, 3, 4)
             s3 = s1 ^ s2
@@ -178,8 +167,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2)
             s2 = Set(1, 2, 3)
             assert s1 <= s2
@@ -199,8 +186,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2)
             s2 = Set(1, 2, 3)
             assert s1 < s2
@@ -220,8 +205,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(1, 2)
             assert s1 >= s2
@@ -241,8 +224,6 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Set
-
             s1 = Set(1, 2, 3)
             s2 = Set(1, 2)
             assert s1 > s2
@@ -311,8 +292,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             data = (0, 1, 2, 3)
 
             # Create a `SetMut` from an iterable
@@ -358,8 +337,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
             s3 = s1 | s2
@@ -379,8 +356,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
             s1 |= s2
@@ -400,8 +375,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(2, 3, 4)
             s3 = s1 - s2
@@ -421,8 +394,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(2, 3, 4)
             s1 -= s2
@@ -442,8 +413,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
             s3 = s1 ^ s2
@@ -463,8 +432,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(3, 4, 5)
             s1 ^= s2
@@ -491,8 +458,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2)
             s2 = SetMut(1, 2, 3)
             assert s1 <= s2
@@ -512,8 +477,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2)
             s2 = SetMut(1, 2, 3)
             assert s1 < s2
@@ -533,8 +496,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(1, 2)
             assert s1 >= s2
@@ -554,8 +515,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s1 = SetMut(1, 2, 3)
             s2 = SetMut(1, 2)
             assert s1 > s2
@@ -582,8 +541,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut, Vec
-
             s = SetMut("a", "b")
             s.add("c")
             assert s.iter().sort() == Vec("a", "b", "c")
@@ -598,8 +555,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut
-
             s = SetMut("a", "b")
             s_copy = s.copy()
             s_copy.add("c")
@@ -619,8 +574,6 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import SetMut, Vec
-
             s = SetMut("a", "b", "c")
             s.discard("b")
             assert s.iter().sort() == Vec("a", "c")

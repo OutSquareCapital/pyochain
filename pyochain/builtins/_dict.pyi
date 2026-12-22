@@ -46,17 +46,12 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
             This will copy the data, just like the built-in `dict` constructor.
             ```python
-            from pyochain.builtins import Dict
-
             py_dict = {1: "a", 2: "b"}
             pyochain_dict = Dict(py_dict)
             assert pyochain_dict == Dict({1: "a", 2: "b"})
             ```
             Another common case is when you have an iterable of key-value pairs, such as the one returned by `dict::items`, or an `Iterator` of tuples.
             ```python
-            from pyochain.builtins import Dict, Seq
-            from pyochain.iterator import Iter
-
             names = Seq("alice", "bob", "charlie", "dave")
             ages = (30, 25, 35, 40)
             records = names.iter().zip(ages).collect(Dict)
@@ -91,8 +86,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
             ```
             But it can also be as minimal as an object that implements `__getitem__` and `keys`:
             ```python
-            from pyochain.builtins import Dict
-
             class MinimalDictLike:
                 def __init__(self, data: dict[int, str]) -> None:
                     self._data = data
@@ -144,8 +137,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-
             d = Dict.from_keys(["a", "b", "c"], 1)
             assert d == Dict(a=1, b=1, c=1)
             d2 = Dict.from_keys("abc")
@@ -183,8 +174,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
             from dataclasses import dataclass
 
             @dataclass
@@ -208,8 +197,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-
             d1 = Dict(a=1, b=2)
             d2 = d1.copy()
             assert d2 == Dict(a=1, b=2)
@@ -243,8 +230,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-
             d1 = Dict(a=1, b=2)
             d2 = Dict(c=2, d=3)
             d3 = d1.union(d2)
@@ -274,9 +259,6 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
-
             d1 = Dict(a=1, b=2)
             d2 = Dict(c=2, d=3)
             d1.union_mut(d2)

@@ -59,8 +59,6 @@ class OptionType[T](Pipe, Protocol):
 
     Example:
         ```python
-        from pyochain.option import Option, Some, Null
-
         def divide(a: int, b: int) -> Option[int]:
             if b == 0:
                 return Null()
@@ -85,7 +83,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some
             import pytest
 
             x = Some(42)
@@ -111,8 +108,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(42) == Some(42)
             assert Some(42) != Some(21)
             assert Some(42) != NONE
@@ -137,8 +132,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(Some(42)).flatten() == Some(42)
             assert Some(NONE).flatten().is_none()
             assert NONE.flatten().is_none()
@@ -159,8 +152,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some((2, 3)).map_star(lambda x, y: x + y) == Some(5)
             assert NONE.map_star(lambda x, y: x + y).is_none()
             ```
@@ -178,8 +169,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some((2, 3)).and_then_star(lambda x, y: Some(x + y)) == Some(5)
             assert NONE.and_then_star(lambda x, y: Some(x + y)).is_none()
             ```
@@ -196,8 +185,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(42).ne(Some(21))
             assert not Some(42).ne(Some(42))
             assert Some(42).ne(NONE)
@@ -221,8 +208,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(42).eq(Some(42))
             assert not Some(42).eq(Some(21))
             assert not Some(42).eq(NONE)
@@ -241,8 +226,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).is_some()
             assert not NONE.is_some()
             ```
@@ -266,8 +249,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             x = Some(2)
             assert x.is_some_and(lambda x: x > 1)
 
@@ -293,8 +274,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             x = Some(2)
             assert not x.is_none()
             y = NONE
@@ -318,8 +297,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).is_none_or(lambda x: x > 1)
             assert not Some(0).is_none_or(lambda x: x > 1)
             assert NONE.is_none_or(lambda x: x > 1)
@@ -340,8 +317,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE, OptionUnwrapError
-
             assert Some("car").unwrap() == "car"
 
             try:
@@ -364,8 +339,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE, OptionUnwrapError
-
             assert Some("value").expect("fruits are healthy") == "value"
 
             try:
@@ -389,8 +362,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some("car").unwrap_or("bike") == "car"
             assert NONE.unwrap_or("bike") == "bike"
             ```
@@ -411,8 +382,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             k = 10
 
             assert Some(4).unwrap_or_else(lambda: 2 * k) == 4
@@ -456,8 +425,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some("Hello, World!").map(len) == Some(13)
             assert NONE.map(len).is_none()
             ```
@@ -480,8 +447,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).and_(NONE).is_none()
             assert NONE.and_(Some("foo")).is_none()
             assert Some(2).and_(Some("foo")) == Some("foo")
@@ -504,8 +469,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).or_(NONE) == Some(2)
             assert NONE.or_(Some(100)) == Some(100)
             assert Some(2).or_(Some(100)) == Some(2)
@@ -552,8 +515,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE, Option
-
             def sq(x: int) -> Option[int]:
                 return Some(x * x)
 
@@ -582,8 +543,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE, Option
-
             def nobody() -> Option[str]:
                 return NONE
 
@@ -611,9 +570,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-            from pyochain.result import Ok
-
             assert Some(1).ok_or("fail").unwrap() == 1
             assert NONE.ok_or("fail").unwrap_err() == "fail"
             ```
@@ -634,9 +590,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-            from pyochain.result import Ok, Err
-
             assert Some(1).ok_or_else(lambda: "fail").unwrap() == 1
             assert NONE.ok_or_else(lambda: "fail").unwrap_err() == "fail"
             ```
@@ -662,8 +615,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).map_or(0, lambda x: x * 10) == 20
             assert NONE.map_or(0, lambda x: x * 10) == 0
             ```
@@ -681,8 +632,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).map_or_else(lambda: 0, lambda x: x * 10) == 20
             assert NONE.map_or_else(lambda: 0, lambda x: x * 10) == 0
             ```
@@ -711,8 +660,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             def is_even(n: int) -> bool:
                 return n % 2 == 0
 
@@ -735,9 +682,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.iterator import Iter
-            from pyochain.option import Some, NONE
-
             assert Some(42).iter().next() == Some(42)
             assert NONE.iter().next().is_none()
             ```
@@ -778,9 +722,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-            from pyochain.option import Some, NONE
-
             seen = Vec[int]([])
 
             assert Some(2).inspect(lambda x: seen.append(x)) == Some(2)
@@ -806,8 +747,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some((1, "a")).unzip() == (Some(1), Some("a"))
             assert NONE.unzip() == (NONE, NONE)
             ```
@@ -828,8 +767,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(1).zip(Some("a")) == Some((1, "a"))
             assert Some(1).zip(NONE).is_none()
             assert NONE.zip(Some("a")).is_none()
@@ -861,7 +798,6 @@ class OptionType[T](Pipe, Protocol):
         Example:
             ```python
             from dataclasses import dataclass
-            from pyochain.option import Some, NONE
 
             @dataclass
             class Point:
@@ -915,8 +851,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             s12 = Some(12)
             s17 = Some(17)
 
@@ -952,9 +886,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-            from pyochain.result import Ok, Err
-
             assert Some(Ok(5)).transpose().unwrap().unwrap() == 5
             assert NONE.transpose().unwrap().is_none()
             assert Some(Err("error")).transpose().unwrap_err() == "error"
@@ -982,8 +913,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Some, NONE
-
             assert Some(2).xor(NONE).unwrap() == 2
             assert NONE.xor(Some(2)).unwrap() == 2
             assert Some(2).xor(Some(2)).is_none()
@@ -1009,8 +938,6 @@ class OptionType[T](Pipe, Protocol):
 
         Example:
             ```python
-            from pyochain.option import Option, Some, NONE
-
             assert NONE.unwrap_or_none() is None
             assert Some(42).unwrap_or_none() == 42
             ```
@@ -1024,8 +951,6 @@ class Some[T = Any](OptionType[T]):
 
     Example:
         ```python
-        from pyochain.option import Some
-
         assert Some(42).pipe(repr) == "Some(42)"
         assert Some("hello").pipe(repr) == "Some('hello')"
 
@@ -1055,8 +980,6 @@ class Null[T = Any](OptionType[T]):
 
     Example:
         ```python
-        from pyochain.option import Null, NONE, Some, Option
-
         assert Null() is NONE
 
         def is_none(x: Option[int]) -> bool:
@@ -1099,8 +1022,6 @@ def option[T](value: T | None) -> Option[T]:
 
     Example:
         ```python
-        from pyochain.option import option, Some, NONE
-
         assert option(42) == Some(42)
         assert option(None).is_none()
         ```
@@ -1118,8 +1039,6 @@ def then_if_true[T](value: T, *, predicate: Callable[[T], bool]) -> Option[T]:
 
     Example:
         ```python
-        from pyochain.option import then_if_true, Some
-
         assert then_if_true(42, predicate=lambda x: x == 42) == Some(42)
         assert then_if_true(21, predicate=lambda x: x == 42).is_none()
 
@@ -1141,8 +1060,6 @@ def then_if_some[T](value: T) -> Option[T]:
 
     Example:
         ```python
-        from pyochain.option import then_if_some, Some
-
         assert then_if_some(42) == Some(42)
         assert then_if_some(0).is_none()
         assert then_if_some("hello") == Some("hello")

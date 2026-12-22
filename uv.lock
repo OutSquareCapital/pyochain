@@ -2,6 +2,12 @@ version = 1
 revision = 3
 requires-python = ">=3.13"
 
+[manifest]
+members = [
+    "pyochain",
+    "pyochain-prelude",
+]
+
 [[package]]
 name = "annotated-doc"
 version = "0.0.7"
@@ -1059,6 +1065,11 @@ name = "pyochain"
 version = "0.30.2"
 source = { editable = "." }
 
+[package.optional-dependencies]
+prelude = [
+    { name = "pyochain-prelude" },
+]
+
 [package.dev-dependencies]
 bench = [
     { name = "marimo", extra = ["lsp"] },
@@ -1070,6 +1081,7 @@ dev = [
     { name = "basedpyright" },
     { name = "maturin" },
     { name = "pydoclint" },
+    { name = "pyochain-prelude" },
     { name = "pytest" },
     { name = "pytest-benchmark" },
     { name = "pytest-docflex" },
@@ -1090,6 +1102,8 @@ typing = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "pyochain-prelude", marker = "extra == 'prelude'", editable = "prelude" }]
+provides-extras = ["prelude"]
 
 [package.metadata.requires-dev]
 bench = [
@@ -1102,6 +1116,7 @@ dev = [
     { name = "basedpyright", specifier = ">=1.39.10" },
     { name = "maturin", specifier = ">=1.15.0" },
     { name = "pydoclint", specifier = ">=0.9.1" },
+    { name = "pyochain-prelude", editable = "prelude" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "pytest-benchmark", specifier = ">=5.2.3" },
     { name = "pytest-docflex", git = "https://github.com/OutSquareCapital/pytest-docflex.git?rev=6e27205ab2dcab85883b8255a313fea11e0d251a" },
@@ -1120,6 +1135,17 @@ typing = [
     { name = "pyrefly", specifier = ">=1.4.0" },
     { name = "ty", specifier = ">=0.0.88" },
 ]
+
+[[package]]
+name = "pyochain-prelude"
+version = "0.1.0"
+source = { editable = "prelude" }
+dependencies = [
+    { name = "pyochain" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pyochain", editable = "." }]
 
 [[package]]
 name = "pyrefly"

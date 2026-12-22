@@ -63,7 +63,6 @@ class SortedKeysView(
 
     Example:
         ```python
-        from pyochain.builtins import Vec, Set, Seq
         from pyochain.collections.sorted import SortedDict
 
         data = Seq("a", "b", "c")
@@ -107,7 +106,6 @@ class SortedKeysView(
 
         Example:
             ```python
-            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 
@@ -141,7 +139,6 @@ class SortedItemsView(
 
     Example:
         ```python
-        from pyochain.builtins import Vec
         from pyochain.collections.sorted import SortedDict
 
         siv = SortedDict(a=1, b=2, c=3).items()
@@ -177,7 +174,6 @@ class SortedItemsView(
 
         Example:
             ```python
-            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 
@@ -215,7 +211,6 @@ class SortedValuesView(
 
     Example:
         ```python
-        from pyochain.builtins import Vec
         from pyochain.collections.sorted import SortedDict
 
         svv = SortedDict(a=2, b=1, c=3).values()
@@ -249,7 +244,6 @@ class SortedValuesView(
 
         Example:
             ```python
-            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedDict
             import pytest
 

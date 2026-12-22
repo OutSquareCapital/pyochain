@@ -22,7 +22,7 @@ _V_co = TypeVar("_V_co", covariant=True)
 class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # pyright: ignore[reportImplicitAbstractClass]  # ruff:ignore[non-pep695-generic-class]
     """Extends [`PyoCollection[K]`][PyoCollection] and `collections.abc.Mapping[K, V]`.
 
-    Serves as a base class for pyochain mappings, such as [`Dict`][].
+    Serves as a base class for pyochain mappings, such as [`Dict`][builtins.Dict].
 
     Any concrete subclass must implement the required `Mapping` dunder methods:
 
@@ -47,7 +47,6 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain.builtins import Dict
             from pyochain.abc import PyoKeysView
 
             data = Dict(a=1, b=2)
@@ -67,7 +66,6 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain.builtins import Dict
             from pyochain.abc import PyoValuesView
 
             data = Dict(a=1, b=2)
@@ -87,7 +85,6 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain.builtins import Dict
             from pyochain.abc import PyoItemsView
 
             data = Dict(a=1, b=2)
@@ -115,7 +112,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
     def get_item(self, key: _K) -> Option[_V_co]:
         """Retrieve a value from the `MutableMapping`.
 
-        Returns `Some(value)` if the **key** exists, or [`Null`][] if it does not.
+        Returns `Some(value)` if the **key** exists, or [`Null`][option.Null] if it does not.
 
         Args:
             key (_K): The key to look up.
@@ -125,9 +122,6 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
-
             data = Dict(a=1)
             item = data.get_item("a")
             assert item == Some(1)
@@ -139,7 +133,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
 class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyright: ignore[reportImplicitAbstractClass]
     """Extends [`PyoMapping[K, V]`][PyoMapping] and `collections.abc.MutableMapping[K, V]`.
 
-    Serves as a base class for pyochain mutable mappings, such as [`Dict`][].
+    Serves as a base class for pyochain mutable mappings, such as [`Dict`][builtins.Dict].
 
     Any concrete subclass must implement the required `MutableMapping` dunder methods:
 
@@ -180,9 +174,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.result import Ok, Err
-
             d = Dict(a=1, b=2)
             popped = d.popitem()
             assert popped == ("b", 2)
@@ -225,7 +216,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         If a key already exists in *self*, its value will be overwritten.
 
-        If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting [`Dict`][].
+        If a given key is present in both *m* and *kwargs*, the value from the latter will be the one effectively present in the resulting [`Dict`][builtins.Dict].
 
         Args:
             m (object): The `Mapping` or `Iterable` to update *self* from.
@@ -233,8 +224,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-
             d = Dict({1: "a", 2: "b"})
             d.update({2: "c", 3: "d"})
             assert d == Dict({1: "a", 2: "c", 3: "d"})
@@ -264,7 +253,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
             d = Dict(a=1, b=2)
             assert d.setdefault("b", 3) == 2
             assert d.setdefault("c", 4) == 4
@@ -277,7 +265,7 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
     def insert(self, key: K, value: V) -> Option[V]:
         """Insert a key-value pair into the `MutableMapping`.
 
-        If the `MutableMapping` did not have this **key** present, [`NONE`][] is returned.
+        If the `MutableMapping` did not have this **key** present, [`NONE`][option.NONE] is returned.
 
         If the `MutableMapping` did have this **key** present, the **value** is updated, and the old value is returned.
 
@@ -292,9 +280,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
-
             data = Dict(())
             assert data.insert(37, "a").is_none()
             assert not data.is_empty()
@@ -314,13 +299,10 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
             value (V): The value associated with the key.
 
         Returns:
-            Result[V, KeyError]: [`Ok`][] containing the value if the **key** was not present, or [`Err`][] containing a `KeyError` if the **key** already existed.
+            Result[V, KeyError]: [`Ok`][result.Ok] containing the value if the **key** was not present, or [`Err`][result.Err] containing a `KeyError` if the **key** already existed.
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.result import Err
-
             d = Dict(())
             assert d.try_insert("a", 1).unwrap() == 1
 
@@ -347,9 +329,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
-
             data = Dict(a=1, b=2)
             assert data.remove("a") == Some(1)
             assert data.remove("c").is_none()
@@ -369,9 +348,6 @@ class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyrigh
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-            from pyochain.option import Some
-
             data = Dict(a=1, b=2)
             assert data.remove_entry("a") == Some(("a", 1))
             assert data.remove_entry("c").is_none()

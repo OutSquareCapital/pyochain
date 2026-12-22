@@ -22,7 +22,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         If you have an existing `list`, consider using [`Vec`][Vec] instead to avoid unnecessary copying.
 
-        If you need immediate iteration anyway, you can directly use [`Iter`][Iter] instead.
+        If you need immediate iteration anyway, you can directly use [`Iter`][iterator.Iter] instead.
 
     """
     @overload
@@ -47,8 +47,6 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             py_tuple = (1, 2, 3)
             # Create a Seq from an iterable
             assert Seq(iter(py_tuple)) == py_tuple
@@ -95,9 +93,6 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-            from pyochain.result import Err, Ok
-
             s1 = Seq(1, 2, 3)
             s2 = Seq(1, 2, 4)
             assert s1 < s2
@@ -151,8 +146,6 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             s = Seq(1, 2, 3)
             assert s.repeat(2) == Seq(1, 2, 3, 1, 2, 3)
             ```
@@ -171,8 +164,6 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             s1 = Seq(1, 2, 3)
             s2 = (4, 5, 6)  # Can also concatenate a standard tuple
             s3 = s1.concat(s2)

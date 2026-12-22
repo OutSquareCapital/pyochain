@@ -16,3 +16,5 @@ For prior releases, see them [in the docs](docs\changelogs)
 ## New Features
 
 - Added `iterator.empty()` to create an empty `PyoIterator`.
+- Added the `pyochain.prelude` module, which contains the classes and functions previously exported by `pyochain`, and `iterator`.
+- Added the `prelude` extra, which makes the content of `pyochain.prelude` available without imports.

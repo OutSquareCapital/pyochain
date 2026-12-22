@@ -14,11 +14,11 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
     Implement `collections::abc::MutableSequence`, and pyochain's [`PyoMutableSequence`][abc.PyoMutableSequence] ABC.
 
-    Unlike [`Seq`][core._seq.Seq] which is immutable, `Vec` allows in-place modification of elements.
+    Unlike [`Seq`][builtins.Seq] which is immutable, `Vec` allows in-place modification of elements.
 
     As such, `Vec` is more suitable when you need to build up a collection incrementally, or when you need to perform many modifications on the collection.
 
-    On the other hand, [`Seq`][core._seq.Seq] is more memory efficient when you have a fixed collection that doesn't require modification.
+    On the other hand, [`Seq`][builtins.Seq] is more memory efficient when you have a fixed collection that doesn't require modification.
 
     This is due to the fact that CPython don't have to allocate extra space to account for potential future modifications.
 
@@ -45,8 +45,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             py_list = [1, 2, 3]
 
             # Create a Vec from an iterable
@@ -136,8 +134,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             v1 = Vec(1, 2, 3)
             v2 = v1.copy()
             assert v2 == Vec(1, 2, 3)
@@ -161,8 +157,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             v = Vec(1, 2, 3).repeat(2)
             assert v == Vec(1, 2, 3, 1, 2, 3)
             ```
@@ -187,8 +181,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             vec = Vec(1, 2, 3).repeat_mut(2)
             assert vec == Vec(1, 2, 3, 1, 2, 3)
             ```
@@ -204,8 +196,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             vec = Vec("a", "b", "c")
             vec.insert(1, "d")
             assert vec == Vec("a", "d", "b", "c")
@@ -230,9 +220,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-            from pyochain.iterator import Iter
-
             x = Vec(3, 1, 2).sort()
             assert x == Vec(1, 2, 3)
             ```
@@ -257,9 +244,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-            from pyochain.iterator import Iter
-
             x = Vec("3", "1", "2").sort_by(int)
             y = Vec("1", "2", "3")
             assert x == y
@@ -283,8 +267,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             v1 = Vec(1, 2, 3)
             v2 = [4, 5, 6]  # Can also concatenate a standard list
             expected = Vec(1, 2, 3, 4, 5, 6)
@@ -317,8 +299,6 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
-
             v1 = Vec(1, 2, 3)
             v2 = [4, 5, 6]  # Can also concatenate a standard list
             expected = Vec(1, 2, 3, 4, 5, 6)

@@ -23,9 +23,6 @@ def new[T](data: Iterable[T] | T = (), /, *more: T) -> Iter[T]:
 
     Example:
         ```python
-        from pyochain.builtins import Range
-        from pyochain import iterator
-
         data = (0, 1, 2, 3)
 
         # Create an `Iter` from an iterable
@@ -52,8 +49,6 @@ def new[T](data: Iterable[T] | T = (), /, *more: T) -> Iter[T]:
         ```
         You can also easily create an `Iter` from a generator expression:
         ```python
-        from pyochain.builtins import Seq
-
         gen_expr = (x * x for x in range(5))
         assert iterator.new(gen_expr).collect(Seq) == Seq(0, 1, 4, 9, 16)
         ```
@@ -75,8 +70,6 @@ def empty[T]() -> Iter[T]:
 
     Example:
         ```python
-        from pyochain import iterator
-
         assert iterator.empty().count() == 0
         assert iterator.empty().collect(tuple) == ()
         ```
@@ -99,9 +92,6 @@ def from_iter[T](iterable: Iterable[T], /) -> Iter[T]:
 
     Example:
         ```python
-        from pyochain.builtins import Seq
-        from pyochain import iterator
-
         data = range(4)
         it = iterator.from_iter(data)
 
@@ -126,12 +116,12 @@ def of[I](*elements: I) -> PyoIterator[I]: ...
 def from_count(start: int = 0, step: int = 1) -> PyoIterator[int]:
     """Create an `Iterator` of evenly spaced values, beginning with *start*.
 
-    Can be used with [`map()`][map] to generate consecutive data points or with [`zip()`][zip] to add sequence numbers.
+    Can be used with [`map()`][abc.PyoIterator.map] to generate consecutive data points or with [`zip()`][abc.PyoIterator.zip] to add sequence numbers.
 
     Warning:
         The `Iterator` returned is **infinite**, meaning it will never stop yielding elements.
 
-        Be sure to use [`take`][] or [`slice`][] to limit the number of items taken.
+        Be sure to use [`take`][abc.PyoIterator.take] or [`slice`][abc.PyoIterator.slice] to limit the number of items taken.
 
         Otherwise you could quickly run out of memory, if you try to collect it into a collection.
 
@@ -144,9 +134,6 @@ def from_count(start: int = 0, step: int = 1) -> PyoIterator[int]:
 
     Example:
         ```python
-        from pyochain.builtins import Seq
-        from pyochain import iterator
-
         assert iterator.from_count(10, 2).take(3).collect(Seq) == Seq(10, 12, 14)
         assert iterator.from_count(-5, 5).take(4).collect(Seq) == Seq(-5, 0, 5, 10)
         assert iterator.from_count(0, -1).take(5).collect(Seq) == (0, -1, -2, -3, -4)
@@ -165,7 +152,7 @@ def from_fn[**P, R](
     The `Callable` must return:
 
     - `Some(value)` to yield a value
-    - [`NONE`][] to stop the iteration
+    - [`NONE`][option.NONE] to stop the iteration
 
     You could consider this as a way to create an `Iterator` where the `__next__()` is the `__call__()` method.
 
@@ -189,9 +176,6 @@ def from_fn[**P, R](
     Example:
         Closure with captured local variable:
         ```python
-        from pyochain import iterator
-        from pyochain.option import Some, NONE, Option
-
         def make_counter(max_val: int):
             counter = 0
 
@@ -215,11 +199,11 @@ def from_fn[**P, R](
             line = stream.readline()
             return Some(line.rstrip("\n")) if line else NONE
 
-        iterator = iterator.from_fn(read_name)
-        assert iterator.next() == Some("Alice")
-        assert iterator.next() == Some("Bob")
-        assert iterator.next() == Some("Charlie")
-        assert iterator.next().is_none()
+        it = iterator.from_fn(read_name)
+        assert it.next() == Some("Alice")
+        assert it.next() == Some("Bob")
+        assert it.next() == Some("Charlie")
+        assert it.next().is_none()
         ```
     """
 
@@ -240,8 +224,6 @@ def once[V](value: V) -> PyoIterator[V]:
 
     Example:
         ```python
-        from pyochain import iterator
-
         assert iterator.once(42).collect(list) == [42]
         assert iterator.once("Hello, World!").collect(list) == ["Hello, World!"]
         ```
@@ -264,9 +246,6 @@ def once_with[**P, R](
 
     Example:
         ```python
-        from pyochain.builtins import Seq
-        from pyochain import iterator
-
         assert iterator.once_with(lambda: 42).collect(Seq) == Seq(42)
         ```
     """
@@ -276,7 +255,7 @@ def repeat[O](obj: O, n: int | None = None) -> PyoIterator[O]:
 
     If **n** is `None`, this will create an infinite `Iterator`.
 
-    Be sure to use [`take`][] or [`slice`][] to limit the number of items taken.
+    Be sure to use [`take`][abc.PyoIterator.take] or [`slice`][abc.PyoIterator.slice] to limit the number of items taken.
 
     Warning:
         Each repetition is a reference to the same object, not a copy.
@@ -291,28 +270,21 @@ def repeat[O](obj: O, n: int | None = None) -> PyoIterator[O]:
         PyoIterator[O]: An `Iterator` of repeated **obj**.
 
     See Also:
-        [`cycle`][] to repeat the **elements** of the `Iterator`.
+        [`cycle`][abc.PyoIterator.cycle] to repeat the **elements** of the `Iterator`.
 
     Example:
         ```python
-        from pyochain.builtins import Seq
-        from pyochain import iterator
-
         assert iterator.repeat(1, 3).collect(Seq) == (1, 1, 1)
         assert iterator.repeat(("a", "b"), 2).collect(Seq) == (("a", "b"), ("a", "b"))
         ```
         A common use for repeat is to supply a stream of constant values to map or zip:
         ```python
-        from pyochain.builtins import Range
-
         out = Range(10).iter().map_with(pow, iterator.repeat(2)).collect(Seq)
         assert out == (0, 1, 4, 9, 16, 25, 36, 49, 64, 81)
         ```
 
         Shared reference behavior:
         ```python
-        from pyochain.builtins import Vec
-
         base = ["Alice", "Bob", "Charlie"]
 
         first, second = iterator.repeat(base).take(2).collect(tuple)
@@ -328,8 +300,8 @@ def repeat[O](obj: O, n: int | None = None) -> PyoIterator[O]:
 def successors[U](first: Option[U], succ: Callable[[U], Option[U]]) -> PyoIterator[U]:
     """Create an iterator of successive values computed from the previous one.
 
-    The iterator yields `first` (if it is [`Some`][]), then repeatedly applies **succ** to the
-    previous yielded value until it returns [`NONE`][].
+    The iterator yields `first` (if it is [`Some`][option.Some]), then repeatedly applies **succ** to the
+    previous yielded value until it returns [`NONE`][option.NONE].
 
     Args:
         first (Option[U]): Initial item.
@@ -340,10 +312,6 @@ def successors[U](first: Option[U], succ: Callable[[U], Option[U]]) -> PyoIterat
 
     Example:
         ```python
-        from pyochain.builtins import Seq
-        from pyochain import iterator
-        from pyochain.option import Some, NONE, Option
-
         def next_pow10(x: int) -> Option[int]:
             return Some(x * 10) if x < 10_000 else NONE
 

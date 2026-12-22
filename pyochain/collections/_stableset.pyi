@@ -19,7 +19,6 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
 
     Example:
         ```python
-        from pyochain.option import Some
         from pyochain.collections import StableSet
 
         s = StableSet("a", "b", "c")

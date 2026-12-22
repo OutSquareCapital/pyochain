@@ -30,8 +30,6 @@ class Pipe(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-            from pyochain.result import Result, Ok, Err
             from collections.abc import Sequence
 
             def check_data(data: Sequence[int]) -> Result[Sequence[int], str]:
@@ -75,8 +73,6 @@ class Tap(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq, Vec
-
             v = Vec()
 
             x = Seq(1, 2, 3, 4).tap(v.extend).last()
@@ -115,9 +111,6 @@ class Checkable(Protocol):
     Example:
         Pyochain collections can efficiently check for emptiness and execute code conditionally natively.
         ```python
-        from pyochain.builtins import Seq
-        from pyochain.option import Some
-
         assert Seq(1, 2, 3).then(sum) == Some(6)
         assert Seq().then(sum).is_none()
         ```
@@ -132,7 +125,6 @@ class Checkable(Protocol):
         ```
         This means that you can handle complex business logic in the same way.
         ```python
-        from pyochain.result import Err
         from dataclasses import dataclass
 
         @dataclass(slots=True)
@@ -179,13 +171,10 @@ class Checkable(Protocol):
             **kwargs (P.kwargs): Keyword arguments to pass to **func**.
 
         Returns:
-            Option[R]: `Some(R)` if self is truthy, [`NONE`][] otherwise.
+            Option[R]: `Some(R)` if self is truthy, [`NONE`][option.NONE] otherwise.
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-            from pyochain.option import Some
-
             assert Seq(1, 2, 3).then(lambda s: s.iter().sum()) == Some(6)
             assert Seq().then(lambda s: s.iter().sum()).is_none()
             ```
@@ -195,13 +184,10 @@ class Checkable(Protocol):
         """Wraps `Self` in an [`Option[Self]`][Option] based on its truthiness.
 
         Returns:
-            Option[Self]: `Some(self)` if self is truthy, [`NONE`][] otherwise.
+            Option[Self]: `Some(self)` if self is truthy, [`NONE`][option.NONE] otherwise.
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-            from pyochain.option import Some
-
             data = Seq(1, 2, 3)
 
             assert data.then_some() == Some(data)
@@ -221,8 +207,6 @@ class Checkable(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             data = Seq(1, 2, 3)
             msg = "empty"
 
@@ -243,8 +227,6 @@ class Checkable(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             msg = "should be empty"
             data = Seq(1, 2, 3)
 
@@ -275,8 +257,6 @@ class Checkable(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             data = Seq(1, 2, 3)
             msg = "empty seq"
 
@@ -307,8 +287,6 @@ class Checkable(Protocol):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
-
             msg = "should be empty"
 
             data = Seq(1, 2, 3)

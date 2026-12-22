@@ -8,7 +8,7 @@ use crate::{
 };
 use pyo3::{
     prelude::*,
-    types::{PyIterator, PyMapping, PySequence},
+    types::{PyIterator, PyMapping, PySequence, PyString},
 };
 use pyo3_ext::{prelude::*, pylibs, types};
 use sorted_rs::iter::PySortedIter;
@@ -24,6 +24,7 @@ pub(super) enum Package {
     Collections,
     Constructors,
     Mixins,
+    Prelude,
     Sorted,
 }
 impl Package {
@@ -40,13 +41,16 @@ impl Package {
         Self::Option.add_to(m)?;
         Self::Result.add_to(m)?;
         Self::Builtins.add_to(m)?;
-        Self::Iterator.add_to(m)?;
+        let iterator = Self::Iterator.add_to(m)?;
         Self::Abc.add_to(m)?;
         Self::Mixins.add_to(m)?;
         Self::Constructors.add_to(m)?;
         Self::Collections
             .add_to(m)
             .and_then(|collections| Self::Sorted.add_to(&collections))?;
+        Self::Prelude
+            .add_to(m)
+            .and_then(|prelude| prelude.add_submodule(&iterator))?;
         Ok(())
     }
     const fn in_submodule(self) -> bool {
@@ -62,6 +66,7 @@ impl Package {
             Self::Collections => "collections",
             Self::Constructors => "constructors",
             Self::Mixins => "mixins",
+            Self::Prelude => "prelude",
             Self::Sorted => "sorted",
         }
     }
@@ -141,6 +146,32 @@ impl Package {
                 m.add_class::<mixins::PyoPipe>()?;
                 m.add_class::<mixins::PyoTap>()
             }
+            Self::Prelude => {
+                m.add_class::<builtins::Dict>()?;
+                m.add_class::<builtins::Range>()?;
+                m.add_class::<builtins::Seq>()?;
+                m.add_class::<builtins::Set>()?;
+                m.add_class::<builtins::SetMut>()?;
+                m.add_class::<builtins::PyoVec>()?;
+                m.add_class::<collections::SliceView>()?;
+                m.add_class::<iterators::Iter>()?;
+                m.add_class::<iterators::Peekable>()?;
+                m.add_class::<option::PyochainOption>()?;
+                m.add_class::<option::PyochainOptionType>()?;
+                m.add_class::<option::PySome>()?;
+                m.add_class::<option::PyNull>()?;
+                m.add_class::<option::OptionUnwrapError>()?;
+                m.add_class::<result::PyochainResult>()?;
+                m.add_class::<result::PyochainResultType>()?;
+                m.add_class::<result::PyoOk>()?;
+                m.add_class::<result::PyoErr>()?;
+                m.add_class::<result::ResultUnwrapError>()?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_some, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_true, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::new_option, m)?)?;
+                m.add("NONE", option::PyNull::get(py))?;
+                m.add_function(wrap_pyfunction!(__install, m)?)
+            }
             Self::Constructors => {
                 m.add_class::<constructors::KwargsWrapper>()?;
                 m.add_class::<constructors::ArgsWrapper>()?;
@@ -197,6 +228,16 @@ impl Package {
         self.init(&module)?;
         Ok(module)
     }
+}
+
+#[pyfunction]
+#[pyo3(pass_module)]
+fn __install(prelude: &Bound<'_, PyModule>) -> PyResult<()> {
+    let builtins = pylibs::modules::BUILTINS.import(prelude.py())?;
+    prelude.index()?.iter().try_for_each(|name| {
+        let name = name.cast_into::<PyString>()?;
+        builtins.setattr(&name, prelude.getattr(&name)?)
+    })
 }
 
 macro_rules! impl_abc {

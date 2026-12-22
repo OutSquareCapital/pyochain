@@ -9,9 +9,7 @@ from dataclasses import dataclass
 from typing import override
 
 from pyochain.abc import PyoIterable, PyoIterator, PyoMutableSequence, PyoSequence
-from pyochain.builtins import Range, Seq, Vec
 from pyochain.collections.sorted import SortedList
-from pyochain.option import NONE, Some
 
 type Person = tuple[str, int, str]
 
@@ -67,6 +65,7 @@ from . import (
     iterator,
     mixins,
     option,
+    prelude,
     result,
 )
 
@@ -78,5 +77,6 @@ __all__ = [
     "iterator",
     "mixins",
     "option",
+    "prelude",
     "result",
 ]

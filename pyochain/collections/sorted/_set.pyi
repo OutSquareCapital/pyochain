@@ -61,7 +61,6 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         Example:
             ```python
             from pyochain.collections.sorted import SortedSet
-            from pyochain.builtins import Vec
 
             ss = SortedSet("abcde")
             assert ss[2] == "c"

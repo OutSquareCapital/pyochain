@@ -23,7 +23,7 @@ class FromIter[T](ABC):
         """Create the instance from an `Iterable`.
 
         Tip:
-            For converting a literal `tuple[T, ...]` to a [`Seq[T]`][Seq], [`of`][FromArgs.of] is more efficient since it directly constructs the instance from the `*elements` tuple.
+            For converting a literal `tuple[T, ...]` to a [`Seq[T]`][builtins.Seq], [`of`][FromArgs.of] is more efficient since it directly constructs the instance from the `*elements` tuple.
 
             Keep in mind that it's an exception rather than the rule.
 
@@ -35,8 +35,6 @@ class FromIter[T](ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Vec, Seq
-
             assert Vec.from_iter([1, 2, 3]) == Vec(1, 2, 3)
             assert Seq.from_iter((1, 2, 3)) == Seq(1, 2, 3)
             assert Vec.from_iter("hello") == Vec("h", "e", "l", "l", "o")
@@ -58,8 +56,6 @@ class FromArgs[T](FromIter[T], ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Vec, Seq
-
             assert Vec.of(1, 2, 3) == Vec(1, 2, 3)
             assert Seq.of(1, 2, 3) == Seq(1, 2, 3)
             assert Seq.of([1, 2], 3) == Seq([1, 2], 3) == Seq.from_iter([[1, 2], 3])
@@ -82,8 +78,6 @@ class FromKwargs[K, V](FromIter[tuple[K, V]], ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Dict
-
             d = Dict.of(a=1, b=2)
             assert d == Dict(a=1, b=2)
             assert repr(d) == "Dict('a': 1, 'b': 2)"
@@ -119,7 +113,6 @@ class Wrapper[T](ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Vec, Seq, SetMut, Dict
             from pyochain.collections import StableSet, Deque
             from collections import deque
 

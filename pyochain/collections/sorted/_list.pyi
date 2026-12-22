@@ -123,7 +123,6 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Vec
             from pyochain.collections.sorted import SortedList, SortedSet
 
             sl = SortedList([3, 1, 2])
@@ -324,7 +323,6 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
         Example:
             ```python
             from pyochain.collections.sorted import SortedList
-            from pyochain.builtins import Vec
 
             sl = SortedList("abcde")
 
@@ -566,7 +564,6 @@ class BaseSortedList[T](BaseSortedListSet[T], PyoMutableSequence[T], ABC):
 
         Example:
             ```python
-            from pyochain.builtins import Seq
             from pyochain.collections.sorted import SortedList
             import pytest
 
