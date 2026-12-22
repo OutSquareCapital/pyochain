@@ -7,7 +7,9 @@ from typing import cast, final, override
 
 import pytest
 
-from pyochain import Iter, Null, Range, Some
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.option import Null, Some
 
 from .test_seq import ALWAYS_EQ
 
@@ -639,7 +641,7 @@ def test_count_large_integers() -> None:
     assert Range(ten_20).count(ten_20) == 0
     assert Range(1, two_100, 2).count(two_87) == 0
     assert Range(1, two_100, 2).count(two_87 + 1) == 1
-    assert len(Range(sys.maxsize, sys.maxsize + 10)) == 10
+    assert Range(sys.maxsize, sys.maxsize + 10).len() == 10
 
 
 def test_range_iterators_invocation() -> None:
@@ -869,12 +871,12 @@ def test_range_iterators() -> None:
         iter1 = Range(start, end, step)
         iter2 = _pyrange(start, end, step)
         test_id = f"Range({start}, {end}, {step})"
-        _assert_iterators_equal(iter1, iter2, test_id, limit=100)
+        _assert_iterators_equal(iter1, iter2, test_id)
 
         iter1_rev = reversed(Range(start, end, step))
         iter2_rev = _pyrange_reversed(start, end, step)
         test_id_rev = f"reversed(Range({start}, {end}, {step}))"
-        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev, limit=100)
+        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev)
 
 
 @pytest.mark.skip(
@@ -897,26 +899,16 @@ def test_range_iterators_large() -> None:
         iter1 = Range(start, end, step)
         iter2 = _pyrange(start, end, step)
         test_id = f"Range({start}, {end}, {step})"
-        _assert_iterators_equal(iter1, iter2, test_id, limit=100)
+        _assert_iterators_equal(iter1, iter2, test_id)
 
         iter1_rev = reversed(Range(start, end, step))
         iter2_rev = _pyrange_reversed(start, end, step)
         test_id_rev = f"reversed(Range({start}, {end}, {step}))"
-        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev, limit=100)
+        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev)
 
 
-def _assert_iterators_equal(
-    xs: Iterable[int],
-    ys: Iterable[int],
-    test_id: str,
-    limit: int | None = None,
-) -> None:
-    xs_iter = Iter(xs)
-    ys_iter = Iter(ys)
-    if limit is not None:
-        xs_iter = xs_iter.take(limit)
-        ys_iter = ys_iter.take(limit)
-    for i, (x, y) in xs_iter.zip_longest(ys_iter).enumerate():
+def _assert_iterators_equal(xs: Iterable[int], ys: Iterable[int], test_id: str) -> None:
+    for i, (x, y) in iterator.from_iter(xs).zip_longest(ys).enumerate().take(100):
         match (x, y):
             case (Some(xv), Some(yv)) if xv == yv:
                 continue
