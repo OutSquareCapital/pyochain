@@ -1,6 +1,5 @@
 # Adapted from CPython's Lib/test/test_range.py (Python Software Foundation License).
 
-import itertools
 import pickle
 import sys
 from collections.abc import Iterable, Iterator
@@ -8,7 +7,7 @@ from typing import cast, final, override
 
 import pytest
 
-from pyochain import Range
+from pyochain import Iter, Null, Range, Some
 
 from .test_seq import ALWAYS_EQ
 
@@ -912,21 +911,29 @@ def _assert_iterators_equal(
     test_id: str,
     limit: int | None = None,
 ) -> None:
+    xs_iter = Iter(xs)
+    ys_iter = Iter(ys)
     if limit is not None:
-        xs = itertools.islice(xs, limit)
-        ys = itertools.islice(ys, limit)
-    sentinel = object()
-    pairs = itertools.zip_longest(xs, ys, fillvalue=sentinel)
-    for i, (x, y) in enumerate(pairs):
-        if x == y:
-            continue
-        if x == sentinel:
-            pytest.fail(
-                f"{test_id}: iterator ended unexpectedly at position {i}; expected {y}"
-            )
-        if y == sentinel:
-            pytest.fail(f"{test_id}: unexpected excess element {x} at position {i}")
-        pytest.fail(f"{test_id}: wrong element at position {i}; expected {y}, got {x}")
+        xs_iter = xs_iter.take(limit)
+        ys_iter = ys_iter.take(limit)
+    for i, (x, y) in xs_iter.zip_longest(ys_iter).enumerate():
+        match (x, y):
+            case (Some(xv), Some(yv)) if xv == yv:
+                continue
+            case (Null(), Some(yv)):
+                pytest.fail(
+                    f"{test_id}: iterator ended unexpectedly at position {i}; expected {yv}"
+                )
+            case (Some(xv), Null()):
+                pytest.fail(
+                    f"{test_id}: unexpected excess element {xv} at position {i}"
+                )
+            case (Some(xv), Some(yv)):
+                pytest.fail(
+                    f"{test_id}: wrong element at position {i}; expected {yv}, got {xv}"
+                )
+            case _:
+                pass
 
 
 def _pyrange_reversed(start: int, stop: int, step: int) -> Iterator[int]:
