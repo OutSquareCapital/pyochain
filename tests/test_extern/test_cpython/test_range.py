@@ -1,0 +1,568 @@
+# Adapted from CPython's Lib/test/test_range.py (Python Software Foundation License).
+
+import itertools
+import sys
+from collections.abc import Iterable, Iterator
+from typing import final, override
+
+import pytest
+
+from pyochain import Range
+
+from .test_seq import ALWAYS_EQ
+
+
+def test_odd_bug() -> None:
+    with pytest.raises(TypeError):
+        _ = Range([], 1, -1)  # pyright: ignore[reportArgumentType]
+
+
+def test_contains() -> None:
+    r = Range(10)
+    assert 0 in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(9, -1, -1)
+    assert 0 in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(0, 10, 2)
+    assert 0 in r
+    assert 1 not in r
+    assert 5.0 not in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+    r = Range(9, -1, -2)
+    assert 0 not in r
+    assert 1 in r
+    assert 5.0 in r
+    assert 5.1 not in r
+    assert -1 not in r
+    assert 10 not in r
+    assert "" not in r
+
+
+def test_empty() -> None:
+    r = Range(0)
+    assert 0 not in r
+    assert 1 not in r
+
+    r = Range(0, -10)
+    assert 0 not in r
+    assert -1 not in r
+    assert 1 not in r
+
+
+def test_strided_limits() -> None:
+    r = Range(0, 101, 2)
+    assert 0 in r
+    assert 1 not in r
+    assert 2 in r
+    assert 99 not in r
+    assert 100 in r
+    assert 101 not in r
+
+    r = Range(0, -20, -1)
+    assert 0 in r
+    assert -1 in r
+    assert -19 in r
+    assert -20 not in r
+
+    r = Range(0, -20, -2)
+    assert -18 in r
+    assert -19 not in r
+    assert -20 not in r
+
+
+def test_range() -> None:
+    assert list(Range(3)) == [0, 1, 2]
+    assert list(Range(1, 5)) == [1, 2, 3, 4]
+    assert list(Range(0)) == []
+    assert list(Range(-3)) == []
+    assert list(Range(1, 10, 3)) == [1, 4, 7]
+    assert list(Range(5, -5, -3)) == [5, 2, -1, -4]
+
+    a = 10
+    b = 100
+    c = 50
+
+    assert list(Range(a, a + 2)) == [a, a + 1]
+    assert list(Range(a + 2, a, -1)) == [a + 2, a + 1]
+    assert list(Range(a + 4, a, -2)) == [a + 4, a + 2]
+
+    seq = list(Range(a, b, c))
+    assert a in seq
+    assert b not in seq
+    assert len(seq) == 2
+
+    seq = list(Range(b, a, -c))
+    assert b in seq
+    assert a not in seq
+    assert len(seq) == 2
+
+    seq = list(Range(-a, -b, -c))
+    assert -a in seq
+    assert -b not in seq
+    assert len(seq) == 2
+
+    with pytest.raises(TypeError):
+        _ = Range()  # pyright: ignore[reportCallIssue]
+    with pytest.raises(TypeError):
+        _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]
+    with pytest.raises(ValueError):
+        _ = Range(1, 2, 0)
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 2, 1)  # pyright: ignore[reportArgumentType]
+    with pytest.raises(TypeError):
+        _ = Range(1, 2.0, 1)  # pyright: ignore[reportArgumentType]
+    with pytest.raises(TypeError):
+        _ = Range(1, 2, 1.0)  # pyright: ignore[reportArgumentType]
+    with pytest.raises(TypeError):
+        _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]
+    with pytest.raises(TypeError):
+        _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]
+
+    assert len(Range(0, sys.maxsize, sys.maxsize - 1)) == 2
+
+    r = Range(-sys.maxsize, sys.maxsize, 2)
+    assert len(r) == sys.maxsize
+
+
+def test_repr() -> None:
+    assert repr(Range(1)) == "Range(0, 1, 1)"
+    assert repr(Range(1, 2)) == "Range(1, 2, 1)"
+    assert repr(Range(1, 2, 3)) == "Range(1, 2, 3)"
+
+
+def test_slice() -> None:
+    def check(r: Range, start: int, stop: int, step: int | None = None) -> None:
+        i = slice(start, stop, step)
+        assert list(r[i]) == list(r)[i]
+        assert len(r[i]) == len(list(r)[i])
+
+    for r in (
+        Range(10),
+        Range(0),
+        Range(1, 9, 3),
+        Range(8, 0, -3),
+    ):
+        check(r, 0, 2)
+        check(r, 0, 20)
+        check(r, 1, 2)
+        check(r, 20, 30)
+        check(r, -30, -20)
+        check(r, -1, 100, 2)
+        check(r, 0, -1)
+        check(r, -1, -3, -1)
+
+
+# TODO: Revisit the large-integer slicing case when Range supports
+# integers outside the isize range.
+# TODO: Port test_large_operands, test_large_range when Range supports integers outside the isize range.
+# TODO: Port pickling tests (test_pickling, test_iterator_pickling,
+# test_iterator_pickling_overflowing_index, test_exhausted_iterator_pickling,
+# test_large_exhausted_iterator_pickling) if Range gains pickle support.
+
+
+def test_invalid_invocation() -> None:
+    with pytest.raises(TypeError):
+        _ = Range()  # pyright: ignore[reportCallIssue]
+
+    with pytest.raises(TypeError):
+        _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]
+
+    with pytest.raises(ValueError):
+        _ = Range(1, 2, 0)
+
+    with pytest.raises(TypeError):
+        _ = Range(1.0, 1.0, 1.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 0.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 0, 1.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 0.0, 1)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0, 1)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0, 1.0)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0.0, 1)  # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]
+
+
+# TODO: Revisit the large-integer zero-step case when Range supports
+# integers outside the isize range.
+
+
+def test_index() -> None:
+    u = Range(2)
+    assert u.index(0) == 0
+    assert u.index(1) == 1
+
+    with pytest.raises(ValueError):
+        _ = u.index(2)
+
+    u = Range(-2, 3)
+    assert u.count(0) == 1
+    assert u.index(0) == 2
+
+    with pytest.raises(TypeError):
+        _ = u.index()  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+    class BadError(Exception):
+        pass
+
+    @final
+    class BadCmp:
+        __hash__ = None  # pyright: ignore[reportAssignmentType]
+
+        @override
+        def __eq__(self, other: object) -> bool:
+            if other == 2:
+                raise BadError
+            return False
+
+    a = Range(4)
+
+    with pytest.raises(BadError):
+        _ = a.index(BadCmp())
+
+    a = Range(-2, 3)
+    assert a.index(0) == 2
+    assert Range(1, 10, 3).index(4) == 1
+    assert Range(1, -10, -3).index(-5) == 2
+
+    # TODO: Revisit when Range supports integers outside the isize range.
+    # Large-integer index cases from CPython's test_index.
+
+    assert Range(10).index(ALWAYS_EQ) == 0
+
+
+def test_types() -> None:
+    assert 1.0 in Range(3)
+    assert True in Range(3)
+    assert 1 + 0j in Range(3)
+
+    assert ALWAYS_EQ in Range(3)
+
+    class C2:
+        def __int__(self) -> int:
+            return 1
+
+        def __index__(self) -> int:
+            return 1
+
+    assert C2() not in Range(3)
+    assert int(C2()) in Range(3)
+
+    @final
+    class C3(int):
+        __hash__ = None  # pyright: ignore[reportAssignmentType]
+
+        @override
+        def __eq__(self, other: object) -> bool:
+            return True
+
+    assert C3(11) in Range(10)
+    assert C3(11) in list(Range(10))
+
+
+def test_reverse_iteration() -> None:
+    for r in (
+        Range(10),
+        Range(0),
+        Range(1, 9, 3),
+        Range(8, 0, -3),
+    ):
+        assert list(reversed(r)) == list(r)[::-1]
+
+
+# TODO: Revisit the large-integer reverse-iteration case when Range supports
+# integers outside the isize range.
+
+
+def test_count() -> None:
+    assert Range(3).count(-1) == 0
+    assert Range(3).count(0) == 1
+    assert Range(3).count(1) == 1
+    assert Range(3).count(2) == 1
+    assert Range(3).count(3) == 0
+    assert type(Range(3).count(-1)) is int
+    assert type(Range(3).count(1)) is int
+    assert Range(3).index(1) == 1
+
+    # TODO: Revisit when Range supports integers outside the isize range
+    # (10**20, 2**100, and sys.maxsize + 10 cases).
+
+    assert Range(10).count(ALWAYS_EQ) == 10
+
+
+def test_range_iterators_invocation() -> None:
+    rangeiter_type = type(iter(Range(0)))
+    with pytest.raises(TypeError):
+        _ = rangeiter_type(1, 3, 1)  # pyright: ignore[reportCallIssue]
+
+    # TODO: Revisit long_rangeiter_type (Range(1 << 1000)) when Range supports
+    # integers outside the isize range.
+
+
+def test_user_index_method() -> None:
+    smallnum = 42
+
+    @final
+    class Idx:
+        def __init__(self, n: int) -> None:
+            self.n = int(n)
+
+        def __index__(self) -> int:
+            return self.n
+
+    # TODO: Revisit bignum = 2 * sys.maxsize when Range supports integers
+    # outside the isize range.
+    assert list(Range(Idx(smallnum), Idx(smallnum + 1))) == [smallnum]  # pyright: ignore[reportArgumentType]
+
+    class IX:
+        def __index__(self) -> int:
+            raise RuntimeError
+
+    with pytest.raises(RuntimeError):
+        _ = Range(IX())  # pyright: ignore[reportArgumentType]
+
+    class IN:
+        def __index__(self) -> str:
+            return "not a number"  # ruff: ignore[invalid-index-return-type]
+
+    with pytest.raises(TypeError):
+        _ = Range(IN())  # pyright: ignore[reportArgumentType]
+
+    assert Range(10)[: Idx(5)] == Range(5)
+
+    with pytest.raises(RuntimeError):
+        _ = Range(0, 10)[: IX()]
+
+    with pytest.raises(TypeError):
+        _ = Range(0, 10)[: IN()]  # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]
+
+
+def test_comparison() -> None:
+    test_ranges = [
+        Range(0),
+        Range(0, -1),
+        Range(1, 1, 3),
+        Range(1),
+        Range(5, 6),
+        Range(5, 6, 2),
+        Range(5, 7, 2),
+        Range(2),
+        Range(0, 4, 2),
+        Range(0, 5, 2),
+        Range(0, 6, 2),
+    ]
+    test_tuples = list(map(tuple, test_ranges))
+
+    ranges_eq = [a == b for a in test_ranges for b in test_ranges]
+    tuples_eq = [a == b for a in test_tuples for b in test_tuples]
+    assert ranges_eq == tuples_eq
+
+    ranges_ne = [a != b for a in test_ranges for b in test_ranges]
+    assert ranges_ne == [not x for x in ranges_eq]
+
+    for a in test_ranges:
+        for b in test_ranges:
+            if a == b:
+                assert hash(a) == hash(b)
+
+    assert (Range(0) == ()) is False
+    assert (() == Range(0)) is False  # ruff: ignore[yoda-conditions]
+    assert (Range(2) == [0, 1]) is False
+
+    # TODO: Revisit huge-integer comparison cases (2**100, 2**200) when Range
+    # supports integers outside the isize range.
+
+    with pytest.raises(TypeError):
+        _ = Range(0) < Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
+    with pytest.raises(TypeError):
+        _ = Range(0) > Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
+    with pytest.raises(TypeError):
+        _ = Range(0) <= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
+    with pytest.raises(TypeError):
+        _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
+
+
+def test_iterator_setstate() -> None:
+    it = iter(Range(10, 20, 2))
+    it.__setstate__(2)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert list(it) == [14, 16, 18]
+    it = reversed(Range(10, 20, 2))
+    it.__setstate__(3)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert list(it) == [12, 10]
+
+    # TODO: Revisit the -2**65 and 2**65 iterator __setstate__ cases when Range
+    # supports integers outside the isize range.
+
+
+def test_iterator_invalid_setstate() -> None:
+    # TODO: Revisit longrangeiter (Range(10, 2**65, 2)) when Range supports
+    # integers outside the isize range.
+    for invalid_value in (1.0, ""):
+        it = iter(Range(10, 100, 2))
+        with pytest.raises(TypeError):
+            it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+
+
+# TODO: Range does not yet expose `.start`, `.stop`, and `.step` properties
+# (the underlying PyRange provides them via PyRangeMethods, used in __repr__,
+# but no #[getter] methods are exposed on Range or declared in _range.pyi).
+@pytest.mark.skip(
+    reason="Range does not currently expose start, stop, and step attributes"
+)
+def test_attributes() -> None:
+    def assert_attrs(rangeobj: Range, start: int, stop: int, step: int) -> None:
+        assert rangeobj.start == start  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+        assert rangeobj.stop == stop  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+        assert rangeobj.step == step  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+        assert type(rangeobj.start) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        assert type(rangeobj.stop) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        assert type(rangeobj.step) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+
+        with pytest.raises(AttributeError):
+            rangeobj.start = 0  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            rangeobj.stop = 10  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            rangeobj.step = 1  # pyright: ignore[reportAttributeAccessIssue]
+
+        with pytest.raises(AttributeError):
+            del rangeobj.start  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            del rangeobj.stop  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(AttributeError):
+            del rangeobj.step  # pyright: ignore[reportAttributeAccessIssue]
+
+    assert_attrs(Range(0), 0, 0, 1)
+    assert_attrs(Range(10), 0, 10, 1)
+    assert_attrs(Range(-10), 0, -10, 1)
+    assert_attrs(Range(0, 10, 1), 0, 10, 1)
+    assert_attrs(Range(0, 10, 3), 0, 10, 3)
+    assert_attrs(Range(10, 0, -1), 10, 0, -1)
+    assert_attrs(Range(10, 0, -3), 10, 0, -3)
+    assert_attrs(Range(True), 0, 1, 1)
+    assert_attrs(Range(False, True), 0, 1, 1)
+    assert_attrs(Range(False, True, True), 0, 1, 1)
+
+
+def _pyrange(start: int, stop: int, step: int) -> Iterator[int]:
+    if (start - stop) // step < 0:
+        stop += (start - stop) % step
+        while start != stop:
+            yield start
+            start += step
+
+
+def _pyrange_reversed(start: int, stop: int, step: int) -> Iterator[int]:
+    stop += (start - stop) % step
+    return _pyrange(stop - step, start - step, -step)
+
+
+def _assert_iterators_equal(
+    xs: Iterable[int],
+    ys: Iterable[int],
+    test_id: str,
+    limit: int | None = None,
+) -> None:
+    if limit is not None:
+        xs = itertools.islice(xs, limit)
+        ys = itertools.islice(ys, limit)
+    sentinel = object()
+    pairs = itertools.zip_longest(xs, ys, fillvalue=sentinel)
+    for i, (x, y) in enumerate(pairs):
+        if x == y:
+            continue
+        if x == sentinel:
+            pytest.fail(
+                f"{test_id}: iterator ended unexpectedly at position {i}; expected {y}"
+            )
+        if y == sentinel:
+            pytest.fail(f"{test_id}: unexpected excess element {x} at position {i}")
+        pytest.fail(f"{test_id}: wrong element at position {i}; expected {y}, got {x}")
+
+
+def test_range_iterators() -> None:
+    # TODO: Revisit M = 2**64 limits when Range supports integers outside the isize range.
+    limits = [
+        base + jiggle
+        for m in (2**32,)
+        for base in (-m, -m // 2, 0, m // 2, m)
+        for jiggle in (-2, -1, 0, 1, 2)
+    ]
+    test_ranges = [
+        (start, end, step)
+        for start in limits
+        for end in limits
+        for step in (-(2**63), -(2**31), -2, -1, 1, 2)
+    ]
+    test_ranges += [(-(2**63), 2**63 - 2, 1)]
+
+    for start, end, step in test_ranges:
+        iter1 = Range(start, end, step)
+        iter2 = _pyrange(start, end, step)
+        test_id = f"Range({start}, {end}, {step})"
+        _assert_iterators_equal(iter1, iter2, test_id, limit=100)
+
+        iter1_rev = reversed(Range(start, end, step))
+        iter2_rev = _pyrange_reversed(start, end, step)
+        test_id_rev = f"reversed(Range({start}, {end}, {step}))"
+        _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev, limit=100)
+
+
+def test_issue11845() -> None:
+    r = Range(*slice(1, 18, 2).indices(20))
+    values = {None, 0, 1, -1, 2, -2, 5, -5, 19, -19, 20, -20, 21, -21, 30, -30, 99, -99}
+    for i in values:
+        for j in values:
+            for k in values - {0}:
+                _ = r[i:j:k]
