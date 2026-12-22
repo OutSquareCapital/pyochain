@@ -495,42 +495,6 @@ def test_attributes() -> None:
     assert_attrs(Range(False, True, True), 0, 1, 1)
 
 
-def _pyrange(start: int, stop: int, step: int) -> Iterator[int]:
-    if (start - stop) // step < 0:
-        stop += (start - stop) % step
-        while start != stop:
-            yield start
-            start += step
-
-
-def _pyrange_reversed(start: int, stop: int, step: int) -> Iterator[int]:
-    stop += (start - stop) % step
-    return _pyrange(stop - step, start - step, -step)
-
-
-def _assert_iterators_equal(
-    xs: Iterable[int],
-    ys: Iterable[int],
-    test_id: str,
-    limit: int | None = None,
-) -> None:
-    if limit is not None:
-        xs = itertools.islice(xs, limit)
-        ys = itertools.islice(ys, limit)
-    sentinel = object()
-    pairs = itertools.zip_longest(xs, ys, fillvalue=sentinel)
-    for i, (x, y) in enumerate(pairs):
-        if x == y:
-            continue
-        if x == sentinel:
-            pytest.fail(
-                f"{test_id}: iterator ended unexpectedly at position {i}; expected {y}"
-            )
-        if y == sentinel:
-            pytest.fail(f"{test_id}: unexpected excess element {x} at position {i}")
-        pytest.fail(f"{test_id}: wrong element at position {i}; expected {y}, got {x}")
-
-
 def test_range_iterators() -> None:
     # TODO: Revisit M = 2**64 limits when Range supports integers outside the isize range.
     limits = [
@@ -557,6 +521,42 @@ def test_range_iterators() -> None:
         iter2_rev = _pyrange_reversed(start, end, step)
         test_id_rev = f"reversed(Range({start}, {end}, {step}))"
         _assert_iterators_equal(iter1_rev, iter2_rev, test_id_rev, limit=100)
+
+
+def _assert_iterators_equal(
+    xs: Iterable[int],
+    ys: Iterable[int],
+    test_id: str,
+    limit: int | None = None,
+) -> None:
+    if limit is not None:
+        xs = itertools.islice(xs, limit)
+        ys = itertools.islice(ys, limit)
+    sentinel = object()
+    pairs = itertools.zip_longest(xs, ys, fillvalue=sentinel)
+    for i, (x, y) in enumerate(pairs):
+        if x == y:
+            continue
+        if x == sentinel:
+            pytest.fail(
+                f"{test_id}: iterator ended unexpectedly at position {i}; expected {y}"
+            )
+        if y == sentinel:
+            pytest.fail(f"{test_id}: unexpected excess element {x} at position {i}")
+        pytest.fail(f"{test_id}: wrong element at position {i}; expected {y}, got {x}")
+
+
+def _pyrange_reversed(start: int, stop: int, step: int) -> Iterator[int]:
+    stop += (start - stop) % step
+    return _pyrange(stop - step, start - step, -step)
+
+
+def _pyrange(start: int, stop: int, step: int) -> Iterator[int]:
+    if (start - stop) // step < 0:
+        stop += (start - stop) % step
+        while start != stop:
+            yield start
+            start += step
 
 
 def test_issue11845() -> None:
