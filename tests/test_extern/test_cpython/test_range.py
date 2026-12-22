@@ -1,9 +1,10 @@
 # Adapted from CPython's Lib/test/test_range.py (Python Software Foundation License).
 
 import itertools
+import pickle
 import sys
 from collections.abc import Iterable, Iterator
-from typing import final, override
+from typing import cast, final, override
 
 import pytest
 
@@ -299,9 +300,6 @@ def test_slice() -> None:
 
 # TODO: Revisit the large-integer slicing case when Range supports
 # integers outside the isize range.
-# TODO: Port pickling tests (test_pickling, test_iterator_pickling,
-# test_iterator_pickling_overflowing_index, test_exhausted_iterator_pickling,
-# test_large_exhausted_iterator_pickling) if Range gains pickle support.
 
 
 def test_invalid_invocation() -> None:
@@ -406,6 +404,136 @@ def test_index() -> None:
     # Large-integer index cases from CPython's test_index.
 
     assert Range(10).index(ALWAYS_EQ) == 0
+
+
+@pytest.mark.skip(reason="Range does not support pickling")
+def test_pickling() -> None:
+    testcases: list[tuple[int, ...]] = [
+        (13,),
+        (0, 11),
+        (-22, 10),
+        (20, 3, -1),
+        (13, 21, 3),
+        (-2, 2, 2),
+        (2**65, 2**65 + 2),
+    ]
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for t in testcases:
+            r = Range(*t)
+            loaded = cast("Range", pickle.loads(pickle.dumps(r, proto)))
+            assert list(loaded) == list(r)
+
+
+def test_iterator_pickling() -> None:
+    testcases: list[tuple[int, ...]] = [
+        (13,),
+        (0, 11),
+        (-22, 10),
+        (20, 3, -1),
+        (13, 21, 3),
+        (-2, 2, 2),
+    ]
+    m: int = 2**31
+    testcases += [
+        (m - 3, m - 1),
+        (4 * m, 4 * m + 2),
+        (m - 2, m - 1, 2),
+        (-m + 1, -m, -2),
+        (1, 2, m - 1),
+        (-1, -2, -m),
+        (1, m - 1, m - 1),
+        (-1, -m, -m),
+    ]
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for t in testcases:
+            it = itorg = iter(Range(*t))
+            data = list(Range(*t))
+
+            d = pickle.dumps(it, proto)
+            loaded1 = cast("Iterator[int]", pickle.loads(d))
+            assert type(itorg) is type(loaded1)
+            assert list(loaded1) == data
+
+            loaded2 = cast("Iterator[int]", pickle.loads(d))
+            try:
+                _ = next(loaded2)
+            except StopIteration:
+                continue
+            d = pickle.dumps(loaded2, proto)
+            loaded3 = cast("Iterator[int]", pickle.loads(d))
+            assert list(loaded3) == data[1:]
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**63 / 4*2**63"
+)
+def test_iterator_pickling_large() -> None:
+    m: int = 2**63
+    testcases: list[tuple[int, ...]] = [
+        (m - 3, m - 1),
+        (4 * m, 4 * m + 2),
+        (m - 2, m - 1, 2),
+        (-m + 1, -m, -2),
+        (1, 2, m - 1),
+        (-1, -2, -m),
+        (1, m - 1, m - 1),
+        (-1, -m, -m),
+    ]
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        for t in testcases:
+            it = itorg = iter(Range(*t))
+            data = list(Range(*t))
+
+            d = pickle.dumps(it, proto)
+            loaded = cast("Iterator[int]", pickle.loads(d))
+            assert type(itorg) is type(loaded)
+            assert list(loaded) == data
+
+
+@pytest.mark.skipif(
+    sys.maxsize <= 2**32,
+    reason="Range::py_new extracts isize bounds and 2**32 + 2 exceeds 32-bit isize",
+)
+def test_iterator_pickling_overflowing_index() -> None:
+    limit: int = 2**32 + 2
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        it = iter(Range(limit))
+        it.__setstate__(2**32 + 1)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+        d = pickle.dumps(it, proto)
+        loaded = cast("Iterator[int]", pickle.loads(d))
+        assert next(loaded) == 2**32 + 1
+
+
+@pytest.mark.skip(
+    reason="Range::py_new extracts isize bounds and does not support 2**65"
+)
+def test_exhausted_iterator_pickling() -> None:
+    big: int = 2**65
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        r = Range(big, big + 2)
+        i = iter(r)
+        while True:
+            val = next(i)
+            if val == big + 1:
+                break
+        d = pickle.dumps(i, proto)
+        i2 = cast("Iterator[int]", pickle.loads(d))
+        assert list(i) == []
+        assert list(i2) == []
+
+
+def test_large_exhausted_iterator_pickling() -> None:
+    for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        r = Range(20)
+        i = iter(r)
+        while True:
+            val = next(i)
+            if val == 19:
+                break
+        d = pickle.dumps(i, proto)
+        i2 = cast("Iterator[int]", pickle.loads(d))
+        assert list(i) == []
+        assert list(i2) == []
 
 
 def test_types() -> None:
