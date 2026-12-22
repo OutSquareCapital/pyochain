@@ -387,3 +387,36 @@ def test_user_index_method() -> None:
 
     with pytest.raises(TypeError):
         _ = Range(0, 10)[: IN()]
+
+
+def test_comparison() -> None:
+    test_ranges = [Range(0), Range(0, -1), Range(1, 1, 3), Range(1), Range(5, 6), Range(5, 6, 2), Range(5, 7, 2), Range(2), Range(0, 4, 2), Range(0, 5, 2), Range(0, 6, 2)]
+    test_tuples = list(map(tuple, test_ranges))
+
+    ranges_eq = [a == b for a in test_ranges for b in test_ranges]
+    tuples_eq = [a == b for a in test_tuples for b in test_tuples]
+    assert ranges_eq == tuples_eq
+
+    ranges_ne = [a != b for a in test_ranges for b in test_ranges]
+    assert ranges_ne == [not x for x in ranges_eq]
+
+    for a in test_ranges:
+        for b in test_ranges:
+            if a == b:
+                assert hash(a) == hash(b)
+
+    assert (Range(0) == ()) is False  # pyright: ignore[reportUnnecessaryComparison]
+    assert (() == Range(0)) is False  # pyright: ignore[reportUnnecessaryComparison]  # ruff: ignore[yoda-conditions]
+    assert (Range(2) == [0, 1]) is False  # pyright: ignore[reportUnnecessaryComparison]
+
+    # TODO: Revisit huge-integer comparison cases (2**100, 2**200) when Range
+    # supports integers outside the isize range.
+
+    with pytest.raises(TypeError):
+        _ = Range(0) < Range(0)  # pyright: ignore[reportOperatorIssue]
+    with pytest.raises(TypeError):
+        _ = Range(0) > Range(0)  # pyright: ignore[reportOperatorIssue]
+    with pytest.raises(TypeError):
+        _ = Range(0) <= Range(0)  # pyright: ignore[reportOperatorIssue]
+    with pytest.raises(TypeError):
+        _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue]
