@@ -154,6 +154,6 @@ def test_range() -> None:
 
 
 def test_repr() -> None:
-    assert repr(Range(1)) == "Range(0, 1)"
-    assert repr(Range(1, 2)) == "Range(1, 2)"
+    assert repr(Range(1)) == "Range(0, 1, 1)"
+    assert repr(Range(1, 2)) == "Range(1, 2, 1)"
     assert repr(Range(1, 2, 3)) == "Range(1, 2, 3)"
