@@ -14,6 +14,9 @@ from pyochain import Range
 def test_range_args(args: tuple[int], expected: tuple[int, ...]) -> None:
     assert tuple(Range(*args)) == expected
 
+def test_odd_bug() -> None:
+    with pytest.raises(TypeError):
+        Range([], 1, -1)
 
 def test_range_invalid_args() -> None:
     with pytest.raises(TypeError, match="expected at most 3 arguments"):
