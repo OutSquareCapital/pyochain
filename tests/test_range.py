@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from pyochain import Range
@@ -14,14 +16,17 @@ from pyochain import Range
 def test_range_args(args: tuple[int], expected: tuple[int, ...]) -> None:
     assert tuple(Range(*args)) == expected
 
+
 def test_odd_bug() -> None:
     with pytest.raises(TypeError):
         Range([], 1, -1)
+
 
 def test_range_invalid_args() -> None:
     with pytest.raises(TypeError, match="expected at most 3 arguments"):
         # pyrefly: ignore [no-matching-overload]
         _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+
 
 def test_contains() -> None:
     r = Range(10)
@@ -57,6 +62,7 @@ def test_contains() -> None:
     assert 10 not in r
     assert "" not in r
 
+
 def test_empty() -> None:
     r = Range(0)
     assert 0 not in r
@@ -87,3 +93,61 @@ def test_strided_limits() -> None:
     assert -18 in r
     assert -19 not in r
     assert -20 not in r
+
+
+def test_range() -> None:
+    assert list(Range(3)) == [0, 1, 2]
+    assert list(Range(1, 5)) == [1, 2, 3, 4]
+    assert list(Range(0)) == []
+    assert list(Range(-3)) == []
+    assert list(Range(1, 10, 3)) == [1, 4, 7]
+    assert list(Range(5, -5, -3)) == [5, 2, -1, -4]
+
+    a = 10
+    b = 100
+    c = 50
+
+    assert list(Range(a, a + 2)) == [a, a + 1]
+    assert list(Range(a + 2, a, -1)) == [a + 2, a + 1]
+    assert list(Range(a + 4, a, -2)) == [a + 4, a + 2]
+
+    seq = list(Range(a, b, c))
+    assert a in seq
+    assert b not in seq
+    assert len(seq) == 2
+
+    seq = list(Range(b, a, -c))
+    assert b in seq
+    assert a not in seq
+    assert len(seq) == 2
+
+    seq = list(Range(-a, -b, -c))
+    assert -a in seq
+    assert -b not in seq
+    assert len(seq) == 2
+
+    with pytest.raises(TypeError):
+        _ = Range()
+    with pytest.raises(TypeError):
+        _ = Range(1, 2, 3, 4)
+    with pytest.raises(ValueError):
+        _ = Range(1, 2, 0)
+
+    with pytest.raises(TypeError):
+        _ = Range(0.0, 2, 1)
+    with pytest.raises(TypeError):
+        _ = Range(1, 2.0, 1) 
+    with pytest.raises(TypeError):
+        _ = Range(1, 2, 1.0) 
+    with pytest.raises(TypeError):
+        _ = Range(1e100, 1e101, 1e101) 
+
+    with pytest.raises(TypeError):
+        _ = Range(0, "spam") 
+    with pytest.raises(TypeError):
+        _ = Range(0, 42, "spam") 
+
+    assert len(Range(0, sys.maxsize, sys.maxsize - 1)) == 2
+
+    r = Range(-sys.maxsize, sys.maxsize, 2)
+    assert len(r) == sys.maxsize
