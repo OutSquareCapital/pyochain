@@ -4,6 +4,8 @@ import pytest
 
 from pyochain import Range
 
+from .test_extern.test_cpython.test_seq import ALWAYS_EQ
+
 
 @pytest.mark.parametrize(
     ("args", "expected"),
@@ -240,3 +242,45 @@ def test_invalid_invocation() -> None:
         Range(0.0, 0.0, 1.0)
 # TODO: Revisit the large-integer zero-step case when Range supports
 # integers outside the isize range.
+
+
+def test_index() -> None:
+    u = Range(2)
+    assert u.index(0) == 0
+    assert u.index(1) == 1
+
+    with pytest.raises(ValueError):
+        u.index(2)
+
+    u = Range(-2, 3)
+    assert u.count(0) == 1
+    assert u.index(0) == 2
+
+    with pytest.raises(TypeError):
+        u.index()
+
+    class BadError(Exception):
+        pass
+
+    class BadCmp:
+        __hash__ = None
+
+        def __eq__(self, other: object) -> bool:
+            if other == 2:
+                raise BadError
+            return False
+
+    a = Range(4)
+
+    with pytest.raises(BadError):
+        a.index(BadCmp())
+
+    a = Range(-2, 3)
+    assert a.index(0) == 2
+    assert Range(1, 10, 3).index(4) == 1
+    assert Range(1, -10, -3).index(-5) == 2
+
+    # TODO: Revisit when Range supports integers outside the isize range.
+    # Large-integer index cases from CPython's test_index.
+
+    assert Range(10).index(ALWAYS_EQ) == 0
