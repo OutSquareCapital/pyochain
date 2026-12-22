@@ -311,3 +311,17 @@ def test_types() -> None:
 
     assert C3(11) in Range(10)
     assert C3(11) in list(Range(10))
+
+
+def test_reverse_iteration() -> None:
+    for r in (
+        Range(10),
+        Range(0),
+        Range(1, 9, 3),
+        Range(8, 0, -3),
+    ):
+        assert list(reversed(r)) == list(r)[::-1]
+
+
+# TODO: Revisit the large-integer reverse-iteration case when Range supports
+# integers outside the isize range.
