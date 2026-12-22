@@ -420,3 +420,15 @@ def test_comparison() -> None:
         _ = Range(0) <= Range(0)  # pyright: ignore[reportOperatorIssue]
     with pytest.raises(TypeError):
         _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue]
+
+
+def test_iterator_setstate() -> None:
+    it = iter(Range(10, 20, 2))
+    it.__setstate__(2)  # pyright: ignore[reportAttributeAccessIssue]
+    assert list(it) == [14, 16, 18]
+    it = reversed(Range(10, 20, 2))
+    it.__setstate__(3)  # pyright: ignore[reportAttributeAccessIssue]
+    assert list(it) == [12, 10]
+
+    # TODO: Revisit the -2**65 and 2**65 iterator __setstate__ cases when Range
+    # supports integers outside the isize range.
