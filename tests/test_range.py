@@ -157,3 +157,27 @@ def test_repr() -> None:
     assert repr(Range(1)) == "Range(0, 1, 1)"
     assert repr(Range(1, 2)) == "Range(1, 2, 1)"
     assert repr(Range(1, 2, 3)) == "Range(1, 2, 3)"
+
+def test_slice() -> None:
+    def check(r: Range, start: int, stop: int, step: int | None = None) -> None:
+        i = slice(start, stop, step)
+        assert list(r[i]) == list(r)[i]
+        assert len(r[i]) == len(list(r)[i])
+
+    for r in (
+        Range(10),
+        Range(0),
+        Range(1, 9, 3),
+        Range(8, 0, -3),
+    ):
+        check(r, 0, 2)
+        check(r, 0, 20)
+        check(r, 1, 2)
+        check(r, 20, 30)
+        check(r, -30, -20)
+        check(r, -1, 100, 2)
+        check(r, 0, -1)
+        check(r, -1, -3, -1)
+
+    # TODO: Revisit when Range supports integers larger than isize.
+    # Range(sys.maxsize + 1, sys.maxsize + 10)
