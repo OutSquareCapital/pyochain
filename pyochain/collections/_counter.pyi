@@ -448,6 +448,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
         """
 
     @overload
+    # pyrefly: ignore[bad-override]
     def update(self, iterable: None = None, /, **kwargs: int) -> None: ...
     @overload
     def update(self, iterable: Mapping[T, int], /, **kwargs: int) -> None: ...

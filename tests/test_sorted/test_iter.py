@@ -7,7 +7,7 @@ import sortedcontainers as sc
 
 from pyochain import iterator
 from pyochain.builtins import Range, Seq
-from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
+from pyochain.collections import sorted as pyosc
 
 from ._utils import (
     DICT_CLS,
@@ -16,9 +16,9 @@ from ._utils import (
     LOAD,
     SET_CLS,
     AnySet,
-    Dict,
     IntoIter,
     List,
+    SortedDict,
     assert_stop_iter,
     update_list,
 )
@@ -36,7 +36,7 @@ def test_iterator_pointer() -> None:
 
 
 def _consume_orphan_iter() -> None:
-    _ = Range(10).pipe(SortedList).iter().collect(list)
+    _ = Range(10).pipe(pyosc.SortedList).iter().collect(list)
 
 
 @LIST_CLASSES
@@ -74,7 +74,7 @@ def test_remove_consumed_in_chunk[T: List](cls: type[T]) -> None:
 
 
 @pytest.mark.parametrize("cls", (*DICT_CLS, *SET_CLS))
-def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
+def test_remove_and_iter(cls: type[SortedDict | AnySet]) -> None:
     """`sortedcontainers` issues # 36 and # 141.
 
     https://github.com/grantjenks/python-sortedcontainers/issues/36
@@ -82,7 +82,7 @@ def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
     c = cls()
     update_list(c, Range(1, 7))
     match c:
-        case SortedDict() | sc.SortedDict() | SortedSet() | sc.SortedSet():
+        case pyosc.SortedDict() | sc.SortedDict() | pyosc.SortedSet() | sc.SortedSet():
             _iter_remove(c)
             assert tuple(c) == (2, 4, 6)
         case _:
@@ -90,10 +90,10 @@ def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
                 _iter_remove(c)
 
 
-def _iter_remove(c: Dict | AnySet) -> None:
+def _iter_remove(c: SortedDict | AnySet) -> None:
     for x in c:
         match c:
-            case set() | SortedSet() | sc.SortedSet():
+            case set() | pyosc.SortedSet() | sc.SortedSet():
                 c.remove(x)  # ruff: ignore[loop-iterator-mutation]
             case _:
                 del c[x]  # ruff: ignore[loop-iterator-mutation]

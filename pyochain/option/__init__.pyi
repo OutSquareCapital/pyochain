@@ -19,6 +19,7 @@ from pyochain.result import Err, Ok, Result
 class OptionUnwrapError(RuntimeError):
     """Raised when calling `unwrap` or `expect` on a [`Null`][]."""
 
+# pyrefly: ignore[redefinition]
 type Option[T] = Some[T] | Null[T]
 """Type `Option[T]` represents an optional value.
 
@@ -996,6 +997,7 @@ class Null[T = Any](OptionType[T]):
     """
     def __new__(cls) -> Option[T]: ...
 
+# pyrefly: ignore[bad-assignment]
 NONE: Final[Null[Any]] = ...  # pyright: ignore[reportAny]
 """Singleton instance representing the absence of a value.
 

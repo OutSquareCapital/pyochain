@@ -118,16 +118,18 @@ def _fast_commands() -> Vec[_CommandBuilder]:
         _Tools.SDSORT.do(".", "--stubs").check_args("--check"),
         _Tools.RUFF.do("check", ".").fix_args("--fix", "--unsafe-fixes"),
         _Tools.RUFF.do("format", ".", "--preview").check_args("--check"),
+        _Tools.PYREFLY.do("check").check_args("pyochain/"),
+        _Tools.PYREFLY.do("check").check_args("scripts/"),
         _Tools.PYDOCLINT.do(REPO),
         _Tools.TOMBI.do("format").check_args("--check"),
         _Tools.TOMBI.do("lint"),
-        _Tools.TEST.do("--workspace"),
     )
 
 
 def _slow_commands() -> Sequence[_CommandBuilder]:
     return (
         _Tools.CLIPPY.do("--workspace").fix_args("--fix", "--allow-dirty"),
+        _Tools.TEST.do("--workspace"),
         _Tools.BASEDPYRIGHT.do("."),
     )
 
@@ -164,6 +166,7 @@ class _Tools(StrEnum):
     TOMBI = auto()
     SDSORT = auto()
     BASEDPYRIGHT = auto()
+    PYREFLY = auto()
     FMT = auto()
     CLIPPY = auto()
     TEST = auto()

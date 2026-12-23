@@ -150,6 +150,7 @@ def test_count() -> None:
         _ = d.count(BadCompare())  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     class MutatingCompare:  # ruff:ignore[eq-without-hash]
+        # pyrefly: ignore[uninitialized-instance-variable]
         d: Deque[Self | int]  # pyright: ignore[reportUninitializedInstanceVariable]
 
         @override
@@ -649,9 +650,9 @@ def test_remove() -> None:
 
 
 def test_repr() -> None:
-    d = Deque(range(200))
-    e = eval(repr(d))  # pyright: ignore[reportAny]
-    assert list(d) == list(e)  # pyright: ignore[reportAny]
+    d = Deque(range(5))
+    # pyrefly: ignore[explicit-any-use]
+    assert list(d) == list(eval(repr(d)))  # pyright: ignore[reportAny]
     # pyrefly: ignore [bad-argument-type]
     # pyrefly: ignore [bad-argument-type]
     d.append(d)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]

@@ -17,6 +17,7 @@ from pyochain.option import Null, Option, Some
 class ResultUnwrapError(RuntimeError):
     """Raised when calling `unwrap` or `expect` on an [`Err`][], or `unwrap_err` or `expect_err` on an [`Ok`][]."""
 
+# pyrefly: ignore[redefinition]
 type Result[T, E] = Ok[T, E] | Err[T, E]
 """Type union representing the two variants of `Result`, [`Ok`][] and [`Err`][].
 

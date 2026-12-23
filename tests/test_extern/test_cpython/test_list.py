@@ -897,18 +897,20 @@ def test_reversed_pickle() -> None:
         for _i in range(1, len(orig)):
             _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
-        it, a = pickle.loads(d)  # pyright: ignore[reportAny]
+        out: tuple[Iterator[int], Vec[int]] = pickle.loads(d)  # pyright: ignore[reportAny]
+        it, a = out
         a[:] = data
-        assert type(it) is type(itorig)  # pyright: ignore[reportAny]
+        assert type(it) is type(itorig)
         assert Vec(it) == []
 
         # exhausted iterator
         with pytest.raises(StopIteration):
             _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
-        it, a = pickle.loads(d)  # pyright: ignore[reportAny]
+        out1: tuple[Iterator[int], Vec[int]] = pickle.loads(d)  # pyright: ignore[reportAny]
+        it, a = out1
         a[:] = data
-        assert Vec(it) == []  # pyright: ignore[reportAny]
+        assert Vec(it) == []
 
 
 def test_step_overflow() -> None:

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 import pytest
 
@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 def test_init_err() -> None:
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = SortedList((object(), object()))  # pyright: ignore[reportArgumentType, reportUnknownVariableType]
 
 
@@ -28,8 +29,8 @@ def test_mul_overflow(cls: type[List]) -> None:
 class _RaisingLt:
     """Raises from `__lt__` once `limit` comparisons were made."""
 
-    calls: int = 0
-    limit: int = 0
+    calls: ClassVar[int] = 0
+    limit: ClassVar[int] = 0
 
     def __init__(self, value: int) -> None:
         self.value: int = value

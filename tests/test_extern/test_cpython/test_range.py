@@ -118,24 +118,31 @@ def test_range() -> None:
     assert len(seq) == 2
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range()  # pyright: ignore[reportCallIssue]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]
     with pytest.raises(ValueError):
         _ = Range(1, 2, 0)
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 2, 1)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(1, 2.0, 1)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(1, 2, 1.0)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]
-
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]
 
     assert len(Range(0, sys.maxsize, sys.maxsize - 1)) == 2
@@ -149,6 +156,7 @@ def test_range_constructor_error_messages() -> None:
         TypeError,
         match="Range expected at most 3 arguments, got 6",
     ):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range(1, 2, 3, 4, 5, 6)  # pyright: ignore[reportCallIssue]
 
 
@@ -160,6 +168,7 @@ def test_range_constructor_zero_arg_error_message() -> None:
         TypeError,
         match="Range expected at least 1 argument, got 0",
     ):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range()  # pyright: ignore[reportCallIssue]
 
 
@@ -348,6 +357,7 @@ def test_invalid_invocation() -> None:
         _ = Range(0, 0.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):

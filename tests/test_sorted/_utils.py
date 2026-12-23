@@ -9,7 +9,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain import iterator
-from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
+from pyochain.collections import sorted as pyosc
 
 if TYPE_CHECKING:
     from _pytest.mark import MarkDecorator
@@ -18,9 +18,11 @@ if TYPE_CHECKING:
     from pyochain.abc import DoubleEndedIterator
 
 type IntoIter[T] = Callable[[T], Iterator[object]]
-type List = list[int] | SortedList[int] | sc.SortedList[int]
-type AnySet = set[int] | SortedSet[int] | sc.SortedSet[int]
-type Dict = dict[int, object] | SortedDict[int, object] | sc.SortedDict[int, object]
+type List = list[int] | pyosc.SortedList[int] | sc.SortedList[int]
+type AnySet = set[int] | pyosc.SortedSet[int] | sc.SortedSet[int]
+type SortedDict = (
+    dict[int, object] | pyosc.SortedDict[int, object] | sc.SortedDict[int, object]
+)
 type IterStop = type[StopIteration | IndexError]
 
 
@@ -32,10 +34,10 @@ class ClsSrc(StrEnum):
 
 SORTED_CLS = (
     pytest.param(sc.SortedList, id=ClsSrc.SortedContainers),
-    pytest.param(SortedList, id=ClsSrc.Pyochain),
+    pytest.param(pyosc.SortedList, id=ClsSrc.Pyochain),
 )
 SORTED_SET_CLS = (
-    pytest.param(SortedSet, id=ClsSrc.Pyochain),
+    pytest.param(pyosc.SortedSet, id=ClsSrc.Pyochain),
     pytest.param(sc.SortedSet, id=ClsSrc.SortedContainers),
 )
 LIST_CLS = (*SORTED_CLS, pytest.param(list))
@@ -82,7 +84,7 @@ def list_slice(
 
 
 def _irange(
-    obj: SortedList[int],
+    obj: pyosc.SortedList[int],
     minimum: int | None = None,
     maximum: int | None = None,
     inclusive: tuple[bool, bool] = (True, True),
@@ -93,7 +95,7 @@ def _irange(
 
 
 def _islice(
-    obj: SortedList[int],
+    obj: pyosc.SortedList[int],
     start: int | None = None,
     stop: int | None = None,
     *,
@@ -117,8 +119,8 @@ BOUNDED_PARAMS = pytest.mark.parametrize(
     ((
         method_param(sc.SortedList, sc.SortedList[int].irange),
         method_param(sc.SortedList, sc.SortedList[int].islice),
-        method_param(SortedList, _irange),
-        method_param(SortedList, _islice),
+        method_param(pyosc.SortedList, _irange),
+        method_param(pyosc.SortedList, _islice),
         pytest.param(list, list_slice),
     )),
 )
@@ -129,11 +131,11 @@ def assert_stop_iter(it: Iterator[object], err: IterStop = StopIteration) -> Non
         _ = next(it)
 
 
-def update_list(sl: List | Dict | AnySet, values: Iterable[int]) -> None:
+def update_list(sl: List | SortedDict | AnySet, values: Iterable[int]) -> None:
     match sl:
-        case list() | SortedList():
+        case list() | pyosc.SortedList():
             sl.extend(values)
-        case dict() | SortedDict() | sc.SortedDict():
+        case dict() | pyosc.SortedDict() | sc.SortedDict():
             sl.update(iterator.from_iter(values).map(lambda v: (v, v)))
         case _:
             _ = sl.update(values)
@@ -143,7 +145,7 @@ def reset_list(sl: List) -> None:
     match sl:
         case list():
             return
-        case SortedList():
+        case pyosc.SortedList():
             sl.reset(LOAD)
         case _:
             sl._reset(LOAD)

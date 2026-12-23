@@ -223,13 +223,15 @@ def test_constructors(type2test: TestedSeq[object]) -> None:
             _ = type2test(IterGenExc(s))
 
     with pytest.raises(TypeError):
-        # pyrefly: ignore [no-matching-overload]
+        # pyrefly: ignore[no-matching-overload, unexpected-keyword]
         _ = type2test(unsupported_arg=[])  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
 
 @TEST_TYPES
 def test_truth(type2test: TestedSeq[object]) -> None:
+    # pyrefly: ignore[implicit-bool]
     assert not type2test(())
+    # pyrefly: ignore[implicit-bool]
     assert type2test([42])
 
 
@@ -600,6 +602,8 @@ def test_index(type2test: TestedSeq[object]) -> None:
 def test_pickle(type2test: TestedSeq[object]) -> None:
     lst = type2test([4, 5, 6, 7])
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        # pyrefly: ignore[explicit-any-use]
         lst2 = pickle.loads(pickle.dumps(lst, proto))  # pyright: ignore[reportAny]
         assert lst2 == lst
+        # pyrefly: ignore[explicit-any-use]
         assert id(lst2) != id(lst)  # pyright: ignore[reportAny]

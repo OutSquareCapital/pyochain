@@ -48,7 +48,7 @@ def _dict_work(d: SortedDict[int, int], block: Range) -> object:
     return d.keys().iter().count()
 
 
-def _concurrent_param(cls: type, *args: object) -> ParameterSet:
+def _concurrent_param(cls: type[object], *args: object) -> ParameterSet:
     return pytest.param(cls, *args, id=cls.__name__)
 
 

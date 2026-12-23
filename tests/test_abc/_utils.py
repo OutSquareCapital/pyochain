@@ -29,6 +29,7 @@ class ImplContainer(_BaseImpl):
 class ImplCollection(ImplSized, ImplContainer, ImplIter):
     """Works to implement both `Collection` and `Set` ABCs as a standlone."""
 
+    # pyrefly: ignore[missing-super-call]
     def __init__(self, it: Iterable[int] | None = None) -> None:
         self._data: list[int] = [1, 2, 3] if it is None else list(dict.fromkeys(it))
 
@@ -39,8 +40,9 @@ class ImplSequence(ImplSized):
 
 
 class ImplMapping(ImplSequence, ImplIter):
+    # pyrefly: ignore[missing-super-call]
     def __init__(self) -> None:
-        # pyrefly: ignore [bad-override-mutable-attribute]
+        # pyrefly: ignore[bad-override]
         self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]
 
 

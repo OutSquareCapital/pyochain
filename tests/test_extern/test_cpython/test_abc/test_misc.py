@@ -29,10 +29,11 @@ def test_direct_subclassing(cls: type) -> None:
 @pytest.mark.parametrize("cls", REGISTERABLES)
 def test_registration(cls: type) -> None:
     class C:
-        # pyrefly: ignore [implicit-any-attribute]
+        # pyrefly: ignore[implicit-any-attribute, partially-unknown-type]
         __hash__ = None  # Make sure it isn't hashable by default  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
 
     assert not issubclass(C, cls)
+    # pyrefly: ignore[unknown-attribute-access]
     cls.register(C)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[unresolved-attribute]
     assert issubclass(C, cls)
 

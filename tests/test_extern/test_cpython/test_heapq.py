@@ -693,10 +693,12 @@ def test_heappop_mutating_heap() -> None:
     heap.extend(SideEffectLT(i, heap) for i in range(20))
     # Python version raises IndexError, C version RuntimeError
     with pytest.raises((IndexError, RuntimeError)):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.pop()  # pyright: ignore[reportAny]
     heap = HeapMax[Any]([])
     heap.extend(SideEffectLT(i, heap) for i in range(20))
     with pytest.raises((IndexError, RuntimeError)):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.pop()  # pyright: ignore[reportAny]
 
 
@@ -712,6 +714,7 @@ def test_comparison_operator_modifying_heap() -> None:
     heap = HeapMin[Any]([])
     heap.push(EvilClass(0))
     with pytest.raises(IndexError):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.push_pop(1)  # pyright: ignore[reportAny]
 
 

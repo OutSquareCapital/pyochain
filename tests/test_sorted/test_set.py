@@ -113,4 +113,5 @@ def test_rsub(
     cls: type[SortedSet[int] | sc.SortedSet[int]],
     into: Callable[[Iterable[int]], Iterable[int]],
 ) -> None:
+    # pyrefly: ignore[unsupported-operation]
     assert into((1, 2)) - cls((1,)) == {2}  # pyright: ignore[reportOperatorIssue]

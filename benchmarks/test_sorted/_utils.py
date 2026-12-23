@@ -110,7 +110,6 @@ def run_pedantic[C: SortedCollection](
 
 def into_sorted[C: SortedCollection](values: PyoIterable[int], cls: type[C]) -> C:
     if is_dict(cls):
-        # pyrefly: ignore [bad-return]
         return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]
     else:
         return cls(values)  # pyright: ignore[reportReturnType]
@@ -148,5 +147,4 @@ def add_fn(cls: type[SortedSequence]) -> Callable[[SortedSequence, int], None]:
         # pyrefly: ignore [bad-return]
         return SortedList[int].append  # pyright: ignore[reportReturnType]
     else:
-        # pyrefly: ignore [bad-return]
         return cls.add  # pyright: ignore[reportReturnType]

@@ -226,6 +226,7 @@ def _run_server(server: subprocess.Popen[str], body: str) -> pl.DataFrame:
     try:
         url = (
             option(server.stdout)
+            # pyrefly: ignore[redundant-cast]
             .map(lambda out: cast("str", out.readline()))
             .map(lambda s: s.split("symbolServer=")[1].strip())
             .map(urllib.parse.unquote)

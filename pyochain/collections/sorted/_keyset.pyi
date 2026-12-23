@@ -12,8 +12,8 @@ from ._set import BaseSortedSet
 type SetKeyFunc[T, OT: SupportsHashableAndRichComparison] = KeyFunc[T, OT]
 
 @final
-# pyrefly: ignore [bad-specialization]
 class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
+    # pyrefly: ignore[bad-specialization]
     BaseSortedSet[T],  # pyright: ignore[reportInvalidTypeArguments] # ty: ignore[invalid-type-arguments],
     KeyedCollection[T, OT],
 ):
@@ -46,31 +46,26 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
             assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
             ```
         """
+    # NOTE: `BaseSortedSet` accepts any orderable type in these methods, but here the key function only handles `T`.
+    # The overrides are thus stricter on purpose, hence the ignores.
     @override
-    def __xor__[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def __xor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def __rxor__[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def __rxor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def __or__[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def __or__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def __ror__[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def __ror__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def __rsub__[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def union[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], iterable: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def union(self, iterable: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
-    def symmetric_difference[T1, OT1: SupportsHashableAndRichComparison](
-        self: SortedKeySet[T1, OT1], other: Iterable[T1]
-    ) -> SortedKeySet[T1, OT]: ...
+    # pyrefly: ignore[bad-override]
+    def symmetric_difference(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]

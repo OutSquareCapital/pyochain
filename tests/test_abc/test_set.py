@@ -66,7 +66,7 @@ def test_set_from_iterable_note() -> None:
     b = _Bad()
     with pytest.raises(TypeError) as exc_info:
         _ = a | b
-    assert exc_info.value.__notes__
+    assert len(exc_info.value.__notes__) > 0
     assert "PyoSet" in exc_info.value.__notes__[0]
 
 

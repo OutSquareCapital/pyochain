@@ -22,10 +22,14 @@ OTHERS = pytest.mark.parametrize(
 )
 OPS = pytest.mark.parametrize(
     "op",
+    # pyrefly: ignore[partially-unknown-type]
     (  # pyright: ignore[reportUnknownArgumentType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.and_,  # pyright: ignore[reportUnknownMemberType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.or_,  # pyright: ignore[reportUnknownMemberType]
         operator.sub,
+        # pyrefly: ignore[partially-unknown-type]
         operator.xor,  # pyright: ignore[reportUnknownMemberType]
     ),
 )
@@ -57,10 +61,15 @@ def test_op_not_iterable(cls: type[AnySet], op: BinOp) -> None:
 @OTHERS
 @pytest.mark.parametrize(
     "op",
+    # pyrefly: ignore[partially-unknown-type]
     (  # pyright: ignore[reportUnknownArgumentType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.iand,  # pyright: ignore[reportUnknownMemberType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.ior,  # pyright: ignore[reportUnknownMemberType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.isub,  # pyright: ignore[reportUnknownMemberType]
+        # pyrefly: ignore[partially-unknown-type]
         operator.ixor,  # pyright: ignore[reportUnknownMemberType]
     ),
 )
