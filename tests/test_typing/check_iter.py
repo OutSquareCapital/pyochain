@@ -104,7 +104,7 @@ def check_starred(failure: bool) -> None:
         case True:
             # pyrefly: ignore[assert-type, bad-argument-type]
             _ = assert_type(r.map_star(str), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, type-assertion-failure]
-            # pyrefly: ignore[no-matching-overload]
+            # pyrefly: ignore[assert-type, bad-argument-type]
             _ = assert_type(r.filter_star(str), Any)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
             # pyrefly: ignore[assert-type, bad-argument-type]
             _ = assert_type(r.filter_map_star(Some), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, type-assertion-failure]
@@ -114,10 +114,14 @@ def check_starred(failure: bool) -> None:
             _ = assert_type(r_star.map_star(str), PyoIterator[str])
             _ = assert_type(r_star.filter_star(str), PyoIterator[tuple[int]])
             _ = assert_type(r_star.filter_map_star(Some), PyoIterator[int])
-            _ = assert_type(r_star.fold_star(0, operator.add), int)
 
 
-type TupItem = tuple[int, str, bool]
+def check_lit_inference_on_fold() -> None:
+    """ty infer the Literal! Very cool."""
+    r_star = Range(3).iter().batched(1, strict=True)
+    _ = assert_type(r_star.fold_star(0, operator.add), int)  # ty: ignore[type-assertion-failure]
+    # pyrefly: ignore[assert-type]
+    _ = assert_type(r_star.fold_star(0, operator.add), Literal[0])
 
 
 def check_map_windows(failure: int) -> None:

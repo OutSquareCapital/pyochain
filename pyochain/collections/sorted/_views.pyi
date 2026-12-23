@@ -86,6 +86,7 @@ class SortedKeysView(
     @overload
     def __getitem__(self, index: int) -> _K_co: ...
     @overload
+    # pyrefly: ignore[invalid-variance]
     def __getitem__(self, index: slice) -> Vec[_K_co]: ...
     @override
     def __getitem__(self, index: int | slice) -> _K_co | Vec[_K_co]:
@@ -120,7 +121,7 @@ class SortedKeysView(
 
     @classmethod
     @override
-    # pyrefly: ignore [bad-override]
+    # pyrefly: ignore[bad-override, invalid-variance]
     def _from_iterable(cls, it: Iterable[_K_co]) -> SortedSet[_K_co]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-generic-class, incompatible-method-override]
         ...
 
@@ -130,7 +131,7 @@ class SortedItemsView(
     PyoItemsView[_K_co, _V_co],
     PyoSequence[tuple[_K_co, _V_co]],
     Generic[_K_co, _V_co],  # ruff:ignore[non-pep695-generic-class]
-):
+):  # ty: ignore[incompatible-method-override]
     """A dynamic view of a [`SortedDict`][]'s items.
 
     When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
@@ -152,6 +153,7 @@ class SortedItemsView(
     @overload
     def __getitem__(self, index: int) -> tuple[_K_co, _V_co]: ...
     @overload
+    # pyrefly: ignore[invalid-variance]
     def __getitem__(self, index: slice) -> Vec[tuple[_K_co, _V_co]]: ...
     @override
     def __getitem__(
@@ -190,11 +192,11 @@ class SortedItemsView(
 
     @classmethod
     @override
-    # pyrefly: ignore [bad-override]
+    # pyrefly: ignore[bad-override, invalid-variance]
     def _from_iterable(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         cls,
         it: Iterable[tuple[_K_co, _V_co]],  # ty: ignore[invalid-generic-class]
-    ) -> SortedSet[tuple[_K_co, _V_co]]: ...
+    ) -> SortedSet[tuple[_K_co, _V_co]]: ...  # ty: ignore[invalid-type-arguments]
 
 @final
 class SortedValuesView(
@@ -224,6 +226,7 @@ class SortedValuesView(
     @overload
     def __getitem__(self, index: int) -> _V_co: ...
     @overload
+    # pyrefly: ignore[invalid-variance]
     def __getitem__(self, index: slice) -> Vec[_V_co]: ...
     @override
     def __getitem__(self, index: int | slice) -> _V_co | Vec[_V_co]:

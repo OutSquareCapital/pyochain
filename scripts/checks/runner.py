@@ -7,7 +7,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Literal
 
 from rich.console import Console
 from rich.text import Text
@@ -18,6 +18,7 @@ from . import commands, paths
 
 if TYPE_CHECKING:
     from pyochain.abc import PyoSequence
+type RunOut = Literal[0, 1]
 CONSOLE: Final[Console] = Console()
 ENV: Final[dict[str, str]] = os.environ | (
     iterator
@@ -68,11 +69,11 @@ class Runner:
                 all_checks.extend(commands.lints())
         return all_checks
 
-    def run(self) -> int:
+    def run(self) -> RunOut:
         """Run all code checks in order, stopping at the first failure and caching the index of the failed check.
 
         Returns:
-            int: 0 if all checks pass, 1 if a check fails.
+            RunOut: 0 if all checks pass, 1 if a check fails.
         """
         all_checks = self._get_checks()
         self._clippy_bug()
@@ -101,7 +102,7 @@ def _start_index(commands_nb: int) -> int:
             return 0
 
 
-def _handle_result(result: Result[Option[None], str]) -> int:
+def _handle_result(result: Result[Option[None], str]) -> RunOut:
     match result:
         case Err(index):
             paths.CACHE.parent.mkdir(exist_ok=True)

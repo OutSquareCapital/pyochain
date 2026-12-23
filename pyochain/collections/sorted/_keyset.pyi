@@ -58,8 +58,10 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
     # pyrefly: ignore[bad-override]
     def __ror__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
+    def __rand__[O](self, other: Iterable[O]) -> SortedKeySet[O, OT]: ...
+    @override
     # pyrefly: ignore[bad-override]
-    def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
     @override
     # pyrefly: ignore[bad-override]
     def union(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]

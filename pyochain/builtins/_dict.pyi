@@ -219,13 +219,12 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
         """
 
     @overload
+    @override
     def pop(self, key: K, /) -> V: ...
     @overload
     def pop(self, key: K, default: V, /) -> V: ...
     @overload
     def pop[T](self, key: K, default: T, /) -> V | T: ...
-    @override
-    def pop[T](self, key: K, default: T = ..., /) -> V | T: ...
     def union[T1, T2](self, other: IntoDict[T1, T2]) -> Dict[K | T1, V | T2]:
         """Merge another `dict` or `Dict` with this `Dict`, returning a new one with the combined key-value pairs.
 

@@ -51,7 +51,7 @@ def into_inputs(**inputs: Callable[[int], object]) -> Seq[ParameterSet]:
     )
 
 
-SLICES: Final[Seq[object]] = into_inputs(
+SLICES: Final[Seq[ParameterSet]] = into_inputs(
     full=lambda _: slice(None),
     partial=lambda n: slice(n // 2, n // 2 + n // 16),
     to_end=lambda n: slice(n - n // 16, None),
@@ -221,7 +221,10 @@ def test_update_interleaved(
     """Each of the last `size // 16` values added twice: `size // 8` values in total, as in `test_update_tail`.\n
     Each one lands next to its equal, so the new items alternate with the existing ones, and make their chunks overflow."""
     values = (
-        Range(size - size // 16, size).iter().flat_map(lambda x: (x, x)).collect(Seq)
+        Range(size - size // 16, size)
+        .iter()
+        .flat_map(lambda x: (x, x))
+        .collect(Seq[int])
     )
     update(benchmark, cls, size, values)
 
@@ -243,7 +246,7 @@ def test_or_dict(
     benchmark: BenchFixture, cls: type[SortedDict], size: int, step: int
 ) -> None:
     other = dict(shuffled_pairs(2 * size, step))
-    # pyrefly: ignore[partially-unknown-type, unknown-variable-type]
+    # pyrefly: ignore[unknown-variable-type]
     _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
 
 

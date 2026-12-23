@@ -727,7 +727,7 @@ def test_mul() -> None:
     check_key_list(this)
     check_key_list(that)
     assert this == Range(10).iter().sort_by(modulo)
-    assert that == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
+    assert that == Range(5).iter().flat_map(lambda _: Range(10)).sort_by(modulo)
     assert this != that
 
 
@@ -736,7 +736,7 @@ def test_imul() -> None:
     this.reset(4)
     this *= 5
     check_key_list(this)
-    assert this == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
+    assert this == Range(5).iter().flat_map(lambda _: Range(10)).sort_by(modulo)
 
 
 def test_op_add() -> None:

@@ -457,7 +457,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
     @override
     def update(
         self, iterable: Mapping[T, int] | Iterable[T] | None = None, /, **kwargs: int
-    ) -> None:
+    ) -> None:  # ty: ignore[incompatible-method-override]
         """Like dict.update() but add counts instead of replacing them.
 
         Source can be an iterable, a dictionary, or another PyoCounter instance.

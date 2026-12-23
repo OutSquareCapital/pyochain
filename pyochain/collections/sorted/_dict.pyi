@@ -3,7 +3,7 @@
 
 from abc import ABC
 from collections.abc import Callable, Hashable, Iterable, Mapping, MutableMapping
-from typing import Self, final, overload, override, type_check_only
+from typing import Never, Self, final, overload, override, type_check_only
 
 from _typeshed import SupportsGetItem, SupportsKeysAndGetItem
 
@@ -195,7 +195,7 @@ class BaseSortedDict[K: SupportsHashableAndRichComparison, V](
     @overload
     def pop[T](self, key: K, default: T, /) -> V | T: ...
     @override
-    def pop[T](self, key: K, default: T = ..., /) -> V | T:
+    def pop[T = Never](self, key: K, default: T = ..., /) -> V | T:
         """Remove the item identified by `key` and return its value.
 
         If `key` is not found, return `default` if given.

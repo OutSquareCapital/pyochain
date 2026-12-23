@@ -4,6 +4,7 @@ from typing import Any, Literal, assert_never, assert_type
 
 from pyochain.option import Null, Option, Some, option
 from pyochain.result import Err, Ok, Result
+from tests.test_typing._utils import Cat
 
 from ._utils import Animal, AnimalLit, Dog, LitCat, LitDog
 
@@ -81,7 +82,7 @@ def check_narrowed_overloads() -> None:
         _ = assert_type(opt.map(Animal.as_parent), Some[Animal])
         _a: Ok[Dog, str] = opt.ok_or("err")
         _ = assert_type(opt.unwrap_or_else(Animal), Dog)
-        _ = assert_type(opt.and_(Some("x")), Option[str])
+        _ = assert_type(opt.and_(Some(Cat())), Option[Cat])
         _ = assert_type(opt.or_(Some("x")), Some[Dog])
         _ = assert_type(opt.or_else(lambda: Some("x")), Some[Dog])
         _b: Ok[Dog, str] = opt.ok_or_else(lambda: "err")
@@ -92,12 +93,12 @@ def check_narrowed_overloads() -> None:
         _ = assert_type(opt.unwrap_or_none(), None)
         _ = assert_type(opt.unwrap_or(str(1)), str)
         _ = assert_type(opt.map(Animal.as_parent), Null[Animal])
-        _ = assert_type(opt.ok_or("err"), Err[Dog, str])
+        _ = assert_type(opt.ok_or(Cat()), Err[Dog, Cat])
         _ = assert_type(opt.unwrap_or_else(Animal), Animal)
-        _ = assert_type(opt.and_(Some("x")), Null[str])
-        _ = assert_type(opt.or_(Some("x")), Option[str])
-        _ = assert_type(opt.or_else(lambda: Some("x")), Option[str])
-        _ = assert_type(opt.ok_or_else(lambda: "err"), Err[Dog, str])
+        _ = assert_type(opt.and_(Some(Cat())), Null[Cat])
+        _ = assert_type(opt.or_(Some(Cat())), Option[Cat])
+        _ = assert_type(opt.or_else(lambda: Some(Cat())), Option[Cat])
+        _ = assert_type(opt.ok_or_else(Cat), Err[Dog, Cat])
         _ = assert_type(opt.inspect(print), Null[Dog])
         _ = assert_never(opt.unwrap())
 
@@ -106,7 +107,7 @@ def check_option_flatten() -> None:
     def _(x: int) -> int:
         return x
 
-    _a = assert_type(Some(Some(10)).flatten(), Option[int])
+    _a = assert_type(Some(Some(Dog())).flatten(), Option[Dog])
     _b = assert_type(Some(Null()).flatten(), Option[Any])
     _c = assert_type(Null().flatten(), Option[Any])
     _d = assert_type(Some(Null()).flatten().map(_), Option[int])

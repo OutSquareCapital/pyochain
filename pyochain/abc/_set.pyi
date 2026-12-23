@@ -89,10 +89,15 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     def __sub__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
     @override
     def __xor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
-    def __rand__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
-    def __ror__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
-    def __rsub__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...
-    def __rxor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
+    # NOTE: basedpyright has an older version of typeshed than ty and pyrefly.
+    @override
+    def __rand__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __ror__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __rsub__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __rxor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...  # pyright: ignore[reportGeneralTypeIssues]
     @override
     def __eq__(self, other: object, /) -> bool:
         """Return self==value."""

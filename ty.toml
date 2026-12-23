@@ -1,2 +1,5 @@
 [rules]
 all = "error"
+
+[src]
+exclude = ["benchmarks/cli/notebook.py"]

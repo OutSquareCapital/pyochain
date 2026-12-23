@@ -60,6 +60,9 @@ extend-ignore = ["F821"]
 
 - **typing**: `Range` was typed as accepting `int` arguments only, instead of `SupportsIndex`.
 - **typing**: `PyoCounter.__or__` was typed as accepting only a `PyoCounter` with the same element type. It now accepts any `PyoCounter[S]` and returns a `PyoCounter[T | S]`, like `__add__` and `__xor__`.
+- **typing**: `__rand__` of `PyoSet`, `Set`, `SetMut`, `SortedSet` and `SortedKeySet` was typed as returning the element type of the set. It now returns the element type of the other operand, like `dict.keys()`.
+- **typing**: `Dict.from_keys()` without `value` is now typed as returning a `Dict[K, None]`. Before, the type of the values was unknown.
+- **typing**: `SortedKeySet` declared an invalid type argument for its base class. `ty` did not recognize it as a subtype of `PyoSet` and `PyoMutableSet`.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features

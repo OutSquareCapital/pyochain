@@ -11,6 +11,9 @@ class Animal:
 class Dog(Animal): ...
 
 
+class Cat(Animal): ...
+
+
 type LitDog = Literal["dog"]
 type LitCat = Literal["cat"]
 type AnimalLit = Literal[LitDog, LitCat]

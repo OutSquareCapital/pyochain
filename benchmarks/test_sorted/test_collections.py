@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 import sortedcontainers as sc
+from _pytest.mark import ParameterSet  # ruff: ignore[import-private-name]
 
 from pyochain.builtins import Range, Seq
 from pyochain.collections import sorted as pyosc
@@ -36,8 +37,6 @@ from ._utils import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from _pytest.mark import ParameterSet
-
     from .._utils import BenchFixture
 
 type Cls = type[SortedCollection]
@@ -58,7 +57,7 @@ LOOKUP_FNS = (
             lambda cls: pytest.param(*cls.values, f, id=f"{cls.id}-{name}")
         )
     )
-    .collect(Seq)
+    .collect(Seq[ParameterSet])
 )
 
 

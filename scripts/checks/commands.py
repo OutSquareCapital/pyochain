@@ -78,6 +78,7 @@ def lints() -> Sequence[Builder]:
     return (
         _Tools.PYREFLY.do(check, str(paths.STUBS)),
         _Tools.PYREFLY.do(check, str(paths.SCRIPTS)),
+        _Tools.TY.do(check, str(paths.STUBS)),
         _Tools.TY.do(check, str(paths.SCRIPTS)),
         _Tools.TOMBI.do("lint"),
         _Tools.RUFF.do(check, ".").fix_args("--fix", "--unsafe-fixes"),

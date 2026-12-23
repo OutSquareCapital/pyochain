@@ -104,7 +104,7 @@ def run_pedantic[C: SortedCollection](
             Range(_calls_nb(SIZES.last()) // _calls_nb(size))
             .iter()
             .map(lambda _: into_sorted(values, cls))
-            .collect(Seq)
+            .collect(Seq[C])
         )
         return (data,), {}
 

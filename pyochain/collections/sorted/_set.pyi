@@ -128,7 +128,10 @@ class BaseSortedSet[T](PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], A
     @override
     def __and__(self, other: Iterable[Any]) -> Self: ...
     @override
-    def __rand__(self, other: Iterable[Any]) -> Self: ...
+    # pyrefly: ignore [bad-override]
+    def __rand__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: Iterable[O]
+    ) -> BaseSortedSet[O]: ...
     @override
     # pyrefly: ignore [bad-override]
     def __xor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
@@ -518,6 +521,10 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
     def __ror__[O: SupportsHashableAndRichComparison](
         self, other: Iterable[O]
     ) -> SortedSet[T | O]: ...
+    @override
+    def __rand__[O: SupportsHashableAndRichComparison](
+        self, other: Iterable[O]
+    ) -> SortedSet[O]: ...
     @override
     def __rsub__[O: SupportsHashableAndRichComparison](
         self, other: Iterable[O]
