@@ -18,9 +18,11 @@ Then you can sync the venv with `uv`.
 
 `--all-groups` will also install the dependencies necessary for the website documentation, and the type-checking tests.
 
+`--extra prelude` will make pyochain objects presents in it's `prelude` module directly available from python without needing to import them. This is needed for various tests to work properly.
+
 ```bash
 uv sync --dev
-uv sync --all-groups
+uv sync --all-groups --extra prelude
 ```
 
 To set clippy and per-crate compilation settings for `rust-analyzer`, a [`zed`](.zed/settings.json) and [`vscode`](.vscode/settings.json) config files are present.
