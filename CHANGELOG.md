@@ -4,8 +4,48 @@ This changelog contains only the unreleased changes.
 
 For prior releases, see them [in the docs](docs\changelogs)
 
+## Highlights
+
+### Prelude
+
+The new `pyochain.prelude` module contains the most used names of `pyochain`: the built-in collections, `Option`, `Result`, everything related to them, `Iter`, `Peekable`, and the `iterator` module.
+
+It can be used in two ways.
+
+With an import, like any other module:
+
+```python
+from pyochain.prelude import Seq, Some, iterator
+
+assert Seq(1, 2, 3).iter().next() == Some(1)
+assert iterator.once(1).next() == Some(1)
+```
+
+Or without any import, like the Python builtins, by installing the `prelude` extra:
+
+```bash
+uv add "pyochain[prelude]" # or pip install "pyochain[prelude]"
+```
+
+```python
+assert Seq(1, 2, 3).iter().next() == Some(1)
+assert iterator.once(1).next() == Some(1)
+```
+
+The extra installs the `pyochain-prelude` package, which adds these names to the Python builtins when the interpreter starts, and declares them to type checkers with a `__builtins__.pyi` file.
+
+It affects the whole environment: use it for applications, scripts and notebooks, not for libraries.
+
+If you use `ruff`, disable `F821` (`undefined-name`), which type checkers already cover:
+
+```toml
+[tool.ruff.lint]
+extend-ignore = ["F821"]
+```
+
 ## Breaking Changes
 
+- The `pyochain.core` module is removed, and `pyochain` now only exports its modules. All the names they contained, except `SliceView`, can still be imported from a single place with `pyochain.prelude`, or from the modules listed below.
 - sorted collections and their views must now be imported from `pyochain.collections.sorted` instead of `pyochain.collections`.
 - `Option` and everything related to it (`Some`, `NONE`, `Null`, `option`, `then_if_some`...) must now be imported from `pyochain.option` instead of `pyochain` or `pyochain.core`.
 - `Result` and everything related to it (`Ok`, `Err`, `ResultUnwrapError`...) must now be imported from `pyochain.result` instead of `pyochain` or `pyochain.core`.
@@ -17,9 +57,9 @@ For prior releases, see them [in the docs](docs\changelogs)
 
 ## New Features
 
+- Added the `pyochain.iterator` module, which contains `Iter`, `Peekable`, and all the functions that create a `PyoIterator`.
 - Added `iterator.empty()` to create an empty `PyoIterator`.
-- Added the `pyochain.prelude` module, which contains the classes and functions previously exported by `pyochain`, and `iterator`.
-- Added the `prelude` extra, which makes the content of `pyochain.prelude` available without imports.
+- Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
 
 ## Bug Fixes
 
@@ -29,3 +69,4 @@ For prior releases, see them [in the docs](docs\changelogs)
 ## Documentation
 
 - The API overview now lists the modules of `pyochain`, with a link to the page of each one.
+- The examples in the docstrings no longer import the names available in `pyochain.prelude`.
