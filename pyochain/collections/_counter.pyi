@@ -151,7 +151,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
             PyoCounter[T]: A new counter with the subtracted counts, keeping only positive counts.
         """
 
-    def __or__[S](self, other: PyoCounter[T]) -> PyoCounter[T]:
+    def __or__[S](self, other: PyoCounter[S]) -> PyoCounter[T | S]:
         """Union is the maximum of value in either of the input counters.
 
         ```python
@@ -163,10 +163,10 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
 
 
         Args:
-            other (PyoCounter[T]): Another counter to take the union with.
+            other (PyoCounter[S]): Another counter to take the union with.
 
         Returns:
-            PyoCounter[T]: A new counter with the union of counts.
+            PyoCounter[T | S]: A new counter with the union of counts.
         """
 
     def __and__(self, other: PyoCounter[T]) -> PyoCounter[T]:

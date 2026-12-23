@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import operator
+from abc import ABCMeta
 from typing import TYPE_CHECKING, Any, Literal, override
 
 import pytest
@@ -22,23 +23,23 @@ def fn(_s: object, *_args: object) -> int:
     return 0
 
 
-def validate_abstract_methods(abc: type, *names: str) -> None:
+def validate_abstract_methods(abc: type[object], *names: str) -> None:
     methodstubs = dict.fromkeys(names, fn)
 
     # everything should work will all required methods are present
-    foo = type("C", (abc,), methodstubs)
+    foo: type[object] = ABCMeta("C", (abc,), methodstubs)
     _ = foo()
 
     # instantiation should fail if a required method is missing
     for name in names:
         stubs = methodstubs.copy()
         del stubs[name]
-        bar = type("C", (abc,), stubs)
+        bar: type[object] = ABCMeta("C", (abc,), stubs)
         with pytest.raises(TypeError):
             _ = bar()
 
 
-def validate_isinstance(abc: type, name: str) -> None:
+def validate_isinstance(abc: type[object], name: str) -> None:
     def stub(_s: object, *_args: object) -> int:
         return 0
 

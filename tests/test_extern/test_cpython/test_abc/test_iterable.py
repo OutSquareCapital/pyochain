@@ -75,8 +75,8 @@ def test_none_blocking() -> None:
             return iter([])
 
     class ItBlocked(It):
-        # pyrefly: ignore[bad-override, implicit-any-attribute, partially-unknown-type]
-        __iter__ = None  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
+        # pyrefly: ignore[bad-override]
+        __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
 
     assert issubclass(It, PyoIterable)
     assert isinstance(It(), PyoIterable)

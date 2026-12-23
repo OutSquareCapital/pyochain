@@ -151,8 +151,7 @@ def test_none_blocking() -> None:
         def __contains__(self) -> bool:  # ruff:ignore[unexpected-special-method-signature]
             return False
 
-        # pyrefly: ignore [implicit-any-attribute]
-        __len__ = None  # pyright: ignore[reportUnannotatedClassAttribute]
+        __len__: None = None
 
     class IterBlock:
         def __len__(self) -> int:
@@ -161,8 +160,7 @@ def test_none_blocking() -> None:
         def __contains__(self) -> bool:  # ruff:ignore[unexpected-special-method-signature]
             return True
 
-        # pyrefly: ignore [implicit-any-attribute]
-        __iter__ = None  # pyright: ignore[reportUnannotatedClassAttribute]
+        __iter__: None = None
 
     assert not issubclass(SizeBlock, PyoCollection)
     assert not isinstance(SizeBlock(), PyoCollection)
@@ -181,8 +179,8 @@ def test_none_blocking() -> None:
             return False
 
     class NonCol(ColImpl):
-        # pyrefly: ignore [bad-override-mutable-attribute, implicit-any-attribute]
-        __contains__ = None  # pyright: ignore[reportUnannotatedClassAttribute, reportAssignmentType]
+        # pyrefly: ignore [bad-override]
+        __contains__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
 
     assert not issubclass(NonCol, PyoCollection)
     assert not isinstance(NonCol(), PyoCollection)

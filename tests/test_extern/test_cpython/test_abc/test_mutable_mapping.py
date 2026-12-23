@@ -21,7 +21,7 @@ from pyochain.collections.sorted import SortedDict
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
 
-def name(cls: type) -> str:
+def name(cls: type[object]) -> str:
     return cls.__name__
 
 
@@ -51,7 +51,7 @@ class MyDict(PyoMutableMapping[str, int]):
 
 
 @pytest.mark.parametrize("cls", (Dict, SortedDict), ids=name)
-def test_mutable_mapping(cls: type) -> None:
+def test_mutable_mapping(cls: type[Dict[int, int] | SortedDict[int, int]]) -> None:
     assert isinstance(cls(()), PyoMutableMapping)
     assert issubclass(cls, PyoMutableMapping)
 

@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from collections.abc import Iterable, Iterator
+from typing import overload
 
 
 class _BaseImpl:
@@ -35,15 +38,22 @@ class ImplCollection(ImplSized, ImplContainer, ImplIter):
 
 
 class ImplSequence(ImplSized):
-    def __getitem__(self, index: int) -> int:
+    @overload
+    def __getitem__(self, index: int) -> int: ...
+    @overload
+    def __getitem__(self, index: slice[int | None]) -> list[int]: ...
+    def __getitem__(self, index: int | slice[int | None]) -> int | list[int]:
         return self._data[index]
 
 
-class ImplMapping(ImplSequence, ImplIter):
+class ImplMapping(ImplSized, ImplIter):
     # pyrefly: ignore[missing-super-call]
     def __init__(self) -> None:
         # pyrefly: ignore[bad-override]
         self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    def __getitem__(self, key: int) -> int:
+        return self._data[key]
 
 
 class ImplMutableMapping(ImplMapping):
@@ -55,10 +65,22 @@ class ImplMutableMapping(ImplMapping):
 
 
 class ImplMutableSequence(ImplSequence):
-    def __setitem__(self, index: int, value: int) -> None:
-        self._data[index] = value
+    @overload
+    def __setitem__(self, index: int, value: int) -> None: ...
+    @overload
+    def __setitem__(self, index: slice[int | None], value: Iterable[int]) -> None: ...
+    def __setitem__(
+        self, index: int | slice[int | None], value: int | Iterable[int]
+    ) -> None:
+        match index, value:
+            case int(), int():
+                self._data[index] = value
+            case slice(), Iterable():
+                self._data[index] = value
+            case _:
+                raise TypeError
 
-    def __delitem__(self, index: int) -> None:
+    def __delitem__(self, index: int | slice[int | None]) -> None:
         del self._data[index]
 
     def insert(self, index: int, value: int) -> None:

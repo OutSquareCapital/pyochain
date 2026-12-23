@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -15,6 +15,10 @@ from pyochain.abc import (
     PyoSized,
 )
 
+if TYPE_CHECKING:
+    from abc import ABCMeta
+    from collections.abc import Sequence
+
 REGISTERABLES: Sequence[type[object]] = (
     PyoIterable,
     PyoIterator,
@@ -25,10 +29,9 @@ REGISTERABLES: Sequence[type[object]] = (
 
 
 @pytest.mark.parametrize("cls", REGISTERABLES)
-def test_direct_subclassing(cls: type) -> None:
+def test_direct_subclassing(cls: type[object]) -> None:
 
-    # pyrefly: ignore[unknown-base-class]
-    class C(cls):  # pyright: ignore[reportUntypedBaseClass]  # ty: ignore[unsupported-base]
+    class C(cls):  # ty: ignore[unsupported-base]
         pass
 
     assert issubclass(C, cls)
@@ -36,14 +39,13 @@ def test_direct_subclassing(cls: type) -> None:
 
 
 @pytest.mark.parametrize("cls", REGISTERABLES)
-def test_registration(cls: type) -> None:
+def test_registration(cls: ABCMeta) -> None:
     class C:
         # pyrefly: ignore[implicit-any-attribute, partially-unknown-type]
         __hash__ = None  # Make sure it isn't hashable by default  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
 
     assert not issubclass(C, cls)
-    # pyrefly: ignore[unknown-attribute-access]
-    cls.register(C)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[unresolved-attribute]
+    _ = cls.register(C)
     assert issubclass(C, cls)
 
 
