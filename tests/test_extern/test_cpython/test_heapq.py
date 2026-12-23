@@ -40,6 +40,7 @@ def test_push_pop() -> None:
         heap.push(item)
         check_invariant(heap)
     results: list[float] = []
+    # pyrefly: ignore[implicit-bool]
     while heap:
         item = heap.pop()
         check_invariant(heap)
@@ -269,6 +270,7 @@ def test_heapsort() -> None:
     for trial in range(10):
         size = random.randrange(5)
         data = [random.randrange(25) for _ in range(size)]
+        # pyrefly: ignore[implicit-bool]
         if trial & 1:  # Half of the time, use heapify
             heap: HeapMin[int] = HeapMin(data.copy())
         else:  # The rest of the time, use push
@@ -283,6 +285,7 @@ def test_heapsort() -> None:
 def test_heapsort_max(trial: int) -> None:
     size = random.randrange(5)
     data = [random.randrange(25) for _ in range(size)]
+    # pyrefly: ignore[implicit-bool]
     if trial & 1:  # Half of the time, use heapify_max
         heap: HeapMax[int] = HeapMax(data.copy())
     else:  # The rest of the time, use push_max
@@ -419,7 +422,19 @@ class CmpErr:  # ruff:ignore[eq-without-hash]
     def __eq__(self, other: object) -> Never:
         raise ZeroDivisionError
 
-    __ne__ = __lt__ = __le__ = __gt__ = __ge__ = __eq__
+    __ne__ = __eq__
+
+    def __lt__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __le__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __gt__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __ge__(self, other: object) -> Never:
+        raise ZeroDivisionError
 
 
 class ImplGetItem:

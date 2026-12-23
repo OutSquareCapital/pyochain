@@ -8,7 +8,7 @@ import pytest
 import sortedcontainers as sc
 
 from pyochain.builtins import Range, Seq
-from pyochain.collections.sorted import SortedSet
+from pyochain.collections import sorted as pyosc
 
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (
@@ -66,7 +66,7 @@ LOOKUP_FNS = (
 @SIZE_PARAMS
 def test_init(benchmark: BenchFixture, cls: type[SortedCollection], size: int) -> None:
     values = shuffled_pairs(size) if is_dict(cls) else shuffled(size)
-    # pyrefly: ignore [bad-argument-type, incompatible-overload-residual]
+    # pyrefly: ignore[bad-argument-type]
     assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
 
 
@@ -133,7 +133,7 @@ def test_pop(benchmark: BenchFixture, cls: type[SortedSequence], size: int) -> N
 def test_add(benchmark: BenchFixture, cls: type[SortedSequence], size: int) -> None:
     add_method = add_fn(cls)
     values = shuffled(size, 100)
-    if cls is sc.SortedSet or cls is SortedSet:
+    if cls is sc.SortedSet or cls is pyosc.SortedSet:
         values = values.iter().map(operator.neg).collect(Seq)
 
     def f(lst: SortedSequence) -> None:

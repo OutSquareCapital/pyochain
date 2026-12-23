@@ -60,6 +60,7 @@ def validate_comparison(instance: object) -> None:
     operators: dict[str, Callable[[object, object], object]] = {}
     for op in ops:
         name = "__" + op + "__"
+        # pyrefly: ignore[explicit-any-use]
         operators[name] = getattr(operator, name)
 
     class Other:  # ruff:ignore[eq-without-hash]

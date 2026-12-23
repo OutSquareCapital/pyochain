@@ -94,4 +94,5 @@ def test_issue26915_seq() -> None:
 def test_issue26915(container: Container[object]) -> None:
     # pyrefly: ignore [not-iterable]
     for elem in container:  # pyright: ignore[reportGeneralTypeIssues, reportUnknownVariableType]  # ty: ignore[not-iterable]
+        # pyrefly: ignore[unknown-from-error]
         assert elem in container

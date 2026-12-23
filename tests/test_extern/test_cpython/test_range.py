@@ -16,6 +16,7 @@ from .test_seq import ALWAYS_EQ
 
 def test_odd_bug() -> None:
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range([], 1, -1)  # pyright: ignore[reportArgumentType]
 
 
@@ -183,16 +184,19 @@ def test_large_operands() -> None:
     x = Range(10**20 + 10, 10**20, 3)
     assert len(x) == 0
     assert len(list(x)) == 0
+    # pyrefly: ignore[implicit-bool]
     assert not x
 
     x = Range(10**20, 10**20 + 10, -3)
     assert len(x) == 0
     assert len(list(x)) == 0
+    # pyrefly: ignore[implicit-bool]
     assert not x
 
     x = Range(10**20 + 10, 10**20, -3)
     assert len(x) == 4
     assert len(list(x)) == 4
+    # pyrefly: ignore[implicit-bool]
     assert x
 
     big: int = 2**100
@@ -202,11 +206,12 @@ def test_large_operands() -> None:
         Range(0, big, -1),
     ):
         assert list(x) == []
+        # pyrefly: ignore[implicit-bool]
         assert not x
 
-    a = int(10 * sys.maxsize)
-    b = int(100 * sys.maxsize)
-    c = int(50 * sys.maxsize)
+    a = 10 * sys.maxsize
+    b = 100 * sys.maxsize
+    c = 50 * sys.maxsize
 
     assert list(Range(a, a + 2)) == [a, a + 1]
     assert list(Range(a + 2, a, -1)) == [a + 2, a + 1]
@@ -268,6 +273,7 @@ def test_large_range(a: int, b: int, c: int | None) -> None:
     assert b not in x
     with pytest.raises(OverflowError):
         _ = len(x)
+    # pyrefly: ignore[implicit-bool]
     assert x
     assert _range_len(x) == expected_len
     assert x[0] == a
@@ -330,30 +336,38 @@ def test_slice_large() -> None:
 
 def test_invalid_invocation() -> None:
     with pytest.raises(TypeError):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range()  # pyright: ignore[reportCallIssue]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[no-matching-overload]
         _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]
 
     with pytest.raises(ValueError):
         _ = Range(1, 2, 0)
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(1.0, 1.0, 1.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 0.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
@@ -361,27 +375,35 @@ def test_invalid_invocation() -> None:
         _ = Range(0.0, 0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 0, 1.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 0.0, 1)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0, 1)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0, 1.0)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0.0, 1)  # pyright: ignore[reportArgumentType]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(0.0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]
 
 
@@ -389,7 +411,7 @@ def test_invalid_invocation() -> None:
     reason="Range::py_new extracts isize bounds, raising OverflowError before step=0 ValueError"
 )
 def test_invalid_invocation_large_zero_step() -> None:
-    a = int(10 * sys.maxsize)
+    a = 10 * sys.maxsize
     with pytest.raises(ValueError):
         _ = Range(a, a + 1, 0)
 
@@ -407,6 +429,7 @@ def test_index() -> None:
     assert u.index(0) == 2
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-count]
         _ = u.index()  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
     class BadError(Exception):
@@ -414,6 +437,7 @@ def test_index() -> None:
 
     @final
     class BadCmp:
+        # pyrefly: ignore[implicit-any-attribute, partially-unknown-type]
         __hash__ = None  # pyright: ignore[reportAssignmentType]
 
         @override
@@ -542,6 +566,7 @@ def test_iterator_pickling_overflowing_index() -> None:
     limit: int = 2**32 + 2
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
         it = iter(Range(limit))
+        # pyrefly: ignore[missing-attribute]
         it.__setstate__(2**32 + 1)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
         d = pickle.dumps(it, proto)
         loaded = cast("Iterator[int]", pickle.loads(d))
@@ -599,6 +624,7 @@ def test_types() -> None:
 
     @final
     class C3(int):
+        # pyrefly: ignore[implicit-any-attribute, partially-unknown-type]
         __hash__ = None  # pyright: ignore[reportAssignmentType]
 
         @override
@@ -657,6 +683,7 @@ def test_count_large_integers() -> None:
 def test_range_iterators_invocation() -> None:
     rangeiter_type = type(iter(Range(0)))
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-count]
         _ = rangeiter_type(1, 3, 1)  # pyright: ignore[reportCallIssue]
 
 
@@ -667,6 +694,7 @@ def test_range_iterators_invocation_large() -> None:
     big: int = 1 << 1000
     long_rangeiter_type = type(iter(Range(big)))
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-count]
         _ = long_rangeiter_type(1, 3, 1)  # pyright: ignore[reportCallIssue]
 
 
@@ -676,25 +704,26 @@ def test_user_index_method() -> None:
     @final
     class Idx:
         def __init__(self, n: int) -> None:
-            self.n = int(n)
+            self.n = n
 
         def __index__(self) -> int:
             return self.n
 
-    assert list(Range(Idx(smallnum), Idx(smallnum + 1))) == [smallnum]  # pyright: ignore[reportArgumentType]
+    assert list(Range(Idx(smallnum), Idx(smallnum + 1))) == [smallnum]
 
     class IX:
         def __index__(self) -> int:
             raise RuntimeError
 
     with pytest.raises(RuntimeError):
-        _ = Range(IX())  # pyright: ignore[reportArgumentType]
+        _ = Range(IX())
 
     class IN:
         def __index__(self) -> str:
             return "not a number"  # ruff: ignore[invalid-index-return-type]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-argument-type]
         _ = Range(IN())  # pyright: ignore[reportArgumentType]
 
     assert Range(10)[: Idx(5)] == Range(5)
@@ -703,6 +732,7 @@ def test_user_index_method() -> None:
         _ = Range(0, 10)[: IX()]
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[bad-index]
         _ = Range(0, 10)[: IN()]  # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]
 
 
@@ -715,12 +745,12 @@ def test_user_index_method_large() -> None:
     @final
     class Idx:
         def __init__(self, n: int) -> None:
-            self.n = int(n)
+            self.n = n
 
         def __index__(self) -> int:
             return self.n
 
-    assert list(Range(Idx(bignum), Idx(bignum + 1))) == [bignum]  # pyright: ignore[reportArgumentType]
+    assert list(Range(Idx(bignum), Idx(bignum + 1))) == [bignum]
 
 
 def test_comparison() -> None:
@@ -756,12 +786,16 @@ def test_comparison() -> None:
     assert (Range(2) == [0, 1]) is False
 
     with pytest.raises(TypeError):
+        # pyrefly: ignore[unsupported-operation]
         _ = Range(0) < Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[unsupported-operation]
         _ = Range(0) > Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[unsupported-operation]
         _ = Range(0) <= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
     with pytest.raises(TypeError):
+        # pyrefly: ignore[unsupported-operation]
         _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
 
 
@@ -785,9 +819,11 @@ def test_comparison_large_integers() -> None:
 
 def test_iterator_setstate() -> None:
     it = iter(Range(10, 20, 2))
+    # pyrefly: ignore[missing-attribute]
     it.__setstate__(2)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     assert list(it) == [14, 16, 18]
     it = reversed(Range(10, 20, 2))
+    # pyrefly: ignore[missing-attribute]
     it.__setstate__(3)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     assert list(it) == [12, 10]
 
@@ -799,9 +835,11 @@ def test_iterator_setstate_large() -> None:
     two_65: int = 2**65
     two_64: int = 2**64
     it = iter(Range(-two_65, 20, 2))
+    # pyrefly: ignore[missing-attribute]
     it.__setstate__(two_64 + 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     assert list(it) == [14, 16, 18]
     it = reversed(Range(10, two_65, 2))
+    # pyrefly: ignore[missing-attribute]
     it.__setstate__(two_64 - 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
     assert list(it) == [12, 10]
 
@@ -810,6 +848,7 @@ def test_iterator_invalid_setstate() -> None:
     for invalid_value in (1.0, ""):
         it = iter(Range(10, 100, 2))
         with pytest.raises(TypeError):
+            # pyrefly: ignore[missing-attribute]
             it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
 
@@ -821,33 +860,36 @@ def test_iterator_invalid_setstate_large() -> None:
     for invalid_value in (1.0, ""):
         it = iter(Range(10, two_65, 2))
         with pytest.raises(TypeError):
+            # pyrefly: ignore[missing-attribute]
             it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
 
-@pytest.mark.skip(
-    reason="Range does not currently expose start, stop, and step attributes"
-)
 def test_attributes() -> None:
     def assert_attrs(rangeobj: Range, start: int, stop: int, step: int) -> None:
-        assert rangeobj.start == start  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
-        assert rangeobj.stop == stop  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
-        assert rangeobj.step == step  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
-        assert type(rangeobj.start) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-        assert type(rangeobj.stop) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-        assert type(rangeobj.step) is int  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        assert rangeobj.start == start
+        assert rangeobj.stop == stop
+        assert rangeobj.step == step
+        assert type(rangeobj.start) is int
+        assert type(rangeobj.stop) is int
+        assert type(rangeobj.step) is int
 
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             rangeobj.start = 0  # pyright: ignore[reportAttributeAccessIssue]
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             rangeobj.stop = 10  # pyright: ignore[reportAttributeAccessIssue]
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             rangeobj.step = 1  # pyright: ignore[reportAttributeAccessIssue]
-
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             del rangeobj.start  # pyright: ignore[reportAttributeAccessIssue]
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             del rangeobj.stop  # pyright: ignore[reportAttributeAccessIssue]
         with pytest.raises(AttributeError):
+            # pyrefly: ignore[read-only]
             del rangeobj.step  # pyright: ignore[reportAttributeAccessIssue]
 
     assert_attrs(Range(0), 0, 0, 1)

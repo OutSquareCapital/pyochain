@@ -44,6 +44,18 @@ impl Range {
 
         inner.unbind().conv::<Self>().init().pipe(Ok)
     }
+    #[getter]
+    fn start(&self, py: Python<'_>) -> PyResult<isize> {
+        self.as_ref().bind(py).start()
+    }
+    #[getter]
+    fn stop(&self, py: Python<'_>) -> PyResult<isize> {
+        self.as_ref().bind(py).stop()
+    }
+    #[getter]
+    fn step(&self, py: Python<'_>) -> PyResult<isize> {
+        self.as_ref().bind(py).step()
+    }
     pub fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
         self.as_ref().bind(py).iter_py()
     }

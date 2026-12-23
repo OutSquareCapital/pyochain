@@ -55,6 +55,11 @@ extend-ignore = ["F821"]
 - `Iter` can no longer be instantiated directly. Use `iterator.new()` instead of `Iter()`, `iterator.from_iter()` instead of `Iter.from_iter()` and `Iter.wrap()`, and `iterator.of()` instead of `Iter.of()`.
 - `from_count`, `from_fn`, `once`, `once_with`, `repeat` and `successors` are now functions of `pyochain.iterator` instead of class methods of `PyoIterator`, e.g `iterator.once(1)` instead of `Iter.once(1)`.
 
+## Enhancements
+
+- **typing**: `Range` was typed as accepting `int` arguments only, instead of `SupportsIndex`.
+- `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
+
 ## New Features
 
 - Added the `pyochain.iterator` module, which contains `Iter`, `Peekable`, and all the functions that create a `PyoIterator`.

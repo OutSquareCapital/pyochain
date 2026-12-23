@@ -650,13 +650,13 @@ def test_remove() -> None:
 
 
 def test_repr() -> None:
-    d = Deque(range(5))
+    d = Deque(range(3))
     # pyrefly: ignore[explicit-any-use]
     assert list(d) == list(eval(repr(d)))  # pyright: ignore[reportAny]
     # pyrefly: ignore [bad-argument-type]
     # pyrefly: ignore [bad-argument-type]
     d.append(d)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
-    assert repr(d)[-20:] == "7, 198, 199, [...]])"
+    assert repr(d) == "Deque([0, 1, 2, [...]])"
 
 
 def test_init() -> None:
@@ -754,6 +754,7 @@ def test_roundtrip_iter_init() -> None:
 def test_deepcopy() -> None:
     mut = [10]
     d = Deque([mut])
+    # pyrefly: ignore[partially-unknown-type]
     e = copy.deepcopy(d)
     assert list(d) == list(e)
     mut[0] = 11

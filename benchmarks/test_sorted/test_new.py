@@ -16,9 +16,9 @@ from ._utils import (
     LST_PARAMS,
     SC_SIZES,
     SEQ_PARAMS,
-    Dict,
     List,
     SortedCollection,
+    SortedDict,
     SortedSequence,
     into_sorted,
     run_pedantic,
@@ -193,12 +193,13 @@ def test_init_sorted(
     benchmark: BenchFixture, cls: type[SortedCollection], size: int, inputs: InputFn
 ) -> None:
     values = inputs(size)
+    # pyrefly: ignore[bad-argument-type]
     assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
 
 
 @DICT_PARAMS
 @SIZE_PARAMS
-def test_dict_copy(benchmark: BenchFixture, cls: type[Dict], size: int) -> None:
+def test_dict_copy(benchmark: BenchFixture, cls: type[SortedDict], size: int) -> None:
     obj = Range(size).iter().enumerate().collect(cls)
     assert obj == obj.copy()
     _ = benchmark(obj.copy)
@@ -229,7 +230,7 @@ def test_update_interleaved(
 @DICT_PARAMS
 @SC_SIZES
 def test_update_dict(
-    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+    benchmark: BenchFixture, cls: type[SortedDict], size: int, step: int
 ) -> None:
     values = shuffled_pairs(size, step)
     run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
@@ -239,9 +240,10 @@ def test_update_dict(
 @DICT_PARAMS
 @SC_SIZES
 def test_or_dict(
-    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+    benchmark: BenchFixture, cls: type[SortedDict], size: int, step: int
 ) -> None:
     other = dict(shuffled_pairs(2 * size, step))
+    # pyrefly: ignore[partially-unknown-type, unknown-variable-type]
     _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
 
 

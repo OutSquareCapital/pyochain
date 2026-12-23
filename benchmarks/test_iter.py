@@ -35,8 +35,8 @@ def test_init(benchmark: BenchFixture, size: int) -> None:
 def _init(size: int) -> PyoIterator[int]:
     f = iterator.from_iter
     data = ()
-    for _ in range(size):
-        _ = f(data)
+    for _i in range(size):
+        _: Iter[object] = f(data)
     return f(data)
 
 

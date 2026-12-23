@@ -44,7 +44,7 @@ class BenchFixture(Protocol):
 class PlEnum(StrEnum):
     """Base class for enums that can be used as polars expressions."""
 
-    def pl(self) -> pl.Expr:
+    def col(self) -> pl.Expr:
         """Return a polars expression for the enum value."""
 
         import polars as pl
@@ -58,7 +58,7 @@ class Lib(PlEnum):
     Pyochain = auto()
     SortedContainers = auto()
 
-    def to_param(self, cls: type) -> ParameterSet:
+    def to_param(self, cls: type[object]) -> ParameterSet:
         return pytest.param(cls, id=f"{self}-{cls.__name__}")
 
 

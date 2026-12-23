@@ -721,7 +721,7 @@ def test_basic() -> None:
     assert Vec((0, 1, 2, 3)) == [0, 1, 2, 3]
     assert Vec("") == []
     assert Vec("spam") == ["s", "p", "a", "m"]
-    assert Vec(x for x in range(10) if x % 2) == [1, 3, 5, 7, 9]
+    assert Vec(x for x in range(10) if x % 2 != 0) == [1, 3, 5, 7, 9]
 
     if sys.maxsize == 0x7FFFFFFF:
         # This test can currently only work on 32-bit machines.
@@ -754,7 +754,9 @@ def test_keyword_args() -> None:
 
 
 def test_truth() -> None:
+    # pyrefly: ignore[implicit-bool]
     assert not []
+    # pyrefly: ignore[implicit-bool]
     assert [42]
 
 
@@ -841,6 +843,7 @@ def test_iterator_pickle() -> None:
         # initial iterator
         itorig = iter(orig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
         assert type(it) is type(itorig)  # pyright: ignore[reportAny]
@@ -849,6 +852,7 @@ def test_iterator_pickle() -> None:
         # running iterator
         _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
         assert type(it) is type(itorig)  # pyright: ignore[reportAny]
@@ -858,6 +862,7 @@ def test_iterator_pickle() -> None:
         for _i in range(1, len(orig)):
             _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
         assert type(it) is type(itorig)  # pyright: ignore[reportAny]
@@ -867,8 +872,10 @@ def test_iterator_pickle() -> None:
         with pytest.raises(StopIteration):
             _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
+        # pyrefly: ignore[explicit-any-use]
         assert Vec(it) == []  # pyright: ignore[reportAny]
 
 
@@ -880,6 +887,7 @@ def test_reversed_pickle() -> None:
         # initial iterator
         itorig = reversed(orig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
         assert type(it) is type(itorig)  # pyright: ignore[reportAny]
@@ -888,6 +896,7 @@ def test_reversed_pickle() -> None:
         # running iterator
         _ = next(itorig)
         d = pickle.dumps((itorig, orig), proto)
+        # pyrefly: ignore[explicit-any-use]
         it, a = pickle.loads(d)  # pyright: ignore[reportAny]
         a[:] = data
         assert type(it) is type(itorig)  # pyright: ignore[reportAny]

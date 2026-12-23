@@ -9,7 +9,7 @@ from pyochain.builtins import Vec
 from ._utils import (
     DICT_PARAMS,
     SC_SIZES,
-    Dict,
+    SortedDict,
     item_to_pair,
     run_pedantic,
     shuffled_pairs,
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 @DICT_PARAMS
 @SC_SIZES
 def test_setitem(
-    benchmark: BenchFixture, cls: type[Dict], size: int, empty: bool
+    benchmark: BenchFixture, cls: type[SortedDict], size: int, empty: bool
 ) -> None:
 
     values = (
@@ -35,7 +35,7 @@ def test_setitem(
         else with_repeats(size).iter().map(item_to_pair).collect(Vec)
     )
 
-    def f(dct: Dict) -> None:
+    def f(dct: SortedDict) -> None:
         values.iter().for_each_star(dct.__setitem__)
 
     run_pedantic(benchmark, cls, size, f, empty=empty)

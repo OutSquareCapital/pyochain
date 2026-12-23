@@ -37,7 +37,7 @@ def test_constructors() -> None:
     assert Seq([0, 1, 2, 3]) == (0, 1, 2, 3)
     assert Seq("") == ()
     assert Seq("spam") == ("s", "p", "a", "m")
-    assert Seq(x for x in range(10) if x % 2) == (1, 3, 5, 7, 9)
+    assert Seq(x for x in range(10) if x % 2 != 0) == (1, 3, 5, 7, 9)
 
 
 def test_keyword_args() -> None:

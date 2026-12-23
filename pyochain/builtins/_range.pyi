@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from typing import Self, SupportsIndex, final, overload, override
+from typing import Final, Self, SupportsIndex, final, overload, override
 
 from pyochain.abc import PyoSequence
 
@@ -27,11 +27,16 @@ class Range(PyoSequence[int]):
         ```
     """
 
+    start: Final[int]
+    stop: Final[int]
+    step: Final[int]
     @overload
-    def __new__(cls, stop: int, /) -> Self: ...
+    def __new__(cls, stop: SupportsIndex, /) -> Self: ...
     @overload
-    def __new__(cls, start: int, stop: int, step: int = 1, /) -> Self: ...
-    def __new__(cls, *args: int) -> Self:
+    def __new__(
+        cls, start: SupportsIndex, stop: SupportsIndex, step: SupportsIndex = 1, /
+    ) -> Self: ...
+    def __new__(cls, *args: SupportsIndex) -> Self:
         """Creates a new `Range` instance.
 
         The number of arguments passed will determine the behavior of the range:

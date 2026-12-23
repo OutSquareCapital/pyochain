@@ -43,7 +43,7 @@ SORTED_SET_CLS = (
 LIST_CLS = (*SORTED_CLS, pytest.param(list))
 DICT_CLS = (
     pytest.param(dict, id=ClsSrc.Builtins),
-    pytest.param(SortedDict, id=ClsSrc.Pyochain),
+    pytest.param(pyosc.SortedDict, id=ClsSrc.Pyochain),
     pytest.param(sc.SortedDict, id=ClsSrc.SortedContainers),
 )
 SET_CLS = (pytest.param(set, id=ClsSrc.Builtins), *SORTED_SET_CLS)

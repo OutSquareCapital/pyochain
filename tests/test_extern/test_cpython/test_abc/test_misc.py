@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pytest
 
 from pyochain.abc import (
@@ -13,12 +15,19 @@ from pyochain.abc import (
     PyoSized,
 )
 
-REGISTERABLES = (PyoIterable, PyoIterator, PyoReversible, PyoSized, PyoContainer)
+REGISTERABLES: Sequence[type[object]] = (
+    PyoIterable,
+    PyoIterator,
+    PyoReversible,
+    PyoSized,
+    PyoContainer,
+)
 
 
 @pytest.mark.parametrize("cls", REGISTERABLES)
 def test_direct_subclassing(cls: type) -> None:
 
+    # pyrefly: ignore[unknown-base-class]
     class C(cls):  # pyright: ignore[reportUntypedBaseClass]  # ty: ignore[unsupported-base]
         pass
 
