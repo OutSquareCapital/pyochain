@@ -117,24 +117,31 @@ trait SetCmpMethods:
     fn __gt__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).gt(other)
     }
+    #[pyo3(signature = (s, /))]
     fn isdisjoint(&self, s: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(s.py()).isdisjoint(s)
     }
+    #[pyo3(signature = (other, /))]
     fn is_subset(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).issubset(other)
     }
+    #[pyo3(signature = (other, /))]
     fn is_superset(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(other.py()).issuperset(other)
     }
+    #[pyo3(signature = (other, /))]
     fn intersection<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         self.__and__(other)
     }
+    #[pyo3(signature = (other, /))]
     fn union<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         self.__or__(other)
     }
+    #[pyo3(signature = (other, /))]
     fn difference<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         self.__sub__(other)
     }
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         self.__xor__(other)
     }
@@ -214,18 +221,22 @@ impl SetMut {
         self.as_ref().bind(value.py()).discard(value)?;
         Ok(())
     }
+    #[pyo3(signature = (s, /))]
     fn intersection_update(&self, s: &Bound<'_, PyAny>) -> PyResult<()> {
         self.__iand__(s)
     }
     fn remove(&self, element: &Bound<'_, PyAny>) -> PyResult<()> {
         self.as_ref().bind(element.py()).remove(element)
     }
+    #[pyo3(signature = (s, /))]
     fn symmetric_difference_update(&self, s: &Bound<'_, PyAny>) -> PyResult<()> {
         self.__ixor__(s)
     }
+    #[pyo3(signature = (s, /))]
     fn update(&self, s: &Bound<'_, PyAny>) -> PyResult<()> {
         self.__ior__(s)
     }
+    #[pyo3(signature = (s, /))]
     fn difference_update(&self, s: &Bound<'_, PyAny>) -> PyResult<()> {
         self.__isub__(s)
     }

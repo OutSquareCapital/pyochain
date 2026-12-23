@@ -63,6 +63,7 @@ impl StableSet {
         self.as_ref().bind(value.py()).del_item(value)
     }
 
+    #[pyo3(signature = (other, /))]
     fn intersection<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
         self.as_ref()
@@ -72,6 +73,7 @@ impl StableSet {
             .try_into_py()
     }
 
+    #[pyo3(signature = (other, /))]
     fn union<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
         self.as_ref()
@@ -82,6 +84,7 @@ impl StableSet {
             .try_into_py()
     }
 
+    #[pyo3(signature = (other, /))]
     fn difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
         self.as_ref()
@@ -92,6 +95,7 @@ impl StableSet {
             .try_into_py()
     }
 
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, SetMut>> {
         let py = other.py();
         self.as_ref()

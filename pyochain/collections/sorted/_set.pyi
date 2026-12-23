@@ -154,12 +154,12 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
     @override
     # pyrefly: ignore [bad-override]
     def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, iterable: Iterable[O]
+        self, other: Iterable[O], /
     ) -> BaseSortedSet[T | O]:
         """Return a new `BaseSortedSet` with the values of both `self` and `iterable`.
 
         Args:
-            iterable (Iterable[O]): Values to add.
+            other (Iterable[O]): Values to add.
 
         Returns:
             BaseSortedSet[T | O]: A new `BaseSortedSet`.
@@ -178,9 +178,9 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         self, value: T, start: int | None = None, stop: int | None = None, /
     ) -> int: ...
     @override
-    def is_subset(self, other: Iterable[object]) -> bool: ...
+    def is_subset(self, other: Iterable[object], /) -> bool: ...
     @override
-    def is_superset(self, other: Iterable[object]) -> bool: ...
+    def is_superset(self, other: Iterable[object], /) -> bool: ...
     @override
     def add(self, value: T) -> None:
         """Add `value` to the `BaseSortedSet`.
@@ -340,14 +340,11 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def difference(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[lost-keyword-for-regular-parameter]
-        """Return the values that are in the `BaseSortedSet` but not in `iterable`, as a new `BaseSortedSet`.
-
-        `ss.difference(iterable)` <==> `ss - iterable`
+    def difference(self, other: Iterable[Any], /) -> Self:
+        """Return the values that are in the `BaseSortedSet` but not in `other`, as a new `BaseSortedSet`.
 
         Args:
-            iterable (Iterable[Any]): Values to remove.
+            other (Iterable[Any]): Values to remove.
 
         Returns:
             Self: A new `BaseSortedSet`.
@@ -362,11 +359,11 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         """
 
-    def difference_update(self, iterable: Iterable[T]) -> None:
-        """Remove all values of `iterable` from the `BaseSortedSet`, in place.
+    def difference_update(self, other: Iterable[T], /) -> None:
+        """Remove all values of `other` from the `BaseSortedSet`, in place.
 
         Args:
-            iterable (Iterable[T]): Values to remove.
+            other (Iterable[T]): Values to remove.
 
         Example:
             ```python
@@ -379,12 +376,11 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
         """
 
     @override
-    # pyrefly: ignore [bad-override]
-    def intersection(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[lost-keyword-for-regular-parameter]
-        """Return the values that are both in the `BaseSortedSet` and in `iterable`, as a new `BaseSortedSet`.
+    def intersection(self, other: Iterable[Any], /) -> Self:
+        """Return the values that are both in the `BaseSortedSet` and in `other`, as a new `BaseSortedSet`.
 
         Args:
-            iterable (Iterable[Any]): Values to intersect with.
+            other (Iterable[Any]): Values to intersect with.
 
         Returns:
             Self: A new `BaseSortedSet`.
@@ -399,11 +395,11 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
         """
 
-    def intersection_update(self, iterable: Iterable[Any]) -> None:
-        """Keep only the values that are also in `iterable`, in place.
+    def intersection_update(self, other: Iterable[Any], /) -> None:
+        """Keep only the values that are also in `other`, in place.
 
         Args:
-            iterable (Iterable[Any]): Values to intersect with.
+            other (Iterable[Any]): Values to intersect with.
 
         Example:
             ```python
@@ -418,7 +414,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
     @override
     # pyrefly: ignore [bad-override]
     def symmetric_difference[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, other: Iterable[O]
+        self, other: Iterable[O], /
     ) -> BaseSortedSet[T | O]:
         """Return the values that are in exactly one of the `BaseSortedSet` and `other`, as a new `BaseSortedSet`.
 
@@ -437,7 +433,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
             ```
         """
 
-    def symmetric_difference_update(self, other: Iterable[T]) -> None:
+    def symmetric_difference_update(self, other: Iterable[T], /) -> None:
         """Keep only the values that are in exactly one of the `BaseSortedSet` and `other`, in place.
 
         Args:
@@ -453,7 +449,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
             ```
         """
 
-    def update(self, iterable: Iterable[T]) -> None:
+    def update(self, iterable: Iterable[T], /) -> None:
         """Add the values from `iterable` to the `BaseSortedSet`, in place.
 
         Args:
@@ -530,9 +526,9 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
     ) -> SortedSet[O]: ...
     @override
     def union[O: SupportsHashableAndRichComparison](
-        self, iterable: Iterable[O]
+        self, iterable: Iterable[O], /
     ) -> SortedSet[T | O]: ...
     @override
     def symmetric_difference[O: SupportsHashableAndRichComparison](
-        self, other: Iterable[O]
+        self, other: Iterable[O], /
     ) -> SortedSet[T | O]: ...

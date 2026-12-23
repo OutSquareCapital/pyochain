@@ -82,6 +82,7 @@ impl PyoKeysView {
         slf.get().mapping().bind(slf.py()).try_iter()
     }
 
+    #[pyo3(signature = (other, /))]
     fn intersection<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -90,6 +91,7 @@ impl PyoKeysView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn union<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -98,6 +100,7 @@ impl PyoKeysView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn difference<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -106,6 +109,7 @@ impl PyoKeysView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -170,6 +174,7 @@ impl PyoItemsView {
             .try_conv::<iterators::collections::ItemsViewIterator>()
     }
 
+    #[pyo3(signature = (other, /))]
     fn intersection<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -178,6 +183,7 @@ impl PyoItemsView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn union<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -186,6 +192,7 @@ impl PyoItemsView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn difference<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,
@@ -194,6 +201,7 @@ impl PyoItemsView {
             .map(|x| unsafe { x.cast_into_unchecked::<SetMut>() })
     }
 
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(
         slf: &Bound<'py, Self>,
         other: Bound<'py, PyAny>,

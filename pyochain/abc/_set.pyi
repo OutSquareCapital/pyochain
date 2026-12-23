@@ -103,7 +103,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     def _hash(self) -> int: ...
     @override
     def isdisjoint(self, other: Iterable[Any], /) -> bool: ...
-    def is_subset(self, other: AbstractSet[Any]) -> bool:
+    def is_subset(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of this set are in `other` (including equality).
 
         Returns `True` if every element in this set is also present in `other`.
@@ -129,7 +129,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def is_subset_strict(self, other: AbstractSet[Any]) -> bool:
+    def is_subset_strict(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of this set are in `other`, excluding equality.
 
         Returns `True` if every element in this set is also present in `other`, AND `other` contains at least one element not in this set.
@@ -175,7 +175,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def is_superset(self, other: AbstractSet[Any]) -> bool:
+    def is_superset(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of `other` are in this set (including equality).
 
         Returns `True` if this set contains every element from `other`.
@@ -202,7 +202,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def is_superset_strict(self, other: AbstractSet[Any]) -> bool:
+    def is_superset_strict(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of `other` are in this set, excluding equality.
 
         Returns `True` if this set contains every element from `other`, AND this set has at least one element not in `other`.
@@ -227,7 +227,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def is_disjoint(self, other: Iterable[Any]) -> bool:
+    def is_disjoint(self, other: Iterable[Any], /) -> bool:
         """Test whether this set and `other` have no elements in common.
 
         Returns `True` if the intersection of the two sets is empty.
@@ -250,7 +250,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def intersection(self, other: Iterable[Any]) -> PyoSet[T]:
+    def intersection(self, other: Iterable[Any], /) -> PyoSet[T]:
         """Create a new set containing only elements present in both sets.
 
         If the sets have no common elements, the result is empty.
@@ -280,7 +280,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def union[S](self, other: Iterable[S]) -> PyoSet[T | S]:
+    def union[S](self, other: Iterable[S], /) -> PyoSet[T | S]:
         """Create a new set containing all unique elements from both sets.
 
         This operation is commutative: `A.union(B) == B.union(A)`.
@@ -305,7 +305,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def difference(self, other: Iterable[Any]) -> PyoSet[T]:
+    def difference(self, other: Iterable[Any], /) -> PyoSet[T]:
         """Create a new set with elements in this set but not in `other`.
 
         The result contains every element that is in this set EXCEPT those that are also present in `other`.
@@ -334,7 +334,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def symmetric_difference[S](self, other: Iterable[S]) -> PyoSet[T | S]:
+    def symmetric_difference[S](self, other: Iterable[S], /) -> PyoSet[T | S]:
         """Create a new set with elements in either set but not in both.
 
         The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.

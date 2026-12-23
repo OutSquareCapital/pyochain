@@ -54,10 +54,12 @@ extend-ignore = ["F821"]
 - `SliceView` must now be imported from `pyochain.collections` instead of `pyochain` or `pyochain.core`.
 - `Iter` can no longer be instantiated directly. Use `iterator.new()` instead of `Iter()`, `iterator.from_iter()` instead of `Iter.from_iter()` and `Iter.wrap()`, and `iterator.of()` instead of `Iter.of()`.
 - `from_count`, `from_fn`, `once`, `once_with`, `repeat` and `successors` are now functions of `pyochain.iterator` instead of class methods of `PyoIterator`, e.g `iterator.once(1)` instead of `Iter.once(1)`.
+- The set operation methods of `PyoSet` and all its subclasses (`union`, `intersection`, `difference`, `symmetric_difference`, `is_subset`, `is_subset_strict`, `is_superset`, `is_superset_strict`, `is_disjoint`, `isdisjoint`), as well as `update`, `difference_update`, `intersection_update` and `symmetric_difference_update` of `SetMut`, `SortedSet` and `SortedKeySet`, now only accept positional arguments, like the builtin `set`.
 
 ## Enhancements
 
 - **typing**: `Range` was typed as accepting `int` arguments only, instead of `SupportsIndex`.
+- **typing**: `PyoCounter.__or__` was typed as accepting only a `PyoCounter` with the same element type. It now accepts any `PyoCounter[S]` and returns a `PyoCounter[T | S]`, like `__add__` and `__xor__`.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features

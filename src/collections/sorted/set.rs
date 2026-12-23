@@ -111,12 +111,15 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         SetLocked::copy(self, py)
     }
+    #[pyo3(signature = (other, /))]
     fn is_disjoint(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
         SetLocked::op_pred(self, other, SetPred::Disjoint)
     }
+    #[pyo3(signature = (other, /))]
     fn is_subset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
         SetLocked::op_pred(self, other, SetPred::Subset)
     }
+    #[pyo3(signature = (other, /))]
     fn is_superset(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
         SetLocked::op_pred(self, other, SetPred::Superset)
     }
@@ -130,30 +133,38 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn pop<'py>(&self, py: Python<'py>, index: isize) -> PyResult<Bound<'py, PyAny>> {
         SetLocked::pop(self, py, index)
     }
-    fn difference<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, iterable, SetOp::Difference)
+    #[pyo3(signature = (other, /))]
+    fn difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, other, SetOp::Difference)
     }
-    fn difference_update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, iterable, SetOp::Difference)
+    #[pyo3(signature = (other, /))]
+    fn difference_update(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
+        SetLocked::op_mut(self, other, SetOp::Difference)
     }
-    fn intersection<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
-        SetLocked::op(self, iterable, SetOp::Intersection)
+    #[pyo3(signature = (other, /))]
+    fn intersection<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
+        SetLocked::op(self, other, SetOp::Intersection)
     }
-    fn intersection_update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
-        SetLocked::op_mut(self, iterable, SetOp::Intersection)
+    #[pyo3(signature = (other, /))]
+    fn intersection_update(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
+        SetLocked::op_mut(self, other, SetOp::Intersection)
     }
     fn remove(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::remove(self, value)
     }
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(&self, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         SetLocked::op(self, other, SetOp::SymmetricDifference)
     }
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference_update(&self, other: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::op_mut(self, other, SetOp::SymmetricDifference)
     }
+    #[pyo3(signature = (iterable, /))]
     fn union<'py>(&self, iterable: Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         SetLocked::op(self, iterable, SetOp::Union)
     }
+    #[pyo3(signature = (iterable, /))]
     fn update(&self, iterable: Bound<'_, PyAny>) -> PyResult<()> {
         SetLocked::op_mut(self, iterable, SetOp::Union)
     }

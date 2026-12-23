@@ -65,7 +65,7 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
     def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
     # pyrefly: ignore[bad-override]
-    def union(self, iterable: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def union(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @override
     # pyrefly: ignore[bad-override]
-    def symmetric_difference(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def symmetric_difference(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]

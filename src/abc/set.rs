@@ -208,6 +208,7 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
         let h = h.cast_signed();
         Ok(if h == -1 { 590_923_713 } else { h })
     }
+    #[pyo3(signature = (other, /))]
     fn isdisjoint(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         other
             .try_iter()?
@@ -215,39 +216,48 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
             .map(Not::not)
     }
 
+    #[pyo3(signature = (other, /))]
     fn is_subset(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         slf.le(other)
     }
+    #[pyo3(signature = (other, /))]
     fn is_subset_strict(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         slf.lt(other)
     }
     fn eq(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         slf.eq(other)
     }
+    #[pyo3(signature = (other, /))]
     fn is_superset(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         slf.ge(other)
     }
+    #[pyo3(signature = (other, /))]
     fn is_superset_strict(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         slf.gt(other)
     }
+    #[pyo3(signature = (other, /))]
     fn is_disjoint(slf: Bound<'_, Self>, other: Bound<'_, PyAny>) -> PyResult<bool> {
         Self::isdisjoint(slf, other)
     }
+    #[pyo3(signature = (other, /))]
     fn intersection<'py>(
         slf: Bound<'py, Self>,
         other: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, PyAny>> {
         slf.bitand(other)
     }
+    #[pyo3(signature = (other, /))]
     fn union<'py>(slf: Bound<'py, Self>, other: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         slf.bitor(other)
     }
+    #[pyo3(signature = (other, /))]
     fn difference<'py>(
         slf: Bound<'py, Self>,
         other: Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, PyAny>> {
         slf.sub(other)
     }
+    #[pyo3(signature = (other, /))]
     fn symmetric_difference<'py>(
         slf: Bound<'py, Self>,
         other: Bound<'py, PyAny>,
