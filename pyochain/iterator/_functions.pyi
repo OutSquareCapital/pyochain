@@ -79,6 +79,12 @@ def from_iter[T](iterable: Iterable[T], /) -> Iter[T]:
 
         i.e `iterator.from_iter([...]).map(f).collect(list)` is as fast as `[f(x) for x in [...]]`.
 
+    Args:
+        iterable (Iterable[T]): The input `Iterable` to wrap into an `Iter` instance.
+
+    Returns:
+        Iter[T]: A new `Iter` instance wrapping the provided `Iterable`.
+
     See Also:
         [`abc::PyoIterator`][PyoIterator]: The abstract base class that `Iter` implements.
 
@@ -108,16 +114,16 @@ def of[I](*elements: I) -> PyoIterator[I]:
     """Create an `Iterator` from the provided elements.
 
     Args:
-    *elements (I): Elements to yield from the iterator.
+        *elements (I): Elements to yield from the iterator.
 
     Returns:
-    PyoIterator[I]: An `Iterator` yielding the specified elements.
+        PyoIterator[I]: An `Iterator` yielding the specified elements.
 
     Example:
-    ```python
-    data = Range(4)
-    assert tuple(data) == iterator.of(*data).collect(tuple)
-    ```
+        ```python
+        data = Range(4)
+        assert tuple(data) == iterator.of(*data).collect(tuple)
+        ```
     """
 
 def from_count(start: int = 0, step: int = 1) -> PyoIterator[int]:

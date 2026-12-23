@@ -1,9 +1,9 @@
 use crate::{abc, builtins, collections, iterators, mixins};
 use pyo3::{
+    PyTypeInfo,
     exceptions::PyTypeError,
     prelude::*,
     types::{self, DerefToPyAny},
-    PyTypeInfo,
 };
 use pyo3_ext::{prelude::*, types::PyDeque};
 use pyochain_macros::py_abc;
