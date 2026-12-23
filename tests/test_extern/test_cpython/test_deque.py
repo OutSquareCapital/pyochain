@@ -25,7 +25,7 @@ from pyochain.collections import Deque
 from . import test_seq
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
 BIG = 1_000
 
@@ -298,8 +298,7 @@ def test_extend_left() -> None:
         d.extend_left(fail())
 
 
-# pyrefly: ignore [bad-return]
-def fail() -> Never:
+def fail() -> Iterator[int]:
     raise SyntaxError
     yield 1  # pyright: ignore[reportUnreachable]
 

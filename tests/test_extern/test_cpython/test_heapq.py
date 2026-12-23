@@ -657,7 +657,7 @@ def test_arg_parsing(f: HeapMethod[..., int, object]) -> None:
 )
 def test_iterable_args(
     # pyrefly: ignore [invalid-annotation]
-    f: HeapMethod[[object], ..., object],
+    f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
     g: Callable[[Heap[float | str]], object],
 ) -> None:
@@ -672,7 +672,7 @@ def test_iterable_args(
 @pytest.mark.parametrize("s", ("123", "", range(10), (1, 1.2), range(200, 220, 5)))
 def test_iterable_args_exceptions(
     # pyrefly: ignore [invalid-annotation]
-    f: HeapMethod[[Any], ..., object],
+    f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
 ) -> None:
     # pyrefly: ignore [bad-argument-type]

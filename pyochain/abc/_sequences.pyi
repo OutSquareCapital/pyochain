@@ -88,6 +88,7 @@ class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T], ABC):
     """
     @overload
     @abstractmethod
+    @override
     def __getitem__(self, index: int, /) -> T: ...
     @overload
     @abstractmethod
@@ -173,12 +174,6 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
 
     @overload
     @abstractmethod
-    def __getitem__(self, index: int, /) -> T: ...
-    @overload
-    @abstractmethod
-    def __getitem__(self, index: slice[int | None], /) -> MutableSequence[T]: ...
-    @overload
-    @abstractmethod
     def __setitem__(self, index: int, value: T, /) -> None: ...
     @overload
     @abstractmethod
@@ -197,6 +192,13 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
     @abstractmethod
     @override
     def __delitem__(self, index: int | slice[int | None], /) -> None: ...
+    @overload
+    @abstractmethod
+    @override
+    def __getitem__(self, index: int, /) -> T: ...
+    @overload
+    @abstractmethod
+    def __getitem__(self, index: slice[int | None], /) -> MutableSequence[T]: ...
     @override
     def __iadd__(self, values: Iterable[T], /) -> Self: ...
     @abstractmethod
@@ -231,6 +233,7 @@ class PyoMutableSequence[T](PyoSequence[T], MutableSequence[T]):  # pyright: ign
             assert collected == extended
             ```
         """
+
     @override
     def pop(self, index: int = -1, /) -> T: ...
     @override

@@ -113,7 +113,7 @@ def _(
     (
         results
         .lazy()
-        .filter(query.Cols.Param.pl().is_in(params.value))
+        .filter(query.Cols.Param.col().is_in(params.value))
         .pipe(query.maybe_agg_by_commit, group_by_commit.value)
         .collect()
         .pipe(

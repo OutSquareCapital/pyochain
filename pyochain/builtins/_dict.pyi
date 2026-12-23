@@ -126,15 +126,25 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
     ) -> Self: ...
     @override
     def __reversed__(self) -> Iterator[K]: ...
+    @overload
     @classmethod
-    def from_keys[K1, V1](cls, keys: Iterable[K1], value: V1 = None) -> Dict[K1, V1]:
+    def from_keys[K1](
+        cls, keys: Iterable[K1], value: None = None
+    ) -> Dict[K1, None]: ...
+    @overload
+    @classmethod
+    def from_keys[K1, V1](cls, keys: Iterable[K1], value: V1) -> Dict[K1, V1]: ...
+    @classmethod
+    def from_keys[K1, V1](
+        cls, keys: Iterable[K1], value: V1 | None = None
+    ) -> Dict[K1, V1]:
         """Create a `Dict` from an iterable of keys, all mapped to the same value.
 
         This is the equivalent of `dict.fromkeys`, but returns a `Dict` instance.
 
         Args:
             keys (Iterable[K1]): An iterable of keys to include in the mapping.
-            value (V1): The value that each key will be mapped to.
+            value (V1 | None): The value that each key will be mapped to.
 
         Returns:
             Dict[K1, V1]: A new `Dict` instance containing the specified keys and value.

@@ -31,7 +31,7 @@ class ImplRev(ImplIter):
 
 
 class ImplContainer(_BaseImpl):
-    def __contains__(self, item: int) -> bool:
+    def __contains__(self, item: object) -> bool:
         return item in self._data
 
 
