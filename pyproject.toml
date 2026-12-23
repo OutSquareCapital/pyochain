@@ -106,6 +106,9 @@ visibility-order = ["dunder", "protected", "private", "public"]
 behavior-order = ["classmethod", "staticmethod", "property", "instancemethod"]
 contract-order = ["abstractmethod", "abstract_override"]
 
+[tool.uv]
+prerelease-package = { pyrefly = "allow" }
+
 [tool.uv.workspace]
 members = ["prelude"]
 
