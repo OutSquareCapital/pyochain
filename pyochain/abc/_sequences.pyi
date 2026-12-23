@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable, Iterator, MutableSequence, Sequence
 from typing import (
     Any,
@@ -49,8 +49,7 @@ class DoubleEndedIterator[T](PyoIterator[T], Protocol):
     def rev(self) -> DoubleEndedIterator[T]: ...
 
 # For some reason, `Sequence` is not a Protocol, so we have to "fake" heritance from it to make typing work.
-# pyrefly: ignore [implicit-abstract-class]
-class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T]):  # pyright: ignore[reportImplicitAbstractClass]
+class PyoSequence[T](PyoReversible[T], PyoCollection[T], Sequence[T], ABC):
     """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Sequence[T]`.
 
     Is the shared ABC for concrete sequences: [`Seq`][builtins.Seq], [`Range`][builtins.Range] and [`Vec`][builtins.Vec].

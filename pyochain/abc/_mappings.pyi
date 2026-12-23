@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping, MutableMapping
 from typing import Generic, TypeVar, overload, override
 
@@ -18,8 +18,7 @@ from pyochain.result import Result
 _K = TypeVar("_K")
 _V_co = TypeVar("_V_co", covariant=True)
 
-# pyrefly: ignore [implicit-abstract-class]
-class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # pyright: ignore[reportImplicitAbstractClass]  # ruff:ignore[non-pep695-generic-class]
+class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], ABC, Generic[_K, _V_co]):  # ruff:ignore[non-pep695-generic-class]
     """Extends [`PyoCollection[K]`][PyoCollection] and `collections.abc.Mapping[K, V]`.
 
     Serves as a base class for pyochain mappings, such as [`Dict`][builtins.Dict].
@@ -129,8 +128,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], Generic[_K, _V_co]):  # 
             ```
         """
 
-# pyrefly: ignore [implicit-abstract-class]
-class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V]):  # pyright: ignore[reportImplicitAbstractClass]
+class PyoMutableMapping[K, V](PyoMapping[K, V], MutableMapping[K, V], ABC):
     """Extends [`PyoMapping[K, V]`][PyoMapping] and `collections.abc.MutableMapping[K, V]`.
 
     Serves as a base class for pyochain mutable mappings, such as [`Dict`][builtins.Dict].

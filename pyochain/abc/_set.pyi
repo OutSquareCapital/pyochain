@@ -5,7 +5,6 @@ from typing import Any, override
 
 from pyochain.abc import PyoCollection
 
-# pyrefly: ignore [implicit-abstract-class]
 class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Set[T]`.
 
