@@ -26,6 +26,8 @@ class SliceView[T](PyoSequence[T]):
 
     Examples:
         ```python
+        from pyochain.collections import SliceView
+
         sv = SliceView([0, 1, 2, 3, 4, 5])
         assert sv[1:4].iter().collect(Seq) == Seq(1, 2, 3)
         assert sv[::2].iter().collect(Seq) == Seq(0, 2, 4)
@@ -104,6 +106,8 @@ class SliceView[T](PyoSequence[T]):
             This can be useful for sliding windows:
 
             ```python
+            from pyochain.collections import SliceView
+
             data = Range(10).iter().collect(Seq)
             sv = SliceView(data, 0, 3)
             assert sv.iter().collect(Seq) == Seq(0, 1, 2)

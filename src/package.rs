@@ -153,7 +153,6 @@ impl Package {
                 m.add_class::<builtins::Set>()?;
                 m.add_class::<builtins::SetMut>()?;
                 m.add_class::<builtins::PyoVec>()?;
-                m.add_class::<collections::SliceView>()?;
                 m.add_class::<iterators::Iter>()?;
                 m.add_class::<iterators::Peekable>()?;
                 m.add_class::<option::PyochainOption>()?;

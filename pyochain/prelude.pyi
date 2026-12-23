@@ -2,7 +2,6 @@
 
 from . import iterator
 from .builtins import Dict, Range, Seq, Set, SetMut, Vec
-from .collections import SliceView
 from .iterator import Iter, Peekable
 from .option import (
     NONE,
@@ -35,7 +34,6 @@ __all__ = [
     "Seq",
     "Set",
     "SetMut",
-    "SliceView",
     "Some",
     "Vec",
     "iterator",
