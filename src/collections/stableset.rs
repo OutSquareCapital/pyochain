@@ -6,6 +6,7 @@ use crate::{
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
+    basic::CompareOp,
     prelude::*,
     types::{PyDict, PyIterator, PyNone, PyNotImplemented, PySet},
 };
@@ -39,12 +40,12 @@ impl StableSet {
         self.as_ref().bind(item.py()).contains(item)
     }
 
-    fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+    fn __richcmp__<'py>(&self, other: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = other.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
-                Case::PyAbstractSet(abc_set) => inner.keys_view().eq(abc_set).map(Either::Left),
+                Case::PyAbstractSet(abc_set) => inner.keys_view().rich_compare_bool(abc_set, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
@@ -68,6 +69,7 @@ impl StableSet {
         let py = other.py();
         self.as_ref()
             .bind(py)
+            .keys_view()
             .bitand(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
             .try_into_py()

@@ -72,6 +72,10 @@ extend-ignore = ["F821"]
 
 - `iterator.from_count()` raised an `OverflowError` when `start` or `step` did not fit in 32 bits. The limit is now the size of a pointer (64 bits on most platforms).
 - `PyoIterator.tee()` raised a `TypeError` on a `Peekable`, and on subclasses of `PyoIterator` whose constructor does not accept a single iterable. It now always returns `Iter` instances, including for subclasses.
+- Comparing a `Set` or a `SetMut` with `==` to a `StableSet` or to `dict.keys()` always returned `False`, even with the same elements.
+- Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet` or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
+- `StableSet` only supported `==` and `!=`. `is_subset()`, `is_subset_strict()`, `is_superset()`, `is_superset_strict()` and their corresponding operators raised a `TypeError`, even with a builtin `set`. They now work like the ones of `dict.keys()`.
+- `StableSet.intersection()` raised a `TypeError` with a builtin `set` or any other iterable that is not a pyochain set. It now accepts any iterable, like `union()` and `difference()`.
 
 ## Documentation
 

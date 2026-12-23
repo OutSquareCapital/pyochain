@@ -1,6 +1,9 @@
 use either::Either;
 use pyo3::{basic::CompareOp, prelude::*, types::PyNotImplemented};
-use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyo3_ext::{
+    prelude::*,
+    types::{PyAbstractSet, PyCmpOut},
+};
 use tap::prelude::*;
 
 use crate::{
@@ -20,6 +23,12 @@ pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
                 .data
                 .bind(py)
                 .rich_compare_bool(&*pyset, op)
+                .map(Either::Left),
+            None if value.is_instance_of::<PyAbstractSet>() => self
+                .read(py)
+                .data
+                .bind(py)
+                .rich_compare_bool(value, op)
                 .map(Either::Left),
             None => PyNotImplemented::from_cmp(py),
         }

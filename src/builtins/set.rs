@@ -2,12 +2,13 @@ use crate::{abc, traits::PyWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
+    basic::CompareOp,
     prelude::*,
     types::{PyFrozenSet, PyIterator, PyNotImplemented, PySet},
 };
 use pyo3_ext::{
     prelude::*,
-    types::{PyCmpOut, PyIterable},
+    types::{PyAbstractSet, PyCmpOut, PyIterable},
 };
 use pyochain_macros::{BoundFromAny, py_abc, try_cast};
 use tap::prelude::*;
@@ -30,13 +31,13 @@ enum SetCmp<'a, 'py> {
 trait SetCmpMethods:
     PyWrapper<Wrapped: BuiltinSet + TryFromPy<PyIterable>> + TryFromPy<Self::Wrapped>
 {
-    fn __eq__<'py>(&self, right: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+    fn __richcmp__<'py>(&self, right: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = right.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match right {
-                CaseExact::Set(set) | CaseExact::SetMut(set) => inner.eq(set.get().as_ref().bind(py)).map(Either::Left),
-                Case::PySet(pyset) | Case::PyFrozenSet(pyset) => inner.eq(pyset).map(Either::Left),
+                CaseExact::Set(set) | CaseExact::SetMut(set) => inner.rich_compare_bool(set.get().as_ref().bind(py), op).map(Either::Left),
+                Case::PySet(pyset) | Case::PyFrozenSet(pyset) | Case::PyAbstractSet(pyset) => inner.rich_compare_bool(pyset, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
@@ -104,18 +105,6 @@ trait SetCmpMethods:
             .try_into_py::<Self::Wrapped>()?
             .difference_fast(self.as_ref().bind(py))
             .and_then(Bound::try_into_py)
-    }
-    fn __le__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref().bind(other.py()).le(other)
-    }
-    fn __lt__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref().bind(other.py()).lt(other)
-    }
-    fn __ge__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref().bind(other.py()).ge(other)
-    }
-    fn __gt__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref().bind(other.py()).gt(other)
     }
     #[pyo3(signature = (s, /))]
     fn isdisjoint(&self, s: &Bound<'_, PyAny>) -> PyResult<bool> {
