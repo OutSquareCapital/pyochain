@@ -38,7 +38,7 @@ def check_option_lit_matchs() -> None:
     opt_casted = check_opt_lit_inference()
     _ = assert_type(opt_casted.map(_literal), Option[AnimalLit])
     # pyrefly: ignore [non-exhaustive-match]
-    match opt_casted:  # pyright: ignore[reportMatchNotExhaustive]
+    match opt_casted:  # pyright: ignore[reportMatchNotExhaustive]  # ty: ignore[non-exhaustive-match]
         case Some("dog" as dog):
             _ = assert_type(dog, LitDog)
             # pyrefly: ignore [assert-type]

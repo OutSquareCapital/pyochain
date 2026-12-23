@@ -114,4 +114,4 @@ def test_rsub(
     into: Callable[[Iterable[int]], Iterable[int]],
 ) -> None:
     # pyrefly: ignore[unsupported-operation]
-    assert into((1, 2)) - cls((1,)) == {2}  # pyright: ignore[reportOperatorIssue]
+    assert into((1, 2)) - cls((1,)) == {2}  # pyright: ignore[reportOperatorIssue]  # ty: ignore[unsupported-operator]

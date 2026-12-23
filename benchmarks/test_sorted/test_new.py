@@ -194,7 +194,7 @@ def test_init_sorted(
 ) -> None:
     values = inputs(size)
     # pyrefly: ignore[bad-argument-type]
-    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
+    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]  # ty: ignore[invalid-argument-type]
 
 
 @DICT_PARAMS
@@ -244,7 +244,7 @@ def test_or_dict(
 ) -> None:
     other = dict(shuffled_pairs(2 * size, step))
     # pyrefly: ignore[partially-unknown-type, unknown-variable-type]
-    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
+    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
 
 
 @LST_PARAMS

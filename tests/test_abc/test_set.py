@@ -6,7 +6,7 @@ import pytest
 
 from pyochain.abc import PyoMutableSet, PyoSet
 from pyochain.builtins import Dict, Seq, Set, SetMut
-from tests.test_abc._utils import ImplContainer, ImplSized
+from tests.test_abc._utils import CanFail, ImplContainer, ImplSized
 
 from . import checks
 from ._utils import ImplCollection, ImplIter, assert_iter_eq
@@ -24,7 +24,7 @@ class _PyOk(ImplCollection, AbstractSet[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplCollection, PyoSet[int]): ...
@@ -32,8 +32,7 @@ class _PyoOk(ImplCollection, PyoSet[int]): ...
 
 def test_set() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
+    fail = _PyoFail.new()
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)

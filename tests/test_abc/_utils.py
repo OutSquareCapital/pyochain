@@ -1,7 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from typing import overload
+from typing import Self, overload
+
+
+class CanFail:
+    @classmethod
+    def new(cls) -> Self:
+        return cls()
 
 
 class _BaseImpl:
@@ -50,7 +56,7 @@ class ImplMapping(ImplSized, ImplIter):
     # pyrefly: ignore[missing-super-call]
     def __init__(self) -> None:
         # pyrefly: ignore[bad-override]
-        self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]
+        self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
 
     def __getitem__(self, key: int) -> int:
         return self._data[key]

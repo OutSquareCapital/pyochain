@@ -76,7 +76,7 @@ def test_none_blocking() -> None:
 
     class ItBlocked(It):
         # pyrefly: ignore[bad-override]
-        __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
+        __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
     assert issubclass(It, PyoIterable)
     assert isinstance(It(), PyoIterable)

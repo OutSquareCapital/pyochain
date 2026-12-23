@@ -3,7 +3,7 @@ from collections.abc import Sized
 from pyochain.abc import PyoSized
 
 from . import checks
-from ._utils import ImplSized
+from ._utils import CanFail, ImplSized
 
 
 # pyrefly: ignore [implicit-abstract-class]
@@ -14,7 +14,7 @@ class _PyOk(ImplSized, Sized): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoSized): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoSized): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplSized, PyoSized): ...
@@ -22,8 +22,7 @@ class _PyoOk(ImplSized, PyoSized): ...
 
 def test_sized() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    checks.len_fail(_PyoFail())  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
+    checks.len_fail(_PyoFail.new())
 
 
 def test_len() -> None:

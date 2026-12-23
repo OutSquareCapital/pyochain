@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from pyochain.abc import PyoIterator
-from tests.test_abc._utils import assert_iter_eq
+from tests.test_abc._utils import CanFail, assert_iter_eq
 
 from . import checks
 
@@ -22,7 +22,7 @@ class _PyOk(Impl, Iterator[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoIterator[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoIterator[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(Impl, PyoIterator[int]): ...
@@ -31,8 +31,7 @@ class _PyoOk(Impl, PyoIterator[int]): ...
 def test_iterator() -> None:
 
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    checks.next_fail(_PyoFail())  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
+    checks.next_fail(_PyoFail.new())
     py_ok = _PyOk()
     pyo_ok = _PyoOk()
     assert next(py_ok) == next(pyo_ok)

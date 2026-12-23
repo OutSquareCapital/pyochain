@@ -129,12 +129,12 @@ class Rev:
 
 class RevItBlocked(Rev):
     # pyrefly: ignore [bad-override]
-    __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
+    __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 class RevRevBlocked(Rev):
     # pyrefly: ignore [bad-override]
-    __reversed__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
+    __reversed__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 @NO_SUBCLASSHOOK

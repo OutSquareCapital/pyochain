@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 def test_or_existing_key(cls: type[SortedDict]) -> None:
     other = {1: 10}
     # pyrefly: ignore[unsupported-operation]
-    d = cls({1: 1, 2: 2}) | other  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
+    d = cls({1: 1, 2: 2}) | other  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
     assert tuple(d.items()) == ((1, 10), (2, 2))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
 
 

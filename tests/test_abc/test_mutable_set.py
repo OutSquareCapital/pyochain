@@ -10,7 +10,7 @@ from pyochain.builtins import SetMut
 from pyochain.collections.sorted import SortedSet
 
 from . import checks
-from ._utils import ImplCollection, assert_iter_eq
+from ._utils import CanFail, ImplCollection, assert_iter_eq
 
 
 class ImplMutableSet(ImplCollection):
@@ -34,7 +34,7 @@ class _PyOk(ImplMutableSet, AbstractMutableSet[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoMutableSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoMutableSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplMutableSet, PyoMutableSet[int]): ...
@@ -42,8 +42,7 @@ class _PyoOk(ImplMutableSet, PyoMutableSet[int]): ...
 
 def test_mutable_set() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
+    fail = _PyoFail.new()
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)

@@ -116,7 +116,7 @@ def run_pedantic[C: SortedCollection](
 
 def into_sorted[C: SortedCollection](values: PyoIterable[int], cls: type[C]) -> C:
     if is_dict(cls):
-        return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]
+        return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return]
     else:
         return cls(values)  # pyright: ignore[reportReturnType]
 
@@ -151,7 +151,7 @@ def item_to_pair(item: int) -> tuple[int, int]:
 def add_fn(cls: type[SortedSequence]) -> Callable[[SortedSequence, int], None]:
     if cls is pyosc.SortedList:
         # pyrefly: ignore [bad-return]
-        return pyosc.SortedList[int].append  # pyright: ignore[reportReturnType]
+        return pyosc.SortedList[int].append  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return]
     else:
         # pyrefly: ignore[missing-attribute]
-        return cls.add  # pyright: ignore[reportReturnType]
+        return cls.add  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return, missing-union-attribute]
