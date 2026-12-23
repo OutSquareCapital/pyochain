@@ -24,42 +24,24 @@ class Range(PyoSequence[int]):
             .collect(Dict)
         )
         assert indexed_names == Dict(Alice=0, Bob=1, Charlie=2, Dave=3)
+        assert tuple(Range(5)) == (0, 1, 2, 3, 4)
+        assert tuple(Range(1, 5)) == (1, 2, 3, 4)
+        assert tuple(Range(1, 5, 2)) == (1, 3)
         ```
     """
 
     start: Final[int]
+    """Final[int]: The starting value of the range (inclusive)."""
     stop: Final[int]
+    """Final[int]: The ending value of the range (exclusive)."""
     step: Final[int]
+    """Final[int]: The step size between values in the range. Defaults to 1."""
     @overload
     def __new__(cls, stop: SupportsIndex, /) -> Self: ...
     @overload
     def __new__(
         cls, start: SupportsIndex, stop: SupportsIndex, step: SupportsIndex = 1, /
     ) -> Self: ...
-    def __new__(cls, *args: SupportsIndex) -> Self:
-        """Creates a new `Range` instance.
-
-        The number of arguments passed will determine the behavior of the range:
-
-            - 1 => `Range` from 0 to *stop* (exclusive).
-            - 2 =>  `Range` from *start* (inclusive) to *stop* (exclusive).
-            - 3 => `Range` from *start* to *stop* with *step*
-            - 4 or more => Raises a `TypeError`.
-
-        Args:
-          *args (int): Start, stop, and step values for the range.
-
-        Returns:
-            Self: A new `Range` instance.
-
-        Examples:
-            ```python
-            assert tuple(Range(5)) == (0, 1, 2, 3, 4)
-            assert tuple(Range(1, 5)) == (1, 2, 3, 4)
-            assert tuple(Range(1, 5, 2)) == (1, 3)
-            ```
-
-        """
     @override
     def __iter__(self) -> Iterator[int]: ...
     @override
