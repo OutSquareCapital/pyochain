@@ -23,5 +23,5 @@ class _PyoOk(ImplRev, PyoReversible[int]): ...
 def test_reversible() -> None:
     checks.init_fail(_PyFail)
     # pyrefly: ignore [bad-instantiation]
-    checks.reversed_fail(_PyoFail())  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    checks.reversed_fail(_PyoFail())  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
     assert_iter_eq(reversed(_PyOk()), reversed(_PyoOk()))

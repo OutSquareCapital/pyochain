@@ -129,7 +129,7 @@ def test_update_reentrant_add_clears_counter() -> None:
     class Evil(int):
         @override
         # pyrefly: ignore [bad-override]
-        def __add__(self, other: object) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+        def __add__(self, other: object) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
             c.clear()
             return NotImplemented
 

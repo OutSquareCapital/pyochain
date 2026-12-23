@@ -817,7 +817,7 @@ def test_repr_recursion() -> None:
         lambda val: val, [[1], [2], [3], [4]]
     )
     # pyrefly: ignore [missing-attribute]
-    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
     assert repr(this).startswith(
         "SortedKeyList([[1], [2], [3], [4], ...], key=<function "
     )

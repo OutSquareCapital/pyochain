@@ -39,7 +39,7 @@ class SequenceSubclass(PyoSequence[object]):
 
     @override
     # pyrefly: ignore [bad-override]
-    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
         return self.seq[index]
 
     @override

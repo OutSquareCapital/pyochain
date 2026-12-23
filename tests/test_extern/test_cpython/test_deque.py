@@ -831,7 +831,7 @@ def test_container_iterator() -> None:
         ref = weakref.ref(obj)
         container = Deque([obj, 1]) if i == 0 else reversed(Deque([obj, 1]))
         # pyrefly: ignore [missing-attribute]
-        obj.x = iter(container)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+        obj.x = iter(container)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
         del obj, container
         _ = gc.collect()
         assert ref() is None, "Cycle was not collected"

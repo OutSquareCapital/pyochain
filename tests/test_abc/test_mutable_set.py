@@ -17,7 +17,7 @@ class ImplMutableSet(ImplCollection):
     # pyrefly: ignore [missing-super-call]
     def __init__(self, it: Iterable[int] | None = None) -> None:
         # pyrefly: ignore[bad-override]
-        self._data: set[int] = {1, 2, 3} if it is None else set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[invalid-attribute-override]
+        self._data: set[int] = {1, 2, 3} if it is None else set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
 
     def add(self, item: int) -> None:
         self._data.add(item)
@@ -43,7 +43,7 @@ class _PyoOk(ImplMutableSet, PyoMutableSet[int]): ...
 def test_mutable_set() -> None:
     checks.init_fail(_PyFail)
     # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)

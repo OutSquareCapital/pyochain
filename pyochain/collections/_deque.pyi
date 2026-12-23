@@ -91,17 +91,17 @@ class Deque[T](PyoMutableSequence[T], ArgsWrapper[T]):
 
     @override
     # pyrefly: ignore [bad-override]
-    def __getitem__(self, key: SupportsIndex, /) -> T:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __getitem__(self, key: SupportsIndex, /) -> T:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         """Return self[key]."""
 
     @override
     # pyrefly: ignore [bad-override]
-    def __setitem__(self, key: SupportsIndex, value: T, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __setitem__(self, key: SupportsIndex, value: T, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         """Set self[key] to value."""
 
     @override
     # pyrefly: ignore [bad-override]
-    def __delitem__(self, key: SupportsIndex, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def __delitem__(self, key: SupportsIndex, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         """Delete self[key]."""
 
     @override
@@ -162,7 +162,7 @@ class Deque[T](PyoMutableSequence[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[T1](data: deque[T1]) -> Deque[T1]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[T1](data: deque[T1]) -> Deque[T1]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     def append(self, x: T, /) -> None: ...
     def append_left(self, x: T, /) -> None:
@@ -270,6 +270,6 @@ class Deque[T](PyoMutableSequence[T], ArgsWrapper[T]):
     def index(self, x: T, start: int = 0, stop: int = ..., /) -> int: ...
     @override
     # pyrefly: ignore [bad-override]
-    def pop(self) -> T: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def pop(self) -> T: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     def remove(self, value: T, /) -> None: ...

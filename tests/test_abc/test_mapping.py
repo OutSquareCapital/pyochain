@@ -23,7 +23,7 @@ class _PyoOk(ImplMapping, PyoMapping[int, int]): ...
 def test_mapping() -> None:
     checks.init_fail(_PyFail)
     # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
     checks.getitem_fail(fail)
     checks.len_fail(fail)
     checks.iter_fail(fail)

@@ -116,7 +116,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[S](iterable: tuple[S, ...]) -> Seq[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[S](iterable: tuple[S, ...]) -> Seq[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     @staticmethod
     def of[E](*elements: E) -> Seq[E]: ...

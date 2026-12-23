@@ -238,7 +238,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[W](iterable: frozenset[W]) -> Set[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[W](iterable: frozenset[W]) -> Set[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     @staticmethod
     def from_iter[I](iterable: Iterable[I], /) -> Set[I]: ...
@@ -525,7 +525,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[W](iterable: set[W]) -> SetMut[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[W](iterable: set[W]) -> SetMut[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     @staticmethod
     def from_iter[I](iterable: Iterable[I], /) -> SetMut[I]: ...

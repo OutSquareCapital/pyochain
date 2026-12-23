@@ -153,7 +153,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
     ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         self, iterable: Iterable[O]
     ) -> BaseSortedSet[T | O]:
         """Return a new `BaseSortedSet` with the values of both `self` and `iterable`.
@@ -341,7 +341,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
     @override
     # pyrefly: ignore [bad-override]
-    def difference(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def difference(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         """Return the values that are in the `BaseSortedSet` but not in `iterable`, as a new `BaseSortedSet`.
 
         `ss.difference(iterable)` <==> `ss - iterable`
@@ -380,7 +380,7 @@ class BaseSortedSet[T: SupportsHashableAndRichComparison](
 
     @override
     # pyrefly: ignore [bad-override]
-    def intersection(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def intersection(self, iterable: Iterable[Any]) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         """Return the values that are both in the `BaseSortedSet` and in `iterable`, as a new `BaseSortedSet`.
 
         Args:

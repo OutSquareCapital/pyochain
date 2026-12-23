@@ -344,12 +344,12 @@ def test_merge_stability() -> None:
         x = random.randrange(500)
         obj = Int(x)
         # pyrefly: ignore [missing-attribute]
-        obj.pair = (x, stream)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+        obj.pair = (x, stream)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
         others[stream].append(obj)
     for stream in others:
         stream.sort()
     # pyrefly: ignore [missing-attribute]
-    result: list[tuple[int, int]] = [i.pair for i in base.merge(*others)]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    result: list[tuple[int, int]] = [i.pair for i in base.merge(*others)]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
     assert result == sorted(result)
 
 

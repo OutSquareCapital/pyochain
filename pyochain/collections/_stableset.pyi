@@ -87,7 +87,7 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     def add(self, value: T) -> None: ...
     def copy(self) -> StableSet[T]:

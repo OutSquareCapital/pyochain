@@ -115,7 +115,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
     @staticmethod
     @override
     # pyrefly: ignore [bad-override]
-    def wrap[S](iterable: list[S]) -> Vec[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[S](iterable: list[S]) -> Vec[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     def reverse(self) -> None: ...
     @override

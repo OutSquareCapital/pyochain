@@ -33,7 +33,7 @@ class _PyoOk(ImplCollection, PyoSet[int]): ...
 def test_set() -> None:
     checks.init_fail(_PyFail)
     # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[not-callable]
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)
