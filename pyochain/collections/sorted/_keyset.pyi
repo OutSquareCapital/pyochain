@@ -13,12 +13,9 @@ type SetKeyFunc[T, OT: SupportsHashableAndRichComparison] = KeyFunc[T, OT]
 
 @final
 class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
-    # pyrefly: ignore[bad-specialization]
-    BaseSortedSet[T],  # pyright: ignore[reportInvalidTypeArguments] # ty: ignore[invalid-type-arguments],
-    KeyedCollection[T, OT],
+    BaseSortedSet[T], KeyedCollection[T, OT]
 ):
     """A `MutableSet` whose values are maintained in sorted order based on a key function."""
-
     def __new__(
         cls, key: SetKeyFunc[T, OT], iterable: Iterable[T] | None = None, /
     ) -> Self:

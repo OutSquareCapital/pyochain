@@ -13,7 +13,7 @@ from typing import (
     runtime_checkable,
 )
 
-from _typeshed import SupportsRichComparison
+from _typeshed import SupportsAllComparisons, SupportsRichComparison
 
 from pyochain.abc import PyoIterable, PyoMutableSequence
 from pyochain.builtins import Vec
@@ -21,12 +21,7 @@ from pyochain.iterator import Peekable
 from pyochain.option import Option
 from pyochain.result import Result
 
-from .._types import (
-    LiteralInteger,
-    SupportsAnyAdd,
-    SupportsComparison,
-    SupportsSumWithNoDefaultGiven,
-)
+from .._types import LiteralInteger, SupportsAnyAdd, SupportsSumWithNoDefaultGiven
 
 type Position = Literal["first", "middle", "last", "only"]
 """Type representing the position of an item in an `Iterator`."""
@@ -1549,7 +1544,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
         """
 
-    def is_sorted[U: SupportsComparison[Any]](
+    def is_sorted[U: SupportsAllComparisons](
         self: Iterator[U], *, reverse: bool = False, strict: bool = False
     ) -> bool:
         """Returns `True` if the items of the `Iterator` are in sorted order.
@@ -1586,7 +1581,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
     def is_sorted_by(
         self,
-        key: Callable[[T], SupportsComparison[Any]],
+        key: Callable[[T], SupportsAllComparisons],
         *,
         reverse: bool = False,
         strict: bool = False,
@@ -1600,7 +1595,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Credits to **more-itertools** for the implementation.
 
         Args:
-            key (Callable[[T], SupportsComparison[Any]]): Function to extract a comparison key from each element.
+            key (Callable[[T], SupportsAllComparisons]): Function to extract a comparison key from each element.
             reverse (bool): Whether to check for descending order.
             strict (bool): Whether to enforce strict sorting (no equal elements).
 

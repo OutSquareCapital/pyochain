@@ -12,9 +12,7 @@ from pyochain.builtins import Vec
 from ._core import BaseSortedListSet
 
 @type_check_only
-class BaseSortedSet[T: SupportsHashableAndRichComparison](
-    PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], ABC
-):
+class BaseSortedSet[T](PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], ABC):
     @override
     def __contains__(self, value: object) -> bool:
         """Return `True` if `value` is an element of the `BaseSortedSet`.
