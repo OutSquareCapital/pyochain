@@ -19,12 +19,16 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
     @overload
     def __new__(cls, iterable: DictConvertible[K, V], /) -> Dict[K, V]: ...
     @overload
+    def __new__(cls, /) -> Dict[K, V]: ...
+    @overload
     def __new__(cls, /, **kwargs: V) -> Dict[str, V]: ...
     @overload
     def __new__[K1, V1](
         cls, iterable: DictConvertible[str, V], /, **kwargs: V
     ) -> Dict[str, V]: ...
-    def __new__(cls, iterable: DictConvertible[K, V] = (), /, **kwargs: V) -> Self:
+    def __new__(
+        cls, iterable: DictConvertible[K, V] = (), /, **kwargs: V
+    ) -> Dict[K, V]:
         """Create a new `Dict` instance.
 
         Accept the same input types as the built-in `dict`, including `Mapping`, `Iterable` of key-value pairs, and objects implementing `__getitem__()` and `keys()`.
@@ -34,7 +38,7 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
             **kwargs (V): Additional key-value pairs to include in the Dict.
 
         Returns:
-            Self: A new `Dict` instance containing the provided key-value pairs.
+            Dict[K, V]: A new `Dict` instance containing the provided key-value pairs.
 
         See Also:
             - [`wrap`][constructors.Wrapper.wrap]: Create a `Dict` from an existing dictionary, no-copy.
