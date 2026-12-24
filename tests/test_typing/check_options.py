@@ -9,11 +9,11 @@ def check_covariance(checker: TypeChecker) -> None:
     """The explicit assignment should never fail, but the inferred type may differ depending on the type checker."""
     opt: Option[Animal] = Some(Dog())
     match checker:
-        case TypeChecker.Pyrefly:
+        case TypeChecker.Pyrefly | TypeChecker.Zuban:
             _ = assert_type(opt, Option[Animal])  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
         case _:
             # pyrefly: ignore[assert-type]
-            _ = assert_type(opt, Option[Dog])
+            _ = assert_type(opt, Option[Dog])  # zuban: ignore[assert-type]
 
 
 def check_option_basic() -> None:
@@ -45,13 +45,13 @@ def check_option_lit_matchs(checker: TypeChecker) -> None:
         case Some("dog" as dog):
             _ = assert_type(dog, LitDog)
             # pyrefly: ignore [assert-type]
-            _ = assert_type(opt_casted.unwrap(), LitDog)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
+            _ = assert_type(opt_casted.unwrap(), LitDog)  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
         case Some("cat" as cat):
             _ = assert_type(cat, LitCat)
             # pyrefly: ignore [assert-type]
-            _ = assert_type(opt_casted.unwrap(), LitCat)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
+            _ = assert_type(opt_casted.unwrap(), LitCat)  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
         case Some("tyrannosaurus" as trex):  # pyright: ignore[reportUnnecessaryComparison, reportUnknownVariableType]
-            _ = assert_never(trex)
+            _ = assert_never(trex)  # zuban: ignore[unreachable]
             _ = assert_never(opt_casted.unwrap())  # pyright: ignore[reportUnreachable]
         case Null():
             _ = assert_type(opt_casted, Null[AnimalLit])
@@ -65,7 +65,7 @@ def check_opt_lit_inference(checker: TypeChecker) -> Option[AnimalLit]:
     match checker:
         case TypeChecker.BasedPyright:
             # pyrefly: ignore [assert-type]
-            _ = assert_type(option(lit), Option[str])  # ty: ignore[type-assertion-failure]
+            _ = assert_type(option(lit), Option[str])  # zuban: ignore[assert-type]  # ty: ignore[type-assertion-failure]
         case _:
             # ty and pyrefly do better and infer directly the output as Option[AnimalLit]
             _ = assert_type(option(lit), Option[AnimalLit])  # pyright: ignore[reportAssertTypeFailure]
@@ -189,7 +189,7 @@ def check_option_and_then(checker: TypeChecker) -> None:
     match checker:
         case TypeChecker.Ty:
             # pyrefly: ignore [assert-type]
-            _ = assert_type(x, Option[Literal[10]])  # pyright: ignore[reportAssertTypeFailure]
+            _ = assert_type(x, Option[Literal[10]])  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]
         case _:
             _ = assert_type(x, Option[int])  # ty: ignore[type-assertion-failure]
     _b = assert_type(Some[Option[int]](Null()).and_then(Some), Option[Option[int]])

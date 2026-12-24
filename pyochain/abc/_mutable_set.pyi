@@ -12,13 +12,13 @@ class PyoMutableSet[T](PyoSet[T], MutableSet[T]):  # pyright: ignore[reportImpli
     # However, typing-wise, they must return `Self`, otherwise type checkers will complain about unknown return types.
     @override
     # pyrefly: ignore[bad-override]
-    def __ior__(self, it: Iterable[T], /) -> Self: ...  # ty: ignore[incompatible-method-override]
+    def __ior__(self, it: Iterable[T], /) -> Self: ...  # zuban: ignore[override]  # ty: ignore[incompatible-method-override]
     @override
     # pyrefly: ignore[bad-override]
     def __iand__(self, it: Iterable[Any], /) -> Self: ...  # ty: ignore[incompatible-method-override]
     @override
     # pyrefly: ignore[bad-override]
-    def __ixor__(self, it: Iterable[T], /) -> Self: ...  # ty: ignore[incompatible-method-override]
+    def __ixor__(self, it: Iterable[T], /) -> Self: ...  # zuban: ignore[override]  # ty: ignore[incompatible-method-override]
     @override
     # pyrefly: ignore[bad-override]
     def __isub__(self, it: Iterable[Any], /) -> Self: ...  # ty: ignore[incompatible-method-override]

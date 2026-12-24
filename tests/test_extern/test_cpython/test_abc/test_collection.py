@@ -180,7 +180,7 @@ def test_none_blocking() -> None:
 
     class NonCol(ColImpl):
         # pyrefly: ignore [bad-override]
-        __contains__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
+        __contains__: None = None  # zuban: ignore[assignment]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
     assert not issubclass(NonCol, PyoCollection)
     assert not isinstance(NonCol(), PyoCollection)

@@ -21,6 +21,7 @@ class TypeChecker(Enum):
     Ty = auto()
     Pyrefly = auto()
     BasedPyright = auto()
+    Zuban = auto()
 
 
 type LitDog = Literal["dog"]

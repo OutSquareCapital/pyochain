@@ -122,7 +122,7 @@ class SortedKeysView(
     @classmethod
     @override
     # pyrefly: ignore[bad-override, invalid-variance]
-    def _from_iterable(cls, it: Iterable[_K_co]) -> SortedSet[_K_co]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-generic-class, incompatible-method-override]
+    def _from_iterable(cls, it: Iterable[_K_co]) -> SortedSet[_K_co]:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-generic-class, incompatible-method-override]  # zuban: ignore[override]
         ...
 
 @final
@@ -193,7 +193,7 @@ class SortedItemsView(
     @classmethod
     @override
     # pyrefly: ignore[bad-override, invalid-variance]
-    def _from_iterable(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def _from_iterable(  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
         cls,
         it: Iterable[tuple[_K_co, _V_co]],  # ty: ignore[invalid-generic-class]
     ) -> SortedSet[tuple[_K_co, _V_co]]: ...  # ty: ignore[invalid-type-arguments]

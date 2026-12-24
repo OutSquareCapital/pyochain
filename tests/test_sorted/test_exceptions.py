@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 def test_init_err() -> None:
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = SortedList((object(), object()))  # pyright: ignore[reportArgumentType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
+        _ = SortedList((object(), object()))  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
 
 
 @LIST_CLASSES

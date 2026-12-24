@@ -93,17 +93,17 @@ class Deque[T](
 
     @override
     # pyrefly: ignore [bad-override]
-    def __getitem__(self, key: SupportsIndex, /) -> T:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def __getitem__(self, key: SupportsIndex, /) -> T:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
         """Return self[key]."""
 
     @override
     # pyrefly: ignore [bad-override]
-    def __setitem__(self, key: SupportsIndex, value: T, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def __setitem__(self, key: SupportsIndex, value: T, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
         """Set self[key] to value."""
 
     @override
     # pyrefly: ignore [bad-override]
-    def __delitem__(self, key: SupportsIndex, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def __delitem__(self, key: SupportsIndex, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
         """Delete self[key]."""
 
     @override
@@ -271,6 +271,6 @@ class Deque[T](
     def index(self, x: T, start: int = 0, stop: int = ..., /) -> int: ...
     @override
     # pyrefly: ignore [bad-override]
-    def pop(self) -> T: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def pop(self) -> T: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
     @override
     def remove(self, value: T, /) -> None: ...

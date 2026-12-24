@@ -123,3 +123,7 @@ sdsort = { git = "https://github.com/OutSquareCapital/sdsort.git", branch = "dec
 
 [tool.zuban]
 strict = true
+
+[[tool.zuban.overrides]]
+module = "pyochain.*"
+disable_error_code = ["misc"]

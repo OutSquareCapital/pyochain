@@ -66,7 +66,7 @@ LOOKUP_FNS = (
 def test_init(benchmark: BenchFixture, cls: type[SortedCollection], size: int) -> None:
     values = shuffled_pairs(size) if is_dict(cls) else shuffled(size)
     # pyrefly: ignore[bad-argument-type]
-    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]  # ty: ignore[invalid-argument-type]
+    assert len(benchmark(cls, values)) == size  # zuban: ignore[arg-type]  # pyright: ignore[reportCallIssue]  # ty: ignore[invalid-argument-type]
 
 
 @LST_PARAMS

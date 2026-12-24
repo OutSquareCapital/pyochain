@@ -80,6 +80,8 @@ def lints() -> Sequence[Builder]:
         _Tools.PYREFLY.do(check, str(paths.SCRIPTS)),
         _Tools.TY.do(check, str(paths.STUBS)),
         _Tools.TY.do(check, str(paths.SCRIPTS)),
+        _Tools.ZUBAN.do(check, str(paths.STUBS)),
+        _Tools.ZUBAN.do(check, str(paths.SCRIPTS)),
         _Tools.TOMBI.do("lint"),
         _Tools.RUFF.do(check, ".").fix_args("--fix", "--unsafe-fixes"),
         _Tools.PYDOCLINT.do(paths.REPO),
@@ -111,6 +113,7 @@ class _Tools(StrEnum):
     BASEDPYRIGHT = auto()
     PYREFLY = auto()
     TY = auto()
+    ZUBAN = auto()
     FMT = auto()
     CLIPPY = auto()
     TEST = auto()

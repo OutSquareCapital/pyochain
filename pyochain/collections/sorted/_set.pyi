@@ -122,39 +122,39 @@ class BaseSortedSet[T](PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], A
     def __sub__(self, other: Iterable[Any]) -> Self: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __rsub__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __rsub__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[O]: ...
     @override
     def __and__(self, other: Iterable[Any]) -> Self: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __rand__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __rand__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __xor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __xor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __rxor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __rxor__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __or__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __or__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __ror__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __ror__[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> BaseSortedSet[T | O]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def union[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O], /
     ) -> BaseSortedSet[T | O]:
         """Return a new `BaseSortedSet` with the values of both `self` and `iterable`.
@@ -414,7 +414,7 @@ class BaseSortedSet[T](PyoMutableSet[T], PyoSequence[T], BaseSortedListSet[T], A
 
     @override
     # pyrefly: ignore [bad-override]
-    def symmetric_difference[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]
+    def symmetric_difference[O: SupportsHashableAndRichComparison](  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
         self, other: Iterable[O], /
     ) -> BaseSortedSet[T | O]:
         """Return the values that are in exactly one of the `BaseSortedSet` and `other`, as a new `BaseSortedSet`.
@@ -506,34 +506,36 @@ class SortedSet[T: SupportsHashableAndRichComparison](BaseSortedSet[T]):
 
     def __init__(self, iterable: Iterable[T] | None = None) -> None: ...
     @override
-    def __xor__[O: SupportsHashableAndRichComparison](
+    def __xor__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[T | O]: ...
     @override
-    def __rxor__[O: SupportsHashableAndRichComparison](
+    def __rxor__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[T | O]: ...
     @override
-    def __or__[O: SupportsHashableAndRichComparison](
+    def __or__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[T | O]: ...
     @override
-    def __ror__[O: SupportsHashableAndRichComparison](
+    def __ror__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[T | O]: ...
     @override
-    def __rand__[O: SupportsHashableAndRichComparison](
+    def __rand__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[O]: ...
     @override
-    def __rsub__[O: SupportsHashableAndRichComparison](
+    def __rsub__[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, other: Iterable[O]
     ) -> SortedSet[O]: ...
     @override
-    def union[O: SupportsHashableAndRichComparison](
+    def union[O: SupportsHashableAndRichComparison](  # zuban: ignore[override]
         self, iterable: Iterable[O], /
     ) -> SortedSet[T | O]: ...
     @override
-    def symmetric_difference[O: SupportsHashableAndRichComparison](
+    def symmetric_difference[
+        O: SupportsHashableAndRichComparison
+    ](  # zuban: ignore[override]
         self, other: Iterable[O], /
     ) -> SortedSet[T | O]: ...

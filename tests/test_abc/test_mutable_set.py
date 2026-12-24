@@ -12,12 +12,14 @@ from pyochain.collections.sorted import SortedSet
 from . import checks
 from ._utils import CanFail, ImplCollection, assert_iter_eq
 
+DEFAULT: set[int] = {1, 2, 3}
+
 
 class ImplMutableSet(ImplCollection):
     # pyrefly: ignore [missing-super-call]
-    def __init__(self, it: Iterable[int] | None = None) -> None:
+    def __init__(self, it: Iterable[int] = (1, 2, 3)) -> None:
         # pyrefly: ignore[bad-override]
-        self._data: set[int] = {1, 2, 3} if it is None else set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
+        self._data: set[int] = set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]  # zuban: ignore[assignment]
 
     def add(self, item: int) -> None:
         self._data.add(item)

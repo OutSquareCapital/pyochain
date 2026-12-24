@@ -96,7 +96,7 @@ def _start_index(commands_nb: int) -> int:
     else:
         cached = int(paths.CACHE.read_text(encoding="utf-8"))
         if cached < commands_nb:
-            _ = paths.CACHE.unlink(missing_ok=True)
+            paths.CACHE.unlink(missing_ok=True)
             return cached
         else:
             return 0
