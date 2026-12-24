@@ -101,7 +101,7 @@ def test_set_from_iterable() -> None:
 
     class SetUsingInstanceFromPyoIterable(PyoMutableSet[object]):
         def __init__(self, values: Iterable[object], created_by: str) -> None:
-            if not created_by:
+            if len(created_by) == 0:
                 msg = "created_by must be specified"
                 raise ValueError(msg)
             self.created_by: str = created_by
