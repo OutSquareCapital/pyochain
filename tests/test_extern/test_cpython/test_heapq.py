@@ -647,6 +647,7 @@ def test_cmp_err(heap: Heap[CmpErr]) -> None:
 )
 def test_arg_parsing(f: HeapMethod[..., int, object]) -> None:
     with pytest.raises((TypeError, AttributeError)):
+        # pyrefly: ignore[bad-argument-type]
         _ = f(10)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
@@ -656,7 +657,6 @@ def test_arg_parsing(f: HeapMethod[..., int, object]) -> None:
     "g", (ImplGetItem, ImplIterator, ImplGenerator, multiple_iterators, reg_generator)
 )
 def test_iterable_args(
-    # pyrefly: ignore [invalid-annotation]
     f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
     g: Callable[[Heap[float | str]], object],
@@ -671,7 +671,6 @@ def test_iterable_args(
 @pytest.mark.parametrize("f", (HeapMin[float].n_largest, HeapMin[float].n_smallest))
 @pytest.mark.parametrize("s", ("123", "", range(10), (1, 1.2), range(200, 220, 5)))
 def test_iterable_args_exceptions(
-    # pyrefly: ignore [invalid-annotation]
     f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
 ) -> None:

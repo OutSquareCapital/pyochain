@@ -16,10 +16,10 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from typing import type_check_only
 
-class FromIter[T](ABC):
+class FromIter[In, Out](ABC):
     @staticmethod
     @abstractmethod
-    def from_iter[I](iterable: Iterable[I], /) -> FromIter[I]:
+    def from_iter(iterable: Iterable[In], /) -> Out:
         """Create the instance from an `Iterable`.
 
         Tip:
@@ -28,10 +28,10 @@ class FromIter[T](ABC):
             Keep in mind that it's an exception rather than the rule.
 
         Args:
-            iterable (Iterable[I]): The iterable to create the instance from.
+            iterable (Iterable[In]): The iterable to create the instance from.
 
         Returns:
-            FromIter[I]: A new instance containing the elements from the provided `iterable`.
+            Out: A new instance containing the elements from the provided `iterable`.
 
         Example:
             ```python
@@ -42,17 +42,17 @@ class FromIter[T](ABC):
         """
 
 @type_check_only
-class FromArgs[T](FromIter[T], ABC):
+class FromArgs[In, Out](FromIter[In, Out], ABC):
     @staticmethod
     @abstractmethod
-    def of[E](*elements: E) -> FromArgs[E]:
-        """Create the instance from a variable number of single elements `E`.
+    def of(*elements: In) -> Out:
+        """Create the instance from a variable number of single elements.
 
         Args:
-            *elements (E): The elements to create the instance from.
+            *elements (In): The elements to create the instance from.
 
         Returns:
-            FromArgs[E]: A new instance containing the provided `elements`.
+            Out: A new instance containing the provided `elements`.
 
         Example:
             ```python
@@ -64,17 +64,17 @@ class FromArgs[T](FromIter[T], ABC):
         """
 
 @type_check_only
-class FromKwargs[K, V](FromIter[tuple[K, V]], ABC):
+class FromKwargs[In, Out](FromIter[tuple[str, In], Out], ABC):
     @staticmethod
     @abstractmethod
-    def of[E](**elements: E) -> FromKwargs[str, E]:
+    def of(**elements: In) -> Out:
         """Create the instance from a variable number of keyword arguments.
 
         Args:
-            **elements (E): The elements to create the instance from.
+            **elements (In): The elements to create the instance from.
 
         Returns:
-            FromKwargs[str, E]: A new instance containing the provided `elements`.
+            Out: A new instance containing the provided `elements`.
 
         Example:
             ```python
@@ -86,10 +86,10 @@ class FromKwargs[K, V](FromIter[tuple[K, V]], ABC):
         """
 
 @type_check_only
-class Wrapper[T](ABC):
+class Wrapper[In, Out](ABC):
     @staticmethod
     @abstractmethod
-    def wrap[W](wrapped: Iterable[W], /) -> Wrapper[W]:
+    def wrap(wrapped: In, /) -> Out:
         """Create the instance from a reference to an existing data structure corresponding to this pyochain type.
 
         E.g, `Vec.wrap(list)` or `Dict.wrap(dict)`.
@@ -106,10 +106,10 @@ class Wrapper[T](ABC):
             Hence, modifying one will affect the other.
 
         Args:
-            wrapped (Iterable[W]): The object to wrap.
+            wrapped (In): The object to wrap.
 
         Returns:
-            Wrapper[W]: A new instance wrapping the provided `wrapped` object.
+            Out: A new instance wrapping the provided `wrapped` object.
 
         Example:
             ```python
@@ -154,5 +154,5 @@ class Wrapper[T](ABC):
             ```
         """
 
-class ArgsWrapper[T](FromArgs[T], Wrapper[T], ABC): ...
-class KwargsWrapper[K, V](FromKwargs[K, V], Wrapper[K], ABC): ...
+class ArgsWrapper[In, Inner, Out](FromArgs[In, Out], Wrapper[Inner, Out], ABC): ...
+class KwargsWrapper[In, Inner, Out](FromKwargs[In, Out], Wrapper[Inner, Out], ABC): ...

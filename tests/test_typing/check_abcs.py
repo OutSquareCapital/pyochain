@@ -8,24 +8,11 @@ from pyochain.builtins import Dict, Seq, Set, Vec
 from ._utils import Animal, Dog
 
 if TYPE_CHECKING:
-    from pyochain.abc import (
-        PyoCollection,
-        PyoContainer,
-        PyoItemsView,
-        PyoIterable,
-        PyoIterator,
-        PyoKeysView,
-        PyoMapping,
-        PyoMappingView,
-        PyoMutableMapping,
-        PyoMutableSequence,
-        PyoReversible,
-        PyoSequence,
-        PyoSet,
-        PyoSized,
-        PyoValuesView,
-    )
+    from pyochain import abc as pyoabc
     from pyochain.iterator import Peekable
+
+
+type EntryData = list[tuple[object, tuple[str, ...]]]
 
 
 def check_dict() -> None:
@@ -35,24 +22,30 @@ def check_dict() -> None:
     _ = assert_type(Dict(data), Dict[str, int])
     _ = assert_type(Dict(a=1, b=2), Dict[str, int])
     _ = assert_type(Dict({"a": 1}, b=2), Dict[str, int])
+    _ = assert_type(Dict.from_iter(data), Dict[str, int])
 
 
-def check_iterables_covariance() -> None:
+def check_immutables_covariance(seq: Seq[Dog], set_: Set[Dog]) -> None:
+    _seq: Seq[Animal] = seq
+    _set: Set[Animal] = set_
+
+
+def check_iterables_covariance(failure: bool) -> None:
     base = Vec[Dog]
-    _abc_iterable: PyoIterable[Animal] = base()
-    _abc_iterator: PyoIterator[Animal] = base().iter()
-    _abc_collection: PyoCollection[Animal] = base()
-    _abc_sequence: PyoSequence[Animal] = base()
+    _abc_iterable: pyoabc.PyoIterable[Animal] = base()
+    _abc_iterator: pyoabc.PyoIterator[Animal] = base().iter()
+    _abc_collection: pyoabc.PyoCollection[Animal] = base()
+    _abc_sequence: pyoabc.PyoSequence[Animal] = base()
     _peekable_iterator: Peekable[Animal] = base().iter().peekable()
-    _abc_set_immutable: PyoSet[Animal] = base().pipe(Set)
-    _seq_immutable: Seq[Animal] = base().pipe(Seq)
-    # pyrefly: ignore [bad-assignment]
-    _: PyoMutableSequence[Animal] = base()  # pyright: ignore[reportAssignmentType]  # ty: ignore[invalid-assignment]
-    # pyrefly: ignore [bad-assignment, redefinition]
-    _: Vec[Animal] = base()  # pyright: ignore[reportAssignmentType]  # ty: ignore[invalid-assignment]
-
-
-type EntryData = list[tuple[object, tuple[str, ...]]]
+    _abc_set_immutable_pipe: pyoabc.PyoSet[Animal] = base().pipe(Set)
+    _seq_immutable_pipe: Seq[Animal] = base().pipe(Seq)
+    _abc_set_immutable: pyoabc.PyoSet[Animal] = Set(base())
+    _seq_immutable: Seq[Animal] = Seq(base())
+    if failure:
+        # pyrefly: ignore [bad-assignment]
+        _: pyoabc.PyoMutableSequence[Animal] = base()  # pyright: ignore[reportAssignmentType]  # ty: ignore[invalid-assignment]
+        # pyrefly: ignore [bad-assignment, redefinition]
+        _: Vec[Animal] = base()  # pyright: ignore[reportAssignmentType]  # ty: ignore[invalid-assignment]
 
 
 def covariance_pyomapping(data: EntryData) -> None:
@@ -60,7 +53,9 @@ def covariance_pyomapping(data: EntryData) -> None:
     _ = assert_type(d, Dict[object, abc.Sequence[object]])
 
 
-def check_iterable_args(base: PyoIterable[Dog], canary: abc.Iterable[Dog]) -> None:
+def check_iterable_args(
+    base: pyoabc.PyoIterable[Dog], canary: abc.Iterable[Dog]
+) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
     _iterator(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
@@ -78,7 +73,9 @@ def check_iterable_args(base: PyoIterable[Dog], canary: abc.Iterable[Dog]) -> No
     _mutable_sequence(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
-def check_iterator_args(base: PyoIterator[Dog], canary: abc.Iterator[Dog]) -> None:
+def check_iterator_args(
+    base: pyoabc.PyoIterator[Dog], canary: abc.Iterator[Dog]
+) -> None:
     _iterable(base, canary)
     _iterator(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -95,7 +92,7 @@ def check_iterator_args(base: PyoIterator[Dog], canary: abc.Iterator[Dog]) -> No
     _mutable_sequence(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
-def check_sized_args(base: PyoSized, canary: abc.Sized) -> None:
+def check_sized_args(base: pyoabc.PyoSized, canary: abc.Sized) -> None:
     # pyrefly: ignore [bad-argument-type]
     _iterable(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     # pyrefly: ignore [bad-argument-type]
@@ -114,7 +111,7 @@ def check_sized_args(base: PyoSized, canary: abc.Sized) -> None:
 
 
 def check_reversible_args(
-    base: PyoReversible[Dog], canary: abc.Reversible[Dog]
+    base: pyoabc.PyoReversible[Dog], canary: abc.Reversible[Dog]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -133,7 +130,7 @@ def check_reversible_args(
 
 
 def check_container_args(
-    base: PyoContainer[Animal], canary: abc.Container[Animal]
+    base: pyoabc.PyoContainer[Animal], canary: abc.Container[Animal]
 ) -> None:
     # pyrefly: ignore [bad-argument-type]
     _iterable(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
@@ -153,7 +150,7 @@ def check_container_args(
 
 
 def check_collection_args(
-    base: PyoCollection[Dog], canary: abc.Collection[Dog]
+    base: pyoabc.PyoCollection[Dog], canary: abc.Collection[Dog]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -169,7 +166,9 @@ def check_collection_args(
     _mutable_sequence(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
-def check_sequence_args(base: PyoSequence[Dog], canary: abc.Sequence[Dog]) -> None:
+def check_sequence_args(
+    base: pyoabc.PyoSequence[Dog], canary: abc.Sequence[Dog]
+) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
     _iterator(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
@@ -183,7 +182,7 @@ def check_sequence_args(base: PyoSequence[Dog], canary: abc.Sequence[Dog]) -> No
 
 
 def check_mutable_sequence_args(
-    base: PyoMutableSequence[Dog], canary: abc.MutableSequence[Dog]
+    base: pyoabc.PyoMutableSequence[Dog], canary: abc.MutableSequence[Dog]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -197,7 +196,7 @@ def check_mutable_sequence_args(
 
 
 def check_mapping(
-    base: PyoMapping[Animal, Animal], canary: abc.Mapping[Animal, Animal]
+    base: pyoabc.PyoMapping[Animal, Animal], canary: abc.Mapping[Animal, Animal]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -219,7 +218,8 @@ def check_mapping(
 
 
 def check_mutable_mapping(
-    base: PyoMutableMapping[Animal, Animal], canary: abc.MutableMapping[Animal, Animal]
+    base: pyoabc.PyoMutableMapping[Animal, Animal],
+    canary: abc.MutableMapping[Animal, Animal],
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -239,7 +239,9 @@ def check_mutable_mapping(
     _mapping_view(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
-def check_mapping_view_args(base: PyoMappingView, canary: abc.MappingView) -> None:
+def check_mapping_view_args(
+    base: pyoabc.PyoMappingView, canary: abc.MappingView
+) -> None:
     # pyrefly: ignore [bad-argument-type]
     _iterable(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     # pyrefly: ignore [bad-argument-type]
@@ -259,7 +261,7 @@ def check_mapping_view_args(base: PyoMappingView, canary: abc.MappingView) -> No
 
 
 def check_items_view_args(
-    base: PyoItemsView[Animal, Animal], canary: abc.ItemsView[Animal, Animal]
+    base: pyoabc.PyoItemsView[Animal, Animal], canary: abc.ItemsView[Animal, Animal]
 ) -> None:
     # pyrefly: ignore [bad-argument-type]
     _iterable(base, canary)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
@@ -280,7 +282,7 @@ def check_items_view_args(
 
 
 def check_values_view_args(
-    base: PyoValuesView[Animal], canary: abc.ValuesView[Animal]
+    base: pyoabc.PyoValuesView[Animal], canary: abc.ValuesView[Animal]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]
@@ -301,7 +303,7 @@ def check_values_view_args(
 
 
 def check_keys_view_args(
-    base: PyoKeysView[Animal], canary: abc.KeysView[Animal]
+    base: pyoabc.PyoKeysView[Animal], canary: abc.KeysView[Animal]
 ) -> None:
     _iterable(base, canary)
     # pyrefly: ignore [bad-argument-type]

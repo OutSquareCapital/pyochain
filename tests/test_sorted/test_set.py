@@ -39,7 +39,7 @@ def test_set_bisect(data: BaseSortedSet[int]) -> None:
 
 
 def _param[T](fn: UpdateFn1[T], expected: T) -> ParameterSet:
-    return pytest.param(fn, expected, id=fn.__name__)
+    return pytest.param(fn, expected, id=fn.__name__)  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.parametrize(

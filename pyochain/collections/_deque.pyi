@@ -8,7 +8,9 @@ from pyochain.constructors import ArgsWrapper
 type IntoDeque[T] = deque[T] | Deque[T]
 
 @final
-class Deque[T](PyoMutableSequence[T], ArgsWrapper[T]):
+class Deque[T](
+    PyoMutableSequence[T], ArgsWrapper[object, deque[object], Deque[object]]
+):
     """Deques are a generalization of stacks and queues (the name is pronounced “deck” and is short for “double-ended queue”).
 
     Deques support thread-safe, memory efficient appends and pops from either side of the deque with approximately the same O(1) performance in either direction.
@@ -161,8 +163,7 @@ class Deque[T](PyoMutableSequence[T], ArgsWrapper[T]):
     ) -> Deque[T1]: ...
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[T1](data: deque[T1]) -> Deque[T1]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[T1](data: deque[T1]) -> Deque[T1]: ...
     @override
     def append(self, x: T, /) -> None: ...
     def append_left(self, x: T, /) -> None:

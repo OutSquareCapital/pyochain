@@ -286,9 +286,12 @@ def test_copying() -> None:
 @pytest.mark.skip(reason="Pickling and deepcopying are not supported by pyo3 currently")
 def test_pickling_and_deepcopy() -> None:
     words = PyoCounter(["which", "witch", "had", "which", "witches", "wrist", "watch"])
+    # pyrefly: ignore[partially-unknown-type]
     _check_words(words, copy.deepcopy(words))
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
+        # pyrefly: ignore[explicit-any-use]
         _check_words(words, pickle.loads(pickle.dumps(words, proto)))
+    # pyrefly: ignore[explicit-any-use]
     _check_words(words, eval(repr(words)))
     update_test = PyoCounter[object]()
     update_test.update(words)

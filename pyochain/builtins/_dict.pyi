@@ -11,7 +11,11 @@ type DictConvertible[K, V] = (
 )
 type IntoDict[K, V] = dict[K, V] | Dict[K, V]
 
-class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V]):
+class Dict[K, V](
+    PyoMutableMapping[K, V],
+    PyoReversible[K],
+    KwargsWrapper[object, dict[str, object], Dict[str, object]],
+):
     """A `Dict` is a key-value store similar to Python's built-in `dict`, but with additional methods inspired by Rust's `HashMap`.
 
     Implement the `MutableMapping` interface, so all standard dictionary operations are supported.
@@ -160,15 +164,13 @@ class Dict[K, V](PyoMutableMapping[K, V], PyoReversible[K], KwargsWrapper[K, V])
 
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def from_iter(iterable: Iterable[tuple[K, V]], /) -> Dict[K, V]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def from_iter[K1, V1](iterable: Iterable[tuple[K1, V1]], /) -> Dict[K1, V1]: ...
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[K1, V1](data: dict[K1, V1]) -> Dict[K1, V1]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[K1, V1](data: dict[K1, V1]) -> Dict[K1, V1]: ...
     @override
     @staticmethod
-    def of[U](**kwargs: U) -> Dict[str, U]: ...
+    def of[U](**kwargs: U) -> Dict[str, U]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
     @staticmethod
     def from_object(obj: object) -> Dict[str, object]:
         """Create a `Dict` from an object `__dict__` attribute.

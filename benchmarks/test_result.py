@@ -44,7 +44,7 @@ def test_map_star(benchmark: BenchFixture) -> None:
     def combine(_a: int, _b: int, _c: int) -> int:
         return 1
 
-    res = Ok((1, 2, 3))
+    res: Result[tuple[int, int, int], int] = Ok((1, 2, 3))
 
     def fn() -> Result[int, int]:
         return res.map_star(combine)

@@ -9,7 +9,7 @@ from pyochain.constructors import ArgsWrapper
 # To override the comparisons (presumably for speed, as the semantics are fixed),
 # redefine __le__() and __ge__(), then the other operations will automatically follow suit.
 
-class Set[T](PyoSet[T], ArgsWrapper[T]):
+class Set[T](PyoSet[T], ArgsWrapper[object, frozenset[object], Set[object]]):
     """`Set` represents an in-memory **unordered** collection of **unique** elements.
 
     Implements the `collections::abc::Collection` Protocol, so it can be used as a standard immutable collection.
@@ -237,8 +237,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
     def __hash__(self) -> int: ...
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[W](iterable: frozenset[W]) -> Set[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[W](iterable: frozenset[W]) -> Set[W]: ...
     @override
     @staticmethod
     def from_iter[I](iterable: Iterable[I], /) -> Set[I]: ...
@@ -262,7 +261,7 @@ class Set[T](PyoSet[T], ArgsWrapper[T]):
     @override
     def symmetric_difference[S](self, other: Iterable[S], /) -> Set[T | S]: ...
 
-class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
+class SetMut[T](PyoMutableSet[T], ArgsWrapper[object, set[object], SetMut[object]]):
     """A mutable, unordered collection of unique elements.
 
     Unlike [`Set`][Set] which is immutable, `SetMut` allows in-place modification of elements.
@@ -524,8 +523,7 @@ class SetMut[T](PyoMutableSet[T], ArgsWrapper[T]):
 
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[W](iterable: set[W]) -> SetMut[W]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[W](iterable: set[W]) -> SetMut[W]: ...
     @override
     @staticmethod
     def from_iter[I](iterable: Iterable[I], /) -> SetMut[I]: ...

@@ -7,7 +7,7 @@ from pyochain.constructors import ArgsWrapper
 type IntoSeq[T] = Seq[T] | tuple[T, ...]
 
 @final
-class Seq[T](PyoSequence[T], ArgsWrapper[T]):
+class Seq[T](PyoSequence[T], ArgsWrapper[object, tuple[object, ...], Seq[object]]):
     """Represent an in memory `Sequence`.
 
     Implements the `Sequence` Protocol from `collections.abc`, as well as [`PyoSequence`][abc.PyoSequence].
@@ -115,8 +115,7 @@ class Seq[T](PyoSequence[T], ArgsWrapper[T]):
     def __reversed__(self) -> Iterator[T]: ...
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[S](iterable: tuple[S, ...]) -> Seq[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[S](iterable: tuple[S, ...]) -> Seq[S]: ...
     @override
     @staticmethod
     def of[E](*elements: E) -> Seq[E]: ...

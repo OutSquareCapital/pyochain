@@ -998,7 +998,7 @@ class Null[T = Any](OptionType[T]):
     def __new__(cls) -> Option[T]: ...
 
 # pyrefly: ignore[bad-assignment]
-NONE: Final[Null[Any]] = ...  # pyright: ignore[reportAny]
+NONE: Final[Null[Never]] = ...  # pyright: ignore[reportAny]
 """Singleton instance representing the absence of a value.
 
 This is the only instance of [`Null`][] who exists, and is similar to the logic used by `None` in standard Python.
