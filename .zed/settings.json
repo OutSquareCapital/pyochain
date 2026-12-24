@@ -1,5 +1,10 @@
 {
   "lsp": {
+    "zuban": {
+      "initialization_options": {
+        "diagnosticMode": "workspace",
+      },
+    },
     "rust-analyzer": {
       "initialization_options": {
         "check": {
