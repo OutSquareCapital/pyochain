@@ -121,8 +121,8 @@ def check_lit_inference_on_fold() -> None:
     r_star = Range(3).iter().batched(1, strict=True)
     _ = assert_type(r_star.fold_star(0, operator.add), int)  # ty: ignore[type-assertion-failure]
     # pyrefly: ignore[assert-type]
-    _ = assert_type(  # pyright: ignore[reportAssertTypeFailure]
-        r_star.fold_star(0, operator.add),
+    _ = assert_type(
+        r_star.fold_star(0, operator.add),  # pyright: ignore[reportAssertTypeFailure]
         Literal[0],
     )
 

@@ -26,6 +26,13 @@ class SupportsSumWithNoDefaultGiven(
     t.SupportsAdd[Any, Any], t.SupportsRAdd[int, Any], Protocol
 ): ...
 
+type SupportsComparison[T] = (
+    t.SupportsDunderLE[T]
+    | t.SupportsDunderGE[T]
+    | t.SupportsDunderGT[T]
+    | t.SupportsDunderLT[T]
+)
+
 type PositiveInteger = Literal[
     1,
     2,

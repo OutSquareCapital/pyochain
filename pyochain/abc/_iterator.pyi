@@ -13,7 +13,12 @@ from typing import (
     runtime_checkable,
 )
 
-from _typeshed import SupportsAllComparisons, SupportsRichComparison
+from _typeshed import (
+    SupportsAllComparisons,
+    SupportsDunderGE,
+    SupportsDunderLE,
+    SupportsRichComparison,
+)
 
 from pyochain.abc import PyoIterable, PyoMutableSequence
 from pyochain.builtins import Vec
@@ -21,7 +26,12 @@ from pyochain.iterator import Peekable
 from pyochain.option import Option
 from pyochain.result import Result
 
-from .._types import LiteralInteger, SupportsAnyAdd, SupportsSumWithNoDefaultGiven
+from .._types import (
+    LiteralInteger,
+    SupportsAnyAdd,
+    SupportsComparison,
+    SupportsSumWithNoDefaultGiven,
+)
 
 type Position = Literal["first", "middle", "last", "only"]
 """Type representing the position of an item in an `Iterator`."""
@@ -1544,7 +1554,19 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
         """
 
+    @overload
+    def is_sorted[U: SupportsDunderLE[Any] | SupportsDunderGE[Any]](
+        self: Iterator[U], *, reverse: bool = False, strict: Literal[False] = False
+    ) -> bool: ...
+    @overload
+    def is_sorted[U: SupportsRichComparison](
+        self: Iterator[U], *, reverse: bool = False, strict: Literal[True]
+    ) -> bool: ...
+    @overload
     def is_sorted[U: SupportsAllComparisons](
+        self: Iterator[U], *, reverse: bool = False, strict: bool = False
+    ) -> bool: ...
+    def is_sorted[U: SupportsComparison[Any]](
         self: Iterator[U], *, reverse: bool = False, strict: bool = False
     ) -> bool:
         """Returns `True` if the items of the `Iterator` are in sorted order.
@@ -1579,9 +1601,33 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
         """
 
+    @overload
+    def is_sorted_by(
+        self,
+        key: Callable[[T], SupportsDunderLE[Any] | SupportsDunderGE[Any]],
+        *,
+        reverse: bool = False,
+        strict: Literal[False] = False,
+    ) -> bool: ...
+    @overload
+    def is_sorted_by(
+        self,
+        key: Callable[[T], SupportsRichComparison],
+        *,
+        reverse: bool = False,
+        strict: Literal[True],
+    ) -> bool: ...
+    @overload
     def is_sorted_by(
         self,
         key: Callable[[T], SupportsAllComparisons],
+        *,
+        reverse: bool = False,
+        strict: bool = False,
+    ) -> bool: ...
+    def is_sorted_by(
+        self,
+        key: Callable[[T], SupportsComparison[Any]],
         *,
         reverse: bool = False,
         strict: bool = False,
@@ -1595,7 +1641,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
         Credits to **more-itertools** for the implementation.
 
         Args:
-            key (Callable[[T], SupportsAllComparisons]): Function to extract a comparison key from each element.
+            key (Callable[[T], SupportsComparison[Any]]): Function to extract a comparison key from each element.
             reverse (bool): Whether to check for descending order.
             strict (bool): Whether to enforce strict sorting (no equal elements).
 
