@@ -23,9 +23,9 @@ def check_option_basic() -> None:
 
 
 def check_option_transpose() -> None:
-    _a: Result[Option[int], int] = Some(Ok(10)).transpose()
-    _b: Result[Option[int], int] = Some(Err(10)).transpose()
-    _c: Result[Option[int], int] = Null().transpose()
+    _a: Result[Option[Dog], int] = Some(Ok(Dog())).transpose()
+    _b: Result[Option[int], Dog] = Some(Err(Dog())).transpose()
+    _c: Result[Option[Dog], Cat] = Null().transpose()
 
 
 def check_option_lit_matchs() -> None:

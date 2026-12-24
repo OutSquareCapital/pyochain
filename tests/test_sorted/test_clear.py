@@ -34,7 +34,7 @@ def test_iter[T: List](cls: type[T], into_iter: IntoIter[T], *, update: bool) ->
     sl.clear()
     if update:
         update_list(sl, [LOAD])
-    match sl, into_iter.__name__ == "iter", update:
+    match sl, into_iter.__name__ == "iter", update:  # ty: ignore[missing-attribute]
         case (PySortedList() | SortedList() | list(), _, False) | (list(), False, True):
             assert_stop_iter(it)
         case (PySortedList() | SortedList(), _, True) | (list(), True, True):
