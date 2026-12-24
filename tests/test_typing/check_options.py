@@ -151,16 +151,29 @@ def check_option_reduce() -> None:
             _ = assert_type(a.reduce(b, pick_second), Null[Animal])
 
 
-def check_option_xor() -> None:
-    match Some(Dog()), Null():
-        case Some(_) as a, Null() as b:
-            _ = assert_type(a.xor(b), Some[Dog])
-        case Null() as a, Some(_) as b:
-            _ = assert_type(a.xor(b), Some[Dog])
-        case Some(_) as a, Some(_) as b:
-            _ = assert_type(a.xor(b), Null[Dog])
-        case Null() as a, Null() as b:
-            _ = assert_type(a.xor(b), Null[Dog])
+def check_option_xor(checker: TypeChecker) -> None:
+    """NOTE: `ty` and `pyrefly` do NOT need the `Dog` hint on the `Null` creation."""
+    match checker:
+        case TypeChecker.BasedPyright:
+            match Some(Dog()), Null[Dog]():
+                case Some(_) as a, Null() as b:
+                    _ = assert_type(a.xor(b), Some[Dog])
+                case Null() as a, Some(_) as b:
+                    _ = assert_type(a.xor(b), Some[Dog])
+                case Some(_) as a, Some(_) as b:
+                    _ = assert_type(a.xor(b), Null[Dog])
+                case Null() as a, Null() as b:
+                    _ = assert_type(a.xor(b), Null[Dog])
+        case _:
+            match Some(Dog()), Null():
+                case Some(_) as a, Null() as b:
+                    _ = assert_type(a.xor(b), Some[Dog])
+                case Null() as a, Some(_) as b:  # pyright: ignore[reportAny]
+                    _ = assert_type(a.xor(b), Some[Dog])
+                case Some(_) as a, Some(_) as b:  # pyright: ignore[reportAny]
+                    _ = assert_type(a.xor(b), Null[Dog])
+                case Null() as a, Null() as b:
+                    _ = assert_type(a.xor(b), Null[Dog])
 
 
 def check_option_and_then(checker: TypeChecker) -> None:
