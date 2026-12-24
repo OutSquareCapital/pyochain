@@ -63,6 +63,8 @@ extend-ignore = ["F821"]
 - **typing**: `__rand__` of `PyoSet`, `Set`, `SetMut`, `SortedSet` and `SortedKeySet` was typed as returning the element type of the set. It now returns the element type of the other operand, like `dict.keys()`.
 - **typing**: `Dict.from_keys()` without `value` is now typed as returning a `Dict[K, None]`. Before, the type of the values was unknown.
 - **typing**: `SortedKeySet` declared an invalid type argument for its base class. `ty` did not recognize it as a subtype of `PyoSet` and `PyoMutableSet`.
+- **typing**: An empty `Dict[K, V]()` was typed as a `Dict[str, V]`, whatever the type of `K`. It is now typed as a `Dict[K, V]`.
+- **typing**: `PyoIterator.is_sorted()` and the `key` of `PyoIterator.is_sorted_by()` now require a type that implements `__le__` or `__ge__` by default, and `__lt__` or `__gt__` with `strict=True`. Before, any one of these four methods was accepted in both cases, which could raise a `TypeError`.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features

@@ -1,8 +1,8 @@
 # Pyochain test suite
 
-The [external tests](tests\external) are direct ports from reference implementations (`sortedcontainers`, `CPython` test suite, etc...)
+The [external tests](test_extern) are direct ports from reference implementations (`sortedcontainers`, `CPython` test suite, etc...)
 
-The [typing tests](tests\test_typing) are designed to test the type hints of the library across different type checkers (ATM `pyrefly`, `ty`, and `basedpyright`), for edge cases. They are prefixed with `check_` instead of `test_` to avoid being picked up by `pytest` and run as unit tests. They are run implicitly by the CI itself when type checking the project.
+The [typing tests](test_typing) are designed to test the type hints of the library across different type checkers (ATM `pyrefly`, `ty`, and `basedpyright`), for edge cases. They are prefixed with `check_` instead of `test_` to avoid being picked up by `pytest` and run as unit tests. They are run implicitly by the CI itself when type checking the project.
 
 Note that at the time of writing, only `basedpyright` is able to run the tests successfully.
 
