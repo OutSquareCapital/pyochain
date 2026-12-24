@@ -3,7 +3,7 @@ from collections.abc import Container
 from pyochain.abc import PyoContainer
 
 from . import checks
-from ._utils import ImplContainer
+from ._utils import CanFail, ImplContainer
 
 
 # pyrefly: ignore [implicit-abstract-class]
@@ -14,7 +14,7 @@ class _PyOk(ImplContainer, Container[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoContainer[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoContainer[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplContainer, PyoContainer[int]): ...
@@ -22,7 +22,6 @@ class _PyoOk(ImplContainer, PyoContainer[int]): ...
 
 def test_container() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    checks.contains_fail(_PyoFail())  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    checks.contains_fail(_PyoFail.new())
     assert 1 in _PyOk()
     assert 1 in _PyoOk()

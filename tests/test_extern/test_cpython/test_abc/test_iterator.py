@@ -4,8 +4,9 @@ import math
 
 import pytest
 
-from pyochain import Dict, Iter, Seq, Set, SetMut, Vec
+from pyochain import iterator
 from pyochain.abc import PyoIterator
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
@@ -27,7 +28,7 @@ OKS: tuple[PyoIterator[object], ...] = (
     Dict[object, object](()).keys().iter(),
     Dict[object, object](()).items().iter(),
     Dict[object, object](()).values().iter(),
-    Iter[object](x for x in list[object]()),
+    iterator.from_iter(x for x in list[object]()),
 )
 
 

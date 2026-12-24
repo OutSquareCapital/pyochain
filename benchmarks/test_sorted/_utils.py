@@ -10,8 +10,9 @@ from typing import TYPE_CHECKING, Final, TypeIs
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range, Seq, Vec
-from pyochain.collections import SortedDict, SortedKeyList, SortedList, SortedSet
+from pyochain import iterator
+from pyochain.builtins import Range, Seq, Vec
+from pyochain.collections import sorted as pyosc
 
 from .._utils import SIZES, Lib
 
@@ -27,12 +28,12 @@ SEED: Final[int] = 0
 RANDOM: Final[Random] = Random(SEED)
 SC_SIZES: Final[MarkDecorator] = pytest.mark.parametrize("size", SIZES[1:])
 """`sortedcontainers` original benchs don't have a size of 10, so we skip it when the scaling (e.g `.step_by(10)`) cause issues."""
-type List = SortedList[int] | sc.SortedList[int]
-type Set = SortedSet[int] | sc.SortedSet[int]
-type SortedSequence = List | Set
-type Dict = SortedDict[int, int] | sc.SortedDict[int, int]
-type SortedCollection = SortedSequence | Dict
-type KeyList = SortedKeyList[int, int] | sc.SortedKeyList[int, int]
+type List = pyosc.SortedList[int] | sc.SortedList[int]
+type SortedSet = pyosc.SortedSet[int] | sc.SortedSet[int]
+type SortedSequence = List | SortedSet
+type SortedDict = pyosc.SortedDict[int, int] | sc.SortedDict[int, int]
+type SortedCollection = SortedSequence | SortedDict
+type KeyList = pyosc.SortedKeyList[int, int] | sc.SortedKeyList[int, int]
 type InitFn[E, L] = Callable[[Iterable[E]], L]
 type InitDict[D] = InitFn[tuple[int, int], D]
 type KeyFn = Callable[[int], int]
@@ -44,23 +45,26 @@ class ParamEnum(Enum):
     @classmethod
     def as_params(cls) -> MarkDecorator:
         return (
-            Iter(cls)
+            iterator
+            .from_iter(cls)
             .map(lambda slf: pytest.param(slf, id=slf.name))
             .collect(Seq)
             .pipe(lambda params: pytest.mark.parametrize(cls.__name__.lower(), params))
         )
 
 
-def make_params(pyochain: type, sortedcontainers: type) -> Seq[ParameterSet]:
+def make_params(
+    pyochain: type[object], sortedcontainers: type[object]
+) -> Seq[ParameterSet]:
     return Seq(
         Lib.Pyochain.to_param(pyochain), Lib.SortedContainers.to_param(sortedcontainers)
     )
 
 
-LISTS: Final[Seq[ParameterSet]] = make_params(SortedList, sc.SortedList)
-_SETS = make_params(SortedSet, sc.SortedSet)
+LISTS: Final[Seq[ParameterSet]] = make_params(pyosc.SortedList, sc.SortedList)
+_SETS = make_params(pyosc.SortedSet, sc.SortedSet)
 _SEQS = LISTS + _SETS
-DICTS: Final[Seq[ParameterSet]] = make_params(SortedDict, sc.SortedDict)
+DICTS: Final[Seq[ParameterSet]] = make_params(pyosc.SortedDict, sc.SortedDict)
 COLLECTIONS: Final[Seq[ParameterSet]] = _SEQS + DICTS
 LST_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", LISTS)
 SET_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", _SETS)
@@ -72,10 +76,14 @@ COLLECTION_PARAMS: Final[MarkDecorator] = pytest.mark.parametrize("cls", COLLECT
 def update(
     benchmark: BenchFixture, cls: type[List], size: int, values: PyoIterable[int]
 ) -> None:
-    if cls is SortedList:
-        run_pedantic(benchmark, SortedList, size, lambda lst: lst.extend(values))
+    if cls is pyosc.SortedList:
+        run_pedantic(
+            benchmark, pyosc.SortedList[int], size, lambda lst: lst.extend(values)
+        )
     else:
-        run_pedantic(benchmark, cls, size, lambda lst: lst.update(values))
+        run_pedantic(
+            benchmark, sc.SortedList[int], size, lambda lst: lst.update(values)
+        )
 
 
 def run_pedantic[C: SortedCollection](
@@ -96,7 +104,7 @@ def run_pedantic[C: SortedCollection](
             Range(_calls_nb(SIZES.last()) // _calls_nb(size))
             .iter()
             .map(lambda _: into_sorted(values, cls))
-            .collect(Seq)
+            .collect(Seq[C])
         )
         return (data,), {}
 
@@ -108,8 +116,7 @@ def run_pedantic[C: SortedCollection](
 
 def into_sorted[C: SortedCollection](values: PyoIterable[int], cls: type[C]) -> C:
     if is_dict(cls):
-        # pyrefly: ignore [bad-return]
-        return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]
+        return cls(values.iter().map(item_to_pair))  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return]
     else:
         return cls(values)  # pyright: ignore[reportReturnType]
 
@@ -118,8 +125,8 @@ def _calls_nb(size: int) -> int:
     return min(size // 4, 1_000)
 
 
-def is_dict(cls: type[SortedCollection]) -> TypeIs[type[Dict]]:
-    return cls is SortedDict or cls is sc.SortedDict
+def is_dict(cls: type[SortedCollection]) -> TypeIs[type[SortedDict]]:
+    return cls is pyosc.SortedDict or cls is sc.SortedDict
 
 
 @cache
@@ -142,9 +149,9 @@ def item_to_pair(item: int) -> tuple[int, int]:
 
 
 def add_fn(cls: type[SortedSequence]) -> Callable[[SortedSequence, int], None]:
-    if cls is SortedList:
+    if cls is pyosc.SortedList:
         # pyrefly: ignore [bad-return]
-        return SortedList[int].append  # pyright: ignore[reportReturnType]
+        return pyosc.SortedList[int].append  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return]
     else:
-        # pyrefly: ignore [bad-return]
-        return cls.add  # pyright: ignore[reportReturnType]
+        # pyrefly: ignore[missing-attribute]
+        return cls.add  # pyright: ignore[reportReturnType]  # ty: ignore[invalid-explicit-return, missing-union-attribute]

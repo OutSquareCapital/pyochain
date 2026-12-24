@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Dict, Range, Vec
-from pyochain.collections import SortedKeyDict, SortedKeyList, SortedKeySet
+from pyochain.builtins import Dict, Range, Vec
+from pyochain.collections.sorted import SortedKeyDict, SortedKeyList, SortedKeySet
 
 if TYPE_CHECKING:
     from collections.abc import Callable

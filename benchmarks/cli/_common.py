@@ -11,8 +11,10 @@ import typer as tp
 from rich.console import Console
 from rich.text import Text
 
-from pyochain import NONE, Dict, Err, Iter, Ok, Option, Result, Vec
-from pyochain.core import Some
+from pyochain import iterator
+from pyochain.builtins import Dict, Vec
+from pyochain.option import NONE, Option, Some
+from pyochain.result import Err, Ok, Result
 
 from .. import test_sorted
 
@@ -62,7 +64,8 @@ def _add_module(mod_name: str, obj: object) -> Option[PyoIterator[str]]:
     match obj:
         case ModuleType():
             return Some(
-                Iter(obj.__dict__)
+                iterator
+                .from_iter(obj.__dict__)
                 .filter(lambda fn: fn.startswith("test_"))
                 .map(lambda fn: f"{mod_name}.py::{fn}")
             )

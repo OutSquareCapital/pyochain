@@ -3,8 +3,8 @@ from typing import Any, Self, final, overload, override
 
 from _typeshed import SupportsItems, SupportsKeysAndGetItem
 
-from pyochain import Vec
 from pyochain.abc import PyoIterator, PyoMutableMapping, PyoReversible
+from pyochain.builtins import Vec
 
 @final
 class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
@@ -151,7 +151,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
             PyoCounter[T]: A new counter with the subtracted counts, keeping only positive counts.
         """
 
-    def __or__[S](self, other: PyoCounter[T]) -> PyoCounter[T]:
+    def __or__[S](self, other: PyoCounter[S]) -> PyoCounter[T | S]:
         """Union is the maximum of value in either of the input counters.
 
         ```python
@@ -163,10 +163,10 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
 
 
         Args:
-            other (PyoCounter[T]): Another counter to take the union with.
+            other (PyoCounter[S]): Another counter to take the union with.
 
         Returns:
-            PyoCounter[T]: A new counter with the union of counts.
+            PyoCounter[T | S]: A new counter with the union of counts.
         """
 
     def __and__(self, other: PyoCounter[T]) -> PyoCounter[T]:
@@ -448,6 +448,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
         """
 
     @overload
+    # pyrefly: ignore[bad-override]
     def update(self, iterable: None = None, /, **kwargs: int) -> None: ...
     @overload
     def update(self, iterable: Mapping[T, int], /, **kwargs: int) -> None: ...
@@ -456,7 +457,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
     @override
     def update(
         self, iterable: Mapping[T, int] | Iterable[T] | None = None, /, **kwargs: int
-    ) -> None:
+    ) -> None:  # ty: ignore[incompatible-method-override]
         """Like dict.update() but add counts instead of replacing them.
 
         Source can be an iterable, a dictionary, or another PyoCounter instance.

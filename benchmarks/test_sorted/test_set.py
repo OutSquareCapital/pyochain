@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 
-from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, Set, run_pedantic
+from ._utils import SC_SIZES, SET_PARAMS, ParamEnum, SortedSet, run_pedantic
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -39,7 +39,7 @@ class Op(ParamEnum):
     Intersection = auto()
     SymmetricDifference = auto()
 
-    def get(self, size: int, stop: Stop, update: bool) -> Callable[[Set], object]:  # ruff: ignore[too-many-return-statements]
+    def get(self, size: int, stop: Stop, update: bool) -> Callable[[SortedSet], object]:  # ruff: ignore[too-many-return-statements]
         start = size if self is self.Union else size // 2
         r = range(start, start + stop.get(size))
         match self, update:
@@ -67,7 +67,12 @@ class Op(ParamEnum):
 @SET_PARAMS
 @SC_SIZES
 def test_op(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
-    benchmark: BenchFixture, cls: type[Set], size: int, stop: Stop, op: Op, update: bool
+    benchmark: BenchFixture,
+    cls: type[SortedSet],
+    size: int,
+    stop: Stop,
+    op: Op,
+    update: bool,
 ) -> None:
     f = op.get(size, stop, update)
     if update:

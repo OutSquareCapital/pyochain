@@ -10,10 +10,13 @@ type Builtin = PyBuiltin<Py<PyAny>>;
 type Class = PyBuiltin<Py<PyType>>;
 
 #[derive(Debug, Clone, Copy, Constructor, From)]
-struct PyStdMod(&'static str);
+pub struct PyStdMod(&'static str);
 impl PyStdMod {
-    pub const fn register<T>(self, name: &'static str) -> PyBuiltin<T> {
+    const fn register<T>(self, name: &'static str) -> PyBuiltin<T> {
         PyBuiltin::new(self.0, name)
+    }
+    pub fn import(self, py: Python<'_>) -> PyResult<Bound<'_, PyModule>> {
+        py.import(self.0)
     }
 }
 pub(crate) struct PyBuiltin<T> {
@@ -45,7 +48,7 @@ impl PyBuiltin<Py<PyType>> {
         self.import(py).as_type_ptr()
     }
 }
-mod modules {
+pub mod modules {
     use super::*;
     pub const BUILTINS: PyStdMod = PyStdMod::new("builtins");
     pub const FUNCTOOLS: PyStdMod = PyStdMod::new("functools");

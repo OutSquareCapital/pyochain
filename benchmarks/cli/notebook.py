@@ -1,3 +1,4 @@
+# pyrefly: ignore-errors
 import marimo
 
 __generated_with = "0.26.1"
@@ -12,7 +13,8 @@ with app.setup(hide_code=True):
     import benchmarks.cli._common as common
     from benchmarks._utils import Lib
     from benchmarks.cli import query
-    from pyochain import Iter, Vec
+    from pyochain import iterator
+    from pyochain.builtins import Vec
 
     def absolute(
         df: pl.DataFrame, title: str, x_axis: query.Cols
@@ -87,14 +89,14 @@ def _():
 def _(methods: mo.ui.multiselect):
     mo.stop(not methods.value, mo.md("Select at least one benchmark."))
     results: pl.DataFrame = query.run(*methods.value)
-    _options = (
+    options = (
         results
         .get_column(query.Cols.Param)
         .unique(maintain_order=True)
         .to_list()
     )
     params: mo.ui.multiselect = mo.ui.multiselect(
-        options=_options, value=_options[:1], label="Params"
+        options=options, value=options[:1], label="Params"
     )
     params
     return params, results
@@ -111,11 +113,11 @@ def _(
     (
         results
         .lazy()
-        .filter(query.Cols.Param.pl().is_in(params.value))
+        .filter(query.Cols.Param.col().is_in(params.value))
         .pipe(query.maybe_agg_by_commit, group_by_commit.value)
         .collect()
         .pipe(
-            lambda r: Iter(
+            lambda r: iterator.from_iter(
                 r.partition_by(
                     query.Cols.Name,
                     query.Cols.Param,
@@ -125,7 +127,7 @@ def _(
             )
         )
         .flat_map_star(
-            lambda key, df: Iter(charts.value).map(
+            lambda key, df: iterator.from_iter(charts.value).map(
                 lambda chart: chart(df, f"{key[0]} [{key[1]}]", x_axis)
             )
         )

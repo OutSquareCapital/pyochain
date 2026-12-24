@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Literal, assert_type
 
-from pyochain import NONE, Err, Null, Ok, Option, Result, Some
+from pyochain.option import NONE, Null, Option, Some
+from pyochain.result import Err, Ok, Result
 
 from ._utils import Animal, Dog, identity
 

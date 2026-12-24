@@ -1,8 +1,4 @@
-use crate::{
-    abc,
-    core::{PyoVec, iterators},
-    traits::PyWrapper,
-};
+use crate::{abc, builtins::PyoVec, iterators, traits::PyWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{

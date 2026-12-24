@@ -3,7 +3,7 @@ from collections.abc import Collection
 from pyochain.abc import PyoCollection
 
 from . import checks
-from ._utils import ImplCollection, assert_iter_eq
+from ._utils import CanFail, ImplCollection, assert_iter_eq
 
 
 # pyrefly: ignore [implicit-abstract-class]
@@ -14,7 +14,7 @@ class _PyOk(ImplCollection, Collection[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoCollection[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoCollection[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplCollection, PyoCollection[int]): ...
@@ -23,8 +23,7 @@ class _PyoOk(ImplCollection, PyoCollection[int]): ...
 def test_collection() -> None:
 
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail.new()
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)

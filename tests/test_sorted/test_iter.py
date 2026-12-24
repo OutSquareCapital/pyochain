@@ -5,8 +5,9 @@ import multiprocessing
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range, Seq
-from pyochain.collections import SortedDict, SortedList, SortedSet
+from pyochain import iterator
+from pyochain.builtins import Range, Seq
+from pyochain.collections import sorted as pyosc
 
 from ._utils import (
     DICT_CLS,
@@ -15,9 +16,9 @@ from ._utils import (
     LOAD,
     SET_CLS,
     AnySet,
-    Dict,
     IntoIter,
     List,
+    SortedDict,
     assert_stop_iter,
     update_list,
 )
@@ -35,7 +36,7 @@ def test_iterator_pointer() -> None:
 
 
 def _consume_orphan_iter() -> None:
-    _ = Range(10).pipe(SortedList).iter().collect(list)
+    _ = Range(10).pipe(pyosc.SortedList).iter().collect(list)
 
 
 @LIST_CLASSES
@@ -55,8 +56,8 @@ def test_pop[T: List](cls: type[T], into_iter: IntoIter[T]) -> None:
 def test_add_after_last_consumed[T: List](cls: type[T]) -> None:
     stop = 10
     sl = cls(range(stop))
-    it = iter(sl)
-    _ = Iter(it).take(stop).last()
+    it = iterator.from_iter(sl)
+    _ = it.take(stop).last()
     update_list(sl, [stop])
     assert next(it) == stop
     assert_stop_iter(it)
@@ -66,14 +67,14 @@ def test_add_after_last_consumed[T: List](cls: type[T]) -> None:
 def test_remove_consumed_in_chunk[T: List](cls: type[T]) -> None:
     stop = LOAD * 2
     sl = cls(range(stop))
-    it = iter(sl)
-    _ = Iter(it).take(LOAD - 1).last()
+    it = iterator.from_iter(sl)
+    _ = it.take(LOAD - 1).last()
     sl.remove(0)
     assert tuple(it) == tuple(range(LOAD, stop))
 
 
 @pytest.mark.parametrize("cls", (*DICT_CLS, *SET_CLS))
-def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
+def test_remove_and_iter(cls: type[SortedDict | AnySet]) -> None:
     """`sortedcontainers` issues # 36 and # 141.
 
     https://github.com/grantjenks/python-sortedcontainers/issues/36
@@ -81,7 +82,7 @@ def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
     c = cls()
     update_list(c, Range(1, 7))
     match c:
-        case SortedDict() | sc.SortedDict() | SortedSet() | sc.SortedSet():
+        case pyosc.SortedDict() | sc.SortedDict() | pyosc.SortedSet() | sc.SortedSet():
             _iter_remove(c)
             assert tuple(c) == (2, 4, 6)
         case _:
@@ -89,10 +90,10 @@ def test_remove_and_iter(cls: type[Dict | AnySet]) -> None:
                 _iter_remove(c)
 
 
-def _iter_remove(c: Dict | AnySet) -> None:
+def _iter_remove(c: SortedDict | AnySet) -> None:
     for x in c:
         match c:
-            case set() | SortedSet() | sc.SortedSet():
+            case set() | pyosc.SortedSet() | sc.SortedSet():
                 c.remove(x)  # ruff: ignore[loop-iterator-mutation]
             case _:
                 del c[x]  # ruff: ignore[loop-iterator-mutation]
@@ -103,7 +104,7 @@ def test_remove_far_chunk_rev[T: List](cls: type[T]) -> None:
     start = LOAD * 2
     sl = cls(range(start))
     it = reversed(sl)
-    _ = Iter(it).take(LOAD).last()
+    _ = iterator.from_iter(it).take(LOAD).last()
     for value in range(LOAD):
         sl.remove(value)
     assert tuple(it) == tuple(range(start - 1, LOAD - 1, -1))

@@ -2,19 +2,24 @@ from collections.abc import Callable
 
 import pytest
 
-from pyochain import Iter, Ok, Option, Peekable, Range, Seq, Some
+from pyochain import iterator
+from pyochain.builtins import Dict, Range, Seq
+from pyochain.option import Option, Some
+from pyochain.result import Ok
 
-type NextIf = Callable[[Peekable[int]], Option[int]]
+type NextIf = Callable[[iterator.Peekable[int]], Option[int]]
 
 
 @pytest.mark.parametrize(
     "next_if",
-    Iter[tuple[NextIf, str]](
-        (lambda it: it.next_if(lambda x: x == 0), "next_if"),
-        (lambda it: it.next_if_eq(0), "next_if_eq"),
-        (lambda it: it.next_if_map(Ok[int, int]), "next_if_map"),
+    Dict[str, NextIf](
+        next_if=lambda it: it.next_if(lambda x: x == 0),
+        next_if_eq=lambda it: it.next_if_eq(0),
+        next_if_map=lambda it: it.next_if_map(Ok[int, int]),
     )
-    .map_star(lambda f, name: pytest.param(f, id=name))
+    .items()
+    .iter()
+    .map_star(lambda name, f: pytest.param(f, id=name))
     .collect(Seq),
 )
 def test_next_if_after_peek(next_if: NextIf) -> None:
@@ -32,13 +37,13 @@ def test_map_windows_fail(length: int) -> None:
         case 0:
             _with_err(length, ValueError)
         case _:
-            vals = Iter.repeat(1).take(5).map_windows(length, sum).sum()
+            vals = iterator.repeat(1).take(5).map_windows(length, sum).sum()
             assert vals == 5
 
 
 def _with_err(length: int, err: type[Exception]) -> None:
-    it = Iter.once(1)
+    it = iterator.once(1)
     with pytest.raises(err):
         _ = it.map_windows(length, len)
     with pytest.raises(err):
-        _ = it.map_windows_star(length, Iter.of)
+        _ = it.map_windows_star(length, iterator.of)

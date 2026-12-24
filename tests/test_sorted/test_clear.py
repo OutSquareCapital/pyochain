@@ -4,8 +4,9 @@ from typing import TYPE_CHECKING
 
 from sortedcontainers import SortedList as PySortedList
 
-from pyochain import Iter, Range
-from pyochain.collections import SortedList
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.collections.sorted import SortedList
 
 from ._utils import (
     BOUNDED_PARAMS,
@@ -50,7 +51,7 @@ def test_slice[T: List](
     length = 10
     stop = length * 2
     sl = cls(Range(length).iter().map(lambda i: length + i))
-    it = Iter(f(sl, 0, stop, reverse=reverse))
+    it = iterator.from_iter(f(sl, 0, stop, reverse=reverse))
     sl.clear()
     if update:
         update_list(sl, [LOAD])

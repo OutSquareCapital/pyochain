@@ -1,6 +1,6 @@
 [project]
 name = "pyochain"
-version = "0.30.2"
+version = "0.31.0"
 description = "Iterators, Option, Result, a fast alternative to sortedcontainers (SortedList, SortedDict, SortedSet), and more, written in Rust."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -33,11 +33,15 @@ Documentation = "https://outsquarecapital.github.io/pyochain/"
 Issues = "https://github.com/OutSquareCapital/pyochain/issues"
 Repository = "https://github.com/OutSquareCapital/pyochain"
 
+[project.optional-dependencies]
+prelude = ["pyochain-prelude"]
+
 [dependency-groups]
 dev = [
   "basedpyright>=1.39.10",
   "maturin>=1.15.0",
   "pydoclint>=0.9.1",
+  "pyochain-prelude",
   "pytest-benchmark>=5.2.3",
   "pytest-docflex",
   "pytest == 9.1.1",  # until https://github.com/ionelmc/pytest-benchmark/issues/321 is fixed
@@ -102,6 +106,13 @@ visibility-order = ["dunder", "protected", "private", "public"]
 behavior-order = ["classmethod", "staticmethod", "property", "instancemethod"]
 contract-order = ["abstractmethod", "abstract_override"]
 
+[tool.uv]
+prerelease-package = { pyrefly = "allow" }
+
+[tool.uv.workspace]
+members = ["prelude"]
+
 [tool.uv.sources]
-pytest-docflex = { git = "https://github.com/OutSquareCapital/pytest-docflex.git" }
+pyochain-prelude = { workspace = true }
+pytest-docflex = { git = "https://github.com/OutSquareCapital/pytest-docflex.git", rev = "6e27205ab2dcab85883b8255a313fea11e0d251a" }
 sdsort = { git = "https://github.com/OutSquareCapital/sdsort.git", branch = "decorators-kind" }

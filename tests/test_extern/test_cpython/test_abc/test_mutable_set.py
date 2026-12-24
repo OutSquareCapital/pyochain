@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Self, override
 
-from pyochain import Set, SetMut
 from pyochain.abc import PyoMutableSet
+from pyochain.builtins import Set, SetMut
 
 from ._utils import NO_ABSTRACT_METHODS, WithSet, validate_abstract_methods
 
@@ -56,14 +56,14 @@ def test_issue_4920() -> None:
 
         @override
         # pyrefly: ignore [bad-override]
-        def add(self, v: object) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+        def add(self, v: object) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
             result = v not in self.__s
             self.__s.add(v)
             return result
 
         @override
         # pyrefly: ignore [bad-override]
-        def discard(self, v: object) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+        def discard(self, v: object) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
             result = v in self.__s
             self.__s.discard(v)
             return result

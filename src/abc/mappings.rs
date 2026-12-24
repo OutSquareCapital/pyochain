@@ -10,7 +10,8 @@ use tap::prelude::*;
 
 use crate::{
     abc::{PyoCollection, PyoItemsView, PyoKeysView, PyoValuesView},
-    core::{PyNull, PySome, PyoErr, PyoOk},
+    option::{PyNull, PySome},
+    result::{PyoErr, PyoOk},
 };
 use pyo3_ext::{args::Sentinel, prelude::*, types::PyCmpOut};
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, mapping, extends=PyoCollection)]

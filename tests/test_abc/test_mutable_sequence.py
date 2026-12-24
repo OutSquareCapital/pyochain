@@ -3,7 +3,7 @@ from collections.abc import MutableSequence
 from pyochain.abc import PyoMutableSequence
 
 from . import checks
-from ._utils import ImplMutableSequence, assert_iter_eq
+from ._utils import CanFail, ImplMutableSequence, assert_iter_eq
 
 
 # pyrefly: ignore [implicit-abstract-class]
@@ -14,7 +14,7 @@ class _PyOk(ImplMutableSequence, MutableSequence[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoMutableSequence[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoMutableSequence[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplMutableSequence, PyoMutableSequence[int]): ...
@@ -22,8 +22,7 @@ class _PyoOk(ImplMutableSequence, PyoMutableSequence[int]): ...
 
 def test_mutable_sequence() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail.new()
     checks.getitem_fail(fail)
     checks.len_fail(fail)
     checks.setitem_fail(fail)

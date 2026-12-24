@@ -11,13 +11,17 @@ class PyoMutableSet[T](PyoSet[T], MutableSet[T]):  # pyright: ignore[reportImpli
     # Pyo3 forces incompatible implementations of those dunders -> they return `None` instead of `Self`.
     # However, typing-wise, they must return `Self`, otherwise type checkers will complain about unknown return types.
     @override
-    def __ior__(self, it: Iterable[T], /) -> Self: ...
+    # pyrefly: ignore[bad-override]
+    def __ior__(self, it: Iterable[T], /) -> Self: ...  # ty: ignore[incompatible-method-override]
     @override
-    def __iand__(self, it: Iterable[Any], /) -> Self: ...
+    # pyrefly: ignore[bad-override]
+    def __iand__(self, it: Iterable[Any], /) -> Self: ...  # ty: ignore[incompatible-method-override]
     @override
-    def __ixor__(self, it: Iterable[T], /) -> Self: ...
+    # pyrefly: ignore[bad-override]
+    def __ixor__(self, it: Iterable[T], /) -> Self: ...  # ty: ignore[incompatible-method-override]
     @override
-    def __isub__(self, it: Iterable[Any], /) -> Self: ...
+    # pyrefly: ignore[bad-override]
+    def __isub__(self, it: Iterable[Any], /) -> Self: ...  # ty: ignore[incompatible-method-override]
     @abstractmethod
     @override
     def add(self, value: T, /) -> None: ...
@@ -32,8 +36,6 @@ class PyoMutableSet[T](PyoSet[T], MutableSet[T]):  # pyright: ignore[reportImpli
 
         Example:
             ```python
-            from pyochain import SetMut
-
             s = SetMut(1, 2, 3)
             s.clear()
             assert s.len() == 0

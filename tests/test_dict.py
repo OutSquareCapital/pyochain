@@ -1,6 +1,6 @@
 import pytest
 
-from pyochain import Dict
+from pyochain.builtins import Dict
 
 DATA = [("a", 1), ("b", 2)]
 

@@ -2,8 +2,6 @@ from collections.abc import Callable
 
 import pytest
 
-from pyochain import Option, Some
-
 
 def test_map_basic_callable() -> None:
     assert Some(5).map(lambda x: x * 2).unwrap() == 10

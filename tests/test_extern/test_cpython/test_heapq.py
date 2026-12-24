@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, Never, Self, final, override
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 from pyochain.collections import Heap, HeapMax, HeapMin
 
 if TYPE_CHECKING:
@@ -40,6 +40,7 @@ def test_push_pop() -> None:
         heap.push(item)
         check_invariant(heap)
     results: list[float] = []
+    # pyrefly: ignore[implicit-bool]
     while heap:
         item = heap.pop()
         check_invariant(heap)
@@ -269,6 +270,7 @@ def test_heapsort() -> None:
     for trial in range(10):
         size = random.randrange(5)
         data = [random.randrange(25) for _ in range(size)]
+        # pyrefly: ignore[implicit-bool]
         if trial & 1:  # Half of the time, use heapify
             heap: HeapMin[int] = HeapMin(data.copy())
         else:  # The rest of the time, use push
@@ -283,6 +285,7 @@ def test_heapsort() -> None:
 def test_heapsort_max(trial: int) -> None:
     size = random.randrange(5)
     data = [random.randrange(25) for _ in range(size)]
+    # pyrefly: ignore[implicit-bool]
     if trial & 1:  # Half of the time, use heapify_max
         heap: HeapMax[int] = HeapMax(data.copy())
     else:  # The rest of the time, use push_max
@@ -341,12 +344,12 @@ def test_merge_stability() -> None:
         x = random.randrange(500)
         obj = Int(x)
         # pyrefly: ignore [missing-attribute]
-        obj.pair = (x, stream)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+        obj.pair = (x, stream)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
         others[stream].append(obj)
     for stream in others:
         stream.sort()
     # pyrefly: ignore [missing-attribute]
-    result: list[tuple[int, int]] = [i.pair for i in base.merge(*others)]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    result: list[tuple[int, int]] = [i.pair for i in base.merge(*others)]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
     assert result == sorted(result)
 
 
@@ -419,7 +422,19 @@ class CmpErr:  # ruff:ignore[eq-without-hash]
     def __eq__(self, other: object) -> Never:
         raise ZeroDivisionError
 
-    __ne__ = __lt__ = __le__ = __gt__ = __ge__ = __eq__
+    __ne__ = __eq__
+
+    def __lt__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __le__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __gt__(self, other: object) -> Never:
+        raise ZeroDivisionError
+
+    def __ge__(self, other: object) -> Never:
+        raise ZeroDivisionError
 
 
 class ImplGetItem:
@@ -642,7 +657,7 @@ def test_arg_parsing(f: HeapMethod[..., int, object]) -> None:
 )
 def test_iterable_args(
     # pyrefly: ignore [invalid-annotation]
-    f: HeapMethod[[object], ..., object],
+    f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
     g: Callable[[Heap[float | str]], object],
 ) -> None:
@@ -657,7 +672,7 @@ def test_iterable_args(
 @pytest.mark.parametrize("s", ("123", "", range(10), (1, 1.2), range(200, 220, 5)))
 def test_iterable_args_exceptions(
     # pyrefly: ignore [invalid-annotation]
-    f: HeapMethod[[Any], ..., object],
+    f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
 ) -> None:
     # pyrefly: ignore [bad-argument-type]
@@ -693,10 +708,12 @@ def test_heappop_mutating_heap() -> None:
     heap.extend(SideEffectLT(i, heap) for i in range(20))
     # Python version raises IndexError, C version RuntimeError
     with pytest.raises((IndexError, RuntimeError)):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.pop()  # pyright: ignore[reportAny]
     heap = HeapMax[Any]([])
     heap.extend(SideEffectLT(i, heap) for i in range(20))
     with pytest.raises((IndexError, RuntimeError)):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.pop()  # pyright: ignore[reportAny]
 
 
@@ -712,6 +729,7 @@ def test_comparison_operator_modifying_heap() -> None:
     heap = HeapMin[Any]([])
     heap.push(EvilClass(0))
     with pytest.raises(IndexError):
+        # pyrefly: ignore[explicit-any-use]
         _ = heap.push_pop(1)  # pyright: ignore[reportAny]
 
 

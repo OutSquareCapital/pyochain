@@ -7,9 +7,16 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Range
-from pyochain.collections import SortedDict, SortedList, SortedSet
-from pyochain.collections._sorted import check_dict, check_list, check_set  # ruff: ignore[import-private-name]
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.collections.sorted import (
+    SortedDict,
+    SortedList,
+    SortedSet,
+    check_dict,
+    check_list,
+    check_set,
+)
 
 from ._utils import LOAD
 
@@ -41,7 +48,7 @@ def _dict_work(d: SortedDict[int, int], block: Range) -> object:
     return d.keys().iter().count()
 
 
-def _concurrent_param(cls: type, *args: object) -> ParameterSet:
+def _concurrent_param(cls: type[object], *args: object) -> ParameterSet:
     return pytest.param(cls, *args, id=cls.__name__)
 
 
@@ -65,7 +72,7 @@ def test_concurrent_updates[C: SortedList[int] | SortedSet[int] | SortedDict[int
         return work(collection, Range(i * PER_THREAD, (i + 1) * PER_THREAD))
 
     with ThreadPoolExecutor(THREADS) as pool:
-        assert Iter(pool.map(task, Range(THREADS))).count() == THREADS
+        assert iterator.from_iter(pool.map(task, Range(THREADS))).count() == THREADS
     check(collection)
     assert collection.iter().eq(
         Range(THREADS * PER_THREAD).iter().filter(lambda x: x % 4 != 1)

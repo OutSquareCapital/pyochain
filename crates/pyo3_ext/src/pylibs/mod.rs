@@ -9,3 +9,4 @@ pub mod iter;
 pub mod operator;
 pub(crate) mod registery;
 pub mod sys;
+pub use registery::modules;

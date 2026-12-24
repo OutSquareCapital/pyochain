@@ -5,7 +5,7 @@
 **Iterators, collections, a fast alternative to `sortedcontainers`, `Option`, `Result`, and more. Written in Rust, with a fully typed, fluent API.**
 
 ```python
-from pyochain import Dict
+from pyochain.builtins import Dict
 
 cart = Dict(apples=3, bread=0, eggs=12)
 
@@ -41,10 +41,10 @@ uv add pyochain # or pip install pyochain
 
 ### Sorted collections
 
-[`SortedList`][pyochain.collections._sorted._list.SortedList], [`SortedSet`][pyochain.collections._sorted._set.SortedSet] and [`SortedDict`][pyochain.collections._sorted._dict.SortedDict] stay sorted whatever you add or remove.
+[`SortedList`][pyochain.collections.sorted._list.SortedList], [`SortedSet`][pyochain.collections.sorted._set.SortedSet] and [`SortedDict`][pyochain.collections.sorted._dict.SortedDict] stay sorted whatever you add or remove.
 
 ```python
-from pyochain.collections import SortedList
+from pyochain.collections.sorted import SortedList
 
 latencies = SortedList((120, 35, 80))
 latencies.append(50)
@@ -62,12 +62,13 @@ They are a [thread-safe](https://outsquarecapital.github.io/pyochain/sortedconta
 
 ### Missing values and errors
 
-A value that may be missing is an [`Option`][pyochain.core._option.OptionType], and an operation that may fail returns a [`Result`][pyochain.core._result.ResultType].
+A value that may be missing is an [`Option`][pyochain.option.OptionType], and an operation that may fail returns a [`Result`][pyochain.result.ResultType].
 
 Exhaustive pattern matching is fully supported by type checkers.
 
 ```python
-from pyochain import Dict, Err, Ok, Result
+from pyochain.builtins import Dict
+from pyochain.result import Err, Ok, Result
 
 config = Dict(host="localhost", port="80a")
 
@@ -89,14 +90,15 @@ assert message == "invalid port: 80a"
 
 ### Iterators
 
-Call [`iter`][pyochain.abc._iterable.PyoIterable.iter] on any `pyochain` collection, or wrap any other iterable with [`Iter`][pyochain.core._iterators.Iter].
+Call [`iter`][pyochain.abc._iterable.PyoIterable.iter] on any `pyochain` collection, or wrap any other iterable with [`iterator.from_iter`][pyochain.iterator.from_iter].
 
 You then get [`itertools`](https://docs.python.org/3/library/itertools.html), many functions of [`more-itertools`](https://github.com/more-itertools/more-itertools) and [`toolz`](https://github.com/pytoolz/toolz), and most of Rust's [`Iterator`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) as [methods][pyochain.abc._iterator.PyoIterator].
 
 They are lazy: no intermediate collection is created between two steps.
 
 ```python
-from pyochain import Iter, Seq
+from pyochain.builtins import Seq
+from pyochain import iterator
 
 
 def average(steps: Seq[int]) -> float:
@@ -119,7 +121,7 @@ assert (
 
 # The first 3 odd squares, from an infinite iterator
 assert (
-    Iter
+    iterator
     .from_count(1)
     .map(lambda x: x**2)
     .filter(lambda x: x % 2 == 1)
@@ -130,10 +132,10 @@ assert (
 
 ### Built-in Collections
 
-Each built-in collection has an [equivalent](https://outsquarecapital.github.io/pyochain/api/#pyochain) with more methods, which works with the rest of the library.
+Each built-in collection has an [equivalent](https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/) with more methods, which works with the rest of the library.
 
 ```python
-from pyochain import Dict, Vec
+from pyochain.builtins import Dict, Vec
 
 stock = Dict(apples=3, bread=0)
 
@@ -152,7 +154,7 @@ assert Vec[int]().then(lambda data: data.iter().max()).unwrap_or(0) == 0
 
 ### ABCs
 
-[`pyochain.abc`](https://outsquarecapital.github.io/pyochain/api/#pyochainabc) has an equivalent for each [collection ABC](https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes) of the standard library: [`PyoSequence`][pyochain.abc._sequences.PyoSequence] for `Sequence`, [`PyoMutableMapping`][pyochain.abc._mappings.PyoMutableMapping] for `MutableMapping`, etc.
+[`pyochain.abc`](https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/) has an equivalent for each [collection ABC](https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes) of the standard library: [`PyoSequence`][pyochain.abc._sequences.PyoSequence] for `Sequence`, [`PyoMutableMapping`][pyochain.abc._mappings.PyoMutableMapping] for `MutableMapping`, etc.
 
 They require the same methods, and provide more of them: [`first`][pyochain.abc._sequences.PyoSequence.first], [`last`][pyochain.abc._sequences.PyoSequence.last] and [`get`][pyochain.abc._sequences.PyoSequence.get] on sequences, [`try_insert`][pyochain.abc._mappings.PyoMutableMapping.try_insert] on mutable mappings, and all the [iterator methods][pyochain.abc._iterator.PyoIterator] with [`iter`][pyochain.abc._iterable.PyoIterable.iter].
 
@@ -164,7 +166,8 @@ A function that takes a `PyoSequence` accepts a `Vec`, a `Seq`, a `SortedList`, 
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from pyochain import Seq, Some
+from pyochain.builtins import Seq
+from pyochain.option import Some
 from pyochain.abc import PyoSequence
 
 
@@ -190,7 +193,7 @@ assert isinstance(zoo, Sequence)
 
 ### And much more
 
-[Heaps][pyochain.collections._heap.Heap], a [deque][pyochain.collections._deque.Deque], a [counter][pyochain.collections._counter.PyoCounter], a [set that remembers its insertion order][pyochain.collections._stableset.StableSet], [slices without copy][pyochain.core._sliceview.SliceView]...
+[Heaps][pyochain.collections._heap.Heap], a [deque][pyochain.collections._deque.Deque], a [counter][pyochain.collections._counter.PyoCounter], a [set that remembers its insertion order][pyochain.collections._stableset.StableSet], [slices without copy][pyochain.collections._sliceview.SliceView]...
 
 See the [API overview](https://outsquarecapital.github.io/pyochain/api/) for the full list.
 
@@ -204,7 +207,7 @@ A few examples:
 
 #### SortedList operations
 
-[`SortedList`][pyochain.collections._sorted._list.SortedList] is [**5x to 18x** faster](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/#performance) than [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers) for indexing, and up to **336x** faster for deleting small slices.
+[`SortedList`][pyochain.collections.sorted._list.SortedList] is [**5x to 18x** faster](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/#performance) than [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers) for indexing, and up to **336x** faster for deleting small slices.
 
 #### Iterator methods
 
@@ -216,8 +219,8 @@ When an operation does very little work, most of its cost is the method call and
 
 Both are cheaper in Rust. Compared to the previous version, written in Python:
 
-- Wrapping an iterable with [`Iter`][pyochain.core._iterators.Iter] is **1.9x** faster.
-- Going from a `Result` to an iterator with [`iter`][pyochain.core._result.ResultType.iter] is more than **5x** faster.
+- Wrapping an iterable with [`Iter`][pyochain.iterator.Iter] is **1.9x** faster.
+- Going from a `Result` to an iterator with [`iter`][pyochain.result.ResultType.iter] is more than **5x** faster.
 
 ---
 
@@ -288,12 +291,13 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 [pyochain.collections._counter.PyoCounter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_counter/#pyochain.collections._counter.PyoCounter
 [pyochain.collections._deque.Deque]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_deque/#pyochain.collections._deque.Deque
 [pyochain.collections._heap.Heap]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/#pyochain.collections._heap.Heap
-[pyochain.collections._sorted._dict.SortedDict]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/#pyochain.collections._sorted._dict.SortedDict
-[pyochain.collections._sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/#pyochain.collections._sorted._list.SortedList
-[pyochain.collections._sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_set/#pyochain.collections._sorted._set.SortedSet
+[pyochain.collections.sorted._dict.SortedDict]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_dict/#pyochain.collections.sorted._dict.SortedDict
+[pyochain.collections.sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_list/#pyochain.collections.sorted._list.SortedList
+[pyochain.collections.sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/#pyochain.collections.sorted._set.SortedSet
 [pyochain.collections._stableset.StableSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/#pyochain.collections._stableset.StableSet
-[pyochain.core._iterators.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/#pyochain.core._iterators.Iter
-[pyochain.core._option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/#pyochain.core._option.OptionType
-[pyochain.core._result.ResultType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/#pyochain.core._result.ResultType
-[pyochain.core._result.ResultType.iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/#pyochain.core._result.ResultType.iter
-[pyochain.core._sliceview.SliceView]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_sliceview/#pyochain.core._sliceview.SliceView
+[pyochain.iterator.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/#pyochain.iterator.Iter
+[pyochain.iterator.from_iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/#pyochain.iterator.from_iter
+[pyochain.collections._sliceview.SliceView]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sliceview/#pyochain.collections._sliceview.SliceView
+[pyochain.option.OptionType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/option/#pyochain.option.OptionType
+[pyochain.result.ResultType]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/result/#pyochain.result.ResultType
+[pyochain.result.ResultType.iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/result/#pyochain.result.ResultType.iter

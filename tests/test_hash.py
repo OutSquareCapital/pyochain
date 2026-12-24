@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 
-from pyochain import NONE, Err, Ok, Option, Result, Some
+from pyochain.option import NONE, Option, Some
+from pyochain.result import Err, Ok, Result
 
 
 def test_option_variant_hash_matches_equality_contract() -> None:

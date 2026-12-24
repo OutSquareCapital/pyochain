@@ -1,10 +1,16 @@
-use pyo3::{PyTypeInfo, ffi, prelude::*, types::PyInt};
+use derive_more::{Deref, DerefMut};
+use pyo3::{
+    PyTypeInfo, ffi,
+    prelude::*,
+    types::{PyInt, PyIterator},
+};
 use tap::Pipe;
 
 use crate::{pylibs::registery, pyobject_native_type_named, types::false_and_write};
 /// Type representing the `itertools.repeat` iterator.
+#[derive(Deref, DerefMut)]
 #[repr(transparent)]
-pub struct PyRepeat(PyAny);
+pub struct PyRepeat(PyIterator);
 pyobject_native_type_named!(PyRepeat);
 unsafe impl PyTypeInfo for PyRepeat {
     #[inline]

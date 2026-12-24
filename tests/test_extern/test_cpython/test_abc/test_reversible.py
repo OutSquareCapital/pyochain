@@ -5,9 +5,10 @@ from typing import TYPE_CHECKING, Any, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoMapping, PyoMutableMapping, PyoReversible, PyoSequence
-from pyochain.collections import PyoCounter, SortedDict
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
+from pyochain.collections import PyoCounter
+from pyochain.collections.sorted import SortedDict
 
 from ._utils import NO_ABSTRACT_METHODS, NO_SUBCLASSHOOK, validate_abstract_methods
 
@@ -127,13 +128,13 @@ class Rev:
 
 
 class RevItBlocked(Rev):
-    # pyrefly: ignore [bad-override-mutable-attribute, implicit-any-attribute]
-    __iter__ = None  # pyright: ignore[reportUnannotatedClassAttribute, reportAssignmentType]
+    # pyrefly: ignore [bad-override]
+    __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 class RevRevBlocked(Rev):
-    # pyrefly: ignore [bad-override-mutable-attribute, implicit-any-attribute]
-    __reversed__ = None  # pyright: ignore[reportUnannotatedClassAttribute, reportAssignmentType]
+    # pyrefly: ignore [bad-override]
+    __reversed__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 @NO_SUBCLASSHOOK

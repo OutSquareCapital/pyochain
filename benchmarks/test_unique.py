@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range, Seq
+from pyochain.builtins import Range, Seq
 
 if TYPE_CHECKING:
     from collections.abc import Callable

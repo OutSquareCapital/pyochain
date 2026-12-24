@@ -6,13 +6,13 @@ from typing import TYPE_CHECKING
 import pytest
 
 from benchmarks._utils import SIZE_PARAMS
-from pyochain import Range, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoCollection
+from pyochain.builtins import Range, Seq, Set, SetMut, Vec
 from pyochain.collections import Deque, StableSet
 
 if TYPE_CHECKING:
-    from pyochain import Option
     from pyochain.abc import PyoReversible, PyoSequence
+    from pyochain.option import Option
 
     from ._utils import BenchFixture
 

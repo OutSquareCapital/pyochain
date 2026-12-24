@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any, override
 
 import pytest
 
-from pyochain import Range, Seq, Set, Vec
 from pyochain.abc import PyoSequence
+from pyochain.builtins import Range, Seq, Set, Vec
 
 from ._utils import NO_ABSTRACT_METHODS, validate_abstract_methods
 
@@ -39,7 +39,7 @@ class SequenceSubclass(PyoSequence[object]):
 
     @override
     # pyrefly: ignore [bad-override]
-    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
         return self.seq[index]
 
     @override

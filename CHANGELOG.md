@@ -3,3 +3,86 @@
 This changelog contains only the unreleased changes.
 
 For prior releases, see them [in the docs](docs\changelogs)
+
+## Highlights
+
+### Prelude
+
+The new `pyochain.prelude` module contains the most used names of `pyochain`: the built-in collections, `Option`, `Result`, everything related to them, `Iter`, `Peekable`, and the `iterator` module.
+
+It can be used in two ways.
+
+With an import, like any other module:
+
+```python
+from pyochain.prelude import Seq, Some, iterator
+
+assert Seq(1, 2, 3).iter().next() == Some(1)
+assert iterator.once(1).next() == Some(1)
+```
+
+Or without any import, like the Python builtins, by installing the `prelude` extra:
+
+```bash
+uv add "pyochain[prelude]" # or pip install "pyochain[prelude]"
+```
+
+```python
+assert Seq(1, 2, 3).iter().next() == Some(1)
+assert iterator.once(1).next() == Some(1)
+```
+
+The extra installs the `pyochain-prelude` package, which adds these names to the Python builtins when the interpreter starts, and declares them to type checkers with a `__builtins__.pyi` file.
+
+It affects the whole environment: use it for applications, scripts and notebooks, not for libraries.
+
+If you use `ruff`, disable `F821` (`undefined-name`), which type checkers already cover:
+
+```toml
+[tool.ruff.lint]
+extend-ignore = ["F821"]
+```
+
+## Breaking Changes
+
+- The `pyochain.core` module is removed, and `pyochain` now only exports its modules. All the names they contained, except `SliceView`, can still be imported from a single place with `pyochain.prelude`, or from the modules listed below.
+- sorted collections and their views must now be imported from `pyochain.collections.sorted` instead of `pyochain.collections`.
+- `Option` and everything related to it (`Some`, `NONE`, `Null`, `option`, `then_if_some`...) must now be imported from `pyochain.option` instead of `pyochain` or `pyochain.core`.
+- `Result` and everything related to it (`Ok`, `Err`, `ResultUnwrapError`...) must now be imported from `pyochain.result` instead of `pyochain` or `pyochain.core`.
+- `Dict`, `Range`, `Seq`, `Set`, `SetMut` and `Vec` must now be imported from `pyochain.builtins` instead of `pyochain` or `pyochain.core`.
+- `Iter` and `Peekable` must now be imported from `pyochain.iterator` instead of `pyochain` or `pyochain.core`.
+- `SliceView` must now be imported from `pyochain.collections` instead of `pyochain` or `pyochain.core`.
+- `Iter` can no longer be instantiated directly. Use `iterator.new()` instead of `Iter()`, `iterator.from_iter()` instead of `Iter.from_iter()` and `Iter.wrap()`, and `iterator.of()` instead of `Iter.of()`.
+- `from_count`, `from_fn`, `once`, `once_with`, `repeat` and `successors` are now functions of `pyochain.iterator` instead of class methods of `PyoIterator`, e.g `iterator.once(1)` instead of `Iter.once(1)`.
+- The set operation methods of `PyoSet` and all its subclasses (`union`, `intersection`, `difference`, `symmetric_difference`, `is_subset`, `is_subset_strict`, `is_superset`, `is_superset_strict`, `is_disjoint`, `isdisjoint`), as well as `update`, `difference_update`, `intersection_update` and `symmetric_difference_update` of `SetMut`, `SortedSet` and `SortedKeySet`, now only accept positional arguments, like the builtin `set`.
+
+## Enhancements
+
+- **typing**: `Range` was typed as accepting `int` arguments only, instead of `SupportsIndex`.
+- **typing**: `PyoCounter.__or__` was typed as accepting only a `PyoCounter` with the same element type. It now accepts any `PyoCounter[S]` and returns a `PyoCounter[T | S]`, like `__add__` and `__xor__`.
+- **typing**: `__rand__` of `PyoSet`, `Set`, `SetMut`, `SortedSet` and `SortedKeySet` was typed as returning the element type of the set. It now returns the element type of the other operand, like `dict.keys()`.
+- **typing**: `Dict.from_keys()` without `value` is now typed as returning a `Dict[K, None]`. Before, the type of the values was unknown.
+- **typing**: `SortedKeySet` declared an invalid type argument for its base class. `ty` did not recognize it as a subtype of `PyoSet` and `PyoMutableSet`.
+- **typing**: An empty `Dict[K, V]()` was typed as a `Dict[str, V]`, whatever the type of `K`. It is now typed as a `Dict[K, V]`.
+- **typing**: `PyoIterator.is_sorted()` and the `key` of `PyoIterator.is_sorted_by()` now require a type that implements `__le__` or `__ge__` by default, and `__lt__` or `__gt__` with `strict=True`. Before, any one of these four methods was accepted in both cases, which could raise a `TypeError`.
+- `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
+
+## New Features
+
+- Added the `pyochain.iterator` module, which contains `Iter`, `Peekable`, and all the functions that create a `PyoIterator`.
+- Added `iterator.empty()` to create an empty `PyoIterator`.
+- Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
+
+## Bug Fixes
+
+- `iterator.from_count()` raised an `OverflowError` when `start` or `step` did not fit in 32 bits. The limit is now the size of a pointer (64 bits on most platforms).
+- `PyoIterator.tee()` raised a `TypeError` on a `Peekable`, and on subclasses of `PyoIterator` whose constructor does not accept a single iterable. It now always returns `Iter` instances, including for subclasses.
+- Comparing a `Set` or a `SetMut` with `==` to a `StableSet` or to `dict.keys()` always returned `False`, even with the same elements.
+- Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet` or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
+- `StableSet` only supported `==` and `!=`. `is_subset()`, `is_subset_strict()`, `is_superset()`, `is_superset_strict()` and their corresponding operators raised a `TypeError`, even with a builtin `set`. They now work like the ones of `dict.keys()`.
+- `StableSet.intersection()` raised a `TypeError` with a builtin `set` or any other iterable that is not a pyochain set. It now accepts any iterable, like `union()` and `difference()`.
+
+## Documentation
+
+- The API overview now lists the modules of `pyochain`, with a link to the page of each one.
+- The examples in the docstrings no longer import the names available in `pyochain.prelude`.

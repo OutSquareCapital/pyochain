@@ -1,3 +1,4 @@
+import operator
 from collections import deque
 from collections.abc import Callable, Collection, Mapping, Sequence
 from collections.abc import Set as AbstractSet
@@ -6,7 +7,7 @@ from typing import Any
 import pytest
 from _pytest.mark.structures import MarkDecorator
 
-from pyochain import Dict, Range, Seq, Set, SetMut, Vec
+from pyochain.builtins import Dict, Range, Seq, Set, SetMut, Vec
 from pyochain.collections import Deque
 
 type Fn[T] = Callable[[T], Any]
@@ -77,8 +78,8 @@ ITEMS_VIEW_METHODS: Params[Mapping[int, int]] = Dict({
 SEQUENCE_METHODS: Params[Sequence[object]] = Dict({
     "count": lambda a: a.count(2),
     "index": lambda a: a.index(2),
-    "get_item_1": lambda a: a[1],  # ruff:ignore[reimplemented-operator]
-    "get_item_neg_1": lambda a: a[-1],  # ruff:ignore[reimplemented-operator]
+    "get_item_1": operator.itemgetter(1),
+    "get_item_neg_1": operator.itemgetter(-1),
     "reversed": lambda x: tuple(reversed(x)),
 })
 

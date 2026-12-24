@@ -3,7 +3,7 @@ from typing import Final
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 
 BASE: Final[list[int]] = [1, 2, 3, 4, 5]
 EMPTY: Final[list[int]] = []

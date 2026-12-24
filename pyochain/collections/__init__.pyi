@@ -1,19 +1,10 @@
 """Additional collection types."""
 
+from . import sorted  # ruff: ignore[builtin-import-shadowing]
 from ._counter import PyoCounter
 from ._deque import Deque
 from ._heap import Heap, HeapMax, HeapMin
-from ._sorted import (
-    SortedDict,
-    SortedItemsView,
-    SortedKeyDict,
-    SortedKeyList,
-    SortedKeySet,
-    SortedKeysView,
-    SortedList,
-    SortedSet,
-    SortedValuesView,
-)
+from ._sliceview import SliceView
 from ._stableset import StableSet
 
 __all__ = [
@@ -22,14 +13,7 @@ __all__ = [
     "HeapMax",
     "HeapMin",
     "PyoCounter",
-    "SortedDict",
-    "SortedItemsView",
-    "SortedKeyDict",
-    "SortedKeyList",
-    "SortedKeySet",
-    "SortedKeysView",
-    "SortedList",
-    "SortedSet",
-    "SortedValuesView",
+    "SliceView",
     "StableSet",
+    "sorted",
 ]

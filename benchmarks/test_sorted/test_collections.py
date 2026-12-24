@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 import sortedcontainers as sc
+from _pytest.mark import ParameterSet  # ruff: ignore[import-private-name]
 
-from pyochain import Iter, Range, Seq
-from pyochain.collections import SortedSet
+from pyochain.builtins import Range, Seq
+from pyochain.collections import sorted as pyosc
 
 from .._utils import SIZE_PARAMS, consume
 from ._utils import (
@@ -36,8 +37,6 @@ from ._utils import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from _pytest.mark import ParameterSet
-
     from .._utils import BenchFixture
 
 type Cls = type[SortedCollection]
@@ -46,18 +45,19 @@ type Lookup = tuple[FnFactory, str, Seq[ParameterSet]]
 
 
 LOOKUP_FNS = (
-    Iter[Lookup](
+    Seq[Lookup](
         (lambda lst: partial(operator.getitem, lst), "getitem", LISTS.concat(DICTS)),
         (lambda lst: lst.__contains__, "contains", COLLECTIONS),
         (lambda lst: lst.index, "index", LISTS),
         (lambda lst: lst.bisect_right, "bisect_right", LISTS),
     )
+    .iter()
     .flat_map_star(
         lambda f, name, classes: classes.iter().map(
             lambda cls: pytest.param(*cls.values, f, id=f"{cls.id}-{name}")
         )
     )
-    .collect(Seq)
+    .collect(Seq[ParameterSet])
 )
 
 
@@ -65,8 +65,8 @@ LOOKUP_FNS = (
 @SIZE_PARAMS
 def test_init(benchmark: BenchFixture, cls: type[SortedCollection], size: int) -> None:
     values = shuffled_pairs(size) if is_dict(cls) else shuffled(size)
-    # pyrefly: ignore [bad-argument-type, incompatible-overload-residual]
-    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
+    # pyrefly: ignore[bad-argument-type]
+    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]  # ty: ignore[invalid-argument-type]
 
 
 @LST_PARAMS
@@ -132,7 +132,7 @@ def test_pop(benchmark: BenchFixture, cls: type[SortedSequence], size: int) -> N
 def test_add(benchmark: BenchFixture, cls: type[SortedSequence], size: int) -> None:
     add_method = add_fn(cls)
     values = shuffled(size, 100)
-    if cls is sc.SortedSet or cls is SortedSet:
+    if cls is sc.SortedSet or cls is pyosc.SortedSet:
         values = values.iter().map(operator.neg).collect(Seq)
 
     def f(lst: SortedSequence) -> None:

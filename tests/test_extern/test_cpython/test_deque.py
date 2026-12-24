@@ -19,13 +19,13 @@ from typing import TYPE_CHECKING, Never, Self, override
 
 import pytest
 
-from pyochain import Vec
+from pyochain.builtins import Vec
 from pyochain.collections import Deque
 
 from . import test_seq
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
 BIG = 1_000
 
@@ -150,6 +150,7 @@ def test_count() -> None:
         _ = d.count(BadCompare())  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     class MutatingCompare:  # ruff:ignore[eq-without-hash]
+        # pyrefly: ignore[uninitialized-instance-variable]
         d: Deque[Self | int]  # pyright: ignore[reportUninitializedInstanceVariable]
 
         @override
@@ -297,8 +298,7 @@ def test_extend_left() -> None:
         d.extend_left(fail())
 
 
-# pyrefly: ignore [bad-return]
-def fail() -> Never:
+def fail() -> Iterator[int]:
     raise SyntaxError
     yield 1  # pyright: ignore[reportUnreachable]
 
@@ -649,13 +649,13 @@ def test_remove() -> None:
 
 
 def test_repr() -> None:
-    d = Deque(range(200))
-    e = eval(repr(d))  # pyright: ignore[reportAny]
-    assert list(d) == list(e)  # pyright: ignore[reportAny]
+    d = Deque(range(3))
+    # pyrefly: ignore[explicit-any-use]
+    assert list(d) == list(eval(repr(d)))  # pyright: ignore[reportAny]
     # pyrefly: ignore [bad-argument-type]
     # pyrefly: ignore [bad-argument-type]
     d.append(d)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
-    assert repr(d)[-20:] == "7, 198, 199, [...]])"
+    assert repr(d) == "Deque([0, 1, 2, [...]])"
 
 
 def test_init() -> None:
@@ -753,6 +753,7 @@ def test_roundtrip_iter_init() -> None:
 def test_deepcopy() -> None:
     mut = [10]
     d = Deque([mut])
+    # pyrefly: ignore[partially-unknown-type]
     e = copy.deepcopy(d)
     assert list(d) == list(e)
     mut[0] = 11
@@ -829,7 +830,7 @@ def test_container_iterator() -> None:
         ref = weakref.ref(obj)
         container = Deque([obj, 1]) if i == 0 else reversed(Deque([obj, 1]))
         # pyrefly: ignore [missing-attribute]
-        obj.x = iter(container)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+        obj.x = iter(container)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
         del obj, container
         _ = gc.collect()
         assert ref() is None, "Cycle was not collected"

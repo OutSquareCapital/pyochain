@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Iter, Range
-from pyochain.collections import SortedKeySet, SortedSet
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.collections.sorted import SortedKeySet, SortedSet
 
 from ._utils import SET_CLASSES, SORTED_SET_CLS
 
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
     import sortedcontainers as sc
     from _pytest.mark import ParameterSet
 
-    from pyochain.collections._sorted import BaseSortedSet
+    from pyochain.collections.sorted import BaseSortedSet
     from tests.test_sorted._utils import AnySet
 
 type UpdateFn1[T] = Callable[[SortedSet[int], Iterable[int]], T]
@@ -94,7 +95,7 @@ def test_deadlock_mut[T](method: UpdateFn1[object], expected: object) -> None:
 )
 def test_mut_reads_self(method: UpdateFn1[object], expected: set[int]) -> None:
     a = DATA_SET.copy()
-    _ = method(a, Iter((3, 5, 6)).filter(lambda x: x == 3 or x not in a))
+    _ = method(a, iterator.of(3, 5, 6).filter(lambda x: x == 3 or x not in a))
     assert a == expected
 
 
@@ -112,4 +113,5 @@ def test_rsub(
     cls: type[SortedSet[int] | sc.SortedSet[int]],
     into: Callable[[Iterable[int]], Iterable[int]],
 ) -> None:
-    assert into((1, 2)) - cls((1,)) == {2}  # pyright: ignore[reportOperatorIssue]
+    # pyrefly: ignore[unsupported-operation]
+    assert into((1, 2)) - cls((1,)) == {2}  # pyright: ignore[reportOperatorIssue]  # ty: ignore[unsupported-operator]

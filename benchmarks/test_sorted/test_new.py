@@ -8,16 +8,17 @@ from typing import TYPE_CHECKING, Final
 import pytest
 
 from benchmarks._utils import SIZE_PARAMS, SIZES
-from pyochain import Iter, Range, Seq
+from pyochain import iterator
+from pyochain.builtins import Range, Seq
 
 from ._utils import (
     DICT_PARAMS,
     LST_PARAMS,
     SC_SIZES,
     SEQ_PARAMS,
-    Dict,
     List,
     SortedCollection,
+    SortedDict,
     SortedSequence,
     into_sorted,
     run_pedantic,
@@ -31,7 +32,7 @@ if TYPE_CHECKING:
 
     from _pytest.mark import MarkDecorator, ParameterSet
 
-    from pyochain.abc import PyoIterable, PyoIterator
+    from pyochain.abc import PyoIterable
 
     from .._utils import BenchFixture
 
@@ -41,21 +42,26 @@ type LengthFn = Callable[[int], int]
 type RangeFn = Callable[[int, int], Iterable[int]]
 
 
-def into_inputs[T](inputs: PyoIterator[tuple[T, str]]) -> Seq[ParameterSet]:
-    return inputs.map_star(lambda f, name: pytest.param(f, id=name)).collect(Seq)
+def into_inputs(**inputs: Callable[[int], object]) -> Seq[ParameterSet]:
+    return (
+        iterator
+        .from_iter(inputs.items())
+        .map_star(lambda name, f: pytest.param(f, id=name))
+        .collect(Seq)
+    )
 
 
-SLICES: Final[Seq[object]] = Iter[tuple[SliceFn, str]](
-    (lambda _: slice(None), "full"),
-    (lambda n: slice(n // 2, n // 2 + n // 16), "partial"),
-    (lambda n: slice(n - n // 16, None), "to_end"),
-    (lambda n: slice(n // 4, 3 * n // 4), "large"),
-    (lambda n: slice(n // 4, None), "large_to_end"),
-    (lambda n: slice(n // 2 + n // 16, n // 2, -1), "backward"),
-    (lambda _: slice(None, None, 10), "step"),
-    (lambda _: slice(None, None, -10), "backward_step"),
-    (lambda n: slice(None, None, n // 4), "huge_step"),
-).pipe(into_inputs)
+SLICES: Final[Seq[ParameterSet]] = into_inputs(
+    full=lambda _: slice(None),
+    partial=lambda n: slice(n // 2, n // 2 + n // 16),
+    to_end=lambda n: slice(n - n // 16, None),
+    large=lambda n: slice(n // 4, 3 * n // 4),
+    large_to_end=lambda n: slice(n // 4, None),
+    backward=lambda n: slice(n // 2 + n // 16, n // 2, -1),
+    step=lambda _: slice(None, None, 10),
+    backward_step=lambda _: slice(None, None, -10),
+    huge_step=lambda n: slice(None, None, n // 4),
+)
 """One slice per path of `ops::Slice` and `ForwardSlice`, built from the size of the collection."""
 NUM: Final[int] = 3
 """Number of times to multiply the list in `test_mul` and `test_imul`."""
@@ -87,10 +93,7 @@ def test_getitem_slice(
 
 
 LENGTHS: Final[MarkDecorator] = pytest.mark.parametrize(
-    "length",
-    Iter[tuple[LengthFn, str]](
-        (lambda _: 10, "short"), (lambda n: n // 2, "long")
-    ).pipe(into_inputs),
+    "length", into_inputs(short=lambda _: 10, long=lambda n: n // 2)
 )
 
 
@@ -155,13 +158,12 @@ def test_delitem_step(
 
 @pytest.mark.parametrize(
     "inputs",
-    Iter[tuple[InputFn, str]](
-        (Range, "distinct"),
-        (
-            lambda size: Range(size).iter().map(lambda x: x // GROUP_LEN).collect(Seq),
-            "grouped",
+    into_inputs(
+        distinct=Range,
+        grouped=lambda size: (
+            Range(size).iter().map(lambda x: x // GROUP_LEN).collect(Seq)
         ),
-    ).pipe(into_inputs),
+    ),
 )
 @LST_PARAMS
 @SC_SIZES
@@ -183,9 +185,7 @@ def test_imul(benchmark: BenchFixture, cls: type[List], size: int) -> None:
 
 @pytest.mark.parametrize(
     "inputs",
-    Iter[tuple[InputFn, str]](
-        (lambda size: Seq(Range(size)), "sorted"), (partition, "partitioned")
-    ).pipe(into_inputs),
+    into_inputs(sorted=lambda size: Seq(Range(size)), partitioned=partition),
 )
 @SEQ_PARAMS
 @SIZE_PARAMS
@@ -193,12 +193,13 @@ def test_init_sorted(
     benchmark: BenchFixture, cls: type[SortedCollection], size: int, inputs: InputFn
 ) -> None:
     values = inputs(size)
-    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]
+    # pyrefly: ignore[bad-argument-type]
+    assert len(benchmark(cls, values)) == size  # pyright: ignore[reportCallIssue]  # ty: ignore[invalid-argument-type]
 
 
 @DICT_PARAMS
 @SIZE_PARAMS
-def test_dict_copy(benchmark: BenchFixture, cls: type[Dict], size: int) -> None:
+def test_dict_copy(benchmark: BenchFixture, cls: type[SortedDict], size: int) -> None:
     obj = Range(size).iter().enumerate().collect(cls)
     assert obj == obj.copy()
     _ = benchmark(obj.copy)
@@ -220,7 +221,10 @@ def test_update_interleaved(
     """Each of the last `size // 16` values added twice: `size // 8` values in total, as in `test_update_tail`.\n
     Each one lands next to its equal, so the new items alternate with the existing ones, and make their chunks overflow."""
     values = (
-        Range(size - size // 16, size).iter().flat_map(lambda x: (x, x)).collect(Seq)
+        Range(size - size // 16, size)
+        .iter()
+        .flat_map(lambda x: (x, x))
+        .collect(Seq[int])
     )
     update(benchmark, cls, size, values)
 
@@ -229,7 +233,7 @@ def test_update_interleaved(
 @DICT_PARAMS
 @SC_SIZES
 def test_update_dict(
-    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+    benchmark: BenchFixture, cls: type[SortedDict], size: int, step: int
 ) -> None:
     values = shuffled_pairs(size, step)
     run_pedantic(benchmark, cls, size, lambda dct: dct.update(values))
@@ -239,10 +243,11 @@ def test_update_dict(
 @DICT_PARAMS
 @SC_SIZES
 def test_or_dict(
-    benchmark: BenchFixture, cls: type[Dict], size: int, step: int
+    benchmark: BenchFixture, cls: type[SortedDict], size: int, step: int
 ) -> None:
     other = dict(shuffled_pairs(2 * size, step))
-    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
+    # pyrefly: ignore[unknown-variable-type]
+    _ = benchmark(operator.or_, into_sorted(Range(size), cls), other)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
 
 
 @LST_PARAMS

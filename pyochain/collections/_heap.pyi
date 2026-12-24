@@ -4,8 +4,8 @@ from typing import Self, SupportsIndex, overload, override
 
 from _typeshed import SupportsRichComparison
 
-from pyochain import Vec
 from pyochain.abc import PyoIterator, PyoMutableSequence
+from pyochain.builtins import Vec
 
 class Heap[T: SupportsRichComparison](PyoMutableSequence[T], ABC):
     """Abstract base class for heaps."""

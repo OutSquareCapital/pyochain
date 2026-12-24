@@ -18,8 +18,8 @@ from typing import Any, override
 
 import pytest
 
-from pyochain import Seq
 from pyochain.abc import PyoMutableMapping
+from pyochain.builtins import Seq
 from pyochain.collections import PyoCounter
 
 type Ops[T] = list[
@@ -129,7 +129,7 @@ def test_update_reentrant_add_clears_counter() -> None:
     class Evil(int):
         @override
         # pyrefly: ignore [bad-override]
-        def __add__(self, other: object) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+        def __add__(self, other: object) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
             c.clear()
             return NotImplemented
 

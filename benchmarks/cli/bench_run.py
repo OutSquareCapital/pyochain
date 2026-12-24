@@ -3,7 +3,7 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 
-from pyochain import Err, Ok, Result
+from pyochain.result import Err, Ok, Result
 
 from .._utils import Lib
 from ._common import CONSOLE, RUN_PATH, SAVE_PATH

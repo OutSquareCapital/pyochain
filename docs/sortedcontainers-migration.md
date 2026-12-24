@@ -67,8 +67,9 @@ The following subsections provide a comparison of the `sortedcontainers`, `pyoch
 [^2]: The mappings protocol don't support this method, who's specific to `builtins::dict`. You can replace it by the equivalent iterators:
 
 ```python
-from pyochain import Seq
-from pyochain.collections import SortedDict, StableSet
+from pyochain.builtins import Seq
+from pyochain.collections import StableSet
+from pyochain.collections.sorted import SortedDict
 import sortedcontainers as sc
 
 data = Seq("a", "b", "c")
@@ -130,7 +131,7 @@ For convenience, a few common deadlock situations are explicitly handled by `pyo
 For example, an `Iterator` reading a collection while the latter is being modified will work (which would deadlock otherwise, even in single-threaded applications!)
 
 ```python
-from pyochain.collections import SortedList
+from pyochain.collections.sorted import SortedList
 
 sl = SortedList([1, 2, 3])
 sl.extend(x for x in (3, 4) if x not in sl)
@@ -151,7 +152,7 @@ Performance for common case over convenience in rare cases is, and will stay, th
 
 ```python
 import sortedcontainers as sc
-from pyochain.collections import SortedKeySet
+from pyochain.collections.sorted import SortedKeySet
 
 MAX_SIZE = 100
 

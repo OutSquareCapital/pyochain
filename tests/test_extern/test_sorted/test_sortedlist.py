@@ -13,12 +13,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range
-from pyochain.collections import SortedList
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    assert_list_empty,
-    check_list,
-)
+from pyochain.builtins import Range
+from pyochain.collections.sorted import SortedList, assert_list_empty, check_list
 
 if TYPE_CHECKING:
     from _typeshed import SupportsRichComparison
@@ -642,12 +638,13 @@ def test_repr() -> None:
 def test_repr_recursion() -> None:
     this = SortedList([[1], [2], [3], [4]])
     # pyrefly: ignore [missing-attribute]
-    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
     assert repr(this) == "SortedList([[1], [2], [3], [4], ...])"
 
 
 @pytest.mark.skip(reason="We don't support subclassing of concrete pyochain types ATM")
 def test_repr_subclass() -> None:
+    # pyrefly: ignore[invalid-inheritance]
     class CustomSortedList[T: SupportsRichComparison](SortedList[T]):  # pyright: ignore[reportGeneralTypeIssues]  # ty: ignore[subclass-of-final-class]
         pass
 

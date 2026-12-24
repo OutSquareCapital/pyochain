@@ -14,10 +14,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import Range, Vec
 from pyochain.abc import PyoMutableSequence
-from pyochain.collections import SortedKeyList, SortedList
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
+from pyochain.builtins import Range, Vec
+from pyochain.collections.sorted import (
+    SortedKeyList,
+    SortedList,
     assert_list_empty,
     check_key_list,
 )
@@ -726,7 +727,7 @@ def test_mul() -> None:
     check_key_list(this)
     check_key_list(that)
     assert this == Range(10).iter().sort_by(modulo)
-    assert that == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
+    assert that == Range(5).iter().flat_map(lambda _: Range(10)).sort_by(modulo)
     assert this != that
 
 
@@ -735,7 +736,7 @@ def test_imul() -> None:
     this.reset(4)
     this *= 5
     check_key_list(this)
-    assert this == Range(10).pipe(Vec).repeat(5).iter().sort_by(modulo)
+    assert this == Range(5).iter().flat_map(lambda _: Range(10)).sort_by(modulo)
 
 
 def test_op_add() -> None:
@@ -816,7 +817,7 @@ def test_repr_recursion() -> None:
         lambda val: val, [[1], [2], [3], [4]]
     )
     # pyrefly: ignore [missing-attribute]
-    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    this.inner.lists[-1].append(this)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
     assert repr(this).startswith(
         "SortedKeyList([[1], [2], [3], [4], ...], key=<function "
     )
@@ -824,6 +825,7 @@ def test_repr_recursion() -> None:
 
 @pytest.mark.skip(reason="We don't support subclassing of concrete pyochain types ATM")
 def test_repr_subclass() -> None:
+    # pyrefly: ignore[invalid-inheritance]
     class CustomSortedKeyList[T, OT: SupportsRichComparison](SortedKeyList[T, OT]):  # pyright: ignore[reportGeneralTypeIssues]  # ty: ignore[subclass-of-final-class]
         pass
 

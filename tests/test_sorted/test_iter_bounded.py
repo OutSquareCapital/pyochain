@@ -4,8 +4,9 @@ from typing import TYPE_CHECKING
 
 from sortedcontainers import SortedList as PySortedList
 
-from pyochain import Iter, Range
-from pyochain.collections import SortedList
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.collections.sorted import SortedList
 
 from ._utils import (
     BOUNDED_PARAMS,
@@ -19,7 +20,7 @@ from ._utils import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from pyochain.abc import PyoIterator
 
 
 @REVERSE_PARAM
@@ -50,12 +51,12 @@ def test_remove_below_lower_bound[T: List](cls: type[T], f: SliceFn[T]) -> None:
         case list():
             assert_stop_iter(it)
         case PySortedList():
-            _iter_after_removed_lower_bound(it, IndexError)
+            _remove_lower_bound(iterator.from_iter(it), IndexError)
         case SortedList():
-            _iter_after_removed_lower_bound(it, StopIteration)
+            _remove_lower_bound(iterator.from_iter(it), StopIteration)
 
 
-def _iter_after_removed_lower_bound(it: Iterator[object], err: IterStop) -> None:
-    iterator = Iter(it).skip(LOAD * 2 - 1)
-    assert iterator.next().is_some()
-    assert_stop_iter(iterator, err)
+def _remove_lower_bound(it: PyoIterator[object], err: IterStop) -> None:
+    it = it.skip(LOAD * 2 - 1)
+    assert it.next().is_some()
+    assert_stop_iter(it, err)

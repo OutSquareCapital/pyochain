@@ -14,12 +14,8 @@ from functools import partial
 
 import pytest
 
-from pyochain import Range
-from pyochain.collections import SortedKeyList
-from pyochain.collections._sorted import (  # ruff: ignore[import-private-name]
-    assert_list_empty,
-    check_key_list,
-)
+from pyochain.builtins import Range
+from pyochain.collections.sorted import SortedKeyList, assert_list_empty, check_key_list
 
 _neg_list = partial(SortedKeyList[float, float], operator.neg)
 

@@ -1,8 +1,8 @@
 from collections.abc import Iterable, Iterator
 from typing import Any, Self, override
 
-from pyochain import SetMut
 from pyochain.abc import PyoMutableSet
+from pyochain.builtins import SetMut
 from pyochain.constructors import ArgsWrapper
 
 class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
@@ -19,7 +19,6 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
 
     Example:
         ```python
-        from pyochain import Some
         from pyochain.collections import StableSet
 
         s = StableSet("a", "b", "c")
@@ -88,7 +87,7 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
     @override
     @staticmethod
     # pyrefly: ignore [bad-override]
-    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[invalid-method-override]
+    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
     @override
     def add(self, value: T) -> None: ...
     def copy(self) -> StableSet[T]:
@@ -110,10 +109,10 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
     @override
     def discard(self, value: T) -> None: ...
     @override
-    def intersection(self, other: Iterable[Any]) -> SetMut[T]: ...
+    def intersection(self, other: Iterable[Any], /) -> SetMut[T]: ...
     @override
-    def union[S](self, other: Iterable[S]) -> SetMut[T | S]: ...
+    def union[S](self, other: Iterable[S], /) -> SetMut[T | S]: ...
     @override
-    def difference(self, other: Iterable[Any]) -> SetMut[T]: ...
+    def difference(self, other: Iterable[Any], /) -> SetMut[T]: ...
     @override
-    def symmetric_difference[S](self, other: Iterable[S]) -> SetMut[T | S]: ...
+    def symmetric_difference[S](self, other: Iterable[S], /) -> SetMut[T | S]: ...

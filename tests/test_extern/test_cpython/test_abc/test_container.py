@@ -4,7 +4,6 @@ from typing import override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import (
     PyoContainer,
     PyoItemsView,
@@ -12,6 +11,7 @@ from pyochain.abc import (
     PyoSequence,
     PyoValuesView,
 )
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import (
     NEVER_EQ,
@@ -33,8 +33,8 @@ def test_not_pyocontainer(x: object) -> None:
 OKS: Seq[Iterable[object]] = Seq((
     Seq(),
     Vec(),
-    Set(()),
-    SetMut(()),
+    Set(),
+    SetMut(),
     Dict[object, object](()),
     Dict[object, object](()).keys(),
     Dict[object, object](()).items(),
@@ -64,7 +64,7 @@ class CustomSequence(PyoSequence[object]):
 
     @override
     # pyrefly: ignore [bad-override]
-    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]
+    def __getitem__(self, index: int) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
         return self._seq[index]
 
     @override
@@ -74,12 +74,12 @@ class CustomSequence(PyoSequence[object]):
 
 nan = float("nan")
 
-CONTAINERS: list[Container[object]] = [
-    CustomSequence([nan, NEVER_EQ, nan]),
-    PyoItemsView({1: nan, 2: NEVER_EQ}),
+CONTAINERS: Sequence[Container[object]] = (
+    CustomSequence((nan, NEVER_EQ, nan)),
+    PyoItemsView[object, object]({1: nan, 2: NEVER_EQ}),
     PyoKeysView({1: nan, 2: NEVER_EQ}),
     PyoValuesView({1: nan, 2: NEVER_EQ}),
-]
+)
 
 
 def test_issue26915_seq() -> None:
@@ -94,4 +94,5 @@ def test_issue26915_seq() -> None:
 def test_issue26915(container: Container[object]) -> None:
     # pyrefly: ignore [not-iterable]
     for elem in container:  # pyright: ignore[reportGeneralTypeIssues, reportUnknownVariableType]  # ty: ignore[not-iterable]
+        # pyrefly: ignore[unknown-from-error]
         assert elem in container

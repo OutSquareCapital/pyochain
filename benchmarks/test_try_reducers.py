@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 from benchmarks._utils import SIZE_PARAMS
-from pyochain import Ok, Range
+from pyochain.builtins import Range
+from pyochain.result import Ok
 
 if TYPE_CHECKING:
     from ._utils import BenchFixture

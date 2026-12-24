@@ -1,6 +1,6 @@
 import pytest
 
-from pyochain import Range
+from pyochain.builtins import Range
 
 
 @pytest.mark.parametrize(
@@ -17,7 +17,8 @@ def test_range_args(args: tuple[int, ...], expected: tuple[int, ...]) -> None:
 
 def test_range_invalid_args() -> None:
     with pytest.raises(TypeError, match="Range expected at most 3 arguments, got 0"):
-        _ = Range()  # pyright: ignore[reportCallIssue]
+        # pyrefly: ignore[no-matching-overload]
+        _ = Range()  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
     with pytest.raises(TypeError, match="expected at most 3 arguments"):
         # pyrefly: ignore [no-matching-overload]

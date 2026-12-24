@@ -1,6 +1,6 @@
 import pytest
 
-from pyochain import Err, Ok, Result, ResultUnwrapError
+from pyochain.result import Err, Ok, Result, ResultUnwrapError
 
 
 def test_ok_map() -> None:

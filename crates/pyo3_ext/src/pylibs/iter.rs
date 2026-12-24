@@ -365,7 +365,7 @@ where
 }
 
 #[inline(always)]
-pub fn count<'py>(py: Python<'py>, start: &i32, step: &i32) -> ChainedIter<'py> {
+pub fn count(py: Python<'_>, start: isize, step: isize) -> ChainedIter<'_> {
     itertools::COUNT.import(py).call1((start, step)).map(rewrap)
 }
 

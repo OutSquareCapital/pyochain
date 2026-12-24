@@ -1,11 +1,14 @@
 use crate::{
-    abc, collections,
-    collections::sorted::{self, debug},
-    constructors, core, mixins,
+    abc, builtins,
+    collections::{
+        self,
+        sorted::{self, debug},
+    },
+    constructors, iterators, mixins, option, result,
 };
 use pyo3::{
     prelude::*,
-    types::{PyIterator, PyMapping, PySequence},
+    types::{PyIterator, PyMapping, PySequence, PyString},
 };
 use pyo3_ext::{prelude::*, pylibs, types};
 use sorted_rs::iter::PySortedIter;
@@ -13,11 +16,15 @@ use sorted_rs::iter::PySortedIter;
 /// All the submodules of `pyochain` that need to be initialized and added to the package.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Package {
-    Core,
+    Option,
+    Result,
+    Iterator,
+    Builtins,
     Abc,
     Collections,
     Constructors,
     Mixins,
+    Prelude,
     Sorted,
 }
 impl Package {
@@ -31,15 +38,19 @@ impl Package {
         Ok(())
     }
     fn build_modules(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        // NOTE: We need to init `core` twice to handle both relative imports, e.g `from pyochain import Vec` and direct import paths, e.g `import pyochain.core.Vec`
-        Self::Core.init(m)?;
-        Self::Core.add_to(m)?;
+        Self::Option.add_to(m)?;
+        Self::Result.add_to(m)?;
+        Self::Builtins.add_to(m)?;
+        let iterator = Self::Iterator.add_to(m)?;
         Self::Abc.add_to(m)?;
         Self::Mixins.add_to(m)?;
         Self::Constructors.add_to(m)?;
         Self::Collections
             .add_to(m)
             .and_then(|collections| Self::Sorted.add_to(&collections))?;
+        Self::Prelude
+            .add_to(m)
+            .and_then(|prelude| prelude.add_submodule(&iterator))?;
         Ok(())
     }
     const fn in_submodule(self) -> bool {
@@ -47,46 +58,69 @@ impl Package {
     }
     const fn name(self) -> &'static str {
         match self {
-            Self::Core => "core",
+            Self::Option => "option",
+            Self::Result => "result",
+            Self::Iterator => "iterator",
             Self::Abc => "abc",
+            Self::Builtins => "builtins",
             Self::Collections => "collections",
             Self::Constructors => "constructors",
             Self::Mixins => "mixins",
-            Self::Sorted => "_sorted",
+            Self::Prelude => "prelude",
+            Self::Sorted => "sorted",
         }
     }
+    #[allow(clippy::too_many_lines)]
     fn init(self, m: &Bound<'_, PyModule>) -> PyResult<()> {
         let py = m.py();
         match self {
-            Self::Core => {
-                m.add_class::<core::PyochainOption>()?;
-                m.add_class::<core::PyochainOptionType>()?;
-                m.add_class::<core::PySome>()?;
-                m.add_class::<core::PyNull>()?;
-                m.add_function(wrap_pyfunction!(core::then_if_some, m)?)?;
-                m.add_function(wrap_pyfunction!(core::then_if_true, m)?)?;
-                m.add_function(wrap_pyfunction!(core::new_option, m)?)?;
-                core::NONE
-                    .get_or_try_init(py, || Py::new(py, core::PyNull))
-                    .and_then(|null| m.add("NONE", null))?;
-                m.add_class::<core::PyoOk>()?;
-                m.add_class::<core::PyoErr>()?;
-                m.add_class::<core::OptionUnwrapError>()?;
-                m.add_class::<core::ResultUnwrapError>()?;
-                m.add_class::<core::PyochainResult>()?;
-                m.add_class::<core::PyochainResultType>()?;
-                m.add_class::<core::Range>()?;
-                m.add_class::<core::Seq>()?;
-                m.add_class::<core::PyoVec>()?;
-                m.add_class::<core::Set>()?;
-                m.add_class::<core::SetMut>()?;
-                m.add_class::<core::Dict>()?;
-                m.add_class::<core::iterators::Iter>()?;
-                m.add_class::<core::iterators::Peekable>()?;
-                m.add_class::<core::iterators::window::MapWindow>()?;
-                m.add_class::<core::iterators::window::MapWindowStar>()?;
-                m.add_class::<core::iterators::window::MapWindowStarMedium>()?;
-                m.add_class::<core::SliceView>()
+            Self::Option => {
+                m.add_class::<option::PyochainOption>()?;
+                m.add_class::<option::PyochainOptionType>()?;
+                m.add_class::<option::PySome>()?;
+                m.add_class::<option::PyNull>()?;
+                m.add_class::<option::OptionUnwrapError>()?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_some, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_true, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::new_option, m)?)?;
+                option::NONE
+                    .get_or_try_init(py, || Py::new(py, option::PyNull))
+                    .and_then(|null| m.add("NONE", null))
+            }
+            Self::Result => {
+                m.add_class::<result::PyoOk>()?;
+                m.add_class::<result::PyoErr>()?;
+                m.add_class::<result::ResultUnwrapError>()?;
+                m.add_class::<result::PyochainResult>()?;
+                m.add_class::<result::PyochainResultType>()
+            }
+            Self::Builtins => {
+                m.add_class::<builtins::Range>()?;
+                m.add_class::<builtins::Seq>()?;
+                m.add_class::<builtins::PyoVec>()?;
+                m.add_class::<builtins::Set>()?;
+                m.add_class::<builtins::SetMut>()?;
+                m.add_class::<builtins::Dict>()?;
+                Ok(())
+            }
+            Self::Iterator => {
+                m.add_class::<iterators::Iter>()?;
+                m.add_class::<iterators::Peekable>()?;
+                m.add_class::<iterators::window::MapWindow>()?;
+                m.add_class::<iterators::window::MapWindowStar>()?;
+                m.add_class::<iterators::window::MapWindowStarMedium>()?;
+                m.add_function(wrap_pyfunction!(iterators::once, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::once_with, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_count, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_fn, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::repeat, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::successors, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::new, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::from_iter, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::of, m)?)?;
+                m.add_function(wrap_pyfunction!(iterators::empty, m)?)?;
+
+                Ok(())
             }
             Self::Abc => {
                 m.add_class::<abc::PyoIterable>()?;
@@ -112,6 +146,31 @@ impl Package {
                 m.add_class::<mixins::PyoPipe>()?;
                 m.add_class::<mixins::PyoTap>()
             }
+            Self::Prelude => {
+                m.add_class::<builtins::Dict>()?;
+                m.add_class::<builtins::Range>()?;
+                m.add_class::<builtins::Seq>()?;
+                m.add_class::<builtins::Set>()?;
+                m.add_class::<builtins::SetMut>()?;
+                m.add_class::<builtins::PyoVec>()?;
+                m.add_class::<iterators::Iter>()?;
+                m.add_class::<iterators::Peekable>()?;
+                m.add_class::<option::PyochainOption>()?;
+                m.add_class::<option::PyochainOptionType>()?;
+                m.add_class::<option::PySome>()?;
+                m.add_class::<option::PyNull>()?;
+                m.add_class::<option::OptionUnwrapError>()?;
+                m.add_class::<result::PyochainResult>()?;
+                m.add_class::<result::PyochainResultType>()?;
+                m.add_class::<result::PyoOk>()?;
+                m.add_class::<result::PyoErr>()?;
+                m.add_class::<result::ResultUnwrapError>()?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_some, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::then_if_true, m)?)?;
+                m.add_function(wrap_pyfunction!(option::functions::new_option, m)?)?;
+                m.add("NONE", option::PyNull::get(py))?;
+                m.add_function(wrap_pyfunction!(__install, m)?)
+            }
             Self::Constructors => {
                 m.add_class::<constructors::KwargsWrapper>()?;
                 m.add_class::<constructors::ArgsWrapper>()?;
@@ -121,27 +180,29 @@ impl Package {
                 m.add_class::<constructors::FromIter>()
             }
             Self::Collections => {
-                sorted::iter::SortedIter::install(py);
-                sorted::iter::SortedIterRev::install(py);
-                sorted::iter::SortedIterBounded::install(py);
-                sorted::iter::SortedIterBoundedRev::install(py);
                 m.add_class::<collections::StableSet>()?;
                 m.add_class::<collections::Deque>()?;
                 m.add_class::<collections::PyoCounter>()?;
                 m.add_class::<collections::Heap>()?;
                 m.add_class::<collections::HeapMax>()?;
                 m.add_class::<collections::HeapMin>()?;
-                m.add_class::<collections::SortedList>()?;
-                m.add_class::<collections::SortedKeyList>()?;
-                m.add_class::<collections::SortedSet>()?;
-                m.add_class::<collections::SortedKeySet>()?;
-                m.add_class::<collections::SortedDict>()?;
-                m.add_class::<collections::SortedKeyDict>()?;
-                m.add_class::<sorted::SortedKeysView>()?;
-                m.add_class::<sorted::SortedValuesView>()?;
-                m.add_class::<sorted::SortedItemsView>()
+                m.add_class::<collections::SliceView>()?;
+                Ok(())
             }
             Self::Sorted => {
+                sorted::iter::SortedIter::install(py);
+                sorted::iter::SortedIterRev::install(py);
+                sorted::iter::SortedIterBounded::install(py);
+                sorted::iter::SortedIterBoundedRev::install(py);
+                m.add_class::<sorted::SortedList>()?;
+                m.add_class::<sorted::SortedKeyList>()?;
+                m.add_class::<sorted::SortedSet>()?;
+                m.add_class::<sorted::SortedKeySet>()?;
+                m.add_class::<sorted::SortedDict>()?;
+                m.add_class::<sorted::SortedKeyDict>()?;
+                m.add_class::<sorted::SortedKeysView>()?;
+                m.add_class::<sorted::SortedValuesView>()?;
+                m.add_class::<sorted::SortedItemsView>()?;
                 m.add_class::<sorted::SortedByKeyKeysView>()?;
                 m.add_class::<sorted::SortedByKeyValuesView>()?;
                 m.add_class::<sorted::SortedByKeyItemsView>()?;
@@ -166,6 +227,16 @@ impl Package {
         self.init(&module)?;
         Ok(module)
     }
+}
+
+#[pyfunction]
+#[pyo3(pass_module)]
+fn __install(prelude: &Bound<'_, PyModule>) -> PyResult<()> {
+    let builtins = pylibs::modules::BUILTINS.import(prelude.py())?;
+    prelude.index()?.iter().try_for_each(|name| {
+        let name = name.cast_into::<PyString>()?;
+        builtins.setattr(&name, prelude.getattr(&name)?)
+    })
 }
 
 macro_rules! impl_abc {
@@ -220,7 +291,7 @@ register!(
     abc::PyoContainer => [abc::PyoCollection],
     abc::PyoReversible => [
         abc::PyoSequence,
-        core::Dict,
+        builtins::Dict,
         collections::PyoCounter,
         sorted::SortedDict,
         sorted::SortedKeyDict

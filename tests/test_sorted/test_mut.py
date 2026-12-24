@@ -3,9 +3,16 @@ from __future__ import annotations
 import pytest
 import sortedcontainers as sc
 
-from pyochain import Iter, Range
-from pyochain.collections import SortedDict, SortedKeyList, SortedList, SortedSet
-from pyochain.collections._sorted import check_key_list, check_list  # ruff: ignore[import-private-name]
+from pyochain import iterator
+from pyochain.builtins import Range
+from pyochain.collections.sorted import (
+    SortedDict,
+    SortedKeyList,
+    SortedList,
+    SortedSet,
+    check_key_list,
+    check_list,
+)
 
 from ._utils import LIST_CLASSES, SORTED_CLS, List, reset_list, update_list
 
@@ -85,7 +92,7 @@ def test_update_reads_self(
 ) -> None:
     c = cls()
     update_list(c, data)
-    update_list(c, Iter((3, 4)).filter(lambda x: x not in c))
+    update_list(c, iterator.of(3, 4).filter(lambda x: x not in c))
     assert tuple(c) == expected
 
 

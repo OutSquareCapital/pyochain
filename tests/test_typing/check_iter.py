@@ -4,8 +4,10 @@ import itertools
 import operator
 from typing import TYPE_CHECKING, Any, Literal, Never, assert_never, assert_type
 
-from pyochain import Iter, Range, Seq, Some
-from pyochain.abc import PyoIterator
+from pyochain import iterator
+from pyochain.abc import PyoIterable, PyoIterator
+from pyochain.builtins import Dict, Range, Seq
+from pyochain.option import Some
 
 from ._utils import Animal, Dog
 
@@ -14,10 +16,10 @@ if TYPE_CHECKING:
 
 
 def check_iter_covariance() -> None:
-    a = assert_type(Iter(Dog()), Iter[Dog])
+    a = assert_type(iterator.of(Dog()), PyoIterator[Dog])
     b = assert_type(a.batched(1, strict=True).flatten(), PyoIterator[Dog])
     _a = assert_type(a.batched(1, strict=True).map_star(str), PyoIterator[str])
-    _b: Iter[Animal] = a
+    _b: PyoIterator[Animal] = a
     _c: PyoIterator[Animal] = a
     _f: Iterator[Animal] = a
     _g: PyoIterator[Animal] = b
@@ -25,19 +27,18 @@ def check_iter_covariance() -> None:
 
 
 def check_iter_constructor() -> None:
-    _ = assert_type(Iter[str](), Iter[str])
-    # pyrefly: ignore[assert-type, partially-unknown-type]
-    _ = assert_type(Iter(()), Iter[Never])
-    _ = assert_type(Iter(Range(3)), Iter[int])
-    _ = assert_type(Iter(Range(3).iter().map(str)), Iter[str])
-    _ = assert_type(Iter(1), Iter[int])  # ty: ignore[type-assertion-failure]
+    _ = assert_type(Seq[str]().iter(), PyoIterator[str])
+    _ = assert_type(iterator.of(()), PyoIterator[tuple[()]])
+    _ = assert_type(Range(3).iter(), PyoIterator[int])
+    _ = assert_type(Range(3).iter().map(str), PyoIterator[str])
+    _ = assert_type(iterator.of(1), PyoIterator[int])  # ty: ignore[type-assertion-failure]
     # ty infer the Literal
     # pyrefly: ignore [assert-type]
-    _ = assert_type(Iter(1), Iter[Literal[1]])  # pyright: ignore[reportAssertTypeFailure]
-    _ = assert_type(Iter(1, 2, 3), Iter[int])  # ty: ignore[type-assertion-failure]
+    _ = assert_type(iterator.of(1), PyoIterator[Literal[1]])  # pyright: ignore[reportAssertTypeFailure]
+    _ = assert_type(iterator.of(1, 2, 3), PyoIterator[int])  # ty: ignore[type-assertion-failure]
     # pyrefly: ignore [assert-type]
-    _ = assert_type(Iter(1, 2, 3), Iter[Literal[1, 2, 3]])  # pyright: ignore[reportAssertTypeFailure]
-    _ = assert_type(Iter(dict[str, str]().items()), Iter[tuple[str, str]])
+    _ = assert_type(iterator.of(1, 2, 3), PyoIterator[Literal[1, 2, 3]])  # pyright: ignore[reportAssertTypeFailure]
+    _ = assert_type(Dict[str, str]().items().iter(), PyoIterator[tuple[str, str]])
 
 
 def check_iter_flatten() -> None:
@@ -62,8 +63,8 @@ def check_iter_flatten_fail(x: PyoIterator[int]) -> None:
     _fail = assert_type(x.flatten(), Never)
 
 
-def check_chain_covariance[T, S](base: Iterable[T], *others: Iterable[S]) -> None:
-    _ = assert_type(Iter(base).chain(*others), PyoIterator[T | S])
+def check_chain_covariance[T, S](base: PyoIterable[T], *others: Iterable[S]) -> None:
+    _ = assert_type(base.iter().chain(*others), PyoIterator[T | S])
     _ = assert_type(itertools.chain(base, *others), itertools.chain[T | S])
 
 
@@ -101,18 +102,29 @@ def check_starred(failure: bool) -> None:
     r_star = assert_type(r.batched(1, strict=True), PyoIterator[tuple[int]])
     match failure:
         case True:
-            _ = assert_type(r.map_star(str), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
+            # pyrefly: ignore[assert-type, bad-argument-type]
+            _ = assert_type(r.map_star(str), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, type-assertion-failure]
+            # pyrefly: ignore[assert-type, bad-argument-type]
             _ = assert_type(r.filter_star(str), Any)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
-            _ = assert_type(r.filter_map_star(Some), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
-            _ = assert_type(r.fold_star(1, str), Any)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
+            # pyrefly: ignore[assert-type, bad-argument-type]
+            _ = assert_type(r.filter_map_star(Some), Any)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, type-assertion-failure]
+            # pyrefly: ignore[assert-type, bad-argument-type, incompatible-overload-argument]
+            _ = assert_type(r.fold_star(1, str), Any)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, type-assertion-failure]
         case False:
             _ = assert_type(r_star.map_star(str), PyoIterator[str])
             _ = assert_type(r_star.filter_star(str), PyoIterator[tuple[int]])
             _ = assert_type(r_star.filter_map_star(Some), PyoIterator[int])
-            _ = assert_type(r_star.fold_star(0, operator.add), int)
 
 
-type TupItem = tuple[int, str, bool]
+def check_lit_inference_on_fold() -> None:
+    """ty infer the Literal wrongly."""
+    r_star = Range(3).iter().batched(1, strict=True)
+    _ = assert_type(r_star.fold_star(0, operator.add), int)  # ty: ignore[type-assertion-failure]
+    # pyrefly: ignore[assert-type]
+    _ = assert_type(
+        r_star.fold_star(0, operator.add),  # pyright: ignore[reportAssertTypeFailure]
+        Literal[0],
+    )
 
 
 def check_map_windows(failure: int) -> None:

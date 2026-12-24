@@ -1,4 +1,4 @@
-from pyochain import NONE, Null
+from pyochain.option import NONE, Null
 
 
 def test_none_identity() -> None:

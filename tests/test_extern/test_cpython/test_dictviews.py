@@ -12,7 +12,7 @@ from typing import Literal, Never, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 
 @pytest.mark.skip(

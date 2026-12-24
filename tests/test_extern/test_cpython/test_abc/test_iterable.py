@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, override
 
 import pytest
 
-from pyochain import Dict, Seq, Set, SetMut, Vec
 from pyochain.abc import PyoIterable
+from pyochain.builtins import Dict, Seq, Set, SetMut, Vec
 
 from ._utils import (
     NO_ABSTRACT_METHODS,
@@ -75,8 +75,8 @@ def test_none_blocking() -> None:
             return iter([])
 
     class ItBlocked(It):
-        # pyrefly: ignore [bad-override-mutable-attribute, implicit-any-attribute]
-        __iter__ = None  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
+        # pyrefly: ignore[bad-override]
+        __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
     assert issubclass(It, PyoIterable)
     assert isinstance(It(), PyoIterable)

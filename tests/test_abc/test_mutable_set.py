@@ -5,19 +5,19 @@ from collections.abc import MutableSet as AbstractMutableSet
 
 import pytest
 
-from pyochain import SetMut
 from pyochain.abc import PyoMutableSet
-from pyochain.collections import SortedSet
+from pyochain.builtins import SetMut
+from pyochain.collections.sorted import SortedSet
 
 from . import checks
-from ._utils import ImplCollection, assert_iter_eq
+from ._utils import CanFail, ImplCollection, assert_iter_eq
 
 
 class ImplMutableSet(ImplCollection):
     # pyrefly: ignore [missing-super-call]
     def __init__(self, it: Iterable[int] | None = None) -> None:
-        # pyrefly: ignore [bad-override-mutable-attribute]
-        self._data: set[int] = {1, 2, 3} if it is None else set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[invalid-attribute-override]
+        # pyrefly: ignore[bad-override]
+        self._data: set[int] = {1, 2, 3} if it is None else set(it)  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
 
     def add(self, item: int) -> None:
         self._data.add(item)
@@ -34,7 +34,7 @@ class _PyOk(ImplMutableSet, AbstractMutableSet[int]): ...
 
 
 # pyrefly: ignore [implicit-abstract-class]
-class _PyoFail(PyoMutableSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
+class _PyoFail(CanFail, PyoMutableSet[int]): ...  # pyright: ignore[reportImplicitAbstractClass]
 
 
 class _PyoOk(ImplMutableSet, PyoMutableSet[int]): ...
@@ -42,8 +42,7 @@ class _PyoOk(ImplMutableSet, PyoMutableSet[int]): ...
 
 def test_mutable_set() -> None:
     checks.init_fail(_PyFail)
-    # pyrefly: ignore [bad-instantiation]
-    fail = _PyoFail()  # pyright: ignore[reportAbstractUsage]  # ty: ignore[call-non-callable]
+    fail = _PyoFail.new()
     checks.len_fail(fail)
     checks.contains_fail(fail)
     checks.iter_fail(fail)

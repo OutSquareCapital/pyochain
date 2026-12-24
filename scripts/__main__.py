@@ -25,7 +25,7 @@ def profile() -> None:
     """
     from .profiler import profiler
 
-    profiler()
+    profiler().unwrap()
 
 
 @app.command()
@@ -48,11 +48,12 @@ def ci(
     fix: Annotated[
         bool, tp.Option(help="Apply autofixes instead of check-only")
     ] = False,
-    slow: Annotated[
+    fmt: Annotated[bool, tp.Option(help="Run check flagged as formats.")] = True,
+    lint: Annotated[bool, tp.Option(help="Run check flagged as lint.")] = True,
+    full: Annotated[
         bool,
         tp.Option(
-            help="""Run check flagged as slow (several seconds to run).\n
-            Changing this between two runs will reset the cache index."""
+            help="""Run all checks. Implicitely sets `fmt` and `lint` to True."""
         ),
     ] = False,
 ) -> None:
@@ -69,7 +70,7 @@ def ci(
     """
     from . import checks
 
-    raise tp.Exit(checks.run(fix=fix, slow=slow))
+    raise tp.Exit(checks.Runner(fix=fix, fmt=fmt, lint=lint, full=full).run())
 
 
 if __name__ == "__main__":

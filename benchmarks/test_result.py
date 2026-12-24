@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from pyochain import NONE, Err, Ok, Option, Range, Result, Some
+from pyochain.builtins import Range
+from pyochain.option import NONE, Option, Some
+from pyochain.result import Err, Ok, Result
 
 from ._utils import SIZE_PARAMS, VariantGroups
 

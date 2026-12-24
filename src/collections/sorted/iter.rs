@@ -7,7 +7,7 @@ macro_rules! impl_sorted_iter {
     ($($iter:ty => [$pyiter:ident, $pyiterrev:ty]),+ $(,)?) => {
         $(
             #[derive(From, Deref)]
-            #[pyclass(module = "pyochain._iterators", frozen, generic, extends = abc::PyoIterator)]
+            #[pyclass(module = "pyochain.iterator", frozen, generic, extends = abc::PyoIterator)]
             pub struct $pyiter($iter);
             impl iter::PySortedIter for $pyiter {
                 type Inner = $iter;

@@ -1,22 +1,29 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import pytest
 
-from pyochain import Iter, Vec
+from pyochain import iterator
+from pyochain.builtins import Vec
 
 from .._utils import consume
 from ._utils import RANDOM, AddFn
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Iterable
 
     from _pytest.mark import ParameterSet
 
     from ._utils import List
 
-type WorkLoad = Callable[[List, int, int, AddFn], object]
+
+class WorkLoad(Protocol):
+    @property
+    def __name__(self) -> str: ...  # ruff: ignore[bad-dunder-method-name]
+
+    def __call__(self, sl: List, value: int, pos: int, add_fn: AddFn) -> None: ...
+
 
 WORKLOADS: Vec[ParameterSet] = Vec()
 """List of workloads to benchmark."""
@@ -101,4 +108,4 @@ def _intervals(sl: List, value: int, pos: int, add_fn: AddFn) -> None:
 
 
 def _iterate(sl: Iterable[object]) -> None:
-    Iter(sl).take(102).pipe(consume)
+    iterator.from_iter(sl).take(102).pipe(consume)

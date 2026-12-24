@@ -5,7 +5,7 @@ Adapted from https://github.com/julianofischer/sliceview/tree/main/tests
 
 import pytest
 
-from pyochain import SliceView
+from pyochain.collections import SliceView
 
 
 def test_basic() -> None:

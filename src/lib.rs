@@ -1,9 +1,12 @@
 mod abc;
+mod builtins;
 mod collections;
 mod constructors;
-mod core;
+mod iterators;
 mod mixins;
+mod option;
 mod package;
+mod result;
 mod traits;
 use crate::package::Package;
 use pyo3::prelude::*;

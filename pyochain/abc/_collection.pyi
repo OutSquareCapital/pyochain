@@ -22,8 +22,6 @@ class PyoContainer[T](Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
-
             data = Dict(a=1, b=2)
 
             assert data.contains("a")
@@ -46,8 +44,6 @@ class PyoSized(Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
-
             assert Dict(a=1, b=2).len() == 2
             ```
         """
@@ -62,8 +58,6 @@ class PyoSized(Checkable, Protocol):
 
         Example:
             ```python
-            from pyochain import Dict
-
             d = Dict(())
             assert d.is_empty()
             d.insert(1, "a")
@@ -75,7 +69,7 @@ class PyoSized(Checkable, Protocol):
 class PyoCollection[T](PyoIterable[T], PyoContainer[Any], PyoSized, Protocol):
     """Extends [`PyoIterable[T]`][PyoIterable] and `collections.abc.Collection[T]`.
 
-    This includes [`Seq`][], [`Vec`][], [`Set`][], [`SetMut`][], [`Dict`][], etc...
+    This includes [`Seq`][builtins.Seq], [`Vec`][builtins.Vec], [`Set`][builtins.Set], [`SetMut`][builtins.SetMut], [`Dict`][builtins.Dict], etc...
 
     Any concrete subclass must implement the required `Collection` dunder methods:
 

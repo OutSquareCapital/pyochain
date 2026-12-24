@@ -5,11 +5,10 @@ from typing import Any, override
 
 from pyochain.abc import PyoCollection
 
-# pyrefly: ignore [implicit-abstract-class]
 class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     """Extends [`PyoCollection[T]`][PyoCollection] and `collections.abc.Set[T]`.
 
-    Is the shared ABC for concrete set-like collections: [`Set`][] and [`SetMut`][].
+    Is the shared ABC for concrete set-like collections: [`Set`][builtins.Set] and [`SetMut`][builtins.SetMut].
 
     Any concrete subclass must implement the required `Set` dunder methods:
 
@@ -38,7 +37,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
         ```python
         from pyochain.abc import PyoSet
         from collections.abc import Iterator
-        from pyochain import Vec
 
         class MySet(PyoSet[int]):
             def __init__(self, data: set[int]):
@@ -91,10 +89,15 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     def __sub__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
     @override
     def __xor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
-    def __rand__(self, other: Iterable[Any], /) -> PyoSet[T]: ...
-    def __ror__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
-    def __rsub__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...
-    def __rxor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...
+    # NOTE: basedpyright has an older version of typeshed than ty and pyrefly.
+    @override
+    def __rand__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __ror__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __rsub__[O](self, other: Iterable[O], /) -> PyoSet[O]: ...  # pyright: ignore[reportGeneralTypeIssues]
+    @override
+    def __rxor__[O](self, other: Iterable[O], /) -> PyoSet[T | O]: ...  # pyright: ignore[reportGeneralTypeIssues]
     @override
     def __eq__(self, other: object, /) -> bool:
         """Return self==value."""
@@ -105,7 +108,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
     def _hash(self) -> int: ...
     @override
     def isdisjoint(self, other: Iterable[Any], /) -> bool: ...
-    def is_subset(self, other: AbstractSet[Any]) -> bool:
+    def is_subset(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of this set are in `other` (including equality).
 
         Returns `True` if every element in this set is also present in `other`.
@@ -124,8 +127,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2).is_subset({1, 2, 3})  # All elements present
 
             assert Set(1, 2).is_subset({1, 2})  # Also True: they're equal
@@ -133,7 +134,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def is_subset_strict(self, other: AbstractSet[Any]) -> bool:
+    def is_subset_strict(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of this set are in `other`, excluding equality.
 
         Returns `True` if every element in this set is also present in `other`, AND `other` contains at least one element not in this set.
@@ -152,8 +153,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2).is_subset_strict({1, 2, 3})  # Proper subset
             assert not Set(1, 2).is_subset_strict({1, 2})  # Equal, not proper
             assert not Set(1, 4).is_subset_strict({1, 2, 3})  # 4 not contained
@@ -175,15 +174,13 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2).eq({2, 1})  # Same elements, different order
             assert not Set(1, 2).eq({1, 2, 3})  # Different number of elements
             assert Set(1, 2).eq({1, 2})  # Identical
             ```
         """
 
-    def is_superset(self, other: AbstractSet[Any]) -> bool:
+    def is_superset(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of `other` are in this set (including equality).
 
         Returns `True` if this set contains every element from `other`.
@@ -204,15 +201,13 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2, 3).is_superset({1, 2})  # Contains all
             assert Set(1, 2).is_superset({1, 2})  # Also True: they're equal
             assert not Set(1, 2).is_superset({1, 2, 3})  # Missing element 3
             ```
         """
 
-    def is_superset_strict(self, other: AbstractSet[Any]) -> bool:
+    def is_superset_strict(self, other: AbstractSet[Any], /) -> bool:
         """Test whether all elements of `other` are in this set, excluding equality.
 
         Returns `True` if this set contains every element from `other`, AND this set has at least one element not in `other`.
@@ -231,15 +226,13 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2, 3).is_superset_strict({1, 2})  # Proper superset
             assert not Set(1, 2).is_superset_strict({1, 2})  # Equal, not proper
             assert not Set(1, 2).is_superset_strict({1, 2, 3})  # Missing element 3
             ```
         """
 
-    def is_disjoint(self, other: Iterable[Any]) -> bool:
+    def is_disjoint(self, other: Iterable[Any], /) -> bool:
         """Test whether this set and `other` have no elements in common.
 
         Returns `True` if the intersection of the two sets is empty.
@@ -256,15 +249,13 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set
-
             assert Set(1, 2).is_disjoint((3, 4))  # No overlap
             assert not Set(1, 2).is_disjoint((2, 3))  # Share element 2
             assert not Set(1, 2).is_disjoint((1, 2))  # Identical sets
             ```
         """
 
-    def intersection(self, other: Iterable[Any]) -> PyoSet[T]:
+    def intersection(self, other: Iterable[Any], /) -> PyoSet[T]:
         """Create a new set containing only elements present in both sets.
 
         If the sets have no common elements, the result is empty.
@@ -281,8 +272,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
-
             from_set = Set(1, 2)
             assert from_set.intersection({2, 3}) == Set(2)
             assert from_set.intersection({3, 4}) == Set()
@@ -296,7 +285,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def union[S](self, other: Iterable[S]) -> PyoSet[T | S]:
+    def union[S](self, other: Iterable[S], /) -> PyoSet[T | S]:
         """Create a new set containing all unique elements from both sets.
 
         This operation is commutative: `A.union(B) == B.union(A)`.
@@ -311,8 +300,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
-
             x = Set(1, 2).union({2, 3}).union({4}).iter().sort()
             assert x == Vec(1, 2, 3, 4)
             dct = Dict(a=1, b=2, c=3)
@@ -323,7 +310,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def difference(self, other: Iterable[Any]) -> PyoSet[T]:
+    def difference(self, other: Iterable[Any], /) -> PyoSet[T]:
         """Create a new set with elements in this set but not in `other`.
 
         The result contains every element that is in this set EXCEPT those that are also present in `other`.
@@ -338,8 +325,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
-
             x = Set(1, 2).difference({2, 3})
             assert x == Set(1)
             y = Set(1, 2).difference({3, 4}).iter().sort()
@@ -354,7 +339,7 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
             ```
         """
 
-    def symmetric_difference[S](self, other: Iterable[S]) -> PyoSet[T | S]:
+    def symmetric_difference[S](self, other: Iterable[S], /) -> PyoSet[T | S]:
         """Create a new set with elements in either set but not in both.
 
         The result contains elements that are in this set XOR `other`—i.e., elements present in one set but not in both.
@@ -373,8 +358,6 @@ class PyoSet[T](PyoCollection[T], AbstractSet[T], ABC):
 
         Example:
             ```python
-            from pyochain import Set, Dict, Vec
-
             x = Set(1, 2).symmetric_difference({2, 3}).iter().sort()
             assert x == Vec(1, 3)
             y = Set(1, 2, 3).symmetric_difference({3, 4, 5}).iter().sort()

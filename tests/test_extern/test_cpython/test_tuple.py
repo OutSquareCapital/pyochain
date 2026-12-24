@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from pyochain import Seq
+from pyochain.builtins import Seq
 
 RUN_ALL_HASH_TESTS = False
 JUST_SHOW_HASH_RESULTS = False  # if RUN_ALL_HASH_TESTS, just display
@@ -37,7 +37,7 @@ def test_constructors() -> None:
     assert Seq([0, 1, 2, 3]) == (0, 1, 2, 3)
     assert Seq("") == ()
     assert Seq("spam") == ("s", "p", "a", "m")
-    assert Seq(x for x in range(10) if x % 2) == (1, 3, 5, 7, 9)
+    assert Seq(x for x in range(10) if x % 2 != 0) == (1, 3, 5, 7, 9)
 
 
 def test_keyword_args() -> None:
@@ -47,7 +47,9 @@ def test_keyword_args() -> None:
 
 
 def test_truth() -> None:
+    # pyrefly: ignore[implicit-bool]
     assert not Seq[int]()
+    # pyrefly: ignore[implicit-bool]
     assert Seq(42)
 
 
@@ -129,13 +131,19 @@ def test_iterator_pickle() -> None:
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
         itorg = iter(data)
         d = pickle.dumps(itorg, proto)
+        # pyrefly: ignore[explicit-any-use]
         it = pickle.loads(d)  # pyright: ignore[reportAny]
         assert type(itorg) is type(it)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         assert Seq(it) == Seq(data)  # pyright: ignore[reportAny]
 
+        # pyrefly: ignore[explicit-any-use]
         it = pickle.loads(d)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         next(it)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         d = pickle.dumps(it, proto)
+        # pyrefly: ignore[explicit-any-use]
         assert Seq(it) == Seq(data)[1:]  # pyright: ignore[reportAny]
 
 
@@ -145,13 +153,19 @@ def test_reversed_pickle() -> None:
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
         itorg = reversed(data)
         d = pickle.dumps(itorg, proto)
+        # pyrefly: ignore[explicit-any-use]
         it = pickle.loads(d)  # pyright: ignore[reportAny]
         assert type(itorg) is type(it)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         assert Seq(it) == Seq(reversed(data))  # pyright: ignore[reportAny]
 
+        # pyrefly: ignore[explicit-any-use]
         it = pickle.loads(d)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         next(it)  # pyright: ignore[reportAny]
+        # pyrefly: ignore[explicit-any-use]
         d = pickle.dumps(it, proto)
+        # pyrefly: ignore[explicit-any-use]
         assert Seq(it) == Seq(reversed(data))[1:]  # pyright: ignore[reportAny]
 
 

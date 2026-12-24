@@ -1,4 +1,13 @@
+from __future__ import annotations
+
 from collections.abc import Iterable, Iterator
+from typing import Self, overload
+
+
+class CanFail:
+    @classmethod
+    def new(cls) -> Self:
+        return cls()
 
 
 class _BaseImpl:
@@ -22,26 +31,35 @@ class ImplRev(ImplIter):
 
 
 class ImplContainer(_BaseImpl):
-    def __contains__(self, item: int) -> bool:
+    def __contains__(self, item: object) -> bool:
         return item in self._data
 
 
 class ImplCollection(ImplSized, ImplContainer, ImplIter):
     """Works to implement both `Collection` and `Set` ABCs as a standlone."""
 
+    # pyrefly: ignore[missing-super-call]
     def __init__(self, it: Iterable[int] | None = None) -> None:
         self._data: list[int] = [1, 2, 3] if it is None else list(dict.fromkeys(it))
 
 
 class ImplSequence(ImplSized):
-    def __getitem__(self, index: int) -> int:
+    @overload
+    def __getitem__(self, index: int) -> int: ...
+    @overload
+    def __getitem__(self, index: slice[int | None]) -> list[int]: ...
+    def __getitem__(self, index: int | slice[int | None]) -> int | list[int]:
         return self._data[index]
 
 
-class ImplMapping(ImplSequence, ImplIter):
+class ImplMapping(ImplSized, ImplIter):
+    # pyrefly: ignore[missing-super-call]
     def __init__(self) -> None:
-        # pyrefly: ignore [bad-override-mutable-attribute]
-        self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]
+        # pyrefly: ignore[bad-override]
+        self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
+
+    def __getitem__(self, key: int) -> int:
+        return self._data[key]
 
 
 class ImplMutableMapping(ImplMapping):
@@ -53,10 +71,22 @@ class ImplMutableMapping(ImplMapping):
 
 
 class ImplMutableSequence(ImplSequence):
-    def __setitem__(self, index: int, value: int) -> None:
-        self._data[index] = value
+    @overload
+    def __setitem__(self, index: int, value: int) -> None: ...
+    @overload
+    def __setitem__(self, index: slice[int | None], value: Iterable[int]) -> None: ...
+    def __setitem__(
+        self, index: int | slice[int | None], value: int | Iterable[int]
+    ) -> None:
+        match index, value:
+            case int(), int():
+                self._data[index] = value
+            case slice(), Iterable():
+                self._data[index] = value
+            case _:
+                raise TypeError
 
-    def __delitem__(self, index: int) -> None:
+    def __delitem__(self, index: int | slice[int | None]) -> None:
         del self._data[index]
 
     def insert(self, index: int, value: int) -> None:

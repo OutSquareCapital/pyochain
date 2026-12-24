@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Final
 
 import polars as pl
 
-from pyochain import Iter
+from pyochain import iterator
 
 from .._utils import Lib, PlEnum
 from ._common import GET_PATH
@@ -37,11 +37,11 @@ GROUP = (Cols.Name, Cols.Param, Cols.Size)
 def run(
     *methods: str, agg_by_commit: bool = False, param_filter: str = "", last: int = 0
 ) -> pl.DataFrame:
-    param = Cols.Param.pl().list
-    run_nb = Cols.Run.pl()
+    param = Cols.Param.col().list
+    run_nb = Cols.Run.col()
     return (
         read_jsons(True)
-        .filter(Cols.Name.pl().is_in(methods))
+        .filter(Cols.Name.col().is_in(methods))
         .select(
             Cols.Name,
             Cols.TimeStamp,
@@ -55,18 +55,18 @@ def run(
         .pipe(
             lambda lf: (
                 lf
-                .filter(Cols.Lib.pl().eq(Lib.Pyochain))
+                .filter(Cols.Lib.col().eq(Lib.Pyochain))
                 .select(
                     Cols.TimeStamp,
                     *GROUP,
                     Cols.Commit,
-                    Cols.Min.pl().alias(Lib.Pyochain),
+                    Cols.Min.col().alias(Lib.Pyochain),
                 )
                 .join(
                     lf
-                    .filter(Cols.Lib.pl().eq(Lib.SortedContainers))
+                    .filter(Cols.Lib.col().eq(Lib.SortedContainers))
                     .group_by(GROUP)
-                    .agg(Cols.Min.pl().median().alias(Lib.SortedContainers)),
+                    .agg(Cols.Min.col().median().alias(Lib.SortedContainers)),
                     on=GROUP,
                     how="left",
                 )
@@ -74,20 +74,20 @@ def run(
         )
         .with_columns(
             Lib.SortedContainers
-            .pl()
+            .col()
             .truediv(Lib.Pyochain)
             .round(3)
             .alias(Cols.Relative),
-            Lib.Pyochain.pl().mul(SEC_TO_MS_FACTOR),
-            Lib.SortedContainers.pl().mul(SEC_TO_MS_FACTOR),
+            Lib.Pyochain.col().mul(SEC_TO_MS_FACTOR),
+            Lib.SortedContainers.col().mul(SEC_TO_MS_FACTOR),
         )
-        .filter(Cols.Param.pl().str.contains(param_filter, literal=True))
+        .filter(Cols.Param.col().str.contains(param_filter, literal=True))
         .sort(Cols.TimeStamp, Cols.Size)
         .pipe(maybe_agg_by_commit, agg_by_commit)
         .pipe(
             lambda lf: (
                 lf.filter(run_nb.add(last).gt(run_nb.max().over(GROUP)))
-                if last and not agg_by_commit
+                if last > 0 and not agg_by_commit
                 else lf
             )
         )
@@ -98,7 +98,8 @@ def run(
 def read_jsons(unnest: bool) -> pl.LazyFrame:
     cols = _selected_cols() if unnest else pl.all()
     return (
-        Iter(GET_PATH.glob("*.json"))
+        iterator
+        .from_iter(GET_PATH.glob("*.json"))
         .map(lambda path: pl.read_json(path).lazy().select(cols))
         .collect(pl.concat)
     )
@@ -107,12 +108,12 @@ def read_jsons(unnest: bool) -> pl.LazyFrame:
 def maybe_agg_by_commit(lf: pl.LazyFrame, agg_by_commit: bool) -> pl.LazyFrame:
     if agg_by_commit:
         return lf.group_by(Cols.Commit, *GROUP, maintain_order=True).agg(
-            Cols.TimeStamp.pl().first(),
+            Cols.TimeStamp.col().first(),
             pl.selectors.numeric().median().name.keep(),
         )
     else:
         return lf.with_columns(
-            Cols.TimeStamp.pl().cum_count().over(GROUP).alias(Cols.Run)
+            Cols.TimeStamp.col().cum_count().over(GROUP).alias(Cols.Run)
         )
 
 
