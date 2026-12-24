@@ -35,6 +35,12 @@ def check_dict() -> None:
     _ = assert_type(Dict(data), Dict[str, int])
     _ = assert_type(Dict(a=1, b=2), Dict[str, int])
     _ = assert_type(Dict({"a": 1}, b=2), Dict[str, int])
+    _ = assert_type(Dict.from_iter(data), Dict[str, int])
+
+
+def check_immutables_covariance(seq: Seq[Dog], set_: Set[Dog]) -> None:
+    _seq: Seq[Animal] = seq
+    _set: Set[Animal] = set_
 
 
 def check_iterables_covariance() -> None:

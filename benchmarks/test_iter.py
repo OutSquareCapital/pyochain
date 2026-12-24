@@ -508,7 +508,6 @@ def _accumulate(data: Range) -> int:
 def test_product(benchmark: BenchFixture, size: int) -> None:
     data = Range(2)
     others = data.iter().map(lambda _: Range(size)).collect(Seq)
-    # Invariance issue here
     assert benchmark(_product, data, others) is not None
 
 

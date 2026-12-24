@@ -55,6 +55,7 @@ extend-ignore = ["F821"]
 - `Iter` can no longer be instantiated directly. Use `iterator.new()` instead of `Iter()`, `iterator.from_iter()` instead of `Iter.from_iter()` and `Iter.wrap()`, and `iterator.of()` instead of `Iter.of()`.
 - `from_count`, `from_fn`, `once`, `once_with`, `repeat` and `successors` are now functions of `pyochain.iterator` instead of class methods of `PyoIterator`, e.g `iterator.once(1)` instead of `Iter.once(1)`.
 - The set operation methods of `PyoSet` and all its subclasses (`union`, `intersection`, `difference`, `symmetric_difference`, `is_subset`, `is_subset_strict`, `is_superset`, `is_superset_strict`, `is_disjoint`, `isdisjoint`), as well as `update`, `difference_update`, `intersection_update` and `symmetric_difference_update` of `SetMut`, `SortedSet` and `SortedKeySet`, now only accept positional arguments, like the builtin `set`.
+- **typing**: The type parameters of the `pyochain.constructors` classes have changed. They now take the type that the constructor accepts and the type that it returns, e.g `FromIter[int, Vec[int]]` instead of `FromIter[int]`, and `Wrapper[list[int], Vec[int]]` instead of `Wrapper[int]`.
 
 ## Enhancements
 
@@ -65,6 +66,9 @@ extend-ignore = ["F821"]
 - **typing**: `SortedKeySet` declared an invalid type argument for its base class. `ty` did not recognize it as a subtype of `PyoSet` and `PyoMutableSet`.
 - **typing**: An empty `Dict[K, V]()` was typed as a `Dict[str, V]`, whatever the type of `K`. It is now typed as a `Dict[K, V]`.
 - **typing**: `PyoIterator.is_sorted()` and the `key` of `PyoIterator.is_sorted_by()` now require a type that implements `__le__` or `__ge__` by default, and `__lt__` or `__gt__` with `strict=True`. Before, any one of these four methods was accepted in both cases, which could raise a `TypeError`.
+- **typing**: `Dict.from_iter()` was typed as returning a `Dict` with unknown keys and values in `ty` and `pyright`. It now returns a `Dict[K, V]` matching the pairs it receives.
+- **typing**: `Seq` and `Set` were invariant in `pyrefly`. A `Seq[bool]` is now accepted where a `Seq[int]` is expected, as in `ty` and `pyright`.
+- **typing**: `NONE` was typed as a `Null[Any]`. It is now typed as a `Null[Never]`, and the strict rules of `ty` and `pyrefly` no longer report an error when it is returned as an `Option[T]`.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features

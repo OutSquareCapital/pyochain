@@ -5,7 +5,9 @@ from pyochain.abc import PyoMutableSet
 from pyochain.builtins import SetMut
 from pyochain.constructors import ArgsWrapper
 
-class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
+class StableSet[T](
+    PyoMutableSet[T], ArgsWrapper[object, dict[object, object], StableSet[object]]
+):
     """A mutable collection of unique elements which remember their insertion order.
 
     Uses a `dict` as the underlying data structure to maintain insertion order while ensuring uniqueness of elements.
@@ -86,8 +88,7 @@ class StableSet[T](PyoMutableSet[T], ArgsWrapper[T]):
     def of[T1](*elements: T1) -> StableSet[T1]: ...
     @override
     @staticmethod
-    # pyrefly: ignore [bad-override]
-    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[V](data: dict[V, Any]) -> StableSet[V]: ...
     @override
     def add(self, value: T) -> None: ...
     def copy(self) -> StableSet[T]:

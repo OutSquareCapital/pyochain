@@ -9,7 +9,7 @@ from pyochain.constructors import ArgsWrapper
 type IntoVec[T] = Vec[T] | list[T]
 
 @final
-class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
+class Vec[T](PyoMutableSequence[T], ArgsWrapper[object, list[object], Vec[object]]):
     """Represent a mutable sequence of elements.
 
     Implement `collections::abc::MutableSequence`, and pyochain's [`PyoMutableSequence`][abc.PyoMutableSequence] ABC.
@@ -114,8 +114,7 @@ class Vec[T](PyoMutableSequence[T], ArgsWrapper[T]):
     def from_iter[I](iterable: Iterable[I], /) -> Vec[I]: ...
     @staticmethod
     @override
-    # pyrefly: ignore [bad-override]
-    def wrap[S](iterable: list[S]) -> Vec[S]: ...  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def wrap[S](iterable: list[S]) -> Vec[S]: ...
     @override
     def reverse(self) -> None: ...
     @override
