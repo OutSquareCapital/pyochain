@@ -2,25 +2,27 @@ from __future__ import annotations
 
 from typing import Any, Literal, assert_type
 
-from pyochain.option import NONE, Null, Option, Some
-from pyochain.result import Err, Ok, Result
-
-from ._utils import Animal, Dog, identity
+from ._utils import Animal, Dog, TypeChecker, identity
 
 LitNb = Literal[10]
 
 
-def check_covariance() -> None:
+type DogRes = Result[Dog, Dog]
+GoodBoy = Ok[Dog, Dog]
+BadBoy = Err[Dog, Dog]
+
+
+def check_covariance(checker: TypeChecker) -> None:
     res: Result[Animal, Any] = Ok(Dog()).map(lambda x: x)
-    # pyrefly: ignore [assert-type]
-    _ = assert_type(res, Result[Dog, Any])  # ty: ignore[type-assertion-failure]
-    # ty does things differently and keep the explicit inference
-    _ = assert_type(res, Result[Animal, Any])  # pyright: ignore[reportAssertTypeFailure]
+    match checker:
+        case TypeChecker.BasedPyright:
+            # pyrefly: ignore[assert-type]
+            _ = assert_type(res, Result[Dog, Any])  # ty: ignore[type-assertion-failure]
+        case _:
+            _ = assert_type(res, Result[Animal, Any])  # pyright: ignore[reportAssertTypeFailure]
 
 
 def check_result_basic() -> None:
-    def recover(_: str) -> Result[object, Animal]:
-        return Ok(Animal())
 
     ok = assert_type(Ok(Dog()), Result[Dog, Any])
     err = assert_type(Err(Dog()), Result[Any, Dog])
@@ -30,28 +32,33 @@ def check_result_basic() -> None:
     _c = assert_type(err.map(identity).map_err(Animal.as_parent), Result[Any, Animal])
     _d = assert_type(err.map_err(identity).map(Animal.as_parent), Result[Animal, Dog])
 
-    res: Result[Dog, str] = ok
-    other: Result[Animal, bytes] = Ok(Animal())
-    if isinstance(res, Ok):
-        _ = assert_type(res.ok(), Some[Dog])
-        _ = assert_type(res.err(), Null[str])
-        _ = assert_type(res.unwrap_or_else(len), Dog)
-        _ = assert_type(res.map_err(len), Ok[Dog, int])
-        _ = assert_type(res.inspect(print), Ok[Dog, str])
-        _ = assert_type(res.inspect_err(print), Ok[Dog, str])
-        _ = assert_type(res.and_(other), Result[Animal, bytes])
-        _ = assert_type(res.or_(other), Ok[Dog, bytes])
-        _ = assert_type(res.or_else(recover), Ok[Dog, Animal])
-    else:
-        _ = assert_type(res.ok(), Null[Dog])
-        _ = assert_type(res.err(), Some[str])
-        _ = assert_type(res.unwrap_or_else(len), int)
-        _ = assert_type(res.map_err(len), Err[Dog, int])
-        _ = assert_type(res.inspect(print), Err[Dog, str])
-        _ = assert_type(res.inspect_err(print), Err[Dog, str])
-        _ = assert_type(res.and_(other), Err[Dog, bytes])
-        _ = assert_type(res.or_(other), Result[Animal, bytes])
-        _ = assert_type(res.or_else(recover), Result[object, Animal])
+
+def check_on_kind(res: Result[Dog, str], other: Result[Animal, bytes]) -> None:
+    match res:
+        case Ok(_) as ok:
+            _ = assert_type(ok.ok(), Some[Dog])
+            _ = assert_type(ok.err(), Null[str])
+            _ = assert_type(ok.unwrap_or_else(len), Dog)
+            _ = assert_type(ok.map_err(len), Ok[Dog, int])
+            _ = assert_type(ok.inspect(print), Ok[Dog, str])
+            _ = assert_type(ok.inspect_err(print), Ok[Dog, str])
+            _ = assert_type(ok.and_(other), Result[Animal, bytes])
+            _ = assert_type(ok.or_(other), Ok[Dog, bytes])
+            _ = assert_type(ok.or_else(recover), Ok[Dog, Animal])
+        case Err(_) as e:
+            _ = assert_type(e.ok(), Null[Dog])
+            _ = assert_type(e.err(), Some[str])
+            _ = assert_type(e.unwrap_or_else(len), int)
+            _ = assert_type(e.map_err(len), Err[Dog, int])
+            _ = assert_type(e.inspect(print), Err[Dog, str])
+            _ = assert_type(e.inspect_err(print), Err[Dog, str])
+            _ = assert_type(e.and_(other), Err[Dog, bytes])
+            _ = assert_type(e.or_(other), Result[Animal, bytes])
+            _ = assert_type(e.or_else(recover), Result[object, Animal])
+
+
+def recover(_: str) -> Result[object, Animal]:
+    return Ok(Animal())
 
 
 def check_result_transpose() -> None:
@@ -66,17 +73,23 @@ def check_result_transpose() -> None:
     _d = assert_type(d.transpose(), Option[Result[int, Option[int]]])
 
 
-def check_result_literals() -> None:
+def check_result_literals(checker: TypeChecker) -> None:
     """ty infer the `Literal`."""
-    # pyrefly: ignore [assert-type]
-    _lit_ok = assert_type(Ok(Some(10)).transpose(), Option[Result[LitNb, Any]])  # pyright: ignore[reportAssertTypeFailure]
-    # pyrefly: ignore [assert-type]
-    _lit_err = assert_type(
-        Err(Some(10)).transpose(),  # pyright: ignore[reportAssertTypeFailure]
-        Option[Result[Any, Option[LitNb]]],
-    )
-    # pyrefly: ignore [assert-type]
-    _ = assert_type(Err(Err("error")), Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
+    lit_ok = Ok(Some(10)).transpose()
+    lit_err = Err(Some(10)).transpose()
+    nested = Err(Err("error"))
+    match checker:
+        case TypeChecker.Ty:
+            # pyrefly: ignore [assert-type]
+            _ = assert_type(lit_ok, Option[Result[LitNb, Any]])  # pyright: ignore[reportAssertTypeFailure]
+            # pyrefly: ignore [assert-type]
+            _a = assert_type(lit_err, Option[Result[Any, Option[LitNb]]])  # pyright: ignore[reportAssertTypeFailure]
+            # pyrefly: ignore [assert-type]
+            _b = assert_type(nested, Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
+        case _:
+            _ = assert_type(lit_ok, Option[Result[int, Any]])  # ty: ignore[type-assertion-failure]
+            _a = assert_type(lit_err, Option[Result[Any, Option[int]]])  # ty: ignore[type-assertion-failure]
+            _b = assert_type(nested, Result[Any, Result[Any, str]])  # ty: ignore[type-assertion-failure]
 
 
 def check_result_flatten() -> None:
@@ -87,11 +100,11 @@ def check_result_flatten() -> None:
     let _b: Result<&str, &str> = Ok(Err::<&str, &str>("error")).flatten();
     ```
     """
-    _a = assert_type(Ok(Ok[Dog, Dog](Dog())).flatten(), Result[Dog, Dog])
-    _b = assert_type(Ok(Err[Dog, Dog](Dog())).flatten(), Result[Dog, Dog])
-    c: Result[Result[Dog, Dog], Dog] = Err(Dog())
+    _a = assert_type(Ok(GoodBoy(Dog())).flatten(), DogRes)
+    _b = assert_type(Ok(BadBoy(Dog())).flatten(), DogRes)
+    c: Result[DogRes, Dog] = Err(Dog())
     if isinstance(c, Err):
-        _c = assert_type(c.flatten(), Err[Dog, Dog])
+        _c = assert_type(c.flatten(), BadBoy)
     _ = assert_type(Err(Err(Dog())), Result[Any, Result[Any, Dog]])
 
 
@@ -110,17 +123,16 @@ def check_and_then_result() -> None:
     }
     ```
     """
-    msg = "error"
-    a = Ok[Result[int, int], int](Ok[int, int](10)).and_then(lambda x: x)
-    b = Ok[Result[str, str], str](Err[str, str](msg)).and_then(lambda x: x)
-    c = Err[str, str](msg).and_then(Ok)
-    d = Err(Err[str, str](msg)).and_then(_fn_str)
-    e = Err(Ok[int, int](10)).and_then(_fn_int)
-    _ = assert_type(a, Result[int, int])
-    _ = assert_type(b, Result[str, str])
-    _ = assert_type(c, Result[str, str])
-    _ = assert_type(d, Result[Result[str, str], Result[str, str]])
-    _ = assert_type(e, Result[Result[int, int], Result[int, int]])
+    a = Ok[DogRes, Dog](GoodBoy(Dog())).and_then(lambda x: x)
+    b = Ok[DogRes, Dog](BadBoy(Dog())).and_then(lambda x: x)
+    c = BadBoy(Dog()).and_then(Ok)
+    d = Err(BadBoy(Dog())).and_then(_fn_and_then)
+    e = Err(GoodBoy(Dog())).and_then(_fn_and_then)
+    _ = assert_type(a, DogRes)
+    _a = assert_type(b, DogRes)
+    _b = assert_type(c, DogRes)
+    _c = assert_type(d, Result[DogRes, DogRes])
+    _d = assert_type(e, Result[DogRes, DogRes])
 
 
 def check_and_then_changes_error() -> None:
@@ -129,11 +141,7 @@ def check_and_then_changes_error() -> None:
     _ = assert_type(out, Result[Dog, ValueError | KeyError])
 
 
-def _fn_str(x: Result[str, str]) -> Result[Result[str, str], Result[str, str]]:
-    return Ok(x)
-
-
-def _fn_int(x: Result[int, int]) -> Result[Result[int, int], Result[int, int]]:
+def _fn_and_then(x: DogRes) -> Result[DogRes, DogRes]:
     return Ok(x)
 
 

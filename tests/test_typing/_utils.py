@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from enum import Enum, auto
 from typing import Literal
 
 
@@ -12,6 +13,14 @@ class Dog(Animal): ...
 
 
 class Cat(Animal): ...
+
+
+class TypeChecker(Enum):
+    """Used to better visually separate type checkers divergences in the tests."""
+
+    Ty = auto()
+    Pyrefly = auto()
+    BasedPyright = auto()
 
 
 type LitDog = Literal["dog"]

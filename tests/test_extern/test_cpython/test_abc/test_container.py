@@ -1,5 +1,5 @@
 import math
-from collections.abc import Container, Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from typing import override
 
 import pytest
@@ -74,7 +74,7 @@ class CustomSequence(PyoSequence[object]):
 
 nan = float("nan")
 
-CONTAINERS: Sequence[Container[object]] = (
+CONTAINERS: Sequence[Collection[object]] = (
     CustomSequence((nan, NEVER_EQ, nan)),
     PyoItemsView[object, object]({1: nan, 2: NEVER_EQ}),
     PyoKeysView({1: nan, 2: NEVER_EQ}),
@@ -91,8 +91,6 @@ def test_issue26915_seq() -> None:
 
 
 @pytest.mark.parametrize("container", CONTAINERS)
-def test_issue26915(container: Container[object]) -> None:
-    # pyrefly: ignore [not-iterable]
-    for elem in container:  # pyright: ignore[reportGeneralTypeIssues, reportUnknownVariableType]  # ty: ignore[not-iterable]
-        # pyrefly: ignore[unknown-from-error]
+def test_issue26915(container: Collection[object]) -> None:
+    for elem in container:
         assert elem in container
