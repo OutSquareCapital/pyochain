@@ -117,11 +117,14 @@ def check_starred(failure: bool) -> None:
 
 
 def check_lit_inference_on_fold() -> None:
-    """ty infer the Literal! Very cool."""
+    """ty infer the Literal wrongly."""
     r_star = Range(3).iter().batched(1, strict=True)
     _ = assert_type(r_star.fold_star(0, operator.add), int)  # ty: ignore[type-assertion-failure]
     # pyrefly: ignore[assert-type]
-    _ = assert_type(r_star.fold_star(0, operator.add), Literal[0])
+    _ = assert_type(  # pyright: ignore[reportAssertTypeFailure]
+        r_star.fold_star(0, operator.add),
+        Literal[0],
+    )
 
 
 def check_map_windows(failure: int) -> None:
