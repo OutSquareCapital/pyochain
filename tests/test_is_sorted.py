@@ -47,10 +47,10 @@ def test_non_strict(cls: type[Le | Ge]) -> None:
     assert not DESC.iter().map(cls).is_sorted()
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = ASC.iter().map(cls).is_sorted(strict=True)  # pyright: ignore[reportArgumentType]  # ty: ignore[no-matching-overload]
+        _ = ASC.iter().map(cls).is_sorted(strict=True)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = ASC.iter().is_sorted_by(cls, strict=True)  # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
+        _ = ASC.iter().is_sorted_by(cls, strict=True)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
 
 
 @pytest.mark.parametrize("cls", (Lt, Gt))
@@ -61,10 +61,10 @@ def test_strict(cls: type[Lt | Gt]) -> None:
     assert DESC.iter().is_sorted_by(cls, reverse=True, strict=True)
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = ASC.iter().map(cls).is_sorted()  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
+        _ = ASC.iter().map(cls).is_sorted()  # zuban: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = ASC.iter().is_sorted_by(cls)  # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
+        _ = ASC.iter().is_sorted_by(cls)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType, reportCallIssue, reportUnknownVariableType]  # ty: ignore[no-matching-overload]
 
 
 @pytest.mark.parametrize("strict", (False, True))

@@ -56,7 +56,9 @@ class ImplMapping(ImplSized, ImplIter):
     # pyrefly: ignore[missing-super-call]
     def __init__(self) -> None:
         # pyrefly: ignore[bad-override]
-        self._data: dict[int, int] = {i: i * 10 for i in [0, 1, 2]}  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]
+        self._data: dict[int, int] = (  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-attribute-override]  # zuban: ignore[assignment]
+            iterator.of(0, 1, 2).map(lambda i: (i, i * 10)).collect(dict)
+        )
 
     def __getitem__(self, key: int) -> int:
         return self._data[key]

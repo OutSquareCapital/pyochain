@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from pyochain.abc import PyoSequence
+CHECK = "--check"
 
 
 @dataclass(slots=True)
@@ -20,9 +21,9 @@ class Builder:
 
     args: Vec[str]
     """Arguments always passed."""
-    _checked_args: Vec[str] = field(default_factory=Vec[str])
+    _checked_args: Vec[str] = field(default_factory=Vec[str], init=False)
     """Arguments passed when running in check mode."""
-    _fixed_args: Vec[str] = field(default_factory=Vec[str])
+    _fixed_args: Vec[str] = field(default_factory=Vec[str], init=False)
     """Arguments passed when running in fix mode."""
 
     def check_args(self, *args: str) -> Self:
@@ -59,12 +60,10 @@ def formats() -> Sequence[Builder]:
     Returns:
         Sequence[Builder]: Commands to run.
     """
-    check = "--check"
     return (
-        _Tools.FMT.do("--all").check_args("--", check),
-        _Tools.SDSORT.do(".", "--stubs").check_args(check),
-        _Tools.RUFF.do("format", ".", "--preview").check_args(check),
-        _Tools.TOMBI.do("format").check_args(check),
+        _Tools.FMT.do("--all").check_args("--", CHECK),
+        _Tools.RUFF.do("format", ".", "--preview").check_args(CHECK),
+        _Tools.TOMBI.do("format").check_args(CHECK),
     )
 
 
@@ -75,13 +74,14 @@ def lints() -> Sequence[Builder]:
         Sequence[Builder]: Commands to run.
     """
     check = "check"
+    stubs = str(paths.STUBS)
+    scripts = str(paths.SCRIPTS)
     return (
-        _Tools.PYREFLY.do(check, str(paths.STUBS)),
-        _Tools.PYREFLY.do(check, str(paths.SCRIPTS)),
-        _Tools.TY.do(check, str(paths.STUBS)),
-        _Tools.TY.do(check, str(paths.SCRIPTS)),
-        _Tools.TOMBI.do("lint"),
         _Tools.RUFF.do(check, ".").fix_args("--fix", "--unsafe-fixes"),
+        _Tools.TOMBI.do("lint"),
+        _Tools.ZUBAN.do(check, stubs, scripts),
+        _Tools.TY.do(check, stubs, scripts),
+        _Tools.PYREFLY.do(check, stubs, scripts),
         _Tools.PYDOCLINT.do(paths.REPO),
     )
 
@@ -94,6 +94,7 @@ def slows() -> Sequence[Builder]:
     """
     workspace = "--workspace"
     return (
+        _Tools.SDSORT.do(".", "--stubs").check_args(CHECK),
         _Tools.CLIPPY.do(workspace).fix_args("--fix", "--allow-dirty"),
         _Tools.TEST.do(workspace),
         _Tools.PYTEST.do(),
@@ -111,6 +112,7 @@ class _Tools(StrEnum):
     BASEDPYRIGHT = auto()
     PYREFLY = auto()
     TY = auto()
+    ZUBAN = auto()
     FMT = auto()
     CLIPPY = auto()
     TEST = auto()
@@ -121,4 +123,6 @@ class _Tools(StrEnum):
             case self.FMT | self.CLIPPY | self.TEST:
                 return Builder(Vec("cargo", self, *args))
             case py_tool:
-                return Builder(Vec("uv", "run", py_tool, *args))
+                return (
+                    iterator.once(py_tool).chain(args).collect(Vec[str]).pipe(Builder)
+                )

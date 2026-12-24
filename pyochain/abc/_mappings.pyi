@@ -101,7 +101,7 @@ class PyoMapping(PyoCollection[_K], Mapping[_K, _V_co], ABC, Generic[_K, _V_co])
     def get(
         self,
         key: _K,
-        default: _V_co,  # pyright: ignore[reportGeneralTypeIssues]
+        default: _V_co,  # zuban: ignore[type-var]  # pyright: ignore[reportGeneralTypeIssues]
         /,
     ) -> _V_co: ...
     @overload

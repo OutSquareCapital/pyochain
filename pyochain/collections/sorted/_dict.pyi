@@ -457,11 +457,11 @@ class SortedKeyDict[
     ) -> Self: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __ror__[T1, T2](  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def __ror__[T1, T2](  # zuban: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         self, value: Mapping[K, T2], /
     ) -> SortedKeyDict[K, V | T2, OT]: ...
     @override
     # pyrefly: ignore [bad-override]
-    def __or__[T1, T2](  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
+    def __or__[T1, T2](  # zuban: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride] # ty: ignore[incompatible-method-override]
         self, value: Mapping[K, T2], /
     ) -> SortedKeyDict[K, V | T2, OT]: ...

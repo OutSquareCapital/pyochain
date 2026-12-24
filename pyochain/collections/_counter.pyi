@@ -447,7 +447,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
             PyoIterator[T]: An iterator over elements repeating each as many times as its count.
         """
 
-    @overload
+    @overload  # zuban: ignore[override]
     # pyrefly: ignore[bad-override]
     def update(self, iterable: None = None, /, **kwargs: int) -> None: ...
     @overload

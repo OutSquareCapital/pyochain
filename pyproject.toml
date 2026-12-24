@@ -59,7 +59,11 @@ bench = [
   "polars>=1.44.1",
 ]
 doc = ["mkdocstrings-python>=2.0.7", "zensical>=0.0.57"]
-typing = ["pyrefly>=1.4.0", "ty>=0.0.88"]
+typing = [
+  "pyrefly>=1.4.0",
+  "ty>=0.0.88",
+  "zuban>=0.11.2",
+]
 
 [build-system]
 requires = ["maturin>=1.8,<2.0"]
@@ -116,3 +120,10 @@ members = ["prelude"]
 pyochain-prelude = { workspace = true }
 pytest-docflex = { git = "https://github.com/OutSquareCapital/pytest-docflex.git", rev = "6e27205ab2dcab85883b8255a313fea11e0d251a" }
 sdsort = { git = "https://github.com/OutSquareCapital/sdsort.git", branch = "decorators-kind" }
+
+[tool.zuban]
+strict = true
+
+[[tool.zuban.overrides]]
+module = "pyochain.*"
+disable_error_code = ["misc"]

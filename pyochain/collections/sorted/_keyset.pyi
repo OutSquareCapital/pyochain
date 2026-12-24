@@ -47,24 +47,24 @@ class SortedKeySet[T, OT: SupportsHashableAndRichComparison](
     # The overrides are thus stricter on purpose, hence the ignores.
     @override
     # pyrefly: ignore[bad-override]
-    def __xor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __xor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
-    def __rxor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __rxor__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
-    def __or__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __or__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
-    def __ror__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __ror__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
     @override
     def __rand__[O](self, other: Iterable[O]) -> SortedKeySet[O, OT]: ...
     @override
     # pyrefly: ignore[bad-override]
-    def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
+    def __rsub__(self, other: Iterable[T]) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]  # zuban: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
-    def union(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def union(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]
     @override
     # pyrefly: ignore[bad-override]
-    def symmetric_difference(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def symmetric_difference(self, other: Iterable[T], /) -> SortedKeySet[T, OT]: ...  # pyright: ignore[reportIncompatibleMethodOverride]  # zuban: ignore[override]

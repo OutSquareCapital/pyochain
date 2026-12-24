@@ -4,10 +4,9 @@ from typing import Any, Literal, assert_type
 
 from ._utils import Animal, Dog, TypeChecker, identity
 
-LitNb = Literal[10]
-
-
 type DogRes = Result[Dog, Dog]
+LitNb = Literal[10]
+LitErr = Literal["error"]
 GoodBoy = Ok[Dog, Dog]
 BadBoy = Err[Dog, Dog]
 
@@ -17,7 +16,7 @@ def check_covariance(checker: TypeChecker) -> None:
     match checker:
         case TypeChecker.BasedPyright:
             # pyrefly: ignore[assert-type]
-            _ = assert_type(res, Result[Dog, Any])  # ty: ignore[type-assertion-failure]
+            _ = assert_type(res, Result[Dog, Any])  # zuban: ignore[assert-type]  # ty: ignore[type-assertion-failure]
         case _:
             _ = assert_type(res, Result[Animal, Any])  # pyright: ignore[reportAssertTypeFailure]
 
@@ -73,23 +72,28 @@ def check_result_transpose() -> None:
     _d = assert_type(d.transpose(), Option[Result[int, Option[int]]])
 
 
+type OptRes[T, E] = Option[Result[T, E]]
+type OptResOk[E] = Option[Result[Any, E]]
+type ResOrErr[E] = Result[Any, Result[Any, E]]
+
+
 def check_result_literals(checker: TypeChecker) -> None:
     """ty infer the `Literal`."""
     lit_ok = Ok(Some(10)).transpose()
-    lit_err = Err(Some(10)).transpose()
+    e = Err(Some(10)).transpose()
     nested = Err(Err("error"))
     match checker:
         case TypeChecker.Ty:
             # pyrefly: ignore [assert-type]
-            _ = assert_type(lit_ok, Option[Result[LitNb, Any]])  # pyright: ignore[reportAssertTypeFailure]
+            _ = assert_type(lit_ok, OptRes[LitNb, Any])  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]
             # pyrefly: ignore [assert-type]
-            _a = assert_type(lit_err, Option[Result[Any, Option[LitNb]]])  # pyright: ignore[reportAssertTypeFailure]
+            _a = assert_type(e, OptResOk[Option[LitNb]])  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]
             # pyrefly: ignore [assert-type]
-            _b = assert_type(nested, Result[Any, Result[Any, Literal["error"]]])  # pyright: ignore[reportAssertTypeFailure]
+            _b = assert_type(nested, ResOrErr[LitErr])  # zuban: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]
         case _:
-            _ = assert_type(lit_ok, Option[Result[int, Any]])  # ty: ignore[type-assertion-failure]
-            _a = assert_type(lit_err, Option[Result[Any, Option[int]]])  # ty: ignore[type-assertion-failure]
-            _b = assert_type(nested, Result[Any, Result[Any, str]])  # ty: ignore[type-assertion-failure]
+            _ = assert_type(lit_ok, OptRes[int, Any])  # ty: ignore[type-assertion-failure]
+            _a = assert_type(e, OptResOk[Option[int]])  # ty: ignore[type-assertion-failure]
+            _b = assert_type(nested, ResOrErr[str])  # ty: ignore[type-assertion-failure]
 
 
 def check_result_flatten() -> None:

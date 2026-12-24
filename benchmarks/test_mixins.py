@@ -70,21 +70,21 @@ compared = pytest.mark.parametrize(
 @compared
 def test_pipe_without_args_or_kwargs(benchmark: BenchFixture, foo: Foo) -> None:
     # pyrefly: ignore[bad-argument-type]
-    assert benchmark(foo.pipe, _without_args_or_kwargs) == 1  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert benchmark(foo.pipe, _without_args_or_kwargs) == 1  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.benchmark(group="mixin_into")
 @compared
 def test_pipe_with_one_arg(benchmark: BenchFixture, foo: Foo) -> None:
     # pyrefly: ignore[bad-argument-type]
-    assert benchmark(foo.pipe, _with_one_arg, 3) == 1  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert benchmark(foo.pipe, _with_one_arg, 3) == 1  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.benchmark(group="mixin_into")
 @compared
 def test_pipe_with_two_args(benchmark: BenchFixture, foo: Foo) -> None:
     # pyrefly: ignore[bad-argument-type]
-    assert benchmark(foo.pipe, _with_two_args, 3, 5) == 1  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert benchmark(foo.pipe, _with_two_args, 3, 5) == 1  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.benchmark(group="mixin_into")

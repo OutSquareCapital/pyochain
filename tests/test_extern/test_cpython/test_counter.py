@@ -111,9 +111,9 @@ def test_basics() -> None:
 def test_init_reinitialization() -> None:
     c = PyoCounter({"a": 5, "b": 3, "c": 1})
     # pyrefly: ignore [bad-argument-count]
-    c.__init__("a" * 500 + "b" * 300)  # pyright: ignore[reportCallIssue]  # ty: ignore[too-many-positional-arguments]
+    c.__init__("a" * 500 + "b" * 300)  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[too-many-positional-arguments]
     # pyrefly: ignore [bad-argument-count]
-    c.__init__("cdc")  # pyright: ignore[reportCallIssue]  # ty: ignore[too-many-positional-arguments]
+    c.__init__("cdc")  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[too-many-positional-arguments]
     c.__init__()
     assert c == {"a": 555, "b": 333, "c": 3, "d": 1}
     assert c.setdefault("d", 5) == 1
@@ -129,7 +129,7 @@ def test_update_reentrant_add_clears_counter() -> None:
     class Evil(int):
         @override
         # pyrefly: ignore [bad-override]
-        def __add__(self, other: object) -> object:  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
+        def __add__(self, other: object) -> object:  # zuban: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
             c.clear()
             return NotImplemented
 
@@ -142,16 +142,18 @@ def test_init() -> None:
     assert list(PyoCounter(self=42).items()) == [("self", 42)]
     assert list(PyoCounter(iterable=42).items()) == [("iterable", 42)]
     # pyrefly: ignore [bad-argument-type]
-    assert list(PyoCounter[str](iterable=None).items()) == [("iterable", None)]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert PyoCounter[str](iterable=None).items().pipe(  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        list
+    ) == [("iterable", None)]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        _ = PyoCounter[object](42)  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
+        _ = PyoCounter[object](42)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        _ = PyoCounter[object]((), ())  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = PyoCounter[object]((), ())  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        _ = PyoCounter[object].__init__()  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument]
+        _ = PyoCounter[object].__init__()  # zuban: ignore[call-arg, func-returns-value]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument]
 
 
 def test_total() -> None:
@@ -262,17 +264,17 @@ def test_update() -> None:
     assert list(c.items()) == [("iterable", 42)]
     c = PyoCounter[object]()
     # pyrefly: ignore [bad-argument-type]
-    c.update(iterable=None)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
-    assert list(c.items()) == [("iterable", None)]
+    c.update(iterable=None)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert list(c.items()) == [("iterable", None)]  # zuban: ignore[comparison-overlap]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        c.update(42)  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
+        c.update(42)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        c.update({}, {})  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        c.update({}, {})  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        PyoCounter.update()  # pyright: ignore[reportCallIssue, reportUnknownMemberType]  # ty: ignore[no-matching-overload]
+        PyoCounter.update()  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportUnknownMemberType]  # ty: ignore[no-matching-overload]
 
 
 def test_copying() -> None:
@@ -419,13 +421,13 @@ def test_subtract() -> None:
     assert list(c.items()) == [("iterable", -42)]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        c.subtract(42)  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
+        c.subtract(42)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        c.subtract({}, {})  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        c.subtract({}, {})  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore [no-matching-overload]
-        PyoCounter[str].subtract()  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        PyoCounter[str].subtract()  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
 
 def test_unary() -> None:
@@ -436,7 +438,7 @@ def test_unary() -> None:
 
 def test_repr_nonsortable() -> None:
     # pyrefly: ignore [bad-argument-type]
-    c = PyoCounter[str](a=2, b=None)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    c = PyoCounter[str](a=2, b=None)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     r = repr(c)
     assert "'a': 2" in r
     assert "'b': None" in r
