@@ -1,4 +1,5 @@
 """Profile Python scripts with samply, and read the recorded profiles. Exploratory work."""
+# pyright: reportUnreachable=false
 
 from __future__ import annotations
 
@@ -15,20 +16,27 @@ import polars as pl
 
 from pyochain import iterator
 from pyochain.option import NONE, Some, option
+from pyochain.result import Err, Ok, Result
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-def profiler() -> None:  # ruff: ignore[undocumented-public-function]
-    target = subprocess.Popen((sys.executable, "t.py"))
-    p_args = ("samply", "record", "-p", str(target.pid))
-    samply = subprocess.Popen(p_args, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-    _ = target.wait()
-    samply.send_signal(signal.CTRL_BREAK_EVENT)
-    with suppress(KeyboardInterrupt):
-        _ = samply.wait()
-    samply.kill()
+def profiler() -> Result[None, str]:  # ruff: ignore[undocumented-public-function]
+    if sys.platform == "win32":
+        target = subprocess.Popen((sys.executable, "t.py"))
+        p_args = ("samply", "record", "-p", str(target.pid))
+        samply = subprocess.Popen(
+            p_args, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP
+        )
+        _ = target.wait()
+        samply.send_signal(signal.CTRL_BREAK_EVENT)
+        with suppress(KeyboardInterrupt):
+            _ = samply.wait()
+        samply.kill()
+        return Ok(None)
+    else:
+        return Err("`profile` only works on Windows.")
 
 
 def show(path: Path, top: int) -> None:  # ruff: ignore[undocumented-public-function]

@@ -25,7 +25,7 @@ def profile() -> None:
     """
     from .profiler import profiler
 
-    profiler()
+    profiler().unwrap()
 
 
 @app.command()
