@@ -104,13 +104,13 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
 
     fn __eq__<'py>(
         &self,
-        other: Bound<'py, PyAny>,
+        other: &Bound<'py, PyAny>,
     ) -> PyResult<Either<bool, Bound<'py, PyNotImplemented>>> {
         let py = other.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
-                CaseExact::HeapMax(x) | CaseExact::HeapMin(x) | CaseExact::PyoVec(x) => inner.eq(x.get().as_ref().clone_ref(py)).map(Either::Left),
+                CaseExact::HeapMax(x) | CaseExact::HeapMin(x) | CaseExact::PyoVec(x) => inner.eq(x.get().as_ref().bind(py)).map(Either::Left),
                 Case::PyList(list) => inner.eq(list).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }

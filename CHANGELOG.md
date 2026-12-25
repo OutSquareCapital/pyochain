@@ -81,6 +81,10 @@ extend-ignore = ["F821"]
 - `Option`, `Result`, and all the collections except `SliceView` can now be pickled, and copied with `copy.copy()` and `copy.deepcopy()`. Before, only `PyoCounter` and `NONE` could be pickled.
 - Added the `pyochain.decorators` module, which contains `From` to convert the first argument of a function, `Into` to convert its return value, and `Catch` to return a `Result` instead of raising the given exceptions.
 
+## Performance Improvements
+
+- Comparing most collections no longer increments the reference count of the other operand.
+
 ## Bug Fixes
 
 - `iterator.from_count()` raised an `OverflowError` when `start` or `step` did not fit in 32 bits. The limit is now the size of a pointer (64 bits on most platforms).

@@ -5,7 +5,7 @@ use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::py_abc;
 use sorted_rs::{
     ListLocked,
-    types::{self, IntoIndex, SeqOrAny},
+    types::{self, IntoIndex},
 };
 use std_tools::prelude::*;
 #[pyclass(module = "pyochain.collections.sorted", frozen, generic, extends = abc::PyoMutableSequence, sequence)]
@@ -42,22 +42,22 @@ pub(super) trait SortedListMethods: ListLocked {
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         ListLocked::copy(self, py)
     }
-    fn __eq__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Eq)
     }
-    fn __ne__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Ne)
     }
-    fn __lt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __lt__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Lt)
     }
-    fn __gt__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __gt__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Gt)
     }
-    fn __le__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __le__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Le)
     }
-    fn __ge__<'py>(&self, other: SeqOrAny<'py>) -> PyCmpOut<'py, bool> {
+    fn __ge__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         ListLocked::cmp(self, other, CompareOp::Ge)
     }
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {

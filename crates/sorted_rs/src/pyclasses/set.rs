@@ -15,9 +15,9 @@ use crate::{
 
 pub trait SetLocked: CollectionLocked<T = Set<<Self as CollectionLocked>::C>> {
     #[inline(always)]
-    fn comp<'py>(&self, value: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
+    fn comp<'py>(&self, value: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
-        match IntoSet::try_new::<Self>(&value)? {
+        match IntoSet::try_new::<Self>(value)? {
             Some(pyset) => self
                 .read(py)
                 .data
