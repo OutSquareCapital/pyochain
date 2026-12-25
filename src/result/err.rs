@@ -104,6 +104,12 @@ impl PyoErr {
         self.error.clone_ref(func.py()).pipe(Self::new)
     }
 
+    #[allow(unused_variables)]
+    #[pyo3(signature = (func, *exceptions))]
+    fn and_then_try(&self, func: &Bound<'_, PyAny>, exceptions: &Bound<'_, PyTuple>) -> Self {
+        self.error.clone_ref(func.py()).pipe(Self::new)
+    }
+
     fn or_else(&self, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         f.call1((&self.error,))?.unbind().pipe(Ok)
     }

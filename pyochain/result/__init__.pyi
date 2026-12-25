@@ -663,6 +663,35 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
 
+    def and_then_try[T1, E1, R, E2: BaseException](
+        self: Result[T1, E1], fn: Callable[[T1], R], *exceptions: type[E2]
+    ) -> Result[R, E1 | E2]:
+        """Calls a function that can raise if the result is [`Ok`][], otherwise returns the [`Err`][] value of `self`.
+
+        Unlike [`and_then`][], **fn** returns a plain value, and the given exceptions are returned as an `Err`.
+
+        Any other exception is raised as usual.
+
+        See Also:
+            [`decorators.Catch`][] to pass additional arguments to **fn**, e.g `res.and_then(Catch(ValueError)(fn), *args)`.
+
+        Args:
+            fn (Callable[[T1], R]): The function to call with the `Ok` value.
+            *exceptions (type[E2]): The exceptions to catch.
+
+        Returns:
+            Result[R, E1 | E2]: `Ok(R)` if **fn** succeeds, `Err(E2)` if it raises one of the exceptions, otherwise the original `Err`.
+
+        Example:
+            ```python
+            assert Ok("10").and_then_try(int, ValueError) == Ok(10)
+            assert Err("missing").and_then_try(int, ValueError) == Err("missing")
+
+            err = Ok("foo").and_then_try(int, ValueError).map_err(str)
+            assert err == Err("invalid literal for int() with base 10: 'foo'")
+            ```
+        """
+
     @overload
     def or_else[**P, R](
         self: Ok[T, E],

@@ -4,7 +4,7 @@ use crate::{
     option::{PyNull, PySome},
     result::{
         PyoErr,
-        core::{ResultMethods, ResultUnwrapError},
+        core::{ResultMethods, ResultUnwrapError, catch},
     },
 };
 use pyderive::*;
@@ -96,6 +96,16 @@ impl PyoOk {
         func.call_concat((self.value.bind(func.py()), args), kwargs)?
             .unbind()
             .pipe(Ok)
+    }
+
+    #[pyo3(signature = (func, *exceptions))]
+    fn and_then_try<'py>(
+        &self,
+        func: &Bound<'py, PyAny>,
+        exceptions: &Bound<'py, PyTuple>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        func.call1((&self.value,))
+            .pipe(|res| catch(res, exceptions))
     }
 
     fn or_else(&self, f: &Bound<'_, PyAny>) -> Self {
