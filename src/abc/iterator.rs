@@ -18,6 +18,7 @@ use pyo3_ext::{
     prelude::*,
     pylibs::{self, iter::NativeIter},
 };
+use std_tools::prelude::*;
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoIterable)]
 pub struct PyoIterator;
 impl PyoIterator {
@@ -127,7 +128,6 @@ impl PyoIterator {
 
         Ok(count)
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     #[pyo3(signature = (predicate=None))]
     fn any<'py>(
         slf: &Bound<'py, Self>,
@@ -136,18 +136,13 @@ impl PyoIterator {
         let mut slf = slf.try_iter()?;
         match predicate {
             Some(pred) => slf
-                .any(|item| {
-                    item.and_then(|it| pred.call1((it,)))
-                        .and_then(|res| res.is_truthy())
-                        .expect("Error occurred while evaluating predicate in `any`")
-                })
+                .try_any(|item| pred.call1((item?,))?.is_truthy())?
                 .pipe(|x| PyBool::new(slf.py(), x))
                 .into_bound()
                 .pipe(Ok),
             None => slf.as_native().any(),
         }
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     #[pyo3(signature = (predicate=None))]
     fn all<'py>(
         slf: &Bound<'py, Self>,
@@ -156,11 +151,7 @@ impl PyoIterator {
         let mut slf = slf.try_iter()?;
         match predicate {
             Some(pred) => slf
-                .all(|item| {
-                    item.and_then(|it| pred.call1((it,)))
-                        .and_then(|res| res.is_truthy())
-                        .expect("Error occurred while evaluating predicate in `all`")
-                })
+                .try_all(|item| pred.call1((item?,))?.is_truthy())?
                 .pipe(|x| PyBool::new(slf.py(), x))
                 .into_bound()
                 .pipe(Ok),
@@ -660,26 +651,19 @@ impl PyoIterator {
             func.call_concat1((&acc, item?.cast_exact::<PyTuple>()?))
         })
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     fn find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         slf.try_iter()?
-            .find(|x| {
+            .try_find_map(|item| {
+                let item = item?;
                 predicate
-                    .call1((x
-                        .as_ref()
-                        .expect("Error occurred while unwrapping item in `PyoIterator::find`"),))
-                    .expect(
-                        "Error occurred while calling predicate function in `PyoIterator::find`",
-                    )
+                    .call1((&item,))?
                     .is_truthy()
-                    .expect(
-                        "Error occurred while evaluating predicate output in `PyoIterator::find`",
-                    )
-            })
+                    .map(|found| found.then_some(item))
+            })?
             .map_or_else(
                 || PyNull::get_any_ok(py),
-                |x| x?.unbind().pipe(PySome::new).into_py_any(py),
+                |x| x.unbind().pipe(PySome::new).into_py_any(py),
             )
     }
     fn intersperse<'py>(

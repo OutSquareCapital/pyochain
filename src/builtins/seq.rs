@@ -42,20 +42,20 @@ impl Seq {
         }
     }
 
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
+    fn __eq__(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
         let py = other.py();
-        let left = self.as_ref().bind(py);
-        if let Ok(o) = other.cast_exact::<Self>() {
-            left.eq(o.get().as_ref().bind(py)).unwrap()
-        } else if let Ok(o) = other.cast_exact::<PyTuple>() {
-            left.eq(o).unwrap()
-        } else {
-            false
+        let inner = self.as_ref().bind(py);
+        try_cast! {
+            match other {
+                CaseExact::Seq(seq) => inner.eq(seq.get().as_ref().bind(py)),
+                CaseExact::PyTuple(tuple) => inner.eq(tuple),
+                _ => Ok(false),
+            }
         }
     }
 
-    fn __hash__(&self, py: Python<'_>) -> isize {
-        self.as_ref().bind(py).hash().unwrap()
+    fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
+        self.as_ref().bind(py).hash()
     }
     fn __contains__(&self, key: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(key.py()).contains(key)

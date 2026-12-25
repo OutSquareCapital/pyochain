@@ -4,12 +4,14 @@ from collections.abc import Callable, Iterator
 import pytest
 
 from pyochain import iterator
+from pyochain.abc import PyoIterator
 from pyochain.builtins import Dict, Range, Seq
 from pyochain.decorators import Catch
 from pyochain.option import Option, Some
 from pyochain.result import Ok
 
 type NextIf = Callable[[iterator.Peekable[int]], Option[int]]
+type Search = Callable[[PyoIterator[int], Callable[[int], bool]], object]
 
 
 @pytest.mark.parametrize(
@@ -55,6 +57,29 @@ def test_try_methods_accept_any_callable() -> None:
     assert Range(3).iter().try_reduce(add) == Ok(Some(3))
     assert Range(3).iter().try_find(Catch(TypeError)(operator.truth)) == Ok(Some(1))
     assert Range(3).iter().try_for_each(Ok[int, int]) == Ok(())
+
+
+@pytest.mark.parametrize(
+    "search",
+    Dict[str, Search](
+        all=lambda it, f: it.all(f),
+        any=lambda it, f: it.any(f),
+        find=lambda it, f: it.find(f),
+    )
+    .items()
+    .iter()
+    .map_star(lambda name, f: pytest.param(f, id=name))
+    .collect(Seq),
+)
+def test_search_raises_original_error(search: Search) -> None:
+    with pytest.raises(ZeroDivisionError):
+        _ = search(Range(2).iter(), _is_inverse)
+    with pytest.raises(ZeroDivisionError):
+        _ = search(Range(2).iter().map(_is_inverse), bool)
+
+
+def _is_inverse(n: int) -> bool:
+    return 1 // n == n
 
 
 def _reversed(data: Iterator[int], skip: int = 0) -> list[int]:
