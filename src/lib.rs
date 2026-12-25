@@ -2,6 +2,7 @@ mod abc;
 mod builtins;
 mod collections;
 mod constructors;
+mod decorators;
 mod iterators;
 mod mixins;
 mod option;

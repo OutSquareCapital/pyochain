@@ -77,6 +77,7 @@ extend-ignore = ["F821"]
 - Added `iterator.empty()` to create an empty `PyoIterator`.
 - Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
 - Added `PyoIterator.adapt()` to pass an `Iterator` to a function who returns an `Iterator`, and continue the chain with its result, e.g `iterator.of("a;b").adapt(csv.reader, delimiter=";").map(...)`.
+- Added the `pyochain.decorators` module, which contains `From` to convert the first argument of a function, `Into` to convert its return value, and `Catch` to return a `Result` instead of raising the given exceptions.
 
 ## Bug Fixes
 

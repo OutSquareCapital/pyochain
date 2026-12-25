@@ -4,9 +4,11 @@
 //! We also use unsafe casts to correct types, aggressive inlining, and `&Bound` to maximize performance.
 pub(crate) mod abc;
 pub mod builtins;
+pub mod functools;
 pub mod heapq;
 pub mod iter;
 pub mod operator;
 pub(crate) mod registery;
 pub mod sys;
+pub mod types;
 pub use registery::modules;
