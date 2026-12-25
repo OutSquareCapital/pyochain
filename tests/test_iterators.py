@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import pytest
 
@@ -39,6 +39,16 @@ def test_map_windows_fail(length: int) -> None:
         case _:
             vals = iterator.repeat(1).take(5).map_windows(length, sum).sum()
             assert vals == 5
+
+
+def test_adapt() -> None:
+    assert Range(3).iter().adapt(_reversed).collect(Seq) == (2, 1, 0)
+    assert Range(3).iter().adapt(_reversed, 1).collect(Seq) == (1, 0)
+    assert Range(3).iter().adapt(_reversed, skip=1).collect(Seq) == (1, 0)
+
+
+def _reversed(data: Iterator[int], skip: int = 0) -> list[int]:
+    return sorted(data, reverse=True)[skip:]
 
 
 def _with_err(length: int, err: type[Exception]) -> None:

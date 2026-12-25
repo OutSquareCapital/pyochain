@@ -624,6 +624,18 @@ impl PyoIterator {
             .pipe(PySome::new)
             .into_py_any(py)
     }
+    #[pyo3(signature = (func, *args, **kwargs))]
+    fn adapt<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> PyResult<Bound<'py, Self>> {
+        slf.try_iter()
+            .and_then(|it| func.call_concat((it.as_any(), args), kwargs))
+            .and_then(|res| iterators::from_iter(&res))
+            .map(Bound::into_super)
+    }
     fn collect<'py>(
         slf: &Bound<'py, Self>,
         collector: &Bound<'py, PyAny>,
