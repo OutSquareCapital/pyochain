@@ -105,7 +105,10 @@ def slows() -> Sequence[Builder]:
     workspace = "--workspace"
     return (
         _Tools.SDSORT.do(".", "--stubs").check_args(CHECK),
-        _Tools.CLIPPY.do(workspace).fix_args("--fix", "--allow-dirty"),
+        _Tools.CLIPPY
+        .do(workspace)
+        .check_args("--", "-D", "warnings")
+        .fix_args("--fix", "--allow-dirty"),
         _Tools.TEST.do(workspace),
         _Tools.PYTEST.do(),
         _Tools.BASEDPYRIGHT.do("."),

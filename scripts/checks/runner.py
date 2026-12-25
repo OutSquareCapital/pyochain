@@ -88,8 +88,8 @@ class Runner:
         failed = (
             editors
             .iter()
-            .map(lambda cmd: cmd.build(fix=self.fix))
-            .filter_map(_run_alone)
+            .map(lambda cmd: _run_captured(cmd.build(fix=self.fix)))
+            .filter_map_star(_show_captured)
             .collect(Vec)
         )
         with ThreadPoolExecutor() as pool:
@@ -109,12 +109,6 @@ class Runner:
         return 0 if failed.is_empty() else 1
 
 
-def _run_alone(command: PyoSequence[str]) -> Option[str]:
-    title = command.iter().join(" ")
-    _show_title(title)
-    return _failure(title, subprocess.run(command, check=False, env=ENV).returncode)
-
-
 def _run_captured(command: PyoSequence[str]) -> tuple[str, int, bytes]:
     process = subprocess.run(
         command,
@@ -127,15 +121,12 @@ def _run_captured(command: PyoSequence[str]) -> tuple[str, int, bytes]:
 
 
 def _show_captured(title: str, returncode: int, output: bytes) -> Option[str]:
-    _show_title(title)
-    _ = sys.stdout.buffer.write(output)
-    _ = sys.stdout.buffer.flush()
-    return _failure(title, returncode)
-
-
-def _show_title(title: str) -> None:
-    CONSOLE.rule(Text(title, style="bold green"), style="bold yellow")
-
-
-def _failure(title: str, returncode: int) -> Option[str]:
-    return NONE if returncode == 0 else Some(title)
+    match returncode:
+        case 0:
+            CONSOLE.print(f"OK: {title}", style="bold green")
+            return NONE
+        case _:
+            CONSOLE.rule(Text(title, style="bold red"), style="bold yellow")
+            _ = sys.stdout.buffer.write(output)
+            _ = sys.stdout.buffer.flush()
+            return Some(title)
