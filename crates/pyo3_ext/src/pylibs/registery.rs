@@ -61,6 +61,7 @@ pub mod modules {
     pub const TYPING: PyStdMod = PyStdMod::new("typing");
     pub const ABC: PyStdMod = PyStdMod::new("abc");
     pub const TYPES: PyStdMod = PyStdMod::new("types");
+    pub const COPYREG: PyStdMod = PyStdMod::new("copyreg");
 }
 
 pub(super) mod abc {
@@ -149,5 +150,6 @@ pub mod collections {
 pub(super) static REDUCE: Builtin = modules::FUNCTOOLS.register("reduce");
 pub(super) static UPDATE_WRAPPER: Builtin = modules::FUNCTOOLS.register("update_wrapper");
 pub(super) static METHOD_TYPE: Class = modules::TYPES.register("MethodType");
+pub(super) static NEWOBJ_EX: Builtin = modules::COPYREG.register("__newobj_ex__");
 pub(super) static MODULES: PyBuiltin<Py<PyDict>> = modules::SYS.register("modules");
 pub(super) static ITEMGETTER: Builtin = modules::OPERATOR.register("itemgetter");

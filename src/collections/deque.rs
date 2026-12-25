@@ -7,14 +7,19 @@ use pyo3::{
     exceptions::PyTypeError,
     intern,
     prelude::*,
-    types::{PyInt, PyIterator, PyNotImplemented, PyTuple},
+    types::{IntoPyDict, PyDict, PyInt, PyIterator, PyNotImplemented, PyTuple, PyType},
 };
 use pyo3_ext::{
     prelude::*,
+    pylibs,
     types::{PyCmpOut, PyDeque, PyIterable, PySupportsIndex},
 };
 use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;
+type Reduced<'py> = (
+    Bound<'py, PyAny>,
+    (Bound<'py, PyType>, (Py<PyDeque>,), Bound<'py, PyDict>),
+);
 #[derive(From, AsRef)]
 #[pyclass(module = "pyochain.collections",frozen, generic, sequence, extends = abc::PyoMutableSequence)]
 pub struct Deque(Py<PyDeque>);
@@ -71,6 +76,15 @@ impl Deque {
             .replace("deque", &Self::type_object(py).name()?.to_string())
             .replace("maxlen", "max_length")
             .pipe(Ok)
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let kwargs = [("max_length", self.max_length(py)?)].into_py_dict(py)?;
+        let args = (self.as_ref().clone_ref(py),);
+        Ok((
+            pylibs::copyreg::newobj_ex(py).clone(),
+            (Self::type_object(py), args, kwargs),
+        ))
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {

@@ -123,7 +123,6 @@ def test_repr_large() -> None:
     check(1000000)
 
 
-@pytest.mark.skip("Pyo3 doesn't support pickling yet")
 def test_iterator_pickle() -> None:
     # Userlist iterators don't support pickling yet since
     # they are based on generators.
@@ -147,7 +146,7 @@ def test_iterator_pickle() -> None:
         assert Seq(it) == Seq(data)[1:]  # pyright: ignore[reportAny]
 
 
-@pytest.mark.skip("Pyo3 doesn't support pickling yet")
+@pytest.mark.skip("The iterators of pyochain don't support pickling")
 def test_reversed_pickle() -> None:
     data = Seq([4, 5, 6, 7])
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):

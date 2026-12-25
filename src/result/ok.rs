@@ -10,9 +10,9 @@ use crate::{
 use either::Either;
 use pyderive::*;
 use pyo3::{
-    IntoPyObjectExt,
+    IntoPyObjectExt, PyTypeInfo,
     prelude::*,
-    types::{PyDict, PyNotImplemented, PyString, PyTuple},
+    types::{PyDict, PyNotImplemented, PyString, PyTuple, PyType},
 };
 use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
 use pyochain_macros::try_cast;
@@ -29,6 +29,9 @@ impl PyoOk {
     #[new]
     pub fn new(value: Py<PyAny>) -> Self {
         PyoOk { value }
+    }
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,)) {
+        (Self::type_object(py), (self.value.clone_ref(py),))
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let value_repr = self.value.bind(py).repr()?;

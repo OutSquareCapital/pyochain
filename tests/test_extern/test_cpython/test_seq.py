@@ -597,7 +597,6 @@ def test_index(type2test: TestedSeq[object]) -> None:
         _ = a.index(2, 0, -10)
 
 
-@pytest.mark.skip(reason="Pickle support is not implemented yet for Pyo3")
 @TEST_TYPES
 def test_pickle(type2test: TestedSeq[object]) -> None:
     lst = type2test([4, 5, 6, 7])

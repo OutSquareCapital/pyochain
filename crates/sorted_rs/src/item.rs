@@ -49,6 +49,7 @@ pub trait KeyFunc {
     fn irange<'py>(&self, specs: RawIrangeSpecs<'py>) -> PyResult<IrangeBounds<'py>>;
     /// The repr of the key function, if any.
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>>;
+    fn init_args<'py>(&self, items: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>>;
 }
 
 /// A borrowed view of the key of an item, holding the sort comparisons.
@@ -239,6 +240,10 @@ impl KeyFunc for () {
     fn key_repr<'py>(&self, _py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
         Ok(None)
     }
+    fn init_args<'py>(&self, items: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>> {
+        let py = items.py();
+        (items,).into_pyobject(py)
+    }
 }
 impl KeyFunc for Py<PyAny> {
     type Item = Pair<Py<PyAny>>;
@@ -266,5 +271,9 @@ impl KeyFunc for Py<PyAny> {
     }
     fn key_repr<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyString>>> {
         self.bind(py).repr().map(Some)
+    }
+    fn init_args<'py>(&self, items: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>> {
+        let py = items.py();
+        (self, items).into_pyobject(py)
     }
 }

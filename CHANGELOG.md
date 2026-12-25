@@ -78,6 +78,7 @@ extend-ignore = ["F821"]
 - Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
 - Added `PyoIterator.adapt()` to pass an `Iterator` to a function who returns an `Iterator`, and continue the chain with its result, e.g `iterator.of("a;b").adapt(csv.reader, delimiter=";").map(...)`.
 - Added `Result.and_then_try()` to call a function that can raise, and return the given exceptions as an `Err`, e.g `Ok("1").and_then_try(int, ValueError)`.
+- `Option`, `Result`, and all the collections except `SliceView` can now be pickled, and copied with `copy.copy()` and `copy.deepcopy()`. Before, only `PyoCounter` and `NONE` could be pickled.
 - Added the `pyochain.decorators` module, which contains `From` to convert the first argument of a function, `Into` to convert its return value, and `Catch` to return a `Result` instead of raising the given exceptions.
 
 ## Bug Fixes

@@ -747,9 +747,6 @@ def test_roundtrip_iter_init() -> None:
     assert list(d) == list(e)
 
 
-@pytest.mark.skip(
-    reason="Pyo3 doesn't support pickling, and copy::deepcopy call `__reduce_ex__`, which for some reason do not return None, so it tries to reduce it, which subsequently fails."
-)
 def test_deepcopy() -> None:
     mut = [10]
     d = Deque([mut])

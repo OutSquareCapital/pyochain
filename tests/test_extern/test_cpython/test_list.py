@@ -835,7 +835,9 @@ def test_repr_large() -> None:
     check(1000000)
 
 
-@pytest.mark.skip(reason="Pyo3 does not support pickling as of now")
+@pytest.mark.skip(
+    reason="A loaded Vec copies its data, so it is not shared with the loaded iterator"
+)
 def test_iterator_pickle() -> None:
     orig = Vec[int]([4, 5, 6, 7])
     data = [10, 11, 12, 13, 14, 15]
@@ -879,7 +881,9 @@ def test_iterator_pickle() -> None:
         assert Vec(it) == []  # pyright: ignore[reportAny]
 
 
-@pytest.mark.skip(reason="Pyo3 does not support pickling as of now")
+@pytest.mark.skip(
+    reason="A loaded Vec copies its data, so it is not shared with the loaded iterator"
+)
 def test_reversed_pickle() -> None:
     orig = Vec([4, 5, 6, 7])
     data = Vec([10, 11, 12, 13, 14, 15])

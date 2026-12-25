@@ -3,7 +3,7 @@ use derive_more::Constructor;
 use derive_new::new;
 use pyderive::*;
 use pyo3::{
-    PyClass,
+    PyClass, intern,
     prelude::*,
     types::{PyDict, PyTuple},
 };
@@ -182,5 +182,8 @@ trait Decorated: PyClass {
             .transpose()?
             .unwrap_or_else(|| slf.into_any())
             .pipe(Ok)
+    }
+    fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
+        slf.as_any().getattr(intern!(slf.py(), "__qualname__"))
     }
 }

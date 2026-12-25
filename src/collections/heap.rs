@@ -4,7 +4,7 @@ use either::Either;
 use pyo3::{
     PyTypeInfo,
     prelude::*,
-    types::{PyList, PyNotImplemented, PySlice, PyTuple},
+    types::{PyList, PyNotImplemented, PySlice, PyTuple, PyType},
 };
 use pyo3_ext::{prelude::*, pylibs, types::PyIterable};
 use pyochain_macros::{BoundFromAny, py_abc, try_cast};
@@ -54,6 +54,9 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
         let name = Self::type_object(py).name()?;
         let repr = self.as_ref().bind(py).repr()?;
         Ok(format!("{name}({repr})"))
+    }
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Bound<'py, PyTuple>,)) {
+        (Self::type_object(py), (self.as_ref().bind(py).to_tuple(),))
     }
     fn replace<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
     fn push_pop<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;

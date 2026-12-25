@@ -3,7 +3,7 @@ use pyo3::{
     PyTypeInfo,
     exceptions::PyTypeError,
     prelude::*,
-    types::{self, DerefToPyAny},
+    types::{self, DerefToPyAny, PyType},
 };
 use pyo3_ext::{prelude::*, types::PyDeque};
 use pyochain_macros::py_abc;
@@ -166,5 +166,11 @@ pub trait FlexWrapper: PyWrapper + TryFromPy<Self::Wrapped> {
     #[staticmethod]
     fn wrap(iterable: Bound<'_, <Self as PyWrapper>::Wrapped>) -> PyResult<Bound<'_, Self>> {
         iterable.try_into_py()
+    }
+    fn __reduce__<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> (Bound<'py, PyType>, (Py<<Self as PyWrapper>::Wrapped>,)) {
+        (Self::type_object(py), (self.as_ref().clone_ref(py),))
     }
 }
