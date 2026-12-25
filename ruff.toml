@@ -67,6 +67,7 @@ convention = "google"
   "undocumented-public-function",
   "undocumented-public-method",
   "undocumented-public-module",
+  "undocumented-public-init",
 ]
 "tests/*" = [
   "D",  # We don't want to document tests

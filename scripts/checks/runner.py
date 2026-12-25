@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal
@@ -14,7 +15,7 @@ from rich.text import Text
 
 from pyochain import iterator
 
-from . import commands, paths
+from . import commands
 
 if TYPE_CHECKING:
     from pyochain.abc import PyoSequence
@@ -42,7 +43,7 @@ The directories of the base python are appended to the dynamic libraries search 
 
 @dataclass(slots=True)
 class Runner:
-    """Main runner to aggregate all commands and run them in order, caching the index of the last failed command."""
+    """Main runner to aggregate all commands and run them, in parallel when they don't edit files."""
 
     fix: Final[bool]
     full: Final[bool]
@@ -70,55 +71,71 @@ class Runner:
         return all_checks
 
     def run(self) -> RunOut:
-        """Run all code checks in order, stopping at the first failure and caching the index of the failed check.
+        """Run all code checks, and report every failure.
+
+        The commands who edit files run first, one at a time.
 
         Returns:
             RunOut: 0 if all checks pass, 1 if a check fails.
         """
-        all_checks = self._get_checks()
         self._clippy_bug()
-        start = _start_index(all_checks.len())
-        return (
-            all_checks
+        editors, readers = (
+            self
+            ._get_checks()
+            .iter()
+            .partition(lambda cmd: cmd.edits_files(fix=self.fix))
+        )
+        failed = (
+            editors
             .iter()
             .map(lambda cmd: cmd.build(fix=self.fix))
-            .enumerate()
-            .skip(start)
-            .find_map(_run_tool)
-            .transpose()
-            .pipe(_handle_result)
+            .filter_map(_run_alone)
+            .collect(Vec)
         )
+        with ThreadPoolExecutor() as pool:
+            _ = (
+                readers
+                .iter()
+                .map(lambda cmd: pool.submit(_run_captured, cmd.build(fix=self.fix)))
+                .adapt(as_completed)
+                .map(Future[tuple[str, int, bytes]].result)
+                .filter_map_star(_show_captured)
+                .collect_into(failed)
+                .iter()
+                .for_each(
+                    lambda title: CONSOLE.print(f"FAILED: {title}", style="bold red")
+                )
+            )
+        return 0 if failed.is_empty() else 1
 
 
-def _start_index(commands_nb: int) -> int:
-    if not paths.CACHE.exists():
-        return 0
-    else:
-        cached = int(paths.CACHE.read_text(encoding="utf-8"))
-        if cached < commands_nb:
-            paths.CACHE.unlink(missing_ok=True)
-            return cached
-        else:
-            return 0
+def _run_alone(command: PyoSequence[str]) -> Option[str]:
+    title = command.iter().join(" ")
+    _show_title(title)
+    return _failure(title, subprocess.run(command, check=False, env=ENV).returncode)
 
 
-def _handle_result(result: Result[Option[None], str]) -> RunOut:
-    match result:
-        case Err(index):
-            paths.CACHE.parent.mkdir(exist_ok=True)
-            _ = paths.CACHE.write_text(index, encoding="utf-8")
-            return 1
-        case Ok(_):
-            paths.CACHE.unlink(missing_ok=True)
-            return 0
+def _run_captured(command: PyoSequence[str]) -> tuple[str, int, bytes]:
+    process = subprocess.run(
+        command,
+        check=False,
+        env=ENV,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    return command.iter().join(" "), process.returncode, process.stdout
 
 
-def _run_tool(args: tuple[int, PyoSequence[str]]) -> Option[Result[None, str]]:
-    index, command = args
-    msg = command.iter().join(" ")
-    CONSOLE.rule(Text(msg, style="bold green"), style="bold yellow")
-    match subprocess.run(command, check=False, env=ENV).returncode:
-        case 0:
-            return Null()
-        case _:
-            return Some(Err(str(index)))
+def _show_captured(title: str, returncode: int, output: bytes) -> Option[str]:
+    _show_title(title)
+    _ = sys.stdout.buffer.write(output)
+    _ = sys.stdout.buffer.flush()
+    return _failure(title, returncode)
+
+
+def _show_title(title: str) -> None:
+    CONSOLE.rule(Text(title, style="bold green"), style="bold yellow")
+
+
+def _failure(title: str, returncode: int) -> Option[str]:
+    return NONE if returncode == 0 else Some(title)

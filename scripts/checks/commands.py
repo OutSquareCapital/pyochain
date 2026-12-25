@@ -44,6 +44,16 @@ class Builder:
         self._fixed_args.extend(args)
         return self
 
+    def edits_files(self, *, fix: bool) -> bool:
+        """Whether the command edits files, i.e. it runs in fix mode and its arguments depend on the mode.
+
+        Returns:
+            bool: `True` if the command can't run at the same time as the others.
+        """
+        return fix and not (
+            self._checked_args.is_empty() and self._fixed_args.is_empty()
+        )
+
     def build(self, *, fix: bool) -> PyoSequence[str]:
         """Create a sequence of arguments to run the command with.
 

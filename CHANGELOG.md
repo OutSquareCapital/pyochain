@@ -76,6 +76,7 @@ extend-ignore = ["F821"]
 - Added the `pyochain.iterator` module, which contains `Iter`, `Peekable`, and all the functions that create a `PyoIterator`.
 - Added `iterator.empty()` to create an empty `PyoIterator`.
 - Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
+- Added `PyoIterator.adapt()` to pass an `Iterator` to a function who returns an `Iterator`, and continue the chain with its result, e.g `iterator.of("a;b").adapt(csv.reader, delimiter=";").map(...)`.
 
 ## Bug Fixes
 
