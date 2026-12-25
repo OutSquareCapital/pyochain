@@ -1,9 +1,11 @@
+import operator
 from collections.abc import Callable, Iterator
 
 import pytest
 
 from pyochain import iterator
 from pyochain.builtins import Dict, Range, Seq
+from pyochain.decorators import Catch
 from pyochain.option import Option, Some
 from pyochain.result import Ok
 
@@ -45,6 +47,14 @@ def test_adapt() -> None:
     assert Range(3).iter().adapt(_reversed).collect(Seq) == (2, 1, 0)
     assert Range(3).iter().adapt(_reversed, 1).collect(Seq) == (1, 0)
     assert Range(3).iter().adapt(_reversed, skip=1).collect(Seq) == (1, 0)
+
+
+def test_try_methods_accept_any_callable() -> None:
+    add = Catch(TypeError)(operator.add)
+    assert Range(3).iter().try_fold(1, add) == Ok(4)
+    assert Range(3).iter().try_reduce(add) == Ok(Some(3))
+    assert Range(3).iter().try_find(Catch(TypeError)(operator.truth)) == Ok(Some(1))
+    assert Range(3).iter().try_for_each(Ok[int, int]) == Ok(())
 
 
 def _reversed(data: Iterator[int], skip: int = 0) -> list[int]:

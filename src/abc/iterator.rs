@@ -3,9 +3,7 @@ use pyo3::{
     exceptions::{PyStopIteration, PyValueError},
     ffi, intern,
     prelude::*,
-    types::{
-        PyBool, PyDict, PyFunction, PyInt, PyIterator, PyList, PySequence, PySet, PyString, PyTuple,
-    },
+    types::{PyBool, PyDict, PyInt, PyIterator, PyList, PySequence, PySet, PyString, PyTuple},
 };
 use tap::prelude::*;
 
@@ -495,7 +493,7 @@ impl PyoIterator {
         slf.try_iter()?
             .try_for_each(|item| func.call1(item?.cast_exact::<PyTuple>()?).map(|_| ()))
     }
-    fn try_for_each(slf: &Bound<'_, Self>, f: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_for_each(slf: &Bound<'_, Self>, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
         for item in slf {
@@ -508,7 +506,7 @@ impl PyoIterator {
         PyoOk::new(PyTuple::empty(py).into()).into_py_any(py)
     }
 
-    fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
         for item in slf {
@@ -549,7 +547,7 @@ impl PyoIterator {
     fn try_fold(
         slf: &Bound<'_, Self>,
         init: &Bound<'_, PyAny>,
-        func: &Bound<'_, PyFunction>,
+        func: &Bound<'_, PyAny>,
     ) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
@@ -570,7 +568,7 @@ impl PyoIterator {
         PyoOk::new(accumulator).into_py_any(py)
     }
 
-    fn try_reduce(slf: &Bound<'_, Self>, func: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_reduce(slf: &Bound<'_, Self>, func: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let mut slf = slf.try_iter()?;
         let py = slf.py();
         let first = slf.next();
