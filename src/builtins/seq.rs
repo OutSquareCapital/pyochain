@@ -2,10 +2,11 @@ use crate::{abc, traits::PyWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
+    basic::CompareOp,
     prelude::*,
-    types::{PyInt, PyIterator, PySequence, PySlice, PyTuple},
+    types::{PyInt, PyIterator, PyNotImplemented, PySequence, PySlice, PyTuple},
 };
-use pyo3_ext::prelude::*;
+use pyo3_ext::{prelude::*, types::PyCmpOut};
 use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]
@@ -42,14 +43,14 @@ impl Seq {
         }
     }
 
-    fn __eq__(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __richcmp__<'py>(&self, other: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = other.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
-                CaseExact::Seq(seq) => inner.eq(seq.get().as_ref().bind(py)),
-                CaseExact::PyTuple(tuple) => inner.eq(tuple),
-                _ => Ok(false),
+                Case::PyTuple(tuple) => inner.rich_compare_bool(tuple, op).map(Either::Left),
+                CaseExact::Seq(seq) => inner.rich_compare_bool(seq.get().as_ref().bind(py), op).map(Either::Left),
+                _ => PyNotImplemented::from_cmp(py),
             }
         }
     }
@@ -59,26 +60,6 @@ impl Seq {
     }
     fn __contains__(&self, key: &Bound<'_, PyAny>) -> PyResult<bool> {
         self.as_ref().bind(key.py()).contains(key)
-    }
-    fn __lt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref()
-            .bind(value.py())
-            .lt(Self::extract_union(value)?)
-    }
-    fn __le__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref()
-            .bind(value.py())
-            .le(Self::extract_union(value)?)
-    }
-    fn __gt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref()
-            .bind(value.py())
-            .gt(Self::extract_union(value)?)
-    }
-    fn __ge__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.as_ref()
-            .bind(value.py())
-            .ge(Self::extract_union(value)?)
     }
     fn __add__<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         self.concat(value)

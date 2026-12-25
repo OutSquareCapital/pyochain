@@ -8,13 +8,14 @@ use pyo3::{
     prelude::*,
     types::PyTuple,
 };
+use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
 use tap::Pipe;
 #[py_abc(PyoOk, PyoErr)]
 pub(super) trait ResultMethods: Sized {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool>;
-    fn __ne__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.__eq__(other).map(|eq| !eq)
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool>;
+    fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        self.__eq__(other)?.map_left(|eq| !eq).pipe(Ok)
     }
     fn flatten(slf: Bound<'_, Self>) -> Bound<'_, PyAny>;
     fn is_ok(&self) -> bool;

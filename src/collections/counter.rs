@@ -1,6 +1,6 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
-    builtins::PyoVec,
+    builtins::{Dict, PyoVec},
     iterators,
     traits::FlexWrapper,
 };
@@ -359,17 +359,14 @@ impl PyoCounter {
 
                 },
                 Case::PyDict(d) => inner.eq(d).map(Either::Left),
+                CaseExact::Dict(d) => inner.eq(d.get().as_ref().bind(py)).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
     }
 
     fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
-        if other.is_instance_of::<PyoCounter>() {
-            self.__eq__(other)?.map_left(|x| !x).pipe(Ok)
-        } else {
-            PyNotImplemented::from_cmp(other.py())
-        }
+        self.__eq__(other)?.map_left(|x| !x).pipe(Ok)
     }
 
     fn __le__(&self, other: &Bound<'_, Self>) -> PyResult<bool> {

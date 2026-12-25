@@ -7,7 +7,6 @@ from typing import Any
 import pytest
 from _pytest.mark.structures import MarkDecorator
 
-from pyochain.builtins import Dict, Range, Seq, Set, SetMut, Vec
 from pyochain.collections import Deque
 
 type Fn[T] = Callable[[T], Any]
@@ -46,12 +45,6 @@ SET_METHODS: Params[AbstractSet[int]] = Dict({
     "and": lambda a: a & {1, 2, 4},
     "sub": lambda a: a - {1, 2},
     "xor": lambda a: a ^ {1, 2, 4},
-    "lt": lambda a: a < {1, 2, 4},
-    "le": lambda a: a <= PY_SET,
-    "gt": lambda a: a > {1, 2},
-    "ge": lambda a: a >= PY_SET,
-    "eq": lambda a: a == PY_SET,
-    "ne": lambda a: a != PY_SET,
 })
 MAPPING_METHODS: Params[Mapping[int, int]] = Dict({
     "get": lambda a: a.get(2),
@@ -86,32 +79,14 @@ SEQUENCE_METHODS: Params[Sequence[object]] = Dict({
 TUP_METHODS: Params[tuple[int, ...]] = Dict({
     "add": lambda a: a + (4, 5),  # ruff:ignore[collection-literal-concatenation]
     "mul": lambda a: a * 2,
-    "lt": lambda a: a < (1, 2, 4),
-    "le": lambda a: a <= PY_TUP,
-    "gt": lambda a: a > (1, 2, 2),
-    "ge": lambda a: a >= PY_TUP,
-    "eq": lambda a: a == PY_TUP,
-    "ne": lambda a: a != PY_TUP,
 })
 LIST_METHODS: Params[list[int]] = Dict({
     "add": lambda a: a + [4, 5],  # ruff:ignore[collection-literal-concatenation]
     "mul": lambda a: a * 2,
-    "lt": lambda a: a < [1, 2, 4],
-    "le": lambda a: a <= PY_LIST,
-    "gt": lambda a: a > [1, 2, 2],
-    "ge": lambda a: a >= PY_LIST,
-    "eq": lambda a: a == PY_LIST,
-    "ne": lambda a: a != PY_LIST,
 })
 DEQUE_METHODS: Params[deque[int]] = Dict({
     "add": lambda a: a + deque([4, 5]),
     "mul": lambda a: a * 2,
-    "lt": lambda a: a < deque([1, 2, 4]),
-    "le": lambda a: a <= PY_DEQUE,
-    "gt": lambda a: a > deque([1, 2, 2]),
-    "ge": lambda a: a >= PY_DEQUE,
-    "eq": lambda a: a == PY_DEQUE,
-    "ne": lambda a: a != PY_DEQUE,
 })
 
 

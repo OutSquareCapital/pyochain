@@ -3,6 +3,7 @@ use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
+    basic::CompareOp,
     exceptions::PyTypeError,
     intern,
     prelude::*,
@@ -147,61 +148,13 @@ impl Deque {
         Ok(())
     }
 
-    fn __lt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __richcmp__<'py>(&self, value: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match value {
-                CaseExact::Deque(d) => inner.lt(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.lt(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __le__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.le(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.le(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __gt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.gt(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.gt(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __ge__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.ge(d.get().as_ref().bind(d.py())),
-                Case::PyDeque(pyd) => inner.ge(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __eq__<'py>(&self, value: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.eq(d.get().as_ref().bind(py)).map(Either::Left),
-                Case::PyDeque(pyd) => inner.eq(pyd).map(Either::Left),
+                CaseExact::Deque(d) => inner.rich_compare_bool(d.get().as_ref().bind(py), op).map(Either::Left),
+                Case::PyDeque(pyd) => inner.rich_compare_bool(pyd, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }

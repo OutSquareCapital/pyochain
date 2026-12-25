@@ -7,13 +7,15 @@ use crate::{
         core::{ResultMethods, ResultUnwrapError, format_err_value},
     },
 };
+use either::Either;
 use pyderive::*;
 use pyo3::{
     IntoPyObjectExt,
     prelude::*,
-    types::{PyDict, PyString, PyTuple},
+    types::{PyDict, PyNotImplemented, PyString, PyTuple},
 };
-use pyo3_ext::{args::CallConcat, tuple};
+use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::Pipe;
 /// Err(error) - Result variant containing an error value
 #[derive(PyMatchArgs)]
@@ -221,11 +223,15 @@ impl PyoErr {
 }
 
 impl ResultMethods for PyoErr {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        other.cast_exact::<Self>().map_or(Ok(false), |other_err| {
-            self.error.bind(py).eq(other_err.get().error.bind(py))
-        })
+        try_cast! {
+            match other {
+                CaseExact::PyoErr(err) => self.error.bind(py).eq(&err.get().error).map(Either::Left),
+                CaseExact::PyoOk(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
     }
     fn flatten(slf: Bound<'_, Self>) -> Bound<'_, PyAny> {
         slf.into_any()

@@ -7,13 +7,15 @@ use crate::{
         core::{ResultMethods, ResultUnwrapError, catch},
     },
 };
+use either::Either;
 use pyderive::*;
 use pyo3::{
     IntoPyObjectExt,
     prelude::*,
-    types::{PyDict, PyString, PyTuple},
+    types::{PyDict, PyNotImplemented, PyString, PyTuple},
 };
-use pyo3_ext::{args::CallConcat, tuple};
+use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::Pipe;
 #[derive(PyMatchArgs)]
 #[pyclass(module = "pyochain.result", frozen, name = "Ok", generic)]
@@ -233,11 +235,15 @@ impl PyoOk {
 }
 
 impl ResultMethods for PyoOk {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        other.cast_exact::<Self>().map_or(Ok(false), |other_ok| {
-            self.value.bind(py).eq(other_ok.get().value.bind(py))
-        })
+        try_cast! {
+            match other {
+                CaseExact::PyoOk(ok) => self.value.bind(py).eq(&ok.get().value).map(Either::Left),
+                CaseExact::PyoErr(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
     }
 
     fn is_ok(&self) -> bool {

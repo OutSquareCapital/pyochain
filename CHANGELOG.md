@@ -87,6 +87,13 @@ extend-ignore = ["F821"]
 - `PyoIterator.{try_find, try_fold, try_for_each, try_reduce}` raised a `TypeError` with any callable other than a function or a lambda, e.g a class, a method or a builtin function.
 - `PyoIterator.{all, any, find}` raised a `PanicException` when the predicate or the iterator raised an exception. The original exception is now raised.
 - `Seq.__hash__()` with an unhashable element, and `Seq.__eq__()` with elements that can't be compared, raised a `PanicException`. They now raise the original exception, like `tuple`.
+- Comparing a `Seq` with `==` to a subclass of `tuple`, e.g a `NamedTuple`, or a `Dict` to a subclass of `dict`, e.g a `defaultdict`, always returned `False`.
+- `__eq__()` of `Seq`, `Dict`, `SliceView`, `Option` and `Result` returned `False` instead of `NotImplemented` for the types they don't support, e.g `Dict(a=1) == SortedDict(a=1)` was `False`, but `SortedDict(a=1) == Dict(a=1)` was `True`.
+- Comparing a `Dict` with `==` to a `PyoCounter` always returned `False`, even with the same elements.
+- `Dict.__eq__()` returned `False` when comparing the values raised an exception. The original exception is now raised, like `dict`.
+- `PyoCounter.__ne__()` always returned `True` with a `dict`, even when `PyoCounter.__eq__()` also returned `True`.
+- `<`, `<=`, `>` and `>=` raised a `TypeError` between a `Seq` and a subclass of `tuple`, and between a `Vec` and a subclass of `list`.
+- `<`, `<=`, `>` and `>=` between a `Deque` and an unsupported type raised a `TypeError` with an empty message.
 - Comparing a `Set` or a `SetMut` with `==` to a `StableSet` or to `dict.keys()` always returned `False`, even with the same elements.
 - Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet` or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
 - `StableSet` only supported `==` and `!=`. `is_subset()`, `is_subset_strict()`, `is_superset()`, `is_superset_strict()` and their corresponding operators raised a `TypeError`, even with a builtin `set`. They now work like the ones of `dict.keys()`.

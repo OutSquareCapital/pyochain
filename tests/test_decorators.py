@@ -6,9 +6,7 @@ from typing import TYPE_CHECKING, Never
 
 import pytest
 
-from pyochain.builtins import Seq, Vec
 from pyochain.decorators import Catch, From, Into
-from pyochain.result import Ok
 
 if TYPE_CHECKING:
     from collections.abc import Callable

@@ -283,7 +283,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
             other (object): The object to compare with.
 
         Returns:
-            bool: True if all counts agree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented.
+            bool: True if all counts agree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented.
         """
 
     @override
@@ -294,7 +294,7 @@ class PyoCounter[T](PyoMutableMapping[T, int], PyoReversible[T]):
             other (object): The object to compare with.
 
         Returns:
-            bool: True if any counts disagree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented.
+            bool: True if any counts disagree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented.
         """
 
     def __le__(self, other: PyoCounter[Any]) -> bool:
