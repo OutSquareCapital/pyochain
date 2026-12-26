@@ -62,7 +62,6 @@ class Pipe(Protocol):
         See Also:
             - [`pipe`][Pipe.pipe] for functions that don't raise.
             - [`Result.and_then_try`][result.ResultType.and_then_try] to call **func** with the value of an `Ok`.
-            - [`decorators.Catch`][] to pass additional arguments to **func**, e.g `x.pipe(Catch(ValueError)(func), *args)`.
 
         Args:
             func (Callable[[Self], R]): Function for conversion.

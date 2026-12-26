@@ -672,9 +672,6 @@ class ResultType[T, E](Pipe, Protocol):
 
         Any other exception is raised as usual.
 
-        See Also:
-            [`decorators.Catch`][] to pass additional arguments to **fn**, e.g `res.and_then(Catch(ValueError)(fn), *args)`.
-
         Args:
             fn (Callable[[T1], R]): The function to call with the `Ok` value.
             *exceptions (type[E2]): The exceptions to catch.
