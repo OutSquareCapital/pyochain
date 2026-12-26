@@ -69,6 +69,7 @@ extend-ignore = ["F821"]
 - **typing**: `Dict.from_iter()` was typed as returning a `Dict` with unknown keys and values in `ty` and `pyright`. It now returns a `Dict[K, V]` matching the pairs it receives.
 - **typing**: `Seq` and `Set` were invariant in `pyrefly`. A `Seq[bool]` is now accepted where a `Seq[int]` is expected, as in `ty` and `pyright`.
 - **typing**: `NONE` was typed as a `Null[Any]`. It is now typed as a `Null[Never]`, and the strict rules of `ty` and `pyrefly` no longer report an error when it is returned as an `Option[T]`.
+- **typing**: `Option.ok_or()` and `Option.ok_or_else()` were typed as returning a `Result` with an unknown error type for the `Ok` variant. They now return a `Result[T, E]`, where `E` is the type of the provided error.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features
