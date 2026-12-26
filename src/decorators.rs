@@ -56,11 +56,11 @@ trait Decorator: PyClass {
     type Output: PyClass + Into<PyClassInitializer<Self::Output>>;
     #[skip]
     fn decorate(&self, f: &Bound<'_, PyAny>) -> Self::Output;
-    fn __call__<'py>(&self, f: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-        self.decorate(&f)
+    fn __call__<'py>(&self, f: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        self.decorate(f)
             .into_bound(f.py())?
             .as_any()
-            .pipe(|wrapper| pylibs::functools::update_wrapper(wrapper, &f))
+            .pipe(|wrapper| pylibs::functools::update_wrapper(wrapper, f))
     }
 }
 
@@ -173,14 +173,14 @@ impl FromFn {
 trait Decorated: PyClass {
     #[allow(unused_variables)]
     fn __get__<'py>(
-        slf: Bound<'py, Self>,
+        slf: &Bound<'py, Self>,
         instance: Option<&Bound<'py, PyAny>>,
         owner: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         instance
             .map(|instance| pylibs::types::bind_method(slf.as_any(), instance))
             .transpose()?
-            .unwrap_or_else(|| slf.into_any())
+            .unwrap_or_else(|| slf.as_any().clone())
             .pipe(Ok)
     }
     fn __reduce__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
