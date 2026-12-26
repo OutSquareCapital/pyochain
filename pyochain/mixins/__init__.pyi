@@ -7,7 +7,7 @@ from pyochain.option import Option
 from pyochain.result import Result
 
 class Pipe(Protocol):
-    """Mixin class providing the [`pipe`][Pipe.pipe] method for fluent chaining."""
+    """Mixin class providing the [`pipe`][Pipe.pipe] and [`try_into`][Pipe.try_into] methods for fluent chaining."""
     def pipe[**P, R](
         self,
         func: Callable[Concatenate[Self, P], R],
@@ -49,6 +49,48 @@ class Pipe(Protocol):
             ```
         """
 
+    def try_into[R, E: BaseException](
+        self, func: Callable[[Self], R], *exceptions: type[E]
+    ) -> Result[R, E]:
+        """Try to convert `Self` to `R` with a function that can raise, and return the given exceptions as an `Err`.
+
+        Any other exception is raised as usual.
+
+        Note:
+            On an `Iterator`, the exceptions raised by the previous steps of the chain are also returned as an `Err`, if **func** consumes it.
+
+        See Also:
+            - [`pipe`][Pipe.pipe] for functions that don't raise.
+            - [`Result.and_then_try`][result.ResultType.and_then_try] to call **func** with the value of an `Ok`.
+            - [`decorators.Catch`][] to pass additional arguments to **func**, e.g `x.pipe(Catch(ValueError)(func), *args)`.
+
+        Args:
+            func (Callable[[Self], R]): Function for conversion.
+            *exceptions (type[E]): The exceptions to catch.
+
+        Returns:
+            Result[R, E]: `Ok(R)` if **func** succeeds, `Err(E)` if one of the exceptions is raised.
+
+        Example:
+            ```python
+            from statistics import StatisticsError, mean
+
+            assert Seq(1, 2, 3).try_into(mean, StatisticsError) == Ok(2)
+            assert Seq[int]().try_into(mean, StatisticsError).is_err()
+
+            def parse(*raw: str) -> Result[Vec[int], ValueError]:
+                return (
+                    iterator
+                    .from_iter(raw)
+                    .map(int)
+                    .try_into(Vec[int].from_iter, ValueError)
+                )
+
+            assert parse("1", "2") == Ok(Vec(1, 2))
+            assert parse("1", "foo").is_err()
+            ```
+        """
+
 class Tap(Protocol):
     """Mixin class providing the [`tap`][Tap.tap] method."""
     def tap[**P](
@@ -83,7 +125,7 @@ class Tap(Protocol):
         """
 
 class Fluent(Pipe, Tap, Protocol):
-    """Mixin class providing [`pipe`][Pipe.pipe] and [`tap`][Tap.tap] methods for fluent chaining."""
+    """Mixin class providing [`pipe`][Pipe.pipe], [`try_into`][Pipe.try_into] and [`tap`][Tap.tap] methods for fluent chaining."""
 
 class Checkable(Protocol):
     """Mixin class providing conditional chaining methods based on truthiness.
