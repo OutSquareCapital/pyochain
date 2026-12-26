@@ -105,14 +105,22 @@ def slows() -> Sequence[Builder]:
     workspace = "--workspace"
     return (
         _Tools.SDSORT.do(".", "--stubs").check_args(CHECK),
-        _Tools.CLIPPY
-        .do(workspace)
-        .check_args("--", "-D", "warnings")
-        .fix_args("--fix", "--allow-dirty"),
+        _Tools.CLIPPY.do(workspace, "--", "-D", "warnings"),
         _Tools.TEST.do(workspace),
         _Tools.PYTEST.do(),
         _Tools.BASEDPYRIGHT.do("."),
     )
+
+
+def clippy_fix() -> Builder:
+    """Command that applies the clippy suggestions.
+
+    It succeeds even if some warnings can't be fixed, hence the need to run the clippy check of `slows` afterwards.
+
+    Returns:
+        Builder: Command to run in fix mode.
+    """
+    return _Tools.CLIPPY.do("--workspace").fix_args("--fix", "--allow-dirty")
 
 
 class _Tools(StrEnum):

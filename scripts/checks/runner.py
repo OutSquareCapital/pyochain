@@ -60,6 +60,8 @@ class Runner:
     def _get_checks(self) -> Vec[commands.Builder]:
         all_checks = Vec[commands.Builder]()
         if self.full:
+            if self.fix:
+                all_checks.append(commands.clippy_fix())
             all_checks.extend(commands.slows())
             all_checks.extend(commands.formats())
             all_checks.extend(commands.lints())
