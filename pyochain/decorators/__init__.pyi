@@ -27,23 +27,33 @@ class Catch[E: BaseException]:
         ```
         When stacked with other decorators, `Catch` handles the exceptions raised by everything below it.
         ```python
+        from datetime import date
+
         import pytest
 
         from pyochain.decorators import From
 
-        @Catch(ValueError)
-        @From(int)
-        def double(n: int) -> int:
-            return n * 2
+        from_iso_format = From(date.fromisoformat)
+        value_error = Catch(ValueError)
 
-        @From(int)
-        @Catch(ValueError)
-        def triple(n: int) -> int:
-            return n * 3
+        @value_error
+        @from_iso_format
+        def is_weekend(day: date) -> bool:
+            return day.weekday() >= 5
 
-        assert double("foo").is_err()
+        @from_iso_format
+        @value_error
+        def birthday(birth: date, year: int) -> date:
+            return birth.replace(year=year)
+
+        # `Catch` is above `From`: it also catches the errors of `date.fromisoformat`
+        assert is_weekend("26/12/2026").is_err()
+
+        # `Catch` is below `From`: it only catches the errors of `birth.replace`
+        assert birthday("2000-02-29", 2026).is_err()
+        # `date.fromisoformat` fails before `Catch` is called
         with pytest.raises(ValueError):
-            triple("foo")
+            birthday("29/02/2000", 2026)
         ```
     """
     def __new__(cls, *exceptions: type[E]) -> Self: ...
