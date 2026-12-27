@@ -6,20 +6,24 @@
 
 ```python
 from pyochain.builtins import Dict
+from pyochain.option import Some
 
-cart = Dict(apples=3, bread=0, eggs=12)
+prices = Dict(apple=3, bread=2, cheese=12)
 
-summary = (
-    cart
+# Packs of 4 that cost less than 20
+packs = (
+    prices
     .items()
     .iter()
-    .filter_star(lambda _, quantity: quantity > 0)
-    .map_star(lambda name, quantity: f"{quantity} {name}")
-    .join(", ")
+    .map_star(lambda name, price: (name, price * 4))
+    .filter_star(lambda _, total: total < 20)
+    .collect(Dict)
 )
-assert summary == "3 apples, 12 eggs"
-assert cart.get_item("milk").unwrap_or(0) == 0
-assert cart.values().iter().sum() == 15
+assert packs == {"apple": 12, "bread": 8}
+
+# Price of 4 items, if the item exists
+assert prices.get_item("apple").map(lambda price: price * 4) == Some(12)
+assert prices.get_item("wine").map(lambda price: price * 4).is_none()
 ```
 
 ## Installation
@@ -27,6 +31,16 @@ assert cart.values().iter().sum() == 15
 ```bash
 uv add pyochain # or pip install pyochain
 ```
+
+The most used names can be imported from `pyochain.prelude`.
+
+With the `prelude` extra, they are available everywhere without any import, like the Python builtins:
+
+```bash
+uv add "pyochain[prelude]" # or pip install "pyochain[prelude]"
+```
+
+It affects the whole environment: use it for applications, scripts and notebooks, not for libraries.
 
 ## Links
 
@@ -44,18 +58,36 @@ uv add pyochain # or pip install pyochain
 [`SortedList`][pyochain.collections.sorted._list.SortedList], [`SortedSet`][pyochain.collections.sorted._set.SortedSet] and [`SortedDict`][pyochain.collections.sorted._dict.SortedDict] stay sorted whatever you add or remove.
 
 ```python
-from pyochain.collections.sorted import SortedList
+from pyochain.builtins import Seq
+from pyochain.collections.sorted import SortedDict, SortedList, SortedSet
 
-latencies = SortedList((120, 35, 80))
+latencies = SortedList([120, 35, 80])
 latencies.append(50)
-assert latencies == (35, 50, 80, 120)
+assert latencies == [35, 50, 80, 120]
 
 # How many requests took less than 100 ms?
 assert latencies.bisect_left(100) == 3
 
-# Drop the two fastest, then convert the others to seconds
-del latencies[:2]
-assert latencies.iter().map(lambda ms: ms / 1000).eq((0.08, 0.12))
+# The two slowest
+assert latencies[-2:] == [80, 120]
+
+tags = SortedSet(["rust", "python", "go"])
+
+# Already present: nothing changes
+tags.add("python")
+assert tags.len() == 3
+
+# Unlike a `set`, it is sorted and can be indexed
+assert tags[0] == "go"
+assert tags[:2] == ["go", "python"]
+
+releases = SortedDict({2023: "3.12", 2019: "3.8", 2021: "3.10"})
+
+# Keys between 2020 and 2023
+assert releases.irange(2020, 2023).collect(Seq) == (2021, 2023)
+
+# Item with the largest key
+assert releases.peekitem() == (2023, "3.12")
 ```
 
 They are a [thread-safe](https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/#thread-safety) port of [`sortedcontainers`](https://github.com/grantjenks/python-sortedcontainers).
@@ -67,25 +99,91 @@ A value that may be missing is an [`Option`][pyochain.option.OptionType], and an
 Exhaustive pattern matching is fully supported by type checkers.
 
 ```python
+from pyochain.abc import PyoMapping
 from pyochain.builtins import Dict
+from pyochain.option import Some
 from pyochain.result import Err, Ok, Result
 
-config = Dict(host="localhost", port="80a")
+
+def read_port(config: PyoMapping[str, str]) -> Result[int, str | ValueError]:
+    return config.get_item("port").ok_or("missing port").and_then_try(int, ValueError)
 
 
-def parse_port(raw: str) -> Result[int, str]:
-    return Ok(int(raw)) if raw.isdigit() else Err(f"invalid port: {raw}")
+config = Dict(host="localhost", port="8080")
+assert config.get_item("host") == Some("localhost")
+assert config.get_item("user").is_none()
+
+assert read_port(config) == Ok(8080)
+assert read_port(Dict(host="localhost")) == Err("missing port")
+assert read_port(Dict(port="80a")).is_err()
 
 
-assert config.get_item("user").unwrap_or("guest") == "guest"
+# A missing port has a default value, but an invalid one is still an error
+def port_or_default(config: PyoMapping[str, str]) -> int:
+    match read_port(config):
+        case Ok(port):
+            return port
+        case Err(ValueError() as error):
+            raise error
+        case Err(_):
+            return 80
 
-match config.get_item("port").ok_or("missing port").and_then(parse_port):
-    case Ok(port):
-        message = f"listening on {port}"
-    case Err(reason):
-        message = reason
 
-assert message == "invalid port: 80a"
+assert port_or_default(config) == 8080
+assert port_or_default(Dict(host="localhost")) == 80
+```
+
+### Decorators
+
+[`Catch`][pyochain.decorators.Catch] converts the exceptions of a function, [`From`][pyochain.decorators.From] its first argument, and [`Into`][pyochain.decorators.Into] its return value.
+
+```python
+from ipaddress import ip_address
+from pathlib import Path
+
+from pyochain.decorators import Catch, From
+from pyochain.result import Ok
+
+
+# Returns an `Err` instead of raising a `ValueError`
+@Catch(ValueError)
+def is_private(address: str) -> bool:
+    return ip_address(address).is_private
+
+
+assert is_private("192.168.1.1") == Ok(True)
+assert is_private("not an address").is_err()
+
+
+# Accepts a `str`, and converts it to a `Path`
+@From(Path)
+def is_image(path: Path) -> bool:
+    return path.suffix in {".png", ".jpg"}
+
+
+assert is_image("holidays/beach.jpg")
+assert not is_image("notes.txt")
+```
+
+They also work on existing functions, for example to make the standard library return an `Option` or a `Result`:
+
+```python
+import re
+from datetime import date
+
+from pyochain.decorators import Catch, Into
+from pyochain.option import Some, option
+from pyochain.result import Ok
+
+# `re.search` returns `None` if nothing matches
+search = Into(option)(re.search)
+assert search(r"\d+", "room 42").map(lambda found: found.group()) == Some("42")
+assert search(r"\d+", "lobby").is_none()
+
+# `date.fromisoformat` raises a `ValueError` if the date is invalid
+parse_date = Catch(ValueError)(date.fromisoformat)
+assert parse_date("2026-12-28") == Ok(date(2026, 12, 28))
+assert parse_date("28/12/2026").is_err()
 ```
 
 ### Iterators
@@ -100,24 +198,20 @@ They are lazy: no intermediate collection is created between two steps.
 from pyochain.builtins import Seq
 from pyochain import iterator
 
-
-def average(steps: Seq[int]) -> float:
-    return steps.iter().sum() / steps.len()
-
-
-week = Seq(4000, 8000, 12000, 10000)
-
-# Average of the days with more than 5000 steps
-assert week.iter().filter(lambda day: day > 5000).collect(Seq).pipe(average) == 10000
+week = [4000, 8000, 12000, 10000]
 
 # Difference between each day and the previous one
-assert (
-    week
-    .iter()
+progress = (
+    iterator
+    .from_iter(week)
     .pairwise()
     .map_star(lambda before, after: after - before)
-    .eq((4000, 4000, -2000))
+    .collect(Seq)
 )
+assert progress == (4000, 4000, -2000)
+
+# Index of the best day
+assert iterator.from_iter(week).arg_max() == 2
 
 # The first 3 odd squares, from an infinite iterator
 assert (
@@ -136,20 +230,22 @@ Each built-in collection has an [equivalent](https://outsquarecapital.github.io/
 
 ```python
 from pyochain.builtins import Dict, Vec
+from pyochain.option import Some
 
-stock = Dict(apples=3, bread=0)
+ages = Dict(alice=32, bob=15)
 
-# `try_insert` returns an `Err` if the key already exists
-assert stock.try_insert("milk", 2).is_ok()
-assert stock.try_insert("bread", 5).is_err()
+# `insert` returns the previous value, if any
+assert ages.insert("bob", 16) == Some(15)
+assert ages.insert("carol", 27).is_none()
 
-quantities = stock.values().iter().collect(Vec)
-quantities.retain(lambda quantity: quantity > 0)
-assert quantities == Vec(3, 2)
+scores = Vec(12, 0, 8)
+scores.retain(lambda score: score > 0)
+assert scores == [12, 8]
 
 # `then` returns `NONE` if the collection is empty
-assert quantities.then(lambda data: data.iter().max()).unwrap_or(0) == 3
-assert Vec[int]().then(lambda data: data.iter().max()).unwrap_or(0) == 0
+assert scores.then(lambda data: data.iter().max()) == Some(12)
+scores.clear()
+assert scores.then(lambda data: data.iter().max()).is_none()
 ```
 
 ### ABCs
@@ -160,35 +256,36 @@ They require the same methods, and provide more of them: [`first`][pyochain.abc.
 
 All `pyochain` collections implement them.
 
-A function that takes a `PyoSequence` accepts a `Vec`, a `Seq`, a `SortedList`, or your own class:
+A function that takes a `PyoIterable` accepts any `pyochain` collection, or your own class:
 
 ```python
-from collections.abc import Sequence
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import override
 
 from pyochain.builtins import Seq
+from pyochain.collections.sorted import SortedList
 from pyochain.option import Some
-from pyochain.abc import PyoSequence
+from pyochain.abc import PyoIterable
 
 
 @dataclass(slots=True)
-class Zoo(PyoSequence[str]):
+class Zoo(PyoIterable[str]):
     animals: Seq[str]
 
-    def __len__(self) -> int:
-        return self.animals.len()
+    @override
+    def __iter__(self) -> Iterator[str]:
+        return self.animals.iter()
 
-    def __getitem__(self, index: int) -> str:
-        return self.animals[index]
+
+def longest(names: PyoIterable[str]) -> str:
+    return names.iter().max_by(len)
 
 
 zoo = Zoo(Seq("lion", "panda", "penguin"))
-assert zoo.first() == "lion"
-assert zoo.get(10).is_none()
+assert longest(zoo) == "penguin"
+assert longest(SortedList(["fig", "banana"])) == "banana"
 assert zoo.iter().find(lambda animal: animal.startswith("p")) == Some("panda")
-
-# It works wherever a standard `Sequence` is expected
-assert isinstance(zoo, Sequence)
 ```
 
 ### And much more
@@ -295,6 +392,9 @@ The [contributing guide](https://github.com/OutSquareCapital/pyochain/blob/maste
 [pyochain.collections.sorted._list.SortedList]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_list/#pyochain.collections.sorted._list.SortedList
 [pyochain.collections.sorted._set.SortedSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/#pyochain.collections.sorted._set.SortedSet
 [pyochain.collections._stableset.StableSet]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/#pyochain.collections._stableset.StableSet
+[pyochain.decorators.Catch]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/decorators/#pyochain.decorators.Catch
+[pyochain.decorators.From]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/decorators/#pyochain.decorators.From
+[pyochain.decorators.Into]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/decorators/#pyochain.decorators.Into
 [pyochain.iterator.Iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/#pyochain.iterator.Iter
 [pyochain.iterator.from_iter]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/#pyochain.iterator.from_iter
 [pyochain.collections._sliceview.SliceView]: https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sliceview/#pyochain.collections._sliceview.SliceView
