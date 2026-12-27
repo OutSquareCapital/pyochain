@@ -4,14 +4,15 @@ use crate::{
     traits::PyWrapper,
 };
 use derive_more::{AsRef, From};
+use either::Either;
 use pyo3::{
     exceptions::PyKeyError,
     intern,
     prelude::*,
-    types::{PyDict, PyIterator, PyTuple, PyType},
+    types::{PyDict, PyIterator, PyNotImplemented, PyTuple, PyType},
 };
-use pyo3_ext::{args::Sentinel, prelude::*, pylibs};
-use pyochain_macros::py_abc;
+use pyo3_ext::{args::Sentinel, prelude::*, pylibs, types::PyCmpOut};
+use pyochain_macros::{py_abc, try_cast};
 use tap::prelude::*;
 
 #[py_abc(Dict, collections::PyoCounter)]
@@ -80,11 +81,16 @@ impl Dict {
         self.as_ref().bind(key.py()).del_item(key)
     }
 
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        Self::extract_union(other)
-            .and_then(|r| self.as_ref().bind(py).eq(r))
-            .unwrap_or(false)
+        let inner = self.as_ref().bind(py);
+        try_cast! {
+            match other {
+                Case::PyDict(dict) => inner.eq(dict).map(Either::Left),
+                CaseExact::Dict(dict) => inner.eq(dict.get().as_ref().bind(py)).map(Either::Left),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
     }
 
     fn __or__<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {

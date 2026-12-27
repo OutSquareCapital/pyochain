@@ -3,6 +3,7 @@ use crate::{abc, traits::PyWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
+    basic::CompareOp,
     ffi, intern,
     prelude::*,
     types::{PyDict, PyInt, PyIterator, PyList, PyNotImplemented, PySlice},
@@ -30,13 +31,13 @@ impl PyoVec {
         self.as_ref().bind(py).len()
     }
 
-    fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+    fn __richcmp__<'py>(&self, other: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = other.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
-                Case::PyList(list) => inner.eq(list).map(Either::Left),
-                CaseExact::PyoVec(vec) => inner.eq(vec.get().as_ref().bind(py)).map(Either::Left),
+                Case::PyList(list) => inner.rich_compare_bool(list, op).map(Either::Left),
+                CaseExact::PyoVec(vec) => inner.rich_compare_bool(vec.get().as_ref().bind(py), op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
@@ -88,30 +89,6 @@ impl PyoVec {
             .as_sequence()
             .in_place_repeat(value)?;
         Ok(())
-    }
-
-    fn __gt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let other = Self::extract_union(value)?;
-        self.as_ref().bind(py).gt(other)
-    }
-
-    fn __ge__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let other = Self::extract_union(value)?;
-        self.as_ref().bind(py).ge(other)
-    }
-
-    fn __lt__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let other = Self::extract_union(value)?;
-        self.as_ref().bind(py).lt(other)
-    }
-
-    fn __le__(&self, value: &Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let other = Self::extract_union(value)?;
-        self.as_ref().bind(py).le(other)
     }
 
     fn __getitem__<'py>(

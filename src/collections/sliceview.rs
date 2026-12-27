@@ -8,11 +8,11 @@ use pyo3::{
     call::PyCallArgs,
     exceptions::{PyIndexError, PyTypeError, PyValueError},
     prelude::*,
-    types::{PyInt, PyRange, PyRangeMethods, PySequence, PySlice, PyTuple},
+    types::{PyInt, PyNotImplemented, PyRange, PyRangeMethods, PySequence, PySlice, PyTuple},
 };
 use pyo3_ext::{
     prelude::*,
-    types::{PyMutableSequence, PySupportsIndex},
+    types::{PyCmpOut, PyMutableSequence, PySupportsIndex},
 };
 use pyochain_macros::try_cast;
 use std_tools::prelude::*;
@@ -125,18 +125,22 @@ impl SliceView {
         SliceViewReverseIterator::py_new(self.current_range(py)?, self.as_ref().clone_ref(py))
     }
 
-    fn __eq__(&self, other: Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
         let seq = self.as_ref().bind(py);
-        other.cast_into::<PySequence>().map_or(Ok(false), |o| {
-            let elem_eq = self
-                .current_range(py)?
-                .iter_py()
-                .map(|x| seq.get_item(x?.extract::<usize>()?))
-                .zip(o.try_iter().unwrap())
-                .try_all(|(a, b)| a?.eq(b?))?;
-            Ok(self.__len__(py)? == o.len()? && elem_eq)
-        })
+        other.cast::<PySequence>().ok().map_or_else(
+            || PyNotImplemented::from_cmp(py),
+            |o| {
+                let elem_eq = self
+                    .current_range(py)?
+                    .iter_py()
+                    .map(|x| seq.get_item(x?.extract::<usize>()?))
+                    .zip(o.try_iter()?)
+                    .try_all(|(a, b)| a?.eq(b?))?;
+                let out = self.__len__(py)? == o.len()? && elem_eq;
+                Ok(Either::Left(out))
+            },
+        )
     }
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {

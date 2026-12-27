@@ -4,7 +4,7 @@ use crate::{
     collections::{self, SliceViewIterator, SliceViewReverseIterator, sorted},
     iterators, mixins,
     option::{PyNull, PySome},
-    result::{PyoErr, PyoOk},
+    result::{PyoErr, PyoOk, catch},
 };
 use pyo3::{
     PyTypeInfo,
@@ -81,6 +81,14 @@ trait PipeMethod: PyTypeInfo {
         func.call_concat((slf.as_any(), args), kwargs)?
             .unbind()
             .pipe(Ok)
+    }
+    #[pyo3(name = "try_into", signature = (func, *exceptions))]
+    fn py_try_into<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        exceptions: &Bound<'py, PyTuple>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        func.call1((slf,)).pipe(|res| catch(res, exceptions))
     }
 }
 #[py_abc(mixins::Fluent, mixins::PyoTap, abc::PyoIterable)]

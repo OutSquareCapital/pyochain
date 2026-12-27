@@ -69,6 +69,7 @@ extend-ignore = ["F821"]
 - **typing**: `Dict.from_iter()` was typed as returning a `Dict` with unknown keys and values in `ty` and `pyright`. It now returns a `Dict[K, V]` matching the pairs it receives.
 - **typing**: `Seq` and `Set` were invariant in `pyrefly`. A `Seq[bool]` is now accepted where a `Seq[int]` is expected, as in `ty` and `pyright`.
 - **typing**: `NONE` was typed as a `Null[Any]`. It is now typed as a `Null[Never]`, and the strict rules of `ty` and `pyrefly` no longer report an error when it is returned as an `Option[T]`.
+- **typing**: `Option.ok_or()` and `Option.ok_or_else()` were typed as returning a `Result` with an unknown error type for the `Ok` variant. They now return a `Result[T, E]`, where `E` is the type of the provided error.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features
@@ -76,11 +77,30 @@ extend-ignore = ["F821"]
 - Added the `pyochain.iterator` module, which contains `Iter`, `Peekable`, and all the functions that create a `PyoIterator`.
 - Added `iterator.empty()` to create an empty `PyoIterator`.
 - Added the `pyochain.prelude` module and the `prelude` extra, see [Prelude](#prelude).
+- Added `PyoIterator.adapt()` to pass an `Iterator` to a function who returns an `Iterator`, and continue the chain with its result, e.g `iterator.of("a;b").adapt(csv.reader, delimiter=";").map(...)`.
+- Added `Result.and_then_try()` to call a function that can raise, and return the given exceptions as an `Err`, e.g `Ok("1").and_then_try(int, ValueError)`.
+- Added `Pipe.try_into()`, available on iterators, collections, `Option` and `Result`, to convert an object with a function that can raise, and return the given exceptions as an `Err`, e.g `iterator.of("1", "2").map(int).try_into(Vec[int].from_iter, ValueError)`.
+- `Option`, `Result`, and all the collections except `SliceView` can now be pickled, and copied with `copy.copy()` and `copy.deepcopy()`. Before, only `PyoCounter` and `NONE` could be pickled.
+- Added the `pyochain.decorators` module, which contains `From` to convert the first argument of a function, `Into` to convert its return value, and `Catch` to return a `Result` instead of raising the given exceptions.
+
+## Performance Improvements
+
+- Comparing most collections no longer increments the reference count of the other operand.
 
 ## Bug Fixes
 
 - `iterator.from_count()` raised an `OverflowError` when `start` or `step` did not fit in 32 bits. The limit is now the size of a pointer (64 bits on most platforms).
 - `PyoIterator.tee()` raised a `TypeError` on a `Peekable`, and on subclasses of `PyoIterator` whose constructor does not accept a single iterable. It now always returns `Iter` instances, including for subclasses.
+- `PyoIterator.{try_find, try_fold, try_for_each, try_reduce}` raised a `TypeError` with any callable other than a function or a lambda, e.g a class, a method or a builtin function.
+- `PyoIterator.{all, any, find}` raised a `PanicException` when the predicate or the iterator raised an exception. The original exception is now raised.
+- `Seq.__hash__()` with an unhashable element, and `Seq.__eq__()` with elements that can't be compared, raised a `PanicException`. They now raise the original exception, like `tuple`.
+- Comparing a `Seq` with `==` to a subclass of `tuple`, e.g a `NamedTuple`, or a `Dict` to a subclass of `dict`, e.g a `defaultdict`, always returned `False`.
+- `__eq__()` of `Seq`, `Dict`, `SliceView`, `Option` and `Result` returned `False` instead of `NotImplemented` for the types they don't support, e.g `Dict(a=1) == SortedDict(a=1)` was `False`, but `SortedDict(a=1) == Dict(a=1)` was `True`.
+- Comparing a `Dict` with `==` to a `PyoCounter` always returned `False`, even with the same elements.
+- `Dict.__eq__()` returned `False` when comparing the values raised an exception. The original exception is now raised, like `dict`.
+- `PyoCounter.__ne__()` always returned `True` with a `dict`, even when `PyoCounter.__eq__()` also returned `True`.
+- `<`, `<=`, `>` and `>=` raised a `TypeError` between a `Seq` and a subclass of `tuple`, and between a `Vec` and a subclass of `list`.
+- `<`, `<=`, `>` and `>=` between a `Deque` and an unsupported type raised a `TypeError` with an empty message.
 - Comparing a `Set` or a `SetMut` with `==` to a `StableSet` or to `dict.keys()` always returned `False`, even with the same elements.
 - Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet` or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
 - `StableSet` only supported `==` and `!=`. `is_subset()`, `is_subset_strict()`, `is_superset()`, `is_superset_strict()` and their corresponding operators raised a `TypeError`, even with a builtin `set`. They now work like the ones of `dict.keys()`.

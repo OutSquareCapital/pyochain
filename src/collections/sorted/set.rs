@@ -45,22 +45,22 @@ pub(super) trait SortedSetMethods: SetLocked {
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
         SetLocked::__delitem__(self, index)
     }
-    fn __eq__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Eq)
     }
-    fn __ne__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Ne)
     }
-    fn __lt__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __lt__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Lt)
     }
-    fn __gt__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __gt__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Gt)
     }
-    fn __le__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __le__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Le)
     }
-    fn __ge__<'py>(&self, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __ge__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         SetLocked::comp(self, other, CompareOp::Ge)
     }
     fn __copy__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {

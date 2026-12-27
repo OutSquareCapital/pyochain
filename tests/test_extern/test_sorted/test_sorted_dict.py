@@ -513,7 +513,6 @@ def test_items_view_index() -> None:
         _ = items.index(("f", 100))
 
 
-@pytest.mark.skip(reason="Pyo3 doesn't support pickling yet")
 def test_pickle() -> None:
     import pickle
 

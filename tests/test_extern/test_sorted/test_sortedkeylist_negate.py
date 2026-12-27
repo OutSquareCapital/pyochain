@@ -665,7 +665,6 @@ def test_repr() -> None:
     assert representation.endswith(">, [9, 8, 7, 6, 5, 4, 3, 2, 1, 0])")
 
 
-@pytest.mark.skip(reason="Pyo3 doesn't support pickling yet")
 def test_pickle() -> None:
     import pickle
 

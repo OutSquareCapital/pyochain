@@ -4,7 +4,7 @@ use crate::{
         self,
         sorted::{self, debug},
     },
-    constructors, iterators, mixins, option, result,
+    constructors, decorators, iterators, mixins, option, result,
 };
 use pyo3::{
     prelude::*,
@@ -23,6 +23,7 @@ pub(super) enum Package {
     Abc,
     Collections,
     Constructors,
+    Decorators,
     Mixins,
     Prelude,
     Sorted,
@@ -45,6 +46,7 @@ impl Package {
         Self::Abc.add_to(m)?;
         Self::Mixins.add_to(m)?;
         Self::Constructors.add_to(m)?;
+        Self::Decorators.add_to(m)?;
         Self::Collections
             .add_to(m)
             .and_then(|collections| Self::Sorted.add_to(&collections))?;
@@ -65,6 +67,7 @@ impl Package {
             Self::Builtins => "builtins",
             Self::Collections => "collections",
             Self::Constructors => "constructors",
+            Self::Decorators => "decorators",
             Self::Mixins => "mixins",
             Self::Prelude => "prelude",
             Self::Sorted => "sorted",
@@ -178,6 +181,11 @@ impl Package {
                 m.add_class::<constructors::FromKwargs>()?;
                 m.add_class::<constructors::FromArgs>()?;
                 m.add_class::<constructors::FromIter>()
+            }
+            Self::Decorators => {
+                m.add_class::<decorators::PyoCatch>()?;
+                m.add_class::<decorators::PyoFrom>()?;
+                m.add_class::<decorators::PyoInto>()
             }
             Self::Collections => {
                 m.add_class::<collections::StableSet>()?;

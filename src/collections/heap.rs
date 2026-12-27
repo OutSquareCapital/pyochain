@@ -4,7 +4,7 @@ use either::Either;
 use pyo3::{
     PyTypeInfo,
     prelude::*,
-    types::{PyList, PyNotImplemented, PySlice, PyTuple},
+    types::{PyList, PyNotImplemented, PySlice, PyTuple, PyType},
 };
 use pyo3_ext::{prelude::*, pylibs, types::PyIterable};
 use pyochain_macros::{BoundFromAny, py_abc, try_cast};
@@ -55,6 +55,9 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
         let repr = self.as_ref().bind(py).repr()?;
         Ok(format!("{name}({repr})"))
     }
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Bound<'py, PyTuple>,)) {
+        (Self::type_object(py), (self.as_ref().bind(py).to_tuple(),))
+    }
     fn replace<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
     fn push_pop<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>>;
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()>;
@@ -101,13 +104,13 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
 
     fn __eq__<'py>(
         &self,
-        other: Bound<'py, PyAny>,
+        other: &Bound<'py, PyAny>,
     ) -> PyResult<Either<bool, Bound<'py, PyNotImplemented>>> {
         let py = other.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match other {
-                CaseExact::HeapMax(x) | CaseExact::HeapMin(x) | CaseExact::PyoVec(x) => inner.eq(x.get().as_ref().clone_ref(py)).map(Either::Left),
+                CaseExact::HeapMax(x) | CaseExact::HeapMin(x) | CaseExact::PyoVec(x) => inner.eq(x.get().as_ref().bind(py)).map(Either::Left),
                 Case::PyList(list) => inner.eq(list).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }

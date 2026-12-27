@@ -4,16 +4,18 @@ use crate::{
     option::{PyNull, PySome},
     result::{
         PyoErr,
-        core::{ResultMethods, ResultUnwrapError},
+        core::{ResultMethods, ResultUnwrapError, catch},
     },
 };
+use either::Either;
 use pyderive::*;
 use pyo3::{
-    IntoPyObjectExt,
+    IntoPyObjectExt, PyTypeInfo,
     prelude::*,
-    types::{PyDict, PyString, PyTuple},
+    types::{PyDict, PyNotImplemented, PyString, PyTuple, PyType},
 };
-use pyo3_ext::{args::CallConcat, tuple};
+use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::Pipe;
 #[derive(PyMatchArgs)]
 #[pyclass(module = "pyochain.result", frozen, name = "Ok", generic)]
@@ -27,6 +29,9 @@ impl PyoOk {
     #[new]
     pub fn new(value: Py<PyAny>) -> Self {
         PyoOk { value }
+    }
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,)) {
+        (Self::type_object(py), (self.value.clone_ref(py),))
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let value_repr = self.value.bind(py).repr()?;
@@ -96,6 +101,16 @@ impl PyoOk {
         func.call_concat((self.value.bind(func.py()), args), kwargs)?
             .unbind()
             .pipe(Ok)
+    }
+
+    #[pyo3(signature = (func, *exceptions))]
+    fn and_then_try<'py>(
+        &self,
+        func: &Bound<'py, PyAny>,
+        exceptions: &Bound<'py, PyTuple>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        func.call1((&self.value,))
+            .pipe(|res| catch(res, exceptions))
     }
 
     fn or_else(&self, f: &Bound<'_, PyAny>) -> Self {
@@ -223,11 +238,15 @@ impl PyoOk {
 }
 
 impl ResultMethods for PyoOk {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        other.cast_exact::<Self>().map_or(Ok(false), |other_ok| {
-            self.value.bind(py).eq(other_ok.get().value.bind(py))
-        })
+        try_cast! {
+            match other {
+                CaseExact::PyoOk(ok) => self.value.bind(py).eq(&ok.get().value).map(Either::Left),
+                CaseExact::PyoErr(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
     }
 
     fn is_ok(&self) -> bool {

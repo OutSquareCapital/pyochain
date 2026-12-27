@@ -31,7 +31,7 @@ enum SetCmp<'a, 'py> {
 trait SetCmpMethods:
     PyWrapper<Wrapped: BuiltinSet + TryFromPy<PyIterable>> + TryFromPy<Self::Wrapped>
 {
-    fn __richcmp__<'py>(&self, right: Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
+    fn __richcmp__<'py>(&self, right: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = right.py();
         let inner = self.as_ref().bind(py);
         try_cast! {

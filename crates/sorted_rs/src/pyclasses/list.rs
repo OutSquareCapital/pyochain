@@ -1,4 +1,10 @@
-use pyo3::{basic::CompareOp, exceptions::PyNotImplementedError, prelude::*};
+use either::Either;
+use pyo3::{
+    basic::CompareOp,
+    exceptions::PyNotImplementedError,
+    prelude::*,
+    types::{PyNotImplemented, PySequence},
+};
 use pyo3_ext::{prelude::*, types::PyCmpOut};
 use tap::prelude::*;
 
@@ -6,7 +12,7 @@ use crate::{
     IntoList, List,
     get_item::Getter,
     pyclasses::CollectionLocked,
-    types::{IndexOut, IntoIndex, SeqOrAny},
+    types::{IndexOut, IntoIndex},
 };
 
 pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> {
@@ -42,8 +48,12 @@ pub trait ListLocked: CollectionLocked<T = List<<Self as CollectionLocked>::C>> 
     fn append(&self, value: Bound<'_, PyAny>) -> PyResult<()> {
         self.write(value.py()).append(value)
     }
-    fn cmp<'py>(&self, other: SeqOrAny<'py>, op: CompareOp) -> PyCmpOut<'py, bool> {
-        self.read(other.py()).cmp(other, op)
+    fn cmp<'py>(&self, other: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
+        let py = other.py();
+        other.cast::<PySequence>().ok().map_or_else(
+            || PyNotImplemented::from_cmp(py),
+            |seq| self.read(py).cmp(seq, op).map(Either::Left),
+        )
     }
     fn clear(&self, py: Python<'_>) {
         self.write(py).clear();

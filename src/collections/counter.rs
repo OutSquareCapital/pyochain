@@ -1,6 +1,6 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
-    builtins::PyoVec,
+    builtins::{Dict, PyoVec},
     iterators,
     traits::FlexWrapper,
 };
@@ -11,7 +11,7 @@ use pyo3::{
     exceptions::PyTypeError,
     intern,
     prelude::*,
-    types::{PyDict, PyInt, PyIterator, PyMapping, PyNotImplemented, PyType},
+    types::{PyDict, PyInt, PyIterator, PyMapping, PyNotImplemented},
 };
 use pyo3_ext::{
     prelude::*,
@@ -147,9 +147,6 @@ impl PyoCounter {
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
         self.as_ref().bind(py).copy().and_then(Self::wrap)
-    }
-    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyDict>,)) {
-        (Self::type_object(py), (self.as_ref().clone_ref(py),))
     }
 
     fn __delitem__(&self, elem: Bound<'_, PyAny>) -> PyResult<()> {
@@ -359,17 +356,14 @@ impl PyoCounter {
 
                 },
                 Case::PyDict(d) => inner.eq(d).map(Either::Left),
+                CaseExact::Dict(d) => inner.eq(d.get().as_ref().bind(py)).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }
     }
 
     fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
-        if other.is_instance_of::<PyoCounter>() {
-            self.__eq__(other)?.map_left(|x| !x).pipe(Ok)
-        } else {
-            PyNotImplemented::from_cmp(other.py())
-        }
+        self.__eq__(other)?.map_left(|x| !x).pipe(Ok)
     }
 
     fn __le__(&self, other: &Bound<'_, Self>) -> PyResult<bool> {

@@ -1,7 +1,12 @@
 use crate::option::core::OptionUnwrapError;
 use crate::result::{PyoErr, PyoOk};
 use pyo3::types::PyDict;
-use pyo3::{IntoPyObjectExt, prelude::*, sync::PyOnceLock, types::PyTuple};
+use pyo3::{
+    IntoPyObjectExt, PyTypeInfo,
+    prelude::*,
+    sync::PyOnceLock,
+    types::{PyTuple, PyType},
+};
 use tap::prelude::*;
 
 /// Singleton for NONE - initialized once per Python interpreter
@@ -38,6 +43,11 @@ impl PyNull {
     #[new]
     fn new(py: Python<'_>) -> Py<Self> {
         Self::get(py)
+    }
+
+    #[allow(clippy::unused_self)]
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, Bound<'py, PyTuple>) {
+        (Self::type_object(py), PyTuple::empty(py))
     }
 
     #[allow(unused_variables, clippy::unused_self)]

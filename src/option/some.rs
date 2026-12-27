@@ -2,9 +2,9 @@ use crate::option::none::{IsNull, PyNull};
 use crate::result::{PyoErr, PyoOk};
 use pyo3::types::PyDict;
 use pyo3::{
-    IntoPyObjectExt,
+    IntoPyObjectExt, PyTypeInfo,
     prelude::*,
-    types::{PyString, PyTuple},
+    types::{PyString, PyTuple, PyType},
 };
 use pyo3_ext::prelude::*;
 use tap::prelude::*;
@@ -24,6 +24,10 @@ impl PySome {
     #[new]
     pub fn new(value: Py<PyAny>) -> Self {
         PySome { value }
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,)) {
+        (Self::type_object(py), (self.value.clone_ref(py),))
     }
 
     #[pyo3(signature = (predicate, *args, **kwargs))]

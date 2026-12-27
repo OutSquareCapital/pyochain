@@ -6,7 +6,7 @@ use pyo3::{
     exceptions::PyTypeError,
     prelude::*,
     pyclass_init::PyClassInitializer,
-    types::{PyInt, PyIterator, PyRange, PyRangeMethods, PySlice, PyTuple},
+    types::{PyInt, PyIterator, PyRange, PyRangeMethods, PySlice, PyTuple, PyType},
 };
 use pyo3_ext::{prelude::*, pylibs};
 use pyochain_macros::try_cast;
@@ -43,6 +43,16 @@ impl Range {
         }?;
 
         inner.unbind().conv::<Self>().init().pipe(Ok)
+    }
+    fn __reduce__<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> PyResult<(Bound<'py, PyType>, (isize, isize, isize))> {
+        let inner = self.as_ref().bind(py);
+        Ok((
+            Self::type_object(py),
+            (inner.start()?, inner.stop()?, inner.step()?),
+        ))
     }
     #[getter]
     fn start(&self, py: Python<'_>) -> PyResult<isize> {

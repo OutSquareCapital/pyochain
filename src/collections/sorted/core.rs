@@ -7,7 +7,10 @@ use crate::{
 };
 use either::Either;
 use parking_lot::RwLock;
-use pyo3::prelude::*;
+use pyo3::{
+    prelude::*,
+    types::{PyTuple, PyType},
+};
 use pyo3_ext::prelude::*;
 use pyochain_macros::py_abc;
 use sorted_rs::{ChunksByKey, ChunksByVal, iter, prelude::*, types};
@@ -59,6 +62,12 @@ pub(super) trait SortedCollectionsMethods: CollectionLocked {
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         CollectionLocked::__repr__(self, py)
+    }
+    fn __reduce__<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> PyResult<(Bound<'py, PyType>, Bound<'py, PyTuple>)> {
+        CollectionLocked::__reduce__(self, py)
     }
     fn __iter__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIter>> {
         let py = slf.py();

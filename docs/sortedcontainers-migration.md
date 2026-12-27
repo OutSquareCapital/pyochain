@@ -24,7 +24,7 @@ The main takeaways are:
 - `SortedKeyList` and `SortedKeySet` constructor arguments order is flipped: They take the `key` argument first, and the `iterable` second. The `key` must be provided explicitly as a _positional-only_ argument, instead of defaulting to an identity function (`SortedKeyList`) or to `None` (`SortedKeySet`).
 - `index` arguments are positional-only, like `list.index`, instead of accepting keywords.
 - Slicing (`__getitem__` with a `slice`) returns a `Vec` instead of a `list`, including on the `keys`/`values`/`items` views.
-- Instances can not be pickled (hence not deep-copied with `copy.deepcopy`), nor weakly referenced.
+- Instances can not be weakly referenced.
 - `irange`, `irange_key`, and `islice` _reverse_ argument does not exist anymore. Instead, call the `rev` method on the returned `DoubleEndedIterator` to reverse the iteration order. Calling it again will restore the original order.
 
 ## By classes

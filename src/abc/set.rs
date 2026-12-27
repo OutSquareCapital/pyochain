@@ -141,16 +141,14 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
     ) -> PyResult<Bound<'py, PyAny>> {
         slf.bitxor(other)
     }
-    fn __eq__<'py>(slf: Bound<'py, Self>, other: IntoSetComp<'py>) -> PyCmpOut<bool, 'py> {
-        match other {
-            IntoSetComp::Set(other_set) => {
-                let out = slf.len()? == other_set.len()? && slf.le(&other_set)?;
-                Ok(Either::Left(out))
-            }
-            _ => PyNotImplemented::from_cmp(slf.py()),
+    fn __eq__<'py>(slf: &Bound<'py, Self>, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+        if other.is_instance_of::<PyAbstractSet>() {
+            Ok(Either::Left(slf.len()? == other.len()? && slf.le(other)?))
+        } else {
+            PyNotImplemented::from_cmp(slf.py())
         }
     }
-    fn __le__<'py>(slf: Bound<'py, Self>, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __le__<'py>(slf: &Bound<'py, Self>, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         if !other.is_instance_of::<PyAbstractSet>() {
             PyNotImplemented::from_cmp(slf.py())
         } else if slf.len()? > other.len()? {
@@ -162,7 +160,7 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
         }
     }
 
-    fn __ge__<'py>(slf: Bound<'py, Self>, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __ge__<'py>(slf: &Bound<'py, Self>, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         if !other.is_instance_of::<PyAbstractSet>() {
             PyNotImplemented::from_cmp(slf.py())
         } else if slf.len()? < other.len()? {
@@ -175,7 +173,7 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
         }
     }
 
-    fn __lt__<'py>(slf: Bound<'py, Self>, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __lt__<'py>(slf: &Bound<'py, Self>, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         if other.is_instance_of::<PyAbstractSet>() {
             Ok(Either::Left(slf.len()? < other.len()? && slf.le(other)?))
         } else {
@@ -183,7 +181,7 @@ pub trait PyoSetMethods: PyClass + PyTypeInfo + DerefToPyAny {
         }
     }
 
-    fn __gt__<'py>(slf: Bound<'py, Self>, other: Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
+    fn __gt__<'py>(slf: &Bound<'py, Self>, other: &Bound<'py, PyAny>) -> PyCmpOut<bool, 'py> {
         if other.is_instance_of::<PyAbstractSet>() {
             Ok(Either::Left(slf.len()? > other.len()? && slf.ge(other)?))
         } else {

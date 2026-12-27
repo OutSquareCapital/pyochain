@@ -3,17 +3,23 @@ use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
     PyTypeInfo,
+    basic::CompareOp,
     exceptions::PyTypeError,
     intern,
     prelude::*,
-    types::{PyInt, PyIterator, PyNotImplemented, PyTuple},
+    types::{IntoPyDict, PyDict, PyInt, PyIterator, PyNotImplemented, PyTuple, PyType},
 };
 use pyo3_ext::{
     prelude::*,
+    pylibs,
     types::{PyCmpOut, PyDeque, PyIterable, PySupportsIndex},
 };
 use pyochain_macros::{try_cast, try_cast_into};
 use tap::prelude::*;
+type Reduced<'py> = (
+    Bound<'py, PyAny>,
+    (Bound<'py, PyType>, (Py<PyDeque>,), Bound<'py, PyDict>),
+);
 #[derive(From, AsRef)]
 #[pyclass(module = "pyochain.collections",frozen, generic, sequence, extends = abc::PyoMutableSequence)]
 pub struct Deque(Py<PyDeque>);
@@ -70,6 +76,15 @@ impl Deque {
             .replace("deque", &Self::type_object(py).name()?.to_string())
             .replace("maxlen", "max_length")
             .pipe(Ok)
+    }
+
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Reduced<'py>> {
+        let kwargs = [("max_length", self.max_length(py)?)].into_py_dict(py)?;
+        let args = (self.as_ref().clone_ref(py),);
+        Ok((
+            pylibs::copyreg::newobj_ex(py).clone(),
+            (Self::type_object(py), args, kwargs),
+        ))
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> Bound<'py, PyIterator> {
@@ -147,61 +162,13 @@ impl Deque {
         Ok(())
     }
 
-    fn __lt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __richcmp__<'py>(&self, value: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = value.py();
         let inner = self.as_ref().bind(py);
         try_cast! {
             match value {
-                CaseExact::Deque(d) => inner.lt(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.lt(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __le__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.le(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.le(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __gt__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.gt(d.get().as_ref().bind(py)),
-                Case::PyDeque(pyd) => inner.gt(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __ge__(&self, value: Bound<'_, PyAny>) -> PyResult<bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.ge(d.get().as_ref().bind(d.py())),
-                Case::PyDeque(pyd) => inner.ge(pyd),
-                _ => Err(PyTypeError::new_err("")),
-            }
-        }
-    }
-
-    fn __eq__<'py>(&self, value: Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
-        let py = value.py();
-        let inner = self.as_ref().bind(py);
-        try_cast! {
-            match value {
-                CaseExact::Deque(d) => inner.eq(d.get().as_ref().bind(py)).map(Either::Left),
-                Case::PyDeque(pyd) => inner.eq(pyd).map(Either::Left),
+                CaseExact::Deque(d) => inner.rich_compare_bool(d.get().as_ref().bind(py), op).map(Either::Left),
+                Case::PyDeque(pyd) => inner.rich_compare_bool(pyd, op).map(Either::Left),
                 _ => PyNotImplemented::from_cmp(py),
             }
         }

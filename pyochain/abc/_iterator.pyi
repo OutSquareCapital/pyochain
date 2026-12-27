@@ -181,6 +181,45 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
         """
 
+    def adapt[**P, R](
+        self,
+        func: Callable[Concatenate[Iterator[T], P], Iterable[R]],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> PyoIterator[R]:
+        """Pass the `Iterator` to **func**, and continue the chain with the `Iterable` it returns.
+
+        This is useful for functions who take an `Iterable` and return another one, like the ones from the standard library.
+
+        This is equivalent to `iterator.from_iter(func(self, *args, **kwargs))`.
+
+        See Also:
+            [`collect`][] and [`mixins.Pipe.pipe`][] to get the result of **func** as is.
+
+        Args:
+            func (Callable[Concatenate[Iterator[T], P], Iterable[R]]): Function taking the `Iterator` as its first argument.
+            *args (P.args): Positional arguments to pass to **func**.
+            **kwargs (P.kwargs): Keyword arguments to pass to **func**.
+
+        Returns:
+            PyoIterator[R]: An `Iterator` over the elements of the returned `Iterable`.
+
+        Example:
+            ```python
+            import csv
+
+            rows = (
+                iterator
+                .of("name;age", "alice;30", "bob;25")
+                .adapt(csv.reader, delimiter=";")
+                .skip(1)
+                .map_star(lambda k, v: (k, int(v)))
+                .collect(Dict)
+            )
+            assert rows == {"alice": 30, "bob": 25}
+            ```
+        """
+
     def all(self, predicate: Callable[[T], bool] | None = None) -> bool:
         """Tests if every element of the `Iterator` is truthy.
 
@@ -234,7 +273,7 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             ```
         """
 
-    def all_unique[U](self) -> bool:
+    def all_unique(self) -> bool:
         """Returns `True` if all the elements of the `Iterator` are unique.
 
         The function returns as soon as the first non-unique element is encountered.

@@ -1,5 +1,9 @@
-use crate::{ChunksByKey, chunks::Chunks, list::List, prelude::*};
-use pyo3::{prelude::*, sync::RwLockExt};
+use crate::{ChunksByKey, chunks::Chunks, item::KeyFunc, list::List, prelude::*};
+use pyo3::{
+    prelude::*,
+    sync::RwLockExt,
+    types::{PyTuple, PyType},
+};
 use pyo3_ext::{prelude::*, types::PyFrozenClass};
 
 use parking_lot::{RwLock, RwLockReadGuard, RwLockWriteGuard};
@@ -24,6 +28,15 @@ pub trait CollectionLocked: PyFrozenClass + AsRef<RwLock<Self::T>> + From<Self::
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         self.read(py).repr::<Self>(py)
+    }
+    fn __reduce__<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> PyResult<(Bound<'py, PyType>, Bound<'py, PyTuple>)> {
+        let slf = self.read(py);
+        slf.items(py)
+            .and_then(|items| slf.as_ref().func.init_args(items))
+            .map(|args| (Self::type_object(py), args))
     }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         self.read(value.py()).as_ref().bisect::<true>(value)

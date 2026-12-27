@@ -9,4 +9,3 @@ ROOT: Final[Path] = Path()
 REPO: Final = "pyochain"
 STUBS: Final[Path] = ROOT.joinpath(REPO)
 SCRIPTS: Final[Path] = ROOT.joinpath("scripts")
-CACHE: Final[Path] = Path(".cache", f"{REPO}-check")

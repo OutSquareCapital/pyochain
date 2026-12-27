@@ -44,6 +44,16 @@ class Builder:
         self._fixed_args.extend(args)
         return self
 
+    def edits_files(self, *, fix: bool) -> bool:
+        """Whether the command edits files, i.e. it runs in fix mode and its arguments depend on the mode.
+
+        Returns:
+            bool: `True` if the command can't run at the same time as the others.
+        """
+        return fix and not (
+            self._checked_args.is_empty() and self._fixed_args.is_empty()
+        )
+
     def build(self, *, fix: bool) -> PyoSequence[str]:
         """Create a sequence of arguments to run the command with.
 
@@ -95,11 +105,22 @@ def slows() -> Sequence[Builder]:
     workspace = "--workspace"
     return (
         _Tools.SDSORT.do(".", "--stubs").check_args(CHECK),
-        _Tools.CLIPPY.do(workspace).fix_args("--fix", "--allow-dirty"),
+        _Tools.CLIPPY.do(workspace, "--", "-D", "warnings"),
         _Tools.TEST.do(workspace),
         _Tools.PYTEST.do(),
         _Tools.BASEDPYRIGHT.do("."),
     )
+
+
+def clippy_fix() -> Builder:
+    """Command that applies the clippy suggestions.
+
+    It succeeds even if some warnings can't be fixed, hence the need to run the clippy check of `slows` afterwards.
+
+    Returns:
+        Builder: Command to run in fix mode.
+    """
+    return _Tools.CLIPPY.do("--workspace").fix_args("--fix", "--allow-dirty")
 
 
 class _Tools(StrEnum):

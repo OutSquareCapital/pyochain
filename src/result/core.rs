@@ -3,15 +3,19 @@ use crate::{
     result::{PyoErr, PyoOk},
 };
 use pyo3::{
+    IntoPyObjectExt,
     exceptions::{PyBaseException, PyValueError},
     prelude::*,
+    types::PyTuple,
 };
+use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
+use tap::Pipe;
 #[py_abc(PyoOk, PyoErr)]
 pub(super) trait ResultMethods: Sized {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool>;
-    fn __ne__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        self.__eq__(other).map(|eq| !eq)
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool>;
+    fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        self.__eq__(other)?.map_left(|eq| !eq).pipe(Ok)
     }
     fn flatten(slf: Bound<'_, Self>) -> Bound<'_, PyAny>;
     fn is_ok(&self) -> bool;
@@ -35,6 +39,22 @@ impl ResultUnwrapError {
 pub struct PyochainResult;
 #[pyclass(module = "pyochain.result", frozen, name = "ResultType", generic)]
 pub struct PyochainResultType;
+
+pub fn catch<'py>(
+    res: PyResult<Bound<'py, PyAny>>,
+    exceptions: &Bound<'py, PyTuple>,
+) -> PyResult<Bound<'py, PyAny>> {
+    let py = exceptions.py();
+    match res {
+        Ok(value) => value.unbind().pipe(PyoOk::new).into_bound_py_any(py),
+        Err(err) if err.is_instance(py, exceptions) => err
+            .into_value(py)
+            .into_any()
+            .pipe(PyoErr::new)
+            .into_bound_py_any(py),
+        Err(err) => Err(err),
+    }
+}
 
 pub(super) fn format_err_value(error: &Bound<'_, PyAny>) -> PyResult<String> {
     if error.is_instance_of::<PyBaseException>() {

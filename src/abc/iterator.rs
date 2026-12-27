@@ -3,9 +3,7 @@ use pyo3::{
     exceptions::{PyStopIteration, PyValueError},
     ffi, intern,
     prelude::*,
-    types::{
-        PyBool, PyDict, PyFunction, PyInt, PyIterator, PyList, PySequence, PySet, PyString, PyTuple,
-    },
+    types::{PyBool, PyDict, PyInt, PyIterator, PyList, PySequence, PySet, PyString, PyTuple},
 };
 use tap::prelude::*;
 
@@ -20,6 +18,7 @@ use pyo3_ext::{
     prelude::*,
     pylibs::{self, iter::NativeIter},
 };
+use std_tools::prelude::*;
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoIterable)]
 pub struct PyoIterator;
 impl PyoIterator {
@@ -129,7 +128,6 @@ impl PyoIterator {
 
         Ok(count)
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     #[pyo3(signature = (predicate=None))]
     fn any<'py>(
         slf: &Bound<'py, Self>,
@@ -138,18 +136,13 @@ impl PyoIterator {
         let mut slf = slf.try_iter()?;
         match predicate {
             Some(pred) => slf
-                .any(|item| {
-                    item.and_then(|it| pred.call1((it,)))
-                        .and_then(|res| res.is_truthy())
-                        .expect("Error occurred while evaluating predicate in `any`")
-                })
+                .try_any(|item| pred.call1((item?,))?.is_truthy())?
                 .pipe(|x| PyBool::new(slf.py(), x))
                 .into_bound()
                 .pipe(Ok),
             None => slf.as_native().any(),
         }
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     #[pyo3(signature = (predicate=None))]
     fn all<'py>(
         slf: &Bound<'py, Self>,
@@ -158,11 +151,7 @@ impl PyoIterator {
         let mut slf = slf.try_iter()?;
         match predicate {
             Some(pred) => slf
-                .all(|item| {
-                    item.and_then(|it| pred.call1((it,)))
-                        .and_then(|res| res.is_truthy())
-                        .expect("Error occurred while evaluating predicate in `all`")
-                })
+                .try_all(|item| pred.call1((item?,))?.is_truthy())?
                 .pipe(|x| PyBool::new(slf.py(), x))
                 .into_bound()
                 .pipe(Ok),
@@ -495,7 +484,7 @@ impl PyoIterator {
         slf.try_iter()?
             .try_for_each(|item| func.call1(item?.cast_exact::<PyTuple>()?).map(|_| ()))
     }
-    fn try_for_each(slf: &Bound<'_, Self>, f: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_for_each(slf: &Bound<'_, Self>, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
         for item in slf {
@@ -508,7 +497,7 @@ impl PyoIterator {
         PyoOk::new(PyTuple::empty(py).into()).into_py_any(py)
     }
 
-    fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
         for item in slf {
@@ -549,7 +538,7 @@ impl PyoIterator {
     fn try_fold(
         slf: &Bound<'_, Self>,
         init: &Bound<'_, PyAny>,
-        func: &Bound<'_, PyFunction>,
+        func: &Bound<'_, PyAny>,
     ) -> PyResult<Py<PyAny>> {
         let slf = slf.try_iter()?;
         let py = slf.py();
@@ -570,7 +559,7 @@ impl PyoIterator {
         PyoOk::new(accumulator).into_py_any(py)
     }
 
-    fn try_reduce(slf: &Bound<'_, Self>, func: &Bound<'_, PyFunction>) -> PyResult<Py<PyAny>> {
+    fn try_reduce(slf: &Bound<'_, Self>, func: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let mut slf = slf.try_iter()?;
         let py = slf.py();
         let first = slf.next();
@@ -624,6 +613,18 @@ impl PyoIterator {
             .pipe(PySome::new)
             .into_py_any(py)
     }
+    #[pyo3(signature = (func, *args, **kwargs))]
+    fn adapt<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> PyResult<Bound<'py, Self>> {
+        slf.try_iter()
+            .and_then(|it| func.call_concat((it.as_any(), args), kwargs))
+            .and_then(|res| iterators::from_iter(&res))
+            .map(Bound::into_super)
+    }
     fn collect<'py>(
         slf: &Bound<'py, Self>,
         collector: &Bound<'py, PyAny>,
@@ -650,26 +651,19 @@ impl PyoIterator {
             func.call_concat1((&acc, item?.cast_exact::<PyTuple>()?))
         })
     }
-    // TODO: Use `TryIterator` methods here. Need to benchmark current impl first.
     fn find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         slf.try_iter()?
-            .find(|x| {
+            .try_find_map(|item| {
+                let item = item?;
                 predicate
-                    .call1((x
-                        .as_ref()
-                        .expect("Error occurred while unwrapping item in `PyoIterator::find`"),))
-                    .expect(
-                        "Error occurred while calling predicate function in `PyoIterator::find`",
-                    )
+                    .call1((&item,))?
                     .is_truthy()
-                    .expect(
-                        "Error occurred while evaluating predicate output in `PyoIterator::find`",
-                    )
-            })
+                    .map(|found| found.then_some(item))
+            })?
             .map_or_else(
                 || PyNull::get_any_ok(py),
-                |x| x?.unbind().pipe(PySome::new).into_py_any(py),
+                |x| x.unbind().pipe(PySome::new).into_py_any(py),
             )
     }
     fn intersperse<'py>(

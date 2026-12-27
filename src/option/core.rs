@@ -1,18 +1,16 @@
 use crate::{
     abc::PyoIterator,
     iterators,
-    option::{
-        none::{IsNull, PyNull},
-        some::PySome,
-    },
+    option::{none::PyNull, some::PySome},
 };
+use either::Either;
 use pyo3::{
     exceptions::{PyTypeError, PyValueError},
     prelude::*,
-    types::PyNone,
+    types::{PyNone, PyNotImplemented},
 };
-use pyo3_ext::prelude::*;
-use pyochain_macros::py_abc;
+use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyochain_macros::{py_abc, try_cast};
 use tap::prelude::*;
 
 /// Exception raised when unwrapping fails on Option types
@@ -35,7 +33,7 @@ pub struct PyochainOption;
 pub struct PyochainOptionType;
 #[py_abc(PySome, PyNull)]
 trait OptionMethods {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool>;
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool>;
     fn __bool__(&self) -> PyResult<bool> {
         Err(PyTypeError::new_err(
             "Option instances cannot be used in boolean contexts for implicit `Some|None` value checking. Use is_some() or is_none() instead.",
@@ -52,10 +50,14 @@ trait OptionMethods {
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>>;
 }
 impl OptionMethods for PySome {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        match other.cast_exact::<PySome>().ok() {
-            Some(other_some) => self.value.bind(other.py()).eq(&other_some.get().value),
-            None => Ok(false),
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        let py = other.py();
+        try_cast! {
+            match other {
+                CaseExact::PySome(some) => self.value.bind(py).eq(&some.get().value).map(Either::Left),
+                CaseExact::PyNull(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
         }
     }
 
@@ -88,8 +90,14 @@ impl OptionMethods for PySome {
     }
 }
 impl OptionMethods for PyNull {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
-        Ok(other.is_none() || other.is_null())
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        try_cast! {
+            match other {
+                CaseExact::PyNull(_) | CaseExact::PyNone(_) => Ok(Either::Left(true)),
+                CaseExact::PySome(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(other.py()),
+            }
+        }
     }
     fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
         PyNone::get(py).as_any().hash()

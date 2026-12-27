@@ -7,13 +7,15 @@ use crate::{
         core::{ResultMethods, ResultUnwrapError, format_err_value},
     },
 };
+use either::Either;
 use pyderive::*;
 use pyo3::{
-    IntoPyObjectExt,
+    IntoPyObjectExt, PyTypeInfo,
     prelude::*,
-    types::{PyDict, PyString, PyTuple},
+    types::{PyDict, PyNotImplemented, PyString, PyTuple, PyType},
 };
-use pyo3_ext::{args::CallConcat, tuple};
+use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::Pipe;
 /// Err(error) - Result variant containing an error value
 #[derive(PyMatchArgs)]
@@ -28,6 +30,9 @@ impl PyoErr {
     #[new]
     pub fn new(error: Py<PyAny>) -> Self {
         PyoErr { error }
+    }
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,)) {
+        (Self::type_object(py), (self.error.clone_ref(py),))
     }
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let error_repr = self.error.bind(py).repr()?;
@@ -101,6 +106,12 @@ impl PyoErr {
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self {
+        self.error.clone_ref(func.py()).pipe(Self::new)
+    }
+
+    #[allow(unused_variables)]
+    #[pyo3(signature = (func, *exceptions))]
+    fn and_then_try(&self, func: &Bound<'_, PyAny>, exceptions: &Bound<'_, PyTuple>) -> Self {
         self.error.clone_ref(func.py()).pipe(Self::new)
     }
 
@@ -215,11 +226,15 @@ impl PyoErr {
 }
 
 impl ResultMethods for PyoErr {
-    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         let py = other.py();
-        other.cast_exact::<Self>().map_or(Ok(false), |other_err| {
-            self.error.bind(py).eq(other_err.get().error.bind(py))
-        })
+        try_cast! {
+            match other {
+                CaseExact::PyoErr(err) => self.error.bind(py).eq(&err.get().error).map(Either::Left),
+                CaseExact::PyoOk(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
     }
     fn flatten(slf: Bound<'_, Self>) -> Bound<'_, PyAny> {
         slf.into_any()

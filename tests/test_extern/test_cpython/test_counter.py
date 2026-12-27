@@ -285,7 +285,6 @@ def test_copying() -> None:
     _check_words(words, copy.copy(words))
 
 
-@pytest.mark.skip(reason="Pickling and deepcopying are not supported by pyo3 currently")
 def test_pickling_and_deepcopy() -> None:
     words = PyoCounter(["which", "witch", "had", "which", "witches", "wrist", "watch"])
     # pyrefly: ignore[partially-unknown-type]

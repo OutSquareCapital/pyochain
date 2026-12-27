@@ -19,19 +19,25 @@ pub trait PyRepr<C: Chunks>: AsRef<List<C>> {
             Err(e) => Err(e),
         }
     }
-    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
+    fn items<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.as_ref()
             .chunks
             .values()
             .iter()
-            .collect_bound::<PyList>(py)?
-            .repr()
+            .collect_bound::<PyList>(py)
+            .map(Bound::into_any)
+    }
+    fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
+        self.items(py)?.repr()
     }
 }
 
 impl<C: Chunks> PyRepr<C> for List<C> {}
 impl<C: Chunks> PyRepr<C> for Set<C> {}
 impl<C: Chunks> PyRepr<C> for Dict<C> {
+    fn items<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        Ok(self.data.clone_ref(py).into_bound(py).into_any())
+    }
     fn items_repr(&self, py: Python<'_>) -> PyResult<impl Display> {
         let dict = self.data.bind(py).as_any();
         self.list

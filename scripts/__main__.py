@@ -57,13 +57,9 @@ def ci(
         ),
     ] = False,
 ) -> None:
-    """Run CI checks, with caching of the last failed step.
+    """Run CI checks in parallel, and report every failure.
 
-    Note that the caching is strictly for local development convenience.
-
-    Adding new commands, or switching options will result in undefined behavior on a pre-existing cache.
-
-    Not really a problem since once a run is successful, the cache is cleared.
+    With `--fix`, the commands who edit files run first, one at a time.
 
     Raises:
         Exit: If a check fails or all checks pass, with the corresponding exit code.

@@ -24,6 +24,16 @@ def test_ok_and_then() -> None:
     assert Ok(0).and_then(safe_divide).unwrap_err() == msg
 
 
+def test_and_then_try() -> None:
+    raw = Ok[str, str]("x")
+    assert Ok("1").and_then_try(int, ValueError) == Ok(1)
+    assert isinstance(raw.and_then_try(int, ValueError).unwrap_err(), ValueError)
+    assert raw.and_then_try(int, KeyError, ValueError).is_err()
+    assert Err("early").and_then_try(int, ValueError) == Err("early")
+    with pytest.raises(ValueError, match="invalid literal"):
+        _ = raw.and_then_try(int, KeyError)
+
+
 def test_ok_pipe() -> None:
     assert Ok(42).pipe(lambda res: f"Result: {res.unwrap()}") == "Result: 42"
 
