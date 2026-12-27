@@ -32,7 +32,7 @@ assert prices.get_item("wine").map(lambda price: price * 4).is_none()
 uv add pyochain # or pip install pyochain
 ```
 
-The most used names can be imported from `pyochain.prelude`.
+The most used names (`Seq`, `Dict`, `Some`, `Ok`...) can be imported from [`pyochain.prelude`](https://outsquarecapital.github.io/pyochain/autoapi/pyochain/prelude/).
 
 With the `prelude` extra, they are available everywhere without any import, like the Python builtins:
 

@@ -70,6 +70,7 @@ extend-ignore = ["F821"]
 - **typing**: `Seq` and `Set` were invariant in `pyrefly`. A `Seq[bool]` is now accepted where a `Seq[int]` is expected, as in `ty` and `pyright`.
 - **typing**: `NONE` was typed as a `Null[Any]`. It is now typed as a `Null[Never]`, and the strict rules of `ty` and `pyrefly` no longer report an error when it is returned as an `Option[T]`.
 - **typing**: `Option.ok_or()` and `Option.ok_or_else()` were typed as returning a `Result` with an unknown error type for the `Ok` variant. They now return a `Result[T, E]`, where `E` is the type of the provided error.
+- **typing**: The stubs are now checked by `ty`, `pyrefly` and `zuban` in the CI, in addition to `basedpyright`.
 - `Range::{start, stop, step}` are now readable from Python, just like it's counterpart in stdlib.
 
 ## New Features
@@ -99,10 +100,11 @@ extend-ignore = ["F821"]
 - Comparing a `Dict` with `==` to a `PyoCounter` always returned `False`, even with the same elements.
 - `Dict.__eq__()` returned `False` when comparing the values raised an exception. The original exception is now raised, like `dict`.
 - `PyoCounter.__ne__()` always returned `True` with a `dict`, even when `PyoCounter.__eq__()` also returned `True`.
-- `<`, `<=`, `>` and `>=` raised a `TypeError` between a `Seq` and a subclass of `tuple`, and between a `Vec` and a subclass of `list`.
+- `<`, `<=`, `>` and `>=` raised a `TypeError` between a `Seq` and a subclass of `tuple`, and between a `Vec` and a subclass of `list` or a `UserList`.
+- `<`, `<=`, `>` and `>=` raised a `TypeError` when the left operand was a `Seq`, a `Vec` or a `Deque`, and the right operand a `SortedList` or a `SortedKeyList`.
 - `<`, `<=`, `>` and `>=` between a `Deque` and an unsupported type raised a `TypeError` with an empty message.
-- Comparing a `Set` or a `SetMut` with `==` to a `StableSet` or to `dict.keys()` always returned `False`, even with the same elements.
-- Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet` or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
+- Comparing a `Set` or a `SetMut` with `==` to a `StableSet`, a `SortedSet`, a `SortedKeySet` or to `dict.keys()` always returned `False`, even with the same elements.
+- Comparing a `SortedSet` or a `SortedKeySet` to each other, to a `StableSet`, to a subclass of `set` or `frozenset`, or to `dict.keys()` always returned `False` with `==`, and raised a `TypeError` with `<`, `<=`, `>` and `>=`.
 - `StableSet` only supported `==` and `!=`. `is_subset()`, `is_subset_strict()`, `is_superset()`, `is_superset_strict()` and their corresponding operators raised a `TypeError`, even with a builtin `set`. They now work like the ones of `dict.keys()`.
 - `StableSet.intersection()` raised a `TypeError` with a builtin `set` or any other iterable that is not a pyochain set. It now accepts any iterable, like `union()` and `difference()`.
 
@@ -110,3 +112,8 @@ extend-ignore = ["F821"]
 
 - The API overview now lists the modules of `pyochain`, with a link to the page of each one.
 - The examples in the docstrings no longer import the names available in `pyochain.prelude`.
+- The examples of the README have been reworked, with a new section on `pyochain.decorators`.
+
+## Tests
+
+- The tests of `range` from the CPython test suite are now ported for `Range`. Thanks to [@v-krishna07](https://github.com/v-krishna07) for their contribution in [#141](https://github.com/OutSquareCapital/pyochain/pull/141).
