@@ -117,6 +117,7 @@ assert read_port(config) == Ok(8080)
 assert read_port(Dict(host="localhost")) == Err("missing port")
 assert read_port(Dict(port="80a")).is_err()
 
+
 def handle_port(config: PyoMapping[str, str]) -> Option[int]:
     match read_port(config):
         case Ok(port):
