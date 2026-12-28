@@ -1029,8 +1029,6 @@ class PyoIterator[T](PyoIterable[T], Protocol):
 
         `filter_map` can be used to make chains of `filter` and map more concise.
 
-        The example below shows how a `map().filter().map()` can be shortened to a single call to `filter_map`.
-
         Args:
             func (Callable[[T], Option[R]]): Function to apply to each item.
 
@@ -1041,26 +1039,43 @@ class PyoIterator[T](PyoIterable[T], Protocol):
             [`filter`][] with no closure provided if you want to filter out Python native `None` values.
 
         Example:
+            The example below shows how a `map().filter().map()` can be shortened to a single call to `filter_map`.
             ```python
-            def _parse(s: str) -> Result[int, str]:
-                try:
-                    return Ok(int(s))
-                except ValueError:
-                    return Err(f"Invalid integer, got {s!r}")
+            from pyochain.decorators import Catch
+
+            parse = Catch(ValueError)(int)
 
             data = Seq("1", "two", "NaN", "four", "5")
-            parsed = data.iter().filter_map(lambda s: _parse(s).ok()).collect(Seq)
+            parsed = data.iter().filter_map(lambda s: parse(s).ok()).collect(Seq)
             assert parsed == Seq(1, 5)
             # Equivalent to:
             parsed = (
                 data
                 .iter()
-                .map(lambda s: _parse(s).ok())
+                .map(lambda s: parse(s).ok())
                 .filter(lambda s: s.is_some())
                 .map(lambda s: s.unwrap())
                 .collect(Seq)
             )
             assert parsed == Seq(1, 5)
+            ```
+            Note that this method is meant to handle `Option` types, not Python native `None` values.
+
+            If you want to filter out `None` values, use [`filter`][] with no closure provided.
+            ```python
+            import re
+
+            pattern = re.compile(r".*a.*")
+
+            filtered = (
+                iterator
+                .of("apple", "banana", "cherry", "date")
+                .map(pattern.match)
+                .filter()
+                .map(lambda m: m.string)
+                .collect(Seq)
+            )
+            assert filtered == ("apple", "banana", "date")
             ```
         """
 
