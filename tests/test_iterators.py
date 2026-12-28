@@ -45,6 +45,12 @@ def test_map_windows_fail(length: int) -> None:
             assert vals == 5
 
 
+def test_empty() -> None:
+    a = Seq(1, 2, 3)
+    b = iterator.empty().chain(a).collect(Seq)
+    assert a == b
+
+
 def test_adapt() -> None:
     assert Range(3).iter().adapt(_reversed).collect(Seq) == (2, 1, 0)
     assert Range(3).iter().adapt(_reversed, 1).collect(Seq) == (1, 0)

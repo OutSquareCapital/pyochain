@@ -1,5 +1,5 @@
 from collections.abc import Callable, Iterable
-from typing import overload
+from typing import Never, overload
 
 from pyochain.abc import PyoIterator
 from pyochain.iterator import Iter
@@ -49,11 +49,11 @@ def new[T](data: Iterable[T] | T = (), /, *more: T) -> Iter[T]:
         ```
     """
 
-def empty[T]() -> Iter[T]:
+def empty() -> Iter[Never]:
     """Create an empty `Iter` instance.
 
     Returns:
-        Iter[T]: An empty `Iter` instance.
+        Iter[Never]: An empty `Iter` instance.
 
     Example:
         ```python
@@ -63,6 +63,7 @@ def empty[T]() -> Iter[T]:
             == iterator.from_iter(()).count()
             == iterator.empty().count()
             == iterator.of().count()
+            == NONE.iter().count()
         )
         ```
     """
