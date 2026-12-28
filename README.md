@@ -117,20 +117,19 @@ assert read_port(config) == Ok(8080)
 assert read_port(Dict(host="localhost")) == Err("missing port")
 assert read_port(Dict(port="80a")).is_err()
 
-
-# A missing port has a default value, but an invalid one is still an error
-def port_or_default(config: PyoMapping[str, str]) -> int:
+def handle_port(config: PyoMapping[str, str]) -> Option[int]:
     match read_port(config):
         case Ok(port):
-            return port
+            return Some(port)
         case Err(ValueError() as error):
-            raise error
+            return NONE
         case Err(_):
-            return 80
+            return Some(80)
 
 
-assert port_or_default(config) == 8080
-assert port_or_default(Dict(host="localhost")) == 80
+assert handle_port(config) == Some(8080)
+assert Dict(host="localhost").pipe(handle_port) == Some(80)
+assert Dict(port="80a").pipe(handle_port).is_none()
 ```
 
 ### Decorators
@@ -341,7 +340,7 @@ Coming back to your code 6 months later is much easier when it reads like Englis
 
 ### 🧪 Exhaustively tested
 
-`pyochain` maintains a test suite with **more than 2700 unit tests**, either "crafted in-house", or directly ported from [the test suites of CPython and the reference libraries](https://github.com/OutSquareCapital/pyochain/tree/master/tests/test_extern).
+`pyochain` maintains a test suite with **more than 3200 unit tests**, either "crafted in-house", or directly ported from [the test suites of CPython and the reference libraries](https://github.com/OutSquareCapital/pyochain/tree/master/tests/test_extern).
 
 Even the examples on this page are part of the tests, thanks to a [dedicated pytest plugin](https://github.com/OutSquareCapital/pytest-docflex).
 
