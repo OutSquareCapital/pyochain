@@ -2,7 +2,7 @@
 
 # pyochain
 
-**Iterators, collections, a fast alternative to `sortedcontainers`, `Option`, `Result`, and more. Written in Rust, with a fully typed, fluent API.**
+**Iterators, collections, a fast equivalent to `sortedcontainers`, `Option`, `Result`, and more. Written in Rust, with a fully typed, fluent API.**
 
 ```python
 from pyochain.builtins import Dict
@@ -40,7 +40,17 @@ With the `prelude` extra, they are available everywhere without any import, like
 uv add "pyochain[prelude]" # or pip install "pyochain[prelude]"
 ```
 
-It affects the whole environment: use it for applications, scripts and notebooks, not for libraries.
+It affects the whole environment, and is meant for applications, scripts and notebooks.
+
+For libraries, prefer to avoid this extra, as this affect the builtins of your end-users.
+
+### Notice on API stability
+
+`pyochain` is pre-1.0, and as such, **the API is not stable yet.**
+
+Breaking changes between releases are listed in the [changelogs](https://github.com/OutSquareCapital/pyochain/tree/master/docs/changelogs).
+
+Until 1.0, **it is recommended to pin the version in your `pyproject.toml`**.
 
 ## Links
 
@@ -344,11 +354,6 @@ Coming back to your code 6 months later is much easier when it reads like Englis
 `pyochain` maintains a test suite with **more than 3200 unit tests**, either "crafted in-house", or directly ported from [the test suites of CPython and the reference libraries](https://github.com/OutSquareCapital/pyochain/tree/master/tests/test_extern).
 
 Even the examples on this page are part of the tests, thanks to a [dedicated pytest plugin](https://github.com/OutSquareCapital/pytest-docflex).
-
-## Before you adopt it
-
-- **The API is not stable yet.** Until 1.0, expect breaking changes between releases. They are listed in the [changelogs](https://github.com/OutSquareCapital/pyochain/tree/master/docs/changelogs).
-- **Python 3.13 or later is required.** Wheels are provided for Linux, Windows and macOS, including free-threaded builds from 3.14.
 
 ## Contributing
 
