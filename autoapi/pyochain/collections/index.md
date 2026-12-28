@@ -2,6 +2,12 @@
 
 Additional collection types.
 
+Modules:
+
+| Name | Description |
+| --- | --- |
+| `sorted` | This module provides collections types that maintain their elements in sorted order. |
+
 Classes:
 
 | Name | Description |
@@ -11,18 +17,10 @@ Classes:
 | `Heap` | Abstract base class for heaps. |
 | `HeapMax` | Heap implementation that maintains the largest element at the top. |
 | `HeapMin` | Heap implementation that maintains the smallest element at the top. |
-| `SortedDict` | A `MutableMapping` whose keys are maintained in sorted order. |
-| `SortedItemsView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items. |
-| `SortedKeyDict` | A `MutableMapping` whose keys are maintained in sorted order based on a key function. |
-| `SortedKeyList` | A `MutableSequence` that maintains its values in sorted order based on a key function. |
-| `SortedKeySet` | A `MutableSet` whose values are maintained in sorted order based on a key function. |
-| `SortedKeysView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys. |
-| `SortedList` | A `MutableSequence` that maintains its values in sorted order. |
-| `SortedSet` | A `MutableSet` whose values are maintained in sorted order. |
-| `SortedValuesView` | A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys. |
+| `SliceView` | A zero-copy, composable slice view over any `collections::abc::Sequence`. |
 | `StableSet` | A mutable collection of unique elements which remember their insertion order. |
 
-## `PyoCounter`
+## `PyoCounter[T]`
 
 Bases: `PyoMutableMapping[T, int]`, `PyoReversible[T]`
 
@@ -262,7 +260,7 @@ Returns:
 | --- | --- |
 | `PyoCounter[T]` | A new counter with the subtracted counts, keeping only positive counts. |
 
-### `__or__[S](other: PyoCounter[T]) -> PyoCounter[T]`
+### `__or__[S](other: PyoCounter[S]) -> PyoCounter[T | S]`
 
 Union is the maximum of value in either of the input counters.
 
@@ -277,13 +275,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `PyoCounter[T]` | Another counter to take the union with. | *required* |
+| `other` | `PyoCounter[S]` | Another counter to take the union with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoCounter[T]` | A new counter with the union of counts. |
+| `PyoCounter[T \| S]` | A new counter with the union of counts. |
 
 ### `__and__(other: PyoCounter[T]) -> PyoCounter[T]`
 
@@ -440,7 +438,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | True if all counts agree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented. |
+| `bool` | True if all counts agree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented. |
 
 ### `__ne__(other: object) -> bool`
 
@@ -456,7 +454,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | True if any counts disagree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented. |
+| `bool` | True if any counts disagree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented. |
 
 ### `__le__(other: PyoCounter[Any]) -> bool`
 
@@ -723,9 +721,9 @@ assert c["w"] == -1
 
 Return a shallow copy.
 
-## `Deque`
+## `Deque[T]`
 
-Bases: `PyoMutableSequence[T]`, `ArgsWrapper[T]`
+Bases: `PyoMutableSequence[T]`, `ArgsWrapper[object, deque[object], Deque[object]]`
 
 ```
 
@@ -1139,7 +1137,7 @@ assert d.rotate(-3) == Deque(2, 3, 4, 5, 1)
 
 Insert value before index.
 
-## `Heap`
+## `Heap[T: SupportsRichComparison]`
 
 Bases: `PyoMutableSequence[T]`, `ABC`
 
@@ -1420,7 +1418,7 @@ Returns:
 | --- | --- |
 | `Self` | A new `Heap` instance containing the *n* largest elements from the heap. |
 
-## `HeapMax`
+## `HeapMax[T: SupportsRichComparison]`
 
 Bases: `Heap[T]`
 
@@ -1499,7 +1497,7 @@ Bases: `Heap[T]`
 
 Heap implementation that maintains the largest element at the top.
 
-## `HeapMin`
+## `HeapMin[T: SupportsRichComparison]`
 
 Bases: `Heap[T]`
 
@@ -1578,136 +1576,14 @@ Bases: `Heap[T]`
 
 Heap implementation that maintains the smallest element at the top.
 
-## `SortedDict`
+## `SliceView[T]`
 
-Bases: `BaseSortedDict[K, V]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedDict[SortedDict]
-              pyochain.collections._sorted._dict.BaseSortedDict[BaseSortedDict]
-              pyochain.abc._mappings.PyoMutableMapping[PyoMutableMapping]
-              pyochain.abc._mappings.PyoMapping[PyoMapping]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-
-                              pyochain.collections._sorted._dict.BaseSortedDict --> pyochain.collections.SortedDict
-                                pyochain.abc._mappings.PyoMutableMapping --> pyochain.collections._sorted._dict.BaseSortedDict
-                                pyochain.abc._mappings.PyoMapping --> pyochain.abc._mappings.PyoMutableMapping
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._mappings.PyoMapping
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._dict.BaseSortedDict
-                
-                pyochain.abc._sequences.PyoReversible --> pyochain.collections._sorted._dict.BaseSortedDict
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-
-
-
-              click pyochain.collections.SortedDict href "" "pyochain.collections.SortedDict"
-              click pyochain.collections._sorted._dict.BaseSortedDict href "" "pyochain.collections._sorted._dict.BaseSortedDict"
-              click pyochain.abc._mappings.PyoMutableMapping href "" "pyochain.abc._mappings.PyoMutableMapping"
-              click pyochain.abc._mappings.PyoMapping href "" "pyochain.abc._mappings.PyoMapping"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
-```
-
-A `MutableMapping` whose keys are maintained in sorted order.
-
-A `SortedDict` uses an internal `dict` to store items and maintains a [`SortedList`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/index.md#pyochain.collections._sorted._list.SortedList> "            SortedList") of keys.
-
-Keys must be hashable and comparable.
-
-The hash and total ordering of keys must not change while they are stored in the `SortedDict`.
-
-A `SortedDict` may only be compared for equality and inequality, with any other `Mapping`.
-
-Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedDict`.
-
-If a key is seen more than once, the last value associated with it is stored.
-
-Keyword arguments are added as items with `str` keys.
-
-If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedDict
-> import pytest
->
-> d = {"a": 1, "b": 2}
->
-> assert SortedDict([("a", 1), ("b", 2)]) == d
-> assert SortedDict({"a": 1, "b": 2}) == d
-> assert SortedDict(a=1, b=2) == d
-> assert SortedDict([("a", 0), ("a", 1)], b=2) == d
-> assert SortedDict(a=1) != d
-> with pytest.raises(TypeError):
->     SortedDict(a=1) < SortedDict(a=1, b=2)
-> ```
-
-## `SortedItemsView`
-
-Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequence[tuple[_K_co, _V_co]]`, `Generic[_K_co, _V_co]`
+Bases: `PyoSequence[T]`
 
 ```
 
               flowchart TD
-              pyochain.collections.SortedItemsView[SortedItemsView]
-              pyochain.collections._sorted._views.BaseSortedView[BaseSortedView]
-              pyochain.abc._views.PyoItemsView[PyoItemsView]
-              pyochain.abc._views.PyoMappingView[PyoMappingView]
-              pyochain.abc._set.PyoSet[PyoSet]
+              pyochain.collections.SliceView[SliceView]
               pyochain.abc._sequences.PyoSequence[PyoSequence]
               pyochain.abc._sequences.PyoReversible[PyoReversible]
               pyochain.abc._collection.PyoCollection[PyoCollection]
@@ -1719,39 +1595,7 @@ Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequenc
               pyochain.mixins.Pipe[Pipe]
               pyochain.mixins.Tap[Tap]
 
-                              pyochain.collections._sorted._views.BaseSortedView --> pyochain.collections.SortedItemsView
-                
-                pyochain.abc._views.PyoItemsView --> pyochain.collections.SortedItemsView
-                                pyochain.abc._views.PyoMappingView --> pyochain.abc._views.PyoItemsView
-                                pyochain.abc._collection.PyoSized --> pyochain.abc._views.PyoMappingView
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-                pyochain.abc._set.PyoSet --> pyochain.abc._views.PyoItemsView
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._set.PyoSet
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.abc._sequences.PyoSequence --> pyochain.collections.SortedItemsView
+                              pyochain.abc._sequences.PyoSequence --> pyochain.collections.SliceView
                                 pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
                                 pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
                                 pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
@@ -1787,11 +1631,7 @@ Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequenc
 
 
 
-              click pyochain.collections.SortedItemsView href "" "pyochain.collections.SortedItemsView"
-              click pyochain.collections._sorted._views.BaseSortedView href "" "pyochain.collections._sorted._views.BaseSortedView"
-              click pyochain.abc._views.PyoItemsView href "" "pyochain.abc._views.PyoItemsView"
-              click pyochain.abc._views.PyoMappingView href "" "pyochain.abc._views.PyoMappingView"
-              click pyochain.abc._set.PyoSet href "" "pyochain.abc._set.PyoSet"
+              click pyochain.collections.SliceView href "" "pyochain.collections.SliceView"
               click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
               click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
               click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
@@ -1805,1140 +1645,125 @@ Bases: `BaseSortedView[_K_co, _V_co]`, `PyoItemsView[_K_co, _V_co]`, `PyoSequenc
             
 ```
 
-A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s items.
+A zero-copy, composable slice view over any `collections::abc::Sequence`.
 
-When the `SortedDict`'s items change, the `SortedItemsView` reflects those changes.
+A `SliceView` presents a live window into an existing sequence:
 
-The `SortedItemsView` implements the `Set` and `Sequence` abstract base classes.
+- reads and writes reflect the underlying sequence
+- view-to-view slicing composes in O(1)
+- no data is copied unless explicitly requested.
 
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec
-> from pyochain.collections import SortedDict
->
-> siv = SortedDict(a=1, b=2, c=3).items()
-> assert siv[0] == ("a", 1)
-> assert siv[-1] == ("c", 3)
-> assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
-> ```
+Any object that implements `__len__` and `__getitem__` with integer indices is accepted
+
+**Credits**
+
+- Original code and idea by @julianofischer in https://github.com/julianofischer/sliceview
+- Generically typed version by @hwelch-fle in https://github.com/hwelch-fle/sliceview which is what was used as the basis for this implementation.
+
+No major changes besides linter/type-checker/docstring related-changes were made, besides the name (titled `SliceView` here instead of `sliceview` in the original repos).
+
+And of course the pyochain integration with [`PyoSequence`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSequence> "            PyoSequence[T]").
+
+Examples:
+
+```
+from pyochain.collections import SliceView
+
+sv = SliceView([0, 1, 2, 3, 4, 5])
+assert sv[1:4].iter().collect(Seq) == Seq(1, 2, 3)
+assert sv[::2].iter().collect(Seq) == Seq(0, 2, 4)
+
+sv2 = sv[1:][::2]  # composed — O(1), no copy
+assert sv2.iter().collect(Seq) == Seq(1, 3, 5)
+```
 
 Methods:
 
 | Name | Description |
 | --- | --- |
-| `__getitem__` | Return the item at `index` in the `SortedItemsView`. |
+| `__new__` | Create a new `SliceView` over the given sequence. |
+| `advance` | Shift the view's window forward by *n* index positions in-place. |
 
-### `__getitem__(index: int | slice) -> tuple[_K_co, _V_co] | Vec[tuple[_K_co, _V_co]]`
+Attributes:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `inner` | `Final[Sequence[T] \| MutableSequence[T]]` | Final\[Sequence\[T\] \| MutableSequence\[T\]\]: The underlying sequence that this view is based on. |
+
+### `inner: Final[Sequence[T] | MutableSequence[T]]`
+
+Final\[Sequence\[T\] | MutableSequence\[T\]\]: The underlying sequence that this view is based on.
+
+### `__new__(base: Sequence[T], start: slice | int | None = None, stop: int | None = None, step: int | None = None) -> Self`
 
 ```
-__getitem__(index: int) -> tuple[_K_co, _V_co]
+__new__(base: Sequence[T]) -> Self
 ```
 
 ```
-__getitem__(index: slice) -> Vec[tuple[_K_co, _V_co]]
+__new__(base: Sequence[T], start: slice) -> Self
 ```
 
-Return the item at `index` in the `SortedItemsView`.
+```
+__new__(
+    base: Sequence[T],
+    start: int | None = None,
+    stop: int | None = None,
+    step: int | None = None,
+) -> Self
+```
 
-Supports `slice`.
-
-Runtime complexity: `O(log(n))` -- approximate.
+Create a new `SliceView` over the given sequence.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
+| `base` | `Sequence[T]` | The underlying sequence. | *required* |
+| `start` | `slice \| int \| None` | Starting index of the view (inclusive). Defaults to 0. | `None` |
+| `stop` | `int \| None` | Ending index of the view (exclusive). Has no effect if **start** is a `slice`. | `None` |
+| `step` | `int \| None` | Step size for the view. Has no effect if **start** is a `slice`. | `None` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `tuple[_K_co, _V_co] \| Vec[tuple[_K_co, _V_co]]` | The item, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of items for a `slice`. |
+| `Self` | A new `SliceView` instance. |
 
-Raises:
+### `advance(n: int) -> Self`
 
-| Type | Description |
-| --- | --- |
-| `IndexError` | If `index` is out of range. |
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec
-> from pyochain.collections import SortedDict
-> import pytest
->
-> sd = SortedDict(a=1, b=2, c=3)
-> siv = sd.items()
-> assert siv[0] == ("a", 1)
-> assert siv[-1] == ("c", 3)
-> assert siv[:] == Vec(("a", 1), ("b", 2), ("c", 3))
-> with pytest.raises(IndexError):
->     siv[100]
-> ```
-
-## `SortedKeyDict`
-
-Bases: `BaseSortedDict[K, V]`, `KeyedCollection[K, OT]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedKeyDict[SortedKeyDict]
-              pyochain.collections._sorted._dict.BaseSortedDict[BaseSortedDict]
-              pyochain.abc._mappings.PyoMutableMapping[PyoMutableMapping]
-              pyochain.abc._mappings.PyoMapping[PyoMapping]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.collections._sorted._core.KeyedCollection[KeyedCollection]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-
-                              pyochain.collections._sorted._dict.BaseSortedDict --> pyochain.collections.SortedKeyDict
-                                pyochain.abc._mappings.PyoMutableMapping --> pyochain.collections._sorted._dict.BaseSortedDict
-                                pyochain.abc._mappings.PyoMapping --> pyochain.abc._mappings.PyoMutableMapping
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._mappings.PyoMapping
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._dict.BaseSortedDict
-                
-                pyochain.abc._sequences.PyoReversible --> pyochain.collections._sorted._dict.BaseSortedDict
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-
-                pyochain.collections._sorted._core.KeyedCollection --> pyochain.collections.SortedKeyDict
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.KeyedCollection
-                
-
-
-
-              click pyochain.collections.SortedKeyDict href "" "pyochain.collections.SortedKeyDict"
-              click pyochain.collections._sorted._dict.BaseSortedDict href "" "pyochain.collections._sorted._dict.BaseSortedDict"
-              click pyochain.abc._mappings.PyoMutableMapping href "" "pyochain.abc._mappings.PyoMutableMapping"
-              click pyochain.abc._mappings.PyoMapping href "" "pyochain.abc._mappings.PyoMapping"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.collections._sorted._core.KeyedCollection href "" "pyochain.collections._sorted._core.KeyedCollection"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
-```
-
-A `MutableMapping` whose keys are maintained in sorted order based on a key function.
-
-The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each dictionary key.
-
-It must be passed positionally, before all other arguments.
-
-Keys must be hashable, and the results of the key function must be comparable.
-
-Optional `iterable` argument provides an initial `Mapping`, or `Iterable` of `(key, value)` pairs, to initialize the `SortedKeyDict`.
-
-If a key is seen more than once, the last value associated with it is stored.
-
-Keyword arguments are added as items with `str` keys. If a key is given both in `iterable` and as a keyword argument, the keyword argument's value is stored.
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedKeyDict
-> from operator import neg
->
-> skd = SortedKeyDict(neg, [(1, "a"), (2, "b")])
-> assert skd == {1: "a", 2: "b"}
-> assert repr(skd) == "SortedKeyDict(<built-in function neg>, {2: 'b', 1: 'a'})"
-> assert skd.peekitem(0) == (2, "b")
-> ```
-
-## `SortedKeyList`
-
-Bases: `BaseSortedList[T]`, `KeyedCollection[T, OT]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedKeyList[SortedKeyList]
-              pyochain.collections._sorted._list.BaseSortedList[BaseSortedList]
-              pyochain.collections._sorted._core.BaseSortedListSet[BaseSortedListSet]
-              pyochain.collections._sorted._core.KeyedCollection[KeyedCollection]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-              pyochain.abc._sequences.PyoMutableSequence[PyoMutableSequence]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-
-                              pyochain.collections._sorted._list.BaseSortedList --> pyochain.collections.SortedKeyList
-                                pyochain.collections._sorted._core.BaseSortedListSet --> pyochain.collections._sorted._list.BaseSortedList
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.BaseSortedListSet
-                
-
-                pyochain.abc._sequences.PyoMutableSequence --> pyochain.collections._sorted._list.BaseSortedList
-                                pyochain.abc._sequences.PyoSequence --> pyochain.abc._sequences.PyoMutableSequence
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-
-                pyochain.collections._sorted._core.KeyedCollection --> pyochain.collections.SortedKeyList
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.KeyedCollection
-                
-
-
-
-              click pyochain.collections.SortedKeyList href "" "pyochain.collections.SortedKeyList"
-              click pyochain.collections._sorted._list.BaseSortedList href "" "pyochain.collections._sorted._list.BaseSortedList"
-              click pyochain.collections._sorted._core.BaseSortedListSet href "" "pyochain.collections._sorted._core.BaseSortedListSet"
-              click pyochain.collections._sorted._core.KeyedCollection href "" "pyochain.collections._sorted._core.KeyedCollection"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-              click pyochain.abc._sequences.PyoMutableSequence href "" "pyochain.abc._sequences.PyoMutableSequence"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
-```
-
-A `MutableSequence` that maintains its values in sorted order based on a key function.
-
-Values are ordered by the result of the key function applied to each of them.
-
-The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
-
-Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeyList`.
-
-Runtime complexity: `O(n*log(n))`
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedKeyList
-> from operator import neg
->
-> skl = SortedKeyList(neg)
-> assert repr(skl) == "SortedKeyList(<built-in function neg>, [])"
-> skl = SortedKeyList(neg, [3, 1, 2])
-> assert repr(skl) == "SortedKeyList(<built-in function neg>, [3, 2, 1])"
-> ```
-
-Methods:
-
-| Name | Description |
-| --- | --- |
-| `__new__` | Create a new `SortedKeyList`. |
-
-### `__new__(key: KeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
-
-Create a new `SortedKeyList`.
+Shift the view's window forward by *n* index positions in-place.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `key` | `KeyFunc[T, OT]` | Function used to extract the comparison key. | *required* |
-| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
+| `n` | `int` | Positions to advance (negative to retreat). | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Self` | A new `SortedKeyList`. |
+| `Self` | the view with its window advanced. |
 
-## `SortedKeySet`
+Examples:
 
-Bases: `BaseSortedSet[T]`, `KeyedCollection[T, OT]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedKeySet[SortedKeySet]
-              pyochain.collections._sorted._set.BaseSortedSet[BaseSortedSet]
-              pyochain.abc._mutable_set.PyoMutableSet[PyoMutableSet]
-              pyochain.abc._set.PyoSet[PyoSet]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-              pyochain.collections._sorted._core.BaseSortedListSet[BaseSortedListSet]
-              pyochain.collections._sorted._core.KeyedCollection[KeyedCollection]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-
-                              pyochain.collections._sorted._set.BaseSortedSet --> pyochain.collections.SortedKeySet
-                                pyochain.abc._mutable_set.PyoMutableSet --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.abc._set.PyoSet --> pyochain.abc._mutable_set.PyoMutableSet
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._set.PyoSet
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.abc._sequences.PyoSequence --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-                pyochain.collections._sorted._core.BaseSortedListSet --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.BaseSortedListSet
-                
-
-
-                pyochain.collections._sorted._core.KeyedCollection --> pyochain.collections.SortedKeySet
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.KeyedCollection
-                
-
-
-
-              click pyochain.collections.SortedKeySet href "" "pyochain.collections.SortedKeySet"
-              click pyochain.collections._sorted._set.BaseSortedSet href "" "pyochain.collections._sorted._set.BaseSortedSet"
-              click pyochain.abc._mutable_set.PyoMutableSet href "" "pyochain.abc._mutable_set.PyoMutableSet"
-              click pyochain.abc._set.PyoSet href "" "pyochain.abc._set.PyoSet"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-              click pyochain.collections._sorted._core.BaseSortedListSet href "" "pyochain.collections._sorted._core.BaseSortedListSet"
-              click pyochain.collections._sorted._core.KeyedCollection href "" "pyochain.collections._sorted._core.KeyedCollection"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-            
-```
-
-A `MutableSet` whose values are maintained in sorted order based on a key function.
-
-Methods:
-
-| Name | Description |
-| --- | --- |
-| `__new__` | Create a new `SortedKeySet`, whose values are ordered by a key function. |
-
-### `__new__(key: SetKeyFunc[T, OT], iterable: Iterable[T] | None = None) -> Self`
-
-Create a new `SortedKeySet`, whose values are ordered by a key function.
-
-The `key` argument defines a `Callable` that, like the `key` argument to Python's `sorted` function, extracts a comparison key from each value.
-
-Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedKeySet`.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `key` | `SetKeyFunc[T, OT]` | Function used to extract the comparison key. | *required* |
-| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `Self` | A new `SortedKeySet`. |
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedKeySet
-> from operator import neg
->
-> ss = SortedKeySet(neg, [3, 1, 2, 5, 4])
-> assert repr(ss) == "SortedKeySet(<built-in function neg>, [5, 4, 3, 2, 1])"
-> ```
-
-## `SortedKeysView`
-
-Bases: `BaseSortedView[_K_co, Any]`, `PyoKeysView[_K_co]`, `PyoSequence[_K_co]`, `Generic[_K_co]`
+This can be useful for sliding windows:
 
 ```
+from pyochain.collections import SliceView
 
-              flowchart TD
-              pyochain.collections.SortedKeysView[SortedKeysView]
-              pyochain.collections._sorted._views.BaseSortedView[BaseSortedView]
-              pyochain.abc._views.PyoKeysView[PyoKeysView]
-              pyochain.abc._views.PyoMappingView[PyoMappingView]
-              pyochain.abc._set.PyoSet[PyoSet]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
+data = Range(10).iter().collect(Seq)
+sv = SliceView(data, 0, 3)
+assert sv.iter().collect(Seq) == Seq(0, 1, 2)
 
-                              pyochain.collections._sorted._views.BaseSortedView --> pyochain.collections.SortedKeysView
-                
-                pyochain.abc._views.PyoKeysView --> pyochain.collections.SortedKeysView
-                                pyochain.abc._views.PyoMappingView --> pyochain.abc._views.PyoKeysView
-                                pyochain.abc._collection.PyoSized --> pyochain.abc._views.PyoMappingView
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-                pyochain.abc._set.PyoSet --> pyochain.abc._views.PyoKeysView
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._set.PyoSet
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.abc._sequences.PyoSequence --> pyochain.collections.SortedKeysView
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-
-              click pyochain.collections.SortedKeysView href "" "pyochain.collections.SortedKeysView"
-              click pyochain.collections._sorted._views.BaseSortedView href "" "pyochain.collections._sorted._views.BaseSortedView"
-              click pyochain.abc._views.PyoKeysView href "" "pyochain.abc._views.PyoKeysView"
-              click pyochain.abc._views.PyoMappingView href "" "pyochain.abc._views.PyoMappingView"
-              click pyochain.abc._set.PyoSet href "" "pyochain.abc._set.PyoSet"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
+sv.advance(3)
+assert sv.iter().collect(Seq) == Seq(3, 4, 5)
 ```
 
-A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s keys.
+## `StableSet[T]`
 
-When the `SortedDict`'s keys change, the `SortedKeysView` reflects those changes.
-
-The `SortedKeysView` implements the `Set` and `Sequence` abstract base classes.
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec, Set, Seq
-> from pyochain.collections import SortedDict
->
-> data = Seq("a", "b", "c")
->
-> skv = (
->     data
->     .iter()
->     .enumerate()
->     .map_star(lambda i, x: (x, i))
->     .collect(SortedDict)
->     .keys()
-> )
-> assert skv == Set(data)
-> assert skv[0] == "a"
-> assert skv[-1] == "c"
-> assert skv[:] == Vec(data)
-> assert repr(skv) == "SortedKeysView(SortedDict({'a': 0, 'b': 1, 'c': 2}))"
-> ```
-
-Methods:
-
-| Name | Description |
-| --- | --- |
-| `__getitem__` | Return the key at `index` in the `SortedKeysView`. |
-
-### `__getitem__(index: int | slice) -> _K_co | Vec[_K_co]`
-
-```
-__getitem__(index: int) -> _K_co
-```
-
-```
-__getitem__(index: slice) -> Vec[_K_co]
-```
-
-Return the key at `index` in the `SortedKeysView`.
-
-Supports `slice`.
-
-Runtime complexity: `O(log(n))` -- approximate.
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `_K_co \| Vec[_K_co]` | The key, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of keys for a `slice`. |
-
-Raises:
-
-| Type | Description |
-| --- | --- |
-| `IndexError` | If `index` is out of range. |
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec
-> from pyochain.collections import SortedDict
-> import pytest
->
-> skv = SortedDict(a=1, b=2, c=3).keys()
-> assert skv[0] == "a"
-> assert skv[-1] == "c"
-> assert skv[:] == Vec("a", "b", "c")
-> with pytest.raises(IndexError):
->     skv[100]
-> ```
-
-## `SortedList`
-
-Bases: `BaseSortedList[T]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedList[SortedList]
-              pyochain.collections._sorted._list.BaseSortedList[BaseSortedList]
-              pyochain.collections._sorted._core.BaseSortedListSet[BaseSortedListSet]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-              pyochain.abc._sequences.PyoMutableSequence[PyoMutableSequence]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-
-                              pyochain.collections._sorted._list.BaseSortedList --> pyochain.collections.SortedList
-                                pyochain.collections._sorted._core.BaseSortedListSet --> pyochain.collections._sorted._list.BaseSortedList
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.BaseSortedListSet
-                
-
-                pyochain.abc._sequences.PyoMutableSequence --> pyochain.collections._sorted._list.BaseSortedList
-                                pyochain.abc._sequences.PyoSequence --> pyochain.abc._sequences.PyoMutableSequence
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-
-
-
-              click pyochain.collections.SortedList href "" "pyochain.collections.SortedList"
-              click pyochain.collections._sorted._list.BaseSortedList href "" "pyochain.collections._sorted._list.BaseSortedList"
-              click pyochain.collections._sorted._core.BaseSortedListSet href "" "pyochain.collections._sorted._core.BaseSortedListSet"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-              click pyochain.abc._sequences.PyoMutableSequence href "" "pyochain.abc._sequences.PyoMutableSequence"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
-```
-
-A `MutableSequence` that maintains its values in sorted order.
-
-Values must be comparable.
-
-The total ordering of values must not change while they are stored in the `SortedList`.
-
-A `SortedList` uses lexicographical ordering semantics when compared to any other `Sequence`.
-
-Some methods of `MutableSequence` are not supported: `reverse` and `slice` assignment.
-
-Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedList`.
-
-Runtime complexity: `O(n*log(n))`
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedList
->
-> sl = SortedList()
-> assert repr(sl) == "SortedList([])"
-> sl = SortedList([3, 1, 2, 5, 4])
-> assert repr(sl) == "SortedList([1, 2, 3, 4, 5])"
-> ```
-
-## `SortedSet`
-
-Bases: `BaseSortedSet[T]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedSet[SortedSet]
-              pyochain.collections._sorted._set.BaseSortedSet[BaseSortedSet]
-              pyochain.abc._mutable_set.PyoMutableSet[PyoMutableSet]
-              pyochain.abc._set.PyoSet[PyoSet]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-              pyochain.collections._sorted._core.BaseSortedListSet[BaseSortedListSet]
-              pyochain.collections._sorted._core.SortedCollection[SortedCollection]
-
-                              pyochain.collections._sorted._set.BaseSortedSet --> pyochain.collections.SortedSet
-                                pyochain.abc._mutable_set.PyoMutableSet --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.abc._set.PyoSet --> pyochain.abc._mutable_set.PyoMutableSet
-                                pyochain.abc._collection.PyoCollection --> pyochain.abc._set.PyoSet
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-                pyochain.abc._sequences.PyoSequence --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-                pyochain.collections._sorted._core.BaseSortedListSet --> pyochain.collections._sorted._set.BaseSortedSet
-                                pyochain.collections._sorted._core.SortedCollection --> pyochain.collections._sorted._core.BaseSortedListSet
-                
-
-
-
-
-              click pyochain.collections.SortedSet href "" "pyochain.collections.SortedSet"
-              click pyochain.collections._sorted._set.BaseSortedSet href "" "pyochain.collections._sorted._set.BaseSortedSet"
-              click pyochain.abc._mutable_set.PyoMutableSet href "" "pyochain.abc._mutable_set.PyoMutableSet"
-              click pyochain.abc._set.PyoSet href "" "pyochain.abc._set.PyoSet"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-              click pyochain.collections._sorted._core.BaseSortedListSet href "" "pyochain.collections._sorted._core.BaseSortedListSet"
-              click pyochain.collections._sorted._core.SortedCollection href "" "pyochain.collections._sorted._core.SortedCollection"
-            
-```
-
-A `MutableSet` whose values are maintained in sorted order.
-
-A `SortedSet` uses a `set` for membership tests and set operations, and maintains an internal [`SortedList`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/index.md#pyochain.collections._sorted._list.SortedList> "            SortedList") of values.
-
-Values must be hashable and comparable.
-
-The hash and total ordering of values must not change while they are stored in the `SortedSet`.
-
-A `SortedSet` can be compared with a `set`, a `frozenset` or another `SortedSet`, using subset and superset relations:
-
-- They are equal if and only if each is a subset of the other.
-- The `SortedSet` is less than `other` if and only if it is a proper subset of it.
-- The `SortedSet` is greater than `other` if and only if it is a proper superset of it.
-
-Comparing with any other type returns `NotImplemented`.
-
-Optional `iterable` argument provides an initial `Iterable` of values to initialize the `SortedSet`.
-
-Runtime complexity: `O(n*log(n))`
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `iterable` | `Iterable[T] \| None` | Initial values. | `None` |
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain.collections import SortedSet
->
-> ss = SortedSet([3, 1, 2, 5, 4])
-> assert repr(ss) == "SortedSet([1, 2, 3, 4, 5])"
-> assert SortedSet([1, 2]) < SortedSet([1, 2, 3])
-> assert SortedSet([1, 2]) == {1, 2}
-> assert SortedSet([1, 2]) >= frozenset({1})
-> assert SortedSet([1, 2]) != [1, 2]
-> ```
-
-## `SortedValuesView`
-
-Bases: `BaseSortedView[Any, _V_co]`, `PyoValuesView[_V_co]`, `PyoSequence[_V_co]`, `Generic[_V_co]`
-
-```
-
-              flowchart TD
-              pyochain.collections.SortedValuesView[SortedValuesView]
-              pyochain.collections._sorted._views.BaseSortedView[BaseSortedView]
-              pyochain.abc._views.PyoValuesView[PyoValuesView]
-              pyochain.abc._views.PyoMappingView[PyoMappingView]
-              pyochain.abc._sequences.PyoSequence[PyoSequence]
-              pyochain.abc._sequences.PyoReversible[PyoReversible]
-              pyochain.abc._collection.PyoCollection[PyoCollection]
-              pyochain.abc._iterable.PyoIterable[PyoIterable]
-              pyochain.abc._collection.PyoContainer[PyoContainer]
-              pyochain.abc._collection.PyoSized[PyoSized]
-              pyochain.mixins.Checkable[Checkable]
-              pyochain.mixins.Fluent[Fluent]
-              pyochain.mixins.Pipe[Pipe]
-              pyochain.mixins.Tap[Tap]
-
-                              pyochain.collections._sorted._views.BaseSortedView --> pyochain.collections.SortedValuesView
-                
-                pyochain.abc._views.PyoValuesView --> pyochain.collections.SortedValuesView
-                                pyochain.abc._views.PyoMappingView --> pyochain.abc._views.PyoValuesView
-                                pyochain.abc._collection.PyoSized --> pyochain.abc._views.PyoMappingView
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._views.PyoValuesView
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-                pyochain.abc._sequences.PyoSequence --> pyochain.collections.SortedValuesView
-                                pyochain.abc._sequences.PyoReversible --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._sequences.PyoReversible
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-
-                pyochain.abc._collection.PyoCollection --> pyochain.abc._sequences.PyoSequence
-                                pyochain.abc._iterable.PyoIterable --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._iterable.PyoIterable
-                
-                pyochain.mixins.Fluent --> pyochain.abc._iterable.PyoIterable
-                                pyochain.mixins.Pipe --> pyochain.mixins.Fluent
-                
-                pyochain.mixins.Tap --> pyochain.mixins.Fluent
-                
-
-
-                pyochain.abc._collection.PyoContainer --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoContainer
-                
-
-                pyochain.abc._collection.PyoSized --> pyochain.abc._collection.PyoCollection
-                                pyochain.mixins.Checkable --> pyochain.abc._collection.PyoSized
-                
-
-
-
-
-
-              click pyochain.collections.SortedValuesView href "" "pyochain.collections.SortedValuesView"
-              click pyochain.collections._sorted._views.BaseSortedView href "" "pyochain.collections._sorted._views.BaseSortedView"
-              click pyochain.abc._views.PyoValuesView href "" "pyochain.abc._views.PyoValuesView"
-              click pyochain.abc._views.PyoMappingView href "" "pyochain.abc._views.PyoMappingView"
-              click pyochain.abc._sequences.PyoSequence href "" "pyochain.abc._sequences.PyoSequence"
-              click pyochain.abc._sequences.PyoReversible href "" "pyochain.abc._sequences.PyoReversible"
-              click pyochain.abc._collection.PyoCollection href "" "pyochain.abc._collection.PyoCollection"
-              click pyochain.abc._iterable.PyoIterable href "" "pyochain.abc._iterable.PyoIterable"
-              click pyochain.abc._collection.PyoContainer href "" "pyochain.abc._collection.PyoContainer"
-              click pyochain.abc._collection.PyoSized href "" "pyochain.abc._collection.PyoSized"
-              click pyochain.mixins.Checkable href "" "pyochain.mixins.Checkable"
-              click pyochain.mixins.Fluent href "" "pyochain.mixins.Fluent"
-              click pyochain.mixins.Pipe href "" "pyochain.mixins.Pipe"
-              click pyochain.mixins.Tap href "" "pyochain.mixins.Tap"
-            
-```
-
-A dynamic view of a [`SortedDict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/index.md#pyochain.collections._sorted._dict.SortedDict> "            SortedDict")'s values, ordered by their keys.
-
-When the `SortedDict`'s values change, the `SortedValuesView` reflects those changes.
-
-The `SortedValuesView` implements the `Sequence` abstract base class.
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec
-> from pyochain.collections import SortedDict
->
-> svv = SortedDict(a=2, b=1, c=3).values()
-> assert svv[0] == 2
-> assert svv[-1] == 3
-> assert svv[:] == Vec(2, 1, 3)
-> ```
-
-Methods:
-
-| Name | Description |
-| --- | --- |
-| `__getitem__` | Return the value at `index` in the `SortedValuesView`. |
-
-### `__getitem__(index: int | slice) -> _V_co | Vec[_V_co]`
-
-```
-__getitem__(index: int) -> _V_co
-```
-
-```
-__getitem__(index: slice) -> Vec[_V_co]
-```
-
-Return the value at `index` in the `SortedValuesView`.
-
-Supports `slice`.
-
-Runtime complexity: `O(log(n))` -- approximate.
-
-Parameters:
-
-| Name | Type | Description | Default |
-| --- | --- | --- | --- |
-| `index` | `int \| slice` | `int` or `slice` for indexing. | *required* |
-
-Returns:
-
-| Type | Description |
-| --- | --- |
-| `_V_co \| Vec[_V_co]` | The value, or a [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec") of values for a `slice`. |
-
-Raises:
-
-| Type | Description |
-| --- | --- |
-| `IndexError` | If `index` is out of range. |
-
-> [!NOTE]
->
-> **Example**
->
-> ```
-> from pyochain import Vec
-> from pyochain.collections import SortedDict
-> import pytest
->
-> sd = SortedDict(a=2, b=1, c=3)
-> svv = sd.values()
-> assert svv[0] == 2
-> assert svv[-1] == 3
-> assert svv[:] == Vec(2, 1, 3)
-> with pytest.raises(IndexError):
->     svv[100]
-> ```
-
-## `StableSet`
-
-Bases: `PyoMutableSet[T]`, `ArgsWrapper[T]`
+Bases: `PyoMutableSet[T]`, `ArgsWrapper[object, dict[object, object], StableSet[object]]`
 
 ```
 
@@ -3028,7 +1853,6 @@ This is very similar to using `Dict::from_keys` with `None` values, but with a s
 > **Example**
 >
 > ```
-> from pyochain import Some
 > from pyochain.collections import StableSet
 >
 > s = StableSet("a", "b", "c")

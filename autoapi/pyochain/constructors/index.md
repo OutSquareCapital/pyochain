@@ -21,7 +21,7 @@ Classes:
 | `FromKwargs` |  |
 | `Wrapper` |  |
 
-## `FromIter`
+## `FromIter[In, Out]`
 
 Bases: `ABC`
 
@@ -42,13 +42,13 @@ Methods:
 | --- | --- |
 | `from_iter` | Create the instance from an `Iterable`. |
 
-### `from_iter[I](iterable: Iterable[I]) -> FromIter[I]`
+### `from_iter(iterable: Iterable[In]) -> Out`
 
 Create the instance from an `Iterable`.
 
 > [!TIP]
 >
-> For converting a literal `tuple[T, ...]` to a [`Seq[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of[E](*elements: E) -> FromArgs[E]           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
+> For converting a literal `tuple[T, ...]` to a [`Seq[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Seq> "            Seq[T]"), [`of`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromArgs.of> "            of(*elements: In) -> Out           abstractmethod       staticmethod   ") is more efficient since it directly constructs the instance from the `*elements` tuple.
 >
 > Keep in mind that it's an exception rather than the rule.
 
@@ -56,29 +56,27 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `iterable` | `Iterable[I]` | The iterable to create the instance from. | *required* |
+| `iterable` | `Iterable[In]` | The iterable to create the instance from. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `FromIter[I]` | A new instance containing the elements from the provided `iterable`. |
+| `Out` | A new instance containing the elements from the provided `iterable`. |
 
 > [!NOTE]
 >
 > **Example**
 >
 > ```
-> from pyochain import Vec, Seq
->
 > assert Vec.from_iter([1, 2, 3]) == Vec(1, 2, 3)
 > assert Seq.from_iter((1, 2, 3)) == Seq(1, 2, 3)
 > assert Vec.from_iter("hello") == Vec("h", "e", "l", "l", "o")
 > ```
 
-## `FromArgs`
+## `FromArgs[In, Out]`
 
-Bases: `FromIter[T]`, `ABC`
+Bases: `FromIter[In, Out]`, `ABC`
 
 ```
 
@@ -99,40 +97,38 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `of` | Create the instance from a variable number of single elements `E`. |
+| `of` | Create the instance from a variable number of single elements. |
 
-### `of[E](*elements: E) -> FromArgs[E]`
+### `of(*elements: In) -> Out`
 
-Create the instance from a variable number of single elements `E`.
+Create the instance from a variable number of single elements.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `*elements` | `E` | The elements to create the instance from. | `()` |
+| `*elements` | `In` | The elements to create the instance from. | `()` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `FromArgs[E]` | A new instance containing the provided `elements`. |
+| `Out` | A new instance containing the provided `elements`. |
 
 > [!NOTE]
 >
 > **Example**
 >
 > ```
-> from pyochain import Vec, Seq
->
 > assert Vec.of(1, 2, 3) == Vec(1, 2, 3)
 > assert Seq.of(1, 2, 3) == Seq(1, 2, 3)
 > assert Seq.of([1, 2], 3) == Seq([1, 2], 3) == Seq.from_iter([[1, 2], 3])
 > assert Seq.of("h", "e", "l", "l", "o") == Seq("h", "e", "l", "l", "o")
 > ```
 
-## `FromKwargs`
+## `FromKwargs[In, Out]`
 
-Bases: `FromIter[tuple[K, V]]`, `ABC`
+Bases: `FromIter[tuple[str, In], Out]`, `ABC`
 
 ```
 
@@ -155,7 +151,7 @@ Methods:
 | --- | --- |
 | `of` | Create the instance from a variable number of keyword arguments. |
 
-### `of[E](**elements: E) -> FromKwargs[str, E]`
+### `of(**elements: In) -> Out`
 
 Create the instance from a variable number of keyword arguments.
 
@@ -163,28 +159,26 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `**elements` | `E` | The elements to create the instance from. | `{}` |
+| `**elements` | `In` | The elements to create the instance from. | `{}` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `FromKwargs[str, E]` | A new instance containing the provided `elements`. |
+| `Out` | A new instance containing the provided `elements`. |
 
 > [!NOTE]
 >
 > **Example**
 >
 > ```
-> from pyochain import Dict
->
 > d = Dict.of(a=1, b=2)
 > assert d == Dict(a=1, b=2)
 > assert repr(d) == "Dict('a': 1, 'b': 2)"
 > assert Dict.of(a=1, b=2, c=3) == Dict({"a": 1, "b": 2, "c": 3})
 > ```
 
-## `Wrapper`
+## `Wrapper[In, Out]`
 
 Bases: `ABC`
 
@@ -205,13 +199,13 @@ Methods:
 | --- | --- |
 | `wrap` | Create the instance from a reference to an existing data structure corresponding to this pyochain type. |
 
-### `wrap[W](wrapped: Iterable[W]) -> Wrapper[W]`
+### `wrap(wrapped: In) -> Out`
 
 Create the instance from a reference to an existing data structure corresponding to this pyochain type.
 
 E.g, `Vec.wrap(list)` or `Dict.wrap(dict)`.
 
-If you have an `Iterator`, prefer using [`from_iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromIter.from_iter> "            from_iter[I](iterable: Iterable[I]) -> FromIter[I]           abstractmethod       staticmethod   ") instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
+If you have an `Iterator`, prefer using [`from_iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/index.md#pyochain.constructors.FromIter.from_iter> "            from_iter(iterable: Iterable[In]) -> Out           abstractmethod       staticmethod   ") instead of `Wrapper.wrap(wrapped_type)`, as it's more verbose and won't be really more efficient.
 
 It guarantees no-copy behavior, regardless of the mutability of the underlying data structure.
 
@@ -227,20 +221,19 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `wrapped` | `Iterable[W]` | The object to wrap. | *required* |
+| `wrapped` | `In` | The object to wrap. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `Wrapper[W]` | A new instance wrapping the provided `wrapped` object. |
+| `Out` | A new instance wrapping the provided `wrapped` object. |
 
 > [!NOTE]
 >
 > **Example**
 >
 > ```
-> from pyochain import Vec, Seq, SetMut, Dict
 > from pyochain.collections import StableSet, Deque
 > from collections import deque
 >

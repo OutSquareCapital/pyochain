@@ -6,9 +6,9 @@ Classes:
 | --- | --- |
 | `Deque` | Deques are a generalization of stacks and queues (the name is pronounced “deck” and is short for “double-ended queue”). |
 
-## `Deque`
+## `Deque[T]`
 
-Bases: `PyoMutableSequence[T]`, `ArgsWrapper[T]`
+Bases: `PyoMutableSequence[T]`, `ArgsWrapper[object, deque[object], Deque[object]]`
 
 ```
 

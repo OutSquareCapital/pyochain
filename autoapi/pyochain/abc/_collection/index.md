@@ -6,9 +6,9 @@ Classes:
 | --- | --- |
 | `PyoContainer` | ABC for `collections.abc.Container` Protocol. |
 | `PyoSized` | ABC for `collections.abc.Sized` Protocol. |
-| `PyoCollection` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`. |
+| `PyoCollection` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable[T]") and `collections.abc.Collection[T]`. |
 
-## `PyoContainer`
+## `PyoContainer[T]`
 
 Bases: `Checkable`, `Protocol`
 
@@ -58,8 +58,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Dict
->
 > data = Dict(a=1, b=2)
 >
 > assert data.contains("a")
@@ -111,8 +109,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Dict
->
 > assert Dict(a=1, b=2).len() == 2
 > ```
 
@@ -133,15 +129,13 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Dict
->
 > d = Dict(())
 > assert d.is_empty()
 > d.insert(1, "a")
 > assert not d.is_empty()
 > ```
 
-## `PyoCollection`
+## `PyoCollection[T]`
 
 Bases: `PyoIterable[T]`, `PyoContainer[Any]`, `PyoSized`, `Protocol`
 
@@ -188,9 +182,9 @@ Bases: `PyoIterable[T]`, `PyoContainer[Any]`, `PyoSized`, `Protocol`
             
 ```
 
-Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Collection[T]`.
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable[T]") and `collections.abc.Collection[T]`.
 
-This includes [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict"), etc...
+This includes [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Seq> "            Seq[T]"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Set> "            Set[T]"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.SetMut> "            SetMut[T]"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Dict> "            Dict[K, V]"), etc...
 
 Any concrete subclass must implement the required `Collection` dunder methods:
 

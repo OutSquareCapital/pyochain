@@ -1,10 +1,30 @@
 # `pyochain.abc._views`
 
+ABC views types.
+
+### Implementation Notes
+
+We are forced to use legacy `TypeVar` syntax here due to concrete limitations of the typing system.
+
+`typeshed` explicitely ignore some typing warnings.
+
+[https://github.com/python/typing/pull/273](<https://github.com/python/typing/pull/273>)
+
+### Update
+
+Now that basedpyright is in maintainance mode, and after some (painful) investigations when trying to make `pyochain` compatible with `ty`/pyrefly,
+
+it appears that `typeshed` is actually at fault here for the variance issues, and pyright can be silenced by the `TypeVar` legacy syntax.
+
+`ty` and `pyrefly` both correctly infer the variance of the class, without needing legacy syntax.
+
+It remains to be decided if we want to keep supporting `pyright` or not.
+
 Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection"). |
+| `PyoMappingView` | Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]"). |
 | `PyoKeysView` | A view of the keys in a pyochain mapping. |
 | `PyoValuesView` | A view of the values in a pyochain mapping. |
 | `PyoItemsView` | A view of the items (key-value pairs) in a pyochain mapping. |
@@ -32,7 +52,7 @@ Bases: `MappingView`, `PyoSized`
             
 ```
 
-Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection").
+Extends both `MappingView` from `collections.abc` and [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]").
 
 Is the base class shared by the views returned by [`PyoMapping`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping> "            PyoMapping") methods.
 
@@ -107,7 +127,7 @@ Keys views support set-like operations since dictionary keys are unique.
 
 [`PyoMapping::keys`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_mappings/index.md#pyochain.abc._mappings.PyoMapping.keys> "            keys() -> PyoKeysView[_K]"): Method that returns this view.
 
-## `PyoValuesView`
+## `PyoValuesView[V]`
 
 Bases: `PyoMappingView`, `PyoCollection[V]`, `ValuesView[V]`
 

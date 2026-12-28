@@ -6,7 +6,7 @@ Classes:
 | --- | --- |
 | `PyoCounter` | Dict subclass for counting hashable items. |
 
-## `PyoCounter`
+## `PyoCounter[T]`
 
 Bases: `PyoMutableMapping[T, int]`, `PyoReversible[T]`
 
@@ -246,7 +246,7 @@ Returns:
 | --- | --- |
 | `PyoCounter[T]` | A new counter with the subtracted counts, keeping only positive counts. |
 
-### `__or__[S](other: PyoCounter[T]) -> PyoCounter[T]`
+### `__or__[S](other: PyoCounter[S]) -> PyoCounter[T | S]`
 
 Union is the maximum of value in either of the input counters.
 
@@ -261,13 +261,13 @@ Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `other` | `PyoCounter[T]` | Another counter to take the union with. | *required* |
+| `other` | `PyoCounter[S]` | Another counter to take the union with. | *required* |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `PyoCounter[T]` | A new counter with the union of counts. |
+| `PyoCounter[T \| S]` | A new counter with the union of counts. |
 
 ### `__and__(other: PyoCounter[T]) -> PyoCounter[T]`
 
@@ -424,7 +424,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | True if all counts agree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented. |
+| `bool` | True if all counts agree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented. |
 
 ### `__ne__(other: object) -> bool`
 
@@ -440,7 +440,7 @@ Returns:
 
 | Type | Description |
 | --- | --- |
-| `bool` | True if any counts disagree, False otherwise. If `other` is not a PyoCounter or dict, returns NotImplemented. |
+| `bool` | True if any counts disagree, False otherwise. If `other` is not a `PyoCounter`, a `Dict` or a `dict`, returns NotImplemented. |
 
 ### `__le__(other: PyoCounter[Any]) -> bool`
 

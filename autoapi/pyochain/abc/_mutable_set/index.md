@@ -4,9 +4,9 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoMutableSet` | Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`. |
+| `PyoMutableSet` | Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet[T]") and `collections.abc.MutableSet[T]`. |
 
-## `PyoMutableSet`
+## `PyoMutableSet[T]`
 
 Bases: `PyoSet[T]`, `MutableSet[T]`
 
@@ -61,7 +61,7 @@ Bases: `PyoSet[T]`, `MutableSet[T]`
             
 ```
 
-Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet") and `collections.abc.MutableSet[T]`.
+Extends [`PyoSet[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoSet> "            PyoSet[T]") and `collections.abc.MutableSet[T]`.
 
 Methods:
 
@@ -78,8 +78,6 @@ Remove all elements from this set.
 > **Example**
 >
 > ```
-> from pyochain import SetMut
->
 > s = SetMut(1, 2, 3)
 > s.clear()
 > assert s.len() == 0

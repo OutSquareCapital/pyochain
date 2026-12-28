@@ -8,7 +8,7 @@ Classes:
 | `HeapMin` | Heap implementation that maintains the smallest element at the top. |
 | `HeapMax` | Heap implementation that maintains the largest element at the top. |
 
-## `Heap`
+## `Heap[T: SupportsRichComparison]`
 
 Bases: `PyoMutableSequence[T]`, `ABC`
 
@@ -289,7 +289,7 @@ Returns:
 | --- | --- |
 | `Self` | A new `Heap` instance containing the *n* largest elements from the heap. |
 
-## `HeapMin`
+## `HeapMin[T: SupportsRichComparison]`
 
 Bases: `Heap[T]`
 
@@ -368,7 +368,7 @@ Bases: `Heap[T]`
 
 Heap implementation that maintains the smallest element at the top.
 
-## `HeapMax`
+## `HeapMax[T: SupportsRichComparison]`
 
 Bases: `Heap[T]`
 

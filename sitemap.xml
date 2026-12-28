@@ -34,6 +34,24 @@
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_views/</loc>
       </url>
       <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/_dict/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/_range/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/_seq/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/_set/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/_vec/</loc>
+      </url>
+      <url>
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/</loc>
       </url>
       <url>
@@ -46,67 +64,64 @@
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_heap/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_dict/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_keylist/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_keyset/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_list/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_set/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_views/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sliceview/</loc>
       </url>
       <url>
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_stableset/</loc>
       </url>
       <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_core/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_dict/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_keylist/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_keyset/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_list/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_set/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_views/</loc>
+      </url>
+      <url>
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/constructors/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/decorators/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_dict/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_iterators/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/_functions/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_option/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/_iter/</loc>
       </url>
       <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_range/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_result/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_seq/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_set/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_sliceview/</loc>
-      </url>
-      <url>
-        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/_vec/</loc>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/_peekable/</loc>
       </url>
       <url>
         <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/option/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/prelude/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/autoapi/pyochain/result/</loc>
       </url>
       <url>
         <loc>https://outsquarecapital.github.io/pyochain/changelogs/0.16/</loc>
@@ -158,6 +173,9 @@
       </url>
       <url>
         <loc>https://outsquarecapital.github.io/pyochain/changelogs/0.30/</loc>
+      </url>
+      <url>
+        <loc>https://outsquarecapital.github.io/pyochain/changelogs/0.31.0/</loc>
       </url>
       <url>
         <loc>https://outsquarecapital.github.io/pyochain/sortedcontainers-migration/</loc>

@@ -6,7 +6,7 @@ Classes:
 | --- | --- |
 | `PyoIterable` | Base ABC for all pyochain `Iterables`. |
 
-## `PyoIterable`
+## `PyoIterable[T]`
 
 Bases: `Checkable`, `Fluent`, `Protocol`
 
@@ -41,8 +41,8 @@ Base ABC for all pyochain `Iterables`.
 
 It's the common API surface shared by:
 
-- eager `Collections`: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Dict> "            Dict")
-- lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter")
+- eager `Collections`: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Seq> "            Seq[T]"), [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]"), [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Set> "            Set[T]"), [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.SetMut> "            SetMut[T]"), [`Dict`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Dict> "            Dict[K, V]")
+- lazy `Iterator`: [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/index.md#pyochain.iterator.Iter> "            Iter[T]")
 
 It extends the standard `Iterable[T]` protocol, as well as [`Fluent`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Fluent> "            Fluent") and [`Checkable`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/mixins/index.md#pyochain.mixins.Checkable> "            Checkable").
 
@@ -106,13 +106,13 @@ Methods:
 
 | Name | Description |
 | --- | --- |
-| `iter` | Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`. |
+| `iter` | Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator[T]") object over `Self`. |
 
 ### `iter[I]() -> PyoIterator[I]`
 
-Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator") object over `Self`.
+Returns a [`PyoIterator`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterator> "            PyoIterator[T]") object over `Self`.
 
-By default, this returns an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter"), but can be overriden by concrete subclasses.
+By default, this returns an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/index.md#pyochain.iterator.Iter> "            Iter[T]"), but can be overriden by concrete subclasses.
 
 This method is the pyochain equivalent of the `__iter__` dunder method.
 
@@ -127,8 +127,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Seq
->
 > seq = Seq(1, 2, 3)
 > iterator = seq.iter()
 >

@@ -4,9 +4,9 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoSet` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`. |
+| `PyoSet` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]") and `collections.abc.Set[T]`. |
 
-## `PyoSet`
+## `PyoSet[T]`
 
 Bases: `PyoCollection[T]`, `Set[T]`, `ABC`
 
@@ -57,9 +57,9 @@ Bases: `PyoCollection[T]`, `Set[T]`, `ABC`
             
 ```
 
-Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Set[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]") and `collections.abc.Set[T]`.
 
-Is the shared ABC for concrete set-like collections: [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Set> "            Set") and [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.SetMut> "            SetMut").
+Is the shared ABC for concrete set-like collections: [`Set`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Set> "            Set[T]") and [`SetMut`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.SetMut> "            SetMut[T]").
 
 Any concrete subclass must implement the required `Set` dunder methods:
 
@@ -92,7 +92,6 @@ https://docs.python.org/3/library/collections.abc.html\#examples-and-recipes
 > ```
 > from pyochain.abc import PyoSet
 > from collections.abc import Iterator
-> from pyochain import Vec
 >
 > class MySet(PyoSet[int]):
 >     def __init__(self, data: set[int]):
@@ -183,8 +182,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2).is_subset({1, 2, 3})  # All elements present
 >
 > assert Set(1, 2).is_subset({1, 2})  # Also True: they're equal
@@ -220,8 +217,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2).is_subset_strict({1, 2, 3})  # Proper subset
 > assert not Set(1, 2).is_subset_strict({1, 2})  # Equal, not proper
 > assert not Set(1, 4).is_subset_strict({1, 2, 3})  # 4 not contained
@@ -252,8 +247,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2).eq({2, 1})  # Same elements, different order
 > assert not Set(1, 2).eq({1, 2, 3})  # Different number of elements
 > assert Set(1, 2).eq({1, 2})  # Identical
@@ -292,8 +285,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2, 3).is_superset({1, 2})  # Contains all
 > assert Set(1, 2).is_superset({1, 2})  # Also True: they're equal
 > assert not Set(1, 2).is_superset({1, 2, 3})  # Missing element 3
@@ -328,8 +319,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2, 3).is_superset_strict({1, 2})  # Proper superset
 > assert not Set(1, 2).is_superset_strict({1, 2})  # Equal, not proper
 > assert not Set(1, 2).is_superset_strict({1, 2, 3})  # Missing element 3
@@ -362,8 +351,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set
->
 > assert Set(1, 2).is_disjoint((3, 4))  # No overlap
 > assert not Set(1, 2).is_disjoint((2, 3))  # Share element 2
 > assert not Set(1, 2).is_disjoint((1, 2))  # Identical sets
@@ -396,8 +383,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set, Dict, Vec
->
 > from_set = Set(1, 2)
 > assert from_set.intersection({2, 3}) == Set(2)
 > assert from_set.intersection({3, 4}) == Set()
@@ -435,8 +420,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set, Dict, Vec
->
 > x = Set(1, 2).union({2, 3}).union({4}).iter().sort()
 > assert x == Vec(1, 2, 3, 4)
 > dct = Dict(a=1, b=2, c=3)
@@ -471,8 +454,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set, Dict, Vec
->
 > x = Set(1, 2).difference({2, 3})
 > assert x == Set(1)
 > y = Set(1, 2).difference({3, 4}).iter().sort()
@@ -515,8 +496,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Set, Dict, Vec
->
 > x = Set(1, 2).symmetric_difference({2, 3}).iter().sort()
 > assert x == Vec(1, 3)
 > y = Set(1, 2, 3).symmetric_difference({3, 4, 5}).iter().sort()

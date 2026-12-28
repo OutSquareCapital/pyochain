@@ -6,9 +6,9 @@ Classes:
 | --- | --- |
 | `StableSet` | A mutable collection of unique elements which remember their insertion order. |
 
-## `StableSet`
+## `StableSet[T]`
 
-Bases: `PyoMutableSet[T]`, `ArgsWrapper[T]`
+Bases: `PyoMutableSet[T]`, `ArgsWrapper[object, dict[object, object], StableSet[object]]`
 
 ```
 
@@ -98,7 +98,6 @@ This is very similar to using `Dict::from_keys` with `None` values, but with a s
 > **Example**
 >
 > ```
-> from pyochain import Some
 > from pyochain.collections import StableSet
 >
 > s = StableSet("a", "b", "c")

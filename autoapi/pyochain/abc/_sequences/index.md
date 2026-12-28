@@ -4,12 +4,12 @@ Classes:
 
 | Name | Description |
 | --- | --- |
-| `PyoReversible` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`. |
+| `PyoReversible` | Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable[T]") and `collections.abc.Reversible[T]`. |
 | `DoubleEndedIterator` | An `Iterator` that can be reversed. |
-| `PyoSequence` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`. |
-| `PyoMutableSequence` | Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`. |
+| `PyoSequence` | Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]") and `collections.abc.Sequence[T]`. |
+| `PyoMutableSequence` | Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence[T]") and `collections.abc.MutableSequence[T]`. |
 
-## `PyoReversible`
+## `PyoReversible[T]`
 
 Bases: `PyoIterable[T]`, `Protocol`
 
@@ -44,7 +44,7 @@ Bases: `PyoIterable[T]`, `Protocol`
             
 ```
 
-Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable") and `collections.abc.Reversible[T]`.
+Extends [`PyoIterable[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoIterable> "            PyoIterable[T]") and `collections.abc.Reversible[T]`.
 
 Methods:
 
@@ -67,13 +67,11 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Seq, Range
->
 > assert Seq(1, 2, 3).rev().collect(Seq) == Seq(3, 2, 1)
 > assert Range(5).rev().collect(Seq) == Seq(4, 3, 2, 1, 0)
 > ```
 
-## `DoubleEndedIterator`
+## `DoubleEndedIterator[T]`
 
 Bases: `PyoIterator[T]`, `Protocol`
 
@@ -114,7 +112,7 @@ Bases: `PyoIterator[T]`, `Protocol`
 
 An `Iterator` that can be reversed.
 
-This is similar to [`PyoReversible`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoReversible> "            PyoReversible"), but for iterators instead of sequences.
+This is similar to [`PyoReversible`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoReversible> "            PyoReversible[T]"), but for iterators instead of sequences.
 
 > [!NOTE]
 >
@@ -124,12 +122,12 @@ This is similar to [`PyoReversible`](<https://outsquarecapital.github.io/pyochai
 
 **See Also**
 
-- [irange](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.irange> "            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]")
-- [islice](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/_sorted/_core/index.md#pyochain.collections._sorted._core.SortedCollection.islice> "            islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]").
+- [irange](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_core/index.md#pyochain.collections.sorted._core.SortedCollection.irange> "            irange(minimum: T | None = None, maximum: T | None = None, inclusive: tuple[bool, bool] = (True, True)) -> DoubleEndedIterator[T]")
+- [islice](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/collections/sorted/_core/index.md#pyochain.collections.sorted._core.SortedCollection.islice> "            islice(start: int | None = None, stop: int | None = None) -> DoubleEndedIterator[T]").
 
-## `PyoSequence`
+## `PyoSequence[T]`
 
-Bases: `PyoReversible[T]`, `PyoCollection[T]`, `Sequence[T]`
+Bases: `PyoReversible[T]`, `PyoCollection[T]`, `Sequence[T]`, `ABC`
 
 ```
 
@@ -192,9 +190,9 @@ Bases: `PyoReversible[T]`, `PyoCollection[T]`, `Sequence[T]`
             
 ```
 
-Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection") and `collections.abc.Sequence[T]`.
+Extends [`PyoCollection[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/index.md#pyochain.abc.PyoCollection> "            PyoCollection[T]") and `collections.abc.Sequence[T]`.
 
-Is the shared ABC for concrete sequences: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Seq> "            Seq"), [`Range`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Range> "            Range") and [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
+Is the shared ABC for concrete sequences: [`Seq`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Seq> "            Seq[T]"), [`Range`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Range> "            Range") and [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]").
 
 Any concrete subclass must implement the required `Sequence` dunder methods:
 
@@ -210,7 +208,6 @@ Any concrete subclass must implement the required `Sequence` dunder methods:
 > ```
 > from collections.abc import Iterator
 > from pyochain.abc import PyoSequence
-> from pyochain import Seq, Some
 >
 > class MySeq(PyoSequence[int]):
 >     def __init__(self, data: list[int]):
@@ -255,7 +252,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Seq
 > from pyochain.collections import StableSet
 >
 > data = Seq(1, 2)
@@ -281,8 +277,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Seq
->
 > assert Seq(1, 2, 3).last() == 3
 > ```
 
@@ -315,14 +309,12 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Seq, Some
->
 > data = Seq(10, 20, 30)
 > assert data.get(1) == Some(20)
 > assert data.get(5).is_none()
 > ```
 
-## `PyoMutableSequence`
+## `PyoMutableSequence[T]`
 
 Bases: `PyoSequence[T]`, `MutableSequence[T]`
 
@@ -391,9 +383,9 @@ Bases: `PyoSequence[T]`, `MutableSequence[T]`
             
 ```
 
-Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence") and `collections.abc.MutableSequence[T]`.
+Extends [`PyoSequence[T]`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/abc/_sequences/index.md#pyochain.abc._sequences.PyoSequence> "            PyoSequence[T]") and `collections.abc.MutableSequence[T]`.
 
-This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec").
+This ABC is the base class for mutable sequence types in pyochain, such as [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]").
 
 This class notably provides various methods inspired from Rust's `Vec` type, which provides memory-efficient in-place operations.
 
@@ -412,8 +404,8 @@ Methods:
 | `extend` | Extend a `MutableSequence` with the contents of an `Iterable`. |
 | `retain` | Retains only the elements specified by the *predicate*. |
 | `truncate` | Shortens the `MutableSequence`, keeping the first *length* elements and dropping the rest. |
-| `extract_if` | Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed. |
-| `drain` | Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice. |
+| `extract_if` | Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/index.md#pyochain.iterator.Iter> "            Iter[T]") which uses a *predicate* to determine if an element in `Self` should be removed. |
+| `drain` | Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]"), returning an `Iterator` over the removed subslice. |
 
 ### `extend(values: Iterable[T]) -> None`
 
@@ -434,8 +426,6 @@ Parameters:
 > **Example**
 >
 > ```
-> from pyochain import Vec, Range
->
 > a = Vec(1, 2)
 > b = Vec(3, 4)
 > a.extend(b)
@@ -471,8 +461,6 @@ Parameters:
 > **Example**
 >
 > ```
-> from pyochain import Vec, Seq
->
 > vec = Vec(1, 2, 3, 4)
 > assert vec.retain(lambda x: x % 2 == 0) is None
 > assert vec == Vec(2, 4)
@@ -508,8 +496,6 @@ Parameters:
 > **Example**
 >
 > ```
-> from pyochain import Vec
->
 > # Truncating a five element vector to two elements:
 > vec = Vec(1, 2, 3, 4, 5)
 > vec.truncate(2)
@@ -534,7 +520,7 @@ Parameters:
 
 ### `extract_if(predicate: Callable[[T], bool], start: int = 0, end: int | None = None) -> PyoIterator[T]`
 
-Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Iter> "            Iter") which uses a *predicate* to determine if an element in `Self` should be removed.
+Creates an [`Iter`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/iterator/index.md#pyochain.iterator.Iter> "            Iter[T]") which uses a *predicate* to determine if an element in `Self` should be removed.
 
 If the *predicate* returns `True`, the element is removed from `Self` and yielded.
 
@@ -563,8 +549,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Vec
->
 > data = (1, 2, 3, 4, 5)
 > vec = Vec(data)
 > extracted = vec.extract_if(lambda x: x % 2 == 0).collect(Vec)
@@ -579,7 +563,7 @@ Returns:
 
 ### `drain(start: int | None = None, end: int | None = None) -> PyoIterator[T]`
 
-Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/core/index.md#pyochain.core.Vec> "            Vec"), returning an `Iterator` over the removed subslice.
+Removes the subslice indicated by the given *start* and *end* from the [`Vec`](<https://outsquarecapital.github.io/pyochain/autoapi/pyochain/builtins/index.md#pyochain.builtins.Vec> "            Vec[T]"), returning an `Iterator` over the removed subslice.
 
 If the `Iterator` is dropped before being fully consumed, it drops the remaining removed elements.
 
@@ -601,8 +585,6 @@ Returns:
 > **Example**
 >
 > ```
-> from pyochain import Vec
->
 > v = Vec(1, 2, 3)
 > u = v.drain(1).collect(Vec)
 > assert v == Vec(
