@@ -104,20 +104,20 @@ gitmoji --commit
 
 ### Publishing a release
 
-Publishing a GitHub release triggers two workflows:
-
-- [`publish`](.github/workflows/publish.yml) => publish the package on Pypi.
-- [`docs`](.github/workflows/docs.yml) => builds the website and deploys it to GitHub Pages.
-
 The version to release is the one in `pyproject.toml`.
+
+First, run the [`publish`](.github/workflows/publish.yml) workflow, which publishes the packages on Pypi:
+
+```bash
+gh workflow run publish.yml --ref master
+```
+
+Once it succeeds, publish the GitHub release on the same commit.
+
+This creates the tag and triggers the [`docs`](.github/workflows/docs.yml) workflow, which builds the website and deploys it to GitHub Pages.
 
 ### Issue on release
 
-If an issue on a release appear, AND the package is NOT published on Pypi, running the following commands can help going back to a clean state without needing to create a new release:
+If the `publish` workflow fails before anything is uploaded to Pypi, fix the issue and run it again with the same version.
 
-```bash
-git tag -d <tag_name>
-git push origin --delete <tag_name>
-```
-
-This will convert the last tag into a draft release, allowing you to fix the issue and publish the release again without creating a new one.
+If some files are already on Pypi, they can't be replaced: re-run the failed job if the code doesn't change, otherwise release a new version.
