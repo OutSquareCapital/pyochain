@@ -1,4 +1,5 @@
 use derive_more::Constructor;
+use derive_new::new;
 use pyo3::{
     exceptions::PyIndexError,
     prelude::*,
@@ -6,21 +7,13 @@ use pyo3::{
 };
 
 use crate::iterators::NextOk;
+#[derive(new)]
 #[pyclass(module = "pyochain.iterator", generic)]
 pub struct SequenceIterator {
+    #[new(default)]
     i: usize,
+    #[new(into)]
     sequence: Py<PySequence>,
-}
-impl<T> From<T> for SequenceIterator
-where
-    T: Into<Py<PySequence>>,
-{
-    fn from(sequence: T) -> Self {
-        Self {
-            i: 0,
-            sequence: sequence.into(),
-        }
-    }
 }
 #[pymethods]
 impl SequenceIterator {

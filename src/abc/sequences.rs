@@ -31,7 +31,7 @@ pub struct PyoSequence;
 impl PyoSequence {
     fn __iter__(slf: Bound<'_, Self>) -> iterators::collections::SequenceIterator {
         slf.pipe(|x| unsafe { x.cast_into_unchecked::<PySequence>() })
-            .conv::<iterators::collections::SequenceIterator>()
+            .pipe(iterators::collections::SequenceIterator::new)
     }
     fn __contains__(slf: &Bound<'_, Self>, value: &Bound<'_, PyAny>) -> PyResult<bool> {
         slf.try_iter()?
