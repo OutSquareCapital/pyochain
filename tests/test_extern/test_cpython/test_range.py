@@ -17,7 +17,7 @@ from .test_seq import ALWAYS_EQ
 def test_odd_bug() -> None:
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range([], 1, -1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range([], 1, -1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 def test_contains() -> None:
@@ -120,31 +120,30 @@ def test_range() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range()  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range()  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range(1, 2, 3, 4)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
     with pytest.raises(ValueError):
         _ = Range(1, 2, 0)
-
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 2, 1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 2, 1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(1, 2.0, 1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(1, 2.0, 1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(1, 2, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(1, 2, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(1e100, 1e101, 1e101)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, "spam")  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 42, "spam")  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert len(Range(0, sys.maxsize, sys.maxsize - 1)) == 2
 
@@ -158,7 +157,7 @@ def test_range_constructor_error_messages() -> None:
         match="Range expected at most 3 arguments, got 6",
     ):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range(1, 2, 3, 4, 5, 6)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range(1, 2, 3, 4, 5, 6)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
 
 @pytest.mark.skip(
@@ -170,7 +169,7 @@ def test_range_constructor_zero_arg_error_message() -> None:
         match="Range expected at least 1 argument, got 0",
     ):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range()  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range()  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
 
 @pytest.mark.skip(
@@ -337,74 +336,74 @@ def test_slice_large() -> None:
 def test_invalid_invocation() -> None:
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range()  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range()  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[no-matching-overload]
-        _ = Range(1, 2, 3, 4)  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
+        _ = Range(1, 2, 3, 4)  # zuban: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # ty: ignore[no-matching-overload]
 
     with pytest.raises(ValueError):
         _ = Range(1, 2, 0)
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(1.0, 1.0, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(1.0, 1.0, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(1e100, 1e101, 1e101)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(1e100, 1e101, 1e101)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, "spam")  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, "spam")  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 42, "spam")  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 42, "spam")  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 0.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 0.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 0, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 0, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 0.0, 1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 0.0, 1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 0.0, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0, 1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0, 1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0.0, 1)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0.0, 1)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(0.0, 0.0, 1.0)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0.0, 0.0, 1.0)  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.skip(
@@ -430,7 +429,7 @@ def test_index() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-count]
-        _ = u.index()  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument]
+        _ = u.index()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument]
 
     class BadError(Exception):
         pass
@@ -576,7 +575,7 @@ def test_iterator_pickling_overflowing_index() -> None:
     for proto in range(pickle.HIGHEST_PROTOCOL + 1):
         it = iter(Range(limit))
         # pyrefly: ignore[missing-attribute]
-        it.__setstate__(2**32 + 1)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+        it.__setstate__(2**32 + 1)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
         d = pickle.dumps(it, proto)
         loaded = cast("Iterator[int]", pickle.loads(d))
         assert next(loaded) == 2**32 + 1
@@ -633,8 +632,7 @@ def test_types() -> None:
 
     @final
     class C3(int):
-        # pyrefly: ignore[implicit-any-attribute, partially-unknown-type]
-        __hash__ = None  # pyright: ignore[reportAssignmentType]
+        __hash__: None = None  # zuban: ignore[assignment]  # pyright: ignore[reportIncompatibleMethodOverride]
 
         @override
         def __eq__(self, other: object) -> bool:
@@ -733,7 +731,7 @@ def test_user_index_method() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-argument-type]
-        _ = Range(IN())  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = Range(IN())  # zuban: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert Range(10)[: Idx(5)] == Range(5)
 
@@ -742,7 +740,7 @@ def test_user_index_method() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[bad-index]
-        _ = Range(0, 10)[: IN()]  # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
+        _ = Range(0, 10)[: IN()]  # zuban: ignore[misc]  # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.skip(
@@ -796,16 +794,16 @@ def test_comparison() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore[unsupported-operation]
-        _ = Range(0) < Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
+        _ = Range(0) < Range(0)  # zuban: ignore[operator]  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
     with pytest.raises(TypeError):
         # pyrefly: ignore[unsupported-operation]
-        _ = Range(0) > Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
+        _ = Range(0) > Range(0)  # zuban: ignore[operator]  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
     with pytest.raises(TypeError):
         # pyrefly: ignore[unsupported-operation]
-        _ = Range(0) <= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
+        _ = Range(0) <= Range(0)  # zuban: ignore[operator]  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
     with pytest.raises(TypeError):
         # pyrefly: ignore[unsupported-operation]
-        _ = Range(0) >= Range(0)  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
+        _ = Range(0) >= Range(0)  # zuban: ignore[operator]  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # ty: ignore[unsupported-operator]
 
 
 @pytest.mark.skip(
@@ -829,11 +827,11 @@ def test_comparison_large_integers() -> None:
 def test_iterator_setstate() -> None:
     it = iter(Range(10, 20, 2))
     # pyrefly: ignore[missing-attribute]
-    it.__setstate__(2)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+    it.__setstate__(2)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
     assert list(it) == [14, 16, 18]
     it = reversed(Range(10, 20, 2))
     # pyrefly: ignore[missing-attribute]
-    it.__setstate__(3)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+    it.__setstate__(3)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
     assert list(it) == [12, 10]
 
 
@@ -845,11 +843,11 @@ def test_iterator_setstate_large() -> None:
     two_64: int = 2**64
     it = iter(Range(-two_65, 20, 2))
     # pyrefly: ignore[missing-attribute]
-    it.__setstate__(two_64 + 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+    it.__setstate__(two_64 + 7)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
     assert list(it) == [14, 16, 18]
     it = reversed(Range(10, two_65, 2))
     # pyrefly: ignore[missing-attribute]
-    it.__setstate__(two_64 - 7)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+    it.__setstate__(two_64 - 7)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
     assert list(it) == [12, 10]
 
 
@@ -858,7 +856,7 @@ def test_iterator_invalid_setstate() -> None:
         it = iter(Range(10, 100, 2))
         with pytest.raises(TypeError):
             # pyrefly: ignore[missing-attribute]
-            it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+            it.__setstate__(invalid_value)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.skip(
@@ -870,7 +868,7 @@ def test_iterator_invalid_setstate_large() -> None:
         it = iter(Range(10, two_65, 2))
         with pytest.raises(TypeError):
             # pyrefly: ignore[missing-attribute]
-            it.__setstate__(invalid_value)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
+            it.__setstate__(invalid_value)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[missing-attribute]
 
 
 def test_attributes() -> None:
@@ -884,13 +882,13 @@ def test_attributes() -> None:
 
         with pytest.raises(AttributeError):
             # pyrefly: ignore[read-only]
-            rangeobj.start = 0  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
+            rangeobj.start = 0  # zuban: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
         with pytest.raises(AttributeError):
             # pyrefly: ignore[read-only]
-            rangeobj.stop = 10  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
+            rangeobj.stop = 10  # zuban: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
         with pytest.raises(AttributeError):
             # pyrefly: ignore[read-only]
-            rangeobj.step = 1  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
+            rangeobj.step = 1  # zuban: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
         with pytest.raises(AttributeError):
             # pyrefly: ignore[read-only]
             del rangeobj.start  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]

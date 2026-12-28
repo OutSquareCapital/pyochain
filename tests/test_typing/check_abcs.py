@@ -124,7 +124,7 @@ def check_reversible_args(
     # pyrefly: ignore [bad-argument-type]
     _collection(base, canary)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     # pyrefly: ignore [bad-argument-type]
-    _sequence(base, canary)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    _sequence(base, canary)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     # pyrefly: ignore [bad-argument-type]
     _mutable_sequence(base, canary)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
@@ -232,7 +232,7 @@ def check_mutable_mapping(
     # pyrefly: ignore [bad-argument-type]
     _sequence(base, canary)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     _mapping(base, canary)
-    _ = _mutable_mapping(base, canary)  # type: ignore[func-returns-value]
+    _ = _mutable_mapping(base, canary)  # zuban: ignore[func-returns-value]
     # pyrefly: ignore [bad-argument-type]
     _mutable_sequence(base, canary)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     # pyrefly: ignore [bad-argument-type]

@@ -45,6 +45,6 @@ def test_workload(
 
     def f(sl: List) -> None:
         for value, pos in values:
-            _ = op(sl, value, pos, add_method)
+            op(sl, value, pos, add_method)
 
     run_pedantic(benchmark, cls, size, f)

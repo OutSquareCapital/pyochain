@@ -66,7 +66,8 @@ LOAD = 10
 
 
 def method_param[T](cls: type[T], f: Callable[[T], object]) -> ParameterSet:
-    return pytest.param(cls, f, id=f"{cls.__module__}.{cls.__name__}.{f.__name__}")  # ty: ignore[missing-attribute]
+    id_ = f"{cls.__module__}.{cls.__name__}.{f.__name__}"  # zuban: ignore[attr-defined]  # ty: ignore[missing-attribute]
+    return pytest.param(cls, f, id=id_)
 
 
 def bool_param(name: str) -> MarkDecorator:

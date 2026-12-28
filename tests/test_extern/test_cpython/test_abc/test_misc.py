@@ -31,7 +31,7 @@ REGISTERABLES: Sequence[type[object]] = (
 @pytest.mark.parametrize("cls", REGISTERABLES)
 def test_direct_subclassing(cls: type[object]) -> None:
 
-    class C(cls):  # ty: ignore[unsupported-base]
+    class C(cls):  # zuban: ignore[misc]  # ty: ignore[unsupported-base]
         pass
 
     assert issubclass(C, cls)

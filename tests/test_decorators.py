@@ -84,9 +84,11 @@ def test_from() -> None:
 def test_from_first_argument_is_positional_only() -> None:
     decorated = From(parse)(inverse)
     with pytest.raises(TypeError):
-        decorated()  # pyright: ignore[reportCallIssue]
+        # pyrefly: ignore[bad-argument-count]
+        _ = decorated()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument]
     with pytest.raises(TypeError):
-        decorated(n="2")  # pyright: ignore[reportCallIssue]
+        # pyrefly: ignore[bad-argument-count, unexpected-keyword]
+        _ = decorated(n="2")  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument, unknown-argument]
 
 
 def test_catch_handles_what_is_below() -> None:

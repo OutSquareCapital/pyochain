@@ -53,7 +53,7 @@ def test_push_pop() -> None:
 
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        HeapMin[int]([]).push()  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
+        HeapMin[int]([]).push()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
 
 
 def test_max_push_pop() -> None:
@@ -79,7 +79,7 @@ def test_max_push_pop() -> None:
     check_max_invariant(results)
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        HeapMax[int]([]).push()  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
+        HeapMax[int]([]).push()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
 
 
 def test_heapify() -> None:
@@ -130,7 +130,7 @@ def test_nbest() -> None:
     assert list(heapiter(heap)) == sorted(data)[-3:]
     with pytest.raises(IndexError):
         # pyrefly: ignore [bad-argument-type]
-        _ = HeapMin[int]([]).replace(None)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = HeapMin[int]([]).replace(None)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 def test_nbest_maxheap() -> None:
@@ -184,7 +184,7 @@ def test_nworst() -> None:
     assert list(heapiter_max(heap)) == expected
     with pytest.raises(IndexError):
         # pyrefly: ignore [bad-argument-type]
-        _ = HeapMax[int]([]).replace(None)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = HeapMax[int]([]).replace(None)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 def test_nworst_minheap() -> None:
@@ -344,12 +344,12 @@ def test_merge_stability() -> None:
         x = random.randrange(500)
         obj = Int(x)
         # pyrefly: ignore [missing-attribute]
-        obj.pair = (x, stream)  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
+        obj.pair = (x, stream)  # zuban: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
         others[stream].append(obj)
     for stream in others:
         stream.sort()
-    # pyrefly: ignore [missing-attribute]
-    result: list[tuple[int, int]] = [i.pair for i in base.merge(*others)]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
+    # pyrefly: ignore[missing-attribute]
+    result = base.merge(*others).map(lambda i: i.pair).collect(list[tuple[int, int]])  # ty: ignore[missing-attribute]  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownLambdaType]
     assert result == sorted(result)
 
 
@@ -394,7 +394,7 @@ def test_comparison_operator() -> None:
         data: list[float], comp: Callable[[float], _HasX]
     ) -> list[float]:
         # pyrefly: ignore [bad-specialization]
-        heap = HeapMin[_HasX]([comp(x) for x in data])  # pyright: ignore[reportInvalidTypeArguments]  # ty: ignore[invalid-type-arguments]
+        heap = HeapMin[_HasX]([comp(x) for x in data])  # zuban: ignore[type-var]  # pyright: ignore[reportInvalidTypeArguments]  # ty: ignore[invalid-type-arguments]
         return [heap.pop().x for _ in range(len(data))]
 
     data = [random.random() for _ in range(100)]
@@ -532,8 +532,13 @@ class RaiseImmediateStop:
 
 def multiple_iterators(seqn: Heap[int]) -> Iterator[int]:
     """Test multiple tiers of iterators."""
-    # pyrefly: ignore [bad-argument-type]
-    return chain(map(lambda x: x, reg_generator(ImplGenerator(ImplGetItem(seqn)))))  # pyright: ignore[ reportArgumentType]  # ty: ignore[invalid-argument-type]
+    return chain(
+        map(
+            lambda x: x,
+            # pyrefly: ignore[bad-argument-type]
+            reg_generator(ImplGenerator(ImplGetItem(seqn))),  # zuban: ignore[arg-type]  # ty: ignore[invalid-argument-type]  # pyright: ignore[reportArgumentType]
+        )
+    )
 
 
 def reg_generator(seqn: Heap[int]) -> Iterator[int]:
@@ -560,7 +565,7 @@ CLS_AND_POP = (HeapMin[int], HeapMin[int].pop, HeapMax[int], HeapMax[int].pop)
 def test_non_sequence(f: Callable[[Heap[int], object], int]) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore [bad-argument-count, bad-argument-type]
-        _ = f(10)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
+        _ = f(10)  # zuban: ignore[call-arg, arg-type]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
 
 
 @pytest.mark.parametrize(
@@ -577,14 +582,14 @@ def test_non_sequence(f: Callable[[Heap[int], object], int]) -> None:
 def test_non_sequence_2_args(f: Callable[[Heap[int], int, int], object]) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore [bad-argument-count, bad-argument-type]
-        _ = f(10, 10)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument, invalid-argument-type]
+        _ = f(10, 10)  # zuban: ignore[call-arg, arg-type]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[missing-argument, invalid-argument-type]
 
 
 @pytest.mark.parametrize("f", CLS_AND_POP)
 def test_len_only_init_and_pop(f: Callable[[Heap[int], object], object]) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore [bad-argument-count, bad-argument-type]
-        _ = f(LenOnly())  # pyright: ignore[reportCallIssue,  reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
+        _ = f(LenOnly())  # zuban: ignore[call-arg, arg-type]  # pyright: ignore[reportCallIssue,  reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
 
 
 @pytest.mark.parametrize(
@@ -599,7 +604,7 @@ def test_len_only_init_and_pop(f: Callable[[Heap[int], object], object]) -> None
 def test_len_only_push_replace(f: Callable[[Heap[int], int], object]) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore [bad-argument-type]
-        _ = f(LenOnly(), 10)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = f(LenOnly(), 10)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.parametrize("f", (HeapMin[int].n_largest, HeapMin[int].n_smallest))
@@ -608,7 +613,7 @@ def test_len_only_nlargest_nsmallest(
 ) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore [bad-argument-count, bad-argument-type]
-        _ = f(2, LenOnly())  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
+        _ = f(2, LenOnly())  # zuban: ignore[arg-type, call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]  # ty: ignore[invalid-argument-type, missing-argument]
 
 
 CMP_DATA = [CmpErr(), CmpErr(), CmpErr()]
@@ -623,10 +628,10 @@ def test_cmp_err(heap: Heap[CmpErr]) -> None:
         _ = heap.pop()
     with pytest.raises(ZeroDivisionError):
         # pyrefly: ignore [bad-argument-type]
-        _ = heap.push(10)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = heap.push(10)  # zuban: ignore[func-returns-value, arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(ZeroDivisionError):
         # pyrefly: ignore [bad-argument-type]
-        _ = heap.replace(10)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = heap.replace(10)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(ZeroDivisionError):
         _ = heap.n_largest(2)
     with pytest.raises(ZeroDivisionError):
@@ -648,7 +653,7 @@ def test_cmp_err(heap: Heap[CmpErr]) -> None:
 def test_arg_parsing(f: HeapMethod[..., int, object]) -> None:
     with pytest.raises((TypeError, AttributeError)):
         # pyrefly: ignore[bad-argument-type]
-        _ = f(10)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = f(10)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.parametrize("f", (HeapMin[float].n_largest, HeapMin[float].n_smallest))
@@ -662,9 +667,9 @@ def test_iterable_args(
     g: Callable[[Heap[float | str]], object],
 ) -> None:
     # pyrefly: ignore [bad-argument-type]
-    assert list(f(HeapMin[float](g(s)), 2)) == list(  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert list(f(HeapMin[float](g(s)), 2)) == list(  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
         # pyrefly: ignore [bad-argument-type]
-        f(HeapMin[float](s), 2)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        f(HeapMin[float](s), 2)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     )
 
 
@@ -674,17 +679,20 @@ def test_iterable_args_exceptions(
     f: HeapMethod[[int], float, Iterable[float]],
     s: Sequence[float] | str | range,
 ) -> None:
-    # pyrefly: ignore [bad-argument-type]
-    assert list(f(HeapMin[float](RaiseImmediateStop(s)), 2)) == []  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    assert (
+        # pyrefly: ignore[bad-argument-type]
+        list(f(HeapMin[float](RaiseImmediateStop(s)), 2))  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        == []
+    )
     with pytest.raises(TypeError):
         # pyrefly: ignore [bad-argument-type]
-        _ = f(HeapMin[float](MissGetItemAndIter(s)), 2)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = f(HeapMin[float](MissGetItemAndIter(s)), 2)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
         # pyrefly: ignore [bad-argument-type]
-        _ = f(HeapMin[float](MissNext(s)), 2)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = f(HeapMin[float](MissNext(s)), 2)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     with pytest.raises(ZeroDivisionError):
         # pyrefly: ignore [bad-argument-type]
-        _ = f(HeapMin[float](PropagateException(s)), 2)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        _ = f(HeapMin[float](PropagateException(s)), 2)  # zuban: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 # Issue #17278: the heap may change size while it's being walked.

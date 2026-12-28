@@ -35,7 +35,7 @@ def test_non_reversible_iterables(x: object) -> None:
 type Reversibles = Seq[PyoReversible[object]]
 
 # pyrefly: ignore [bad-assignment]
-REVERSIBLES: Reversibles = Seq((  # pyright: ignore[reportAssignmentType]
+REVERSIBLES: Reversibles = Seq((  # zuban: ignore[arg-type]  # pyright: ignore[reportAssignmentType]
     Seq[object](()),
     Vec[object]([]),
     SortedDict[Any, object](()),
@@ -129,12 +129,12 @@ class Rev:
 
 class RevItBlocked(Rev):
     # pyrefly: ignore [bad-override]
-    __iter__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
+    __iter__: None = None  # zuban: ignore[assignment]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 class RevRevBlocked(Rev):
     # pyrefly: ignore [bad-override]
-    __reversed__: None = None  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
+    __reversed__: None = None  # zuban: ignore[assignment]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-attribute-override]
 
 
 @NO_SUBCLASSHOOK

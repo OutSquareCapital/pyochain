@@ -25,19 +25,19 @@ def test_constructors_not_callable() -> None:
         _ = kt(Dict[object, object](()))
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        _ = kt()  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
+        _ = kt()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
     it = type(Dict[object, object](()).items())
     with pytest.raises(TypeError):
         _ = it(Dict[object, object](()))
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        _ = it()  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
+        _ = it()  # zuban: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # ty: ignore[missing-argument]
     vt = type(Dict[object, object](()).values())
     with pytest.raises(TypeError):
         _ = vt(Dict[object, object](()))
     with pytest.raises(TypeError):
         # pyrefly: ignore [missing-argument]
-        _ = vt()  # pyright: ignore[ reportCallIssue]  # ty: ignore[missing-argument]
+        _ = vt()  # zuban: ignore[call-arg]  # pyright: ignore[ reportCallIssue]  # ty: ignore[missing-argument]
 
 
 def test_dict_keys() -> None:
