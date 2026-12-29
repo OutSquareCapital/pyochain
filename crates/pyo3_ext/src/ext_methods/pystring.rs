@@ -1,10 +1,10 @@
 use std::hint::unreachable_unchecked;
 
-use pyo3::{ffi, prelude::*, types::PyString};
+use pyo3::{ffi, intern, prelude::*, types::PyString};
 use tap::Pipe;
 
 use crate::types::UnicodeByteKind;
-pub trait PyStringExtMethods {
+pub trait PyStringExtMethods<'py> {
     /// Number of code points. <https://docs.python.org/3/c-api/unicode.html#c.PyUnicode_GET_LENGTH>
     fn len(&self) -> usize;
     fn is_empty(&self) -> bool {
@@ -16,8 +16,9 @@ pub trait PyStringExtMethods {
     /// # Safety
     /// The string must be of kind `UnicodeByteKind::One`, otherwise the returned value is meaningless.
     unsafe fn as_bytes_8(&self) -> &[u8];
+    fn join<O: IntoPyObject<'py>>(&self, iterable: O) -> PyResult<Bound<'py, PyString>>;
 }
-impl PyStringExtMethods for Bound<'_, PyString> {
+impl<'py> PyStringExtMethods<'py> for Bound<'py, PyString> {
     fn len(&self) -> usize {
         unsafe { ffi::PyUnicode_GET_LENGTH(self.as_ptr()) }.cast_unsigned()
     }
@@ -37,5 +38,9 @@ impl PyStringExtMethods for Bound<'_, PyString> {
                 .cast::<u8>()
                 .pipe(|data| std::slice::from_raw_parts(data, self.len()))
         }
+    }
+    fn join<O: IntoPyObject<'py>>(&self, iterable: O) -> PyResult<Bound<'py, PyString>> {
+        self.call_method1(intern!(self.py(), "join"), (iterable,))
+            .map(|x| unsafe { x.cast_into_unchecked::<PyString>() })
     }
 }

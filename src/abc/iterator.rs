@@ -763,9 +763,7 @@ impl PyoIterator {
         slf: &Bound<'py, Self>,
         sep: &Bound<'py, PyString>,
     ) -> PyResult<Bound<'py, PyString>> {
-        slf.try_iter()
-            .and_then(|x| sep.call_method1(intern!(sep.py(), "join"), (x,)))
-            .map(|x| unsafe { x.cast_into_unchecked::<PyString>() })
+        sep.join(slf)
     }
     fn pairwise<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, Self>> {
         slf.try_iter_native()?
