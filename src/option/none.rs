@@ -202,7 +202,7 @@ impl PyNull {
     }
     #[allow(clippy::unused_self)]
     fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        Self::get(py).into_any().pipe(PyoOk::new).into_py_any(py)
+        Self::get(py).conv::<PyoOk>().into_py_any(py)
     }
 
     fn eq(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> bool {

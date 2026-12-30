@@ -16,7 +16,7 @@ use pyo3::{
 };
 use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
 use pyochain_macros::try_cast;
-use tap::Pipe;
+use tap::prelude::*;
 /// Err(error) - Result variant containing an error value
 #[derive(PyMatchArgs)]
 #[pyclass(module = "pyochain.result", frozen, name = "Err", generic)]
@@ -221,7 +221,7 @@ impl PyoErr {
         self.error.clone_ref(f.py()).pipe(Self::new)
     }
     fn swap(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        self.error.clone_ref(py).pipe(PyoOk::new).into_py_any(py)
+        self.error.clone_ref(py).conv::<PyoOk>().into_py_any(py)
     }
 }
 

@@ -494,7 +494,7 @@ impl PyoIterator {
                 Err(_) => return result.cast_exact::<PyoErr>()?.into_py_any(py),
             }
         }
-        PyoOk::new(PyTuple::empty(py).into()).into_py_any(py)
+        PyTuple::empty(py).conv::<PyoOk>().into_py_any(py)
     }
 
     fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
@@ -516,7 +516,7 @@ impl PyoIterator {
                             .unbind()
                             .pipe(PySome::new)
                             .into_py_any(py)?
-                            .pipe(PyoOk::new)
+                            .conv::<PyoOk>()
                             .into_py_any(py);
                     }
                 }
@@ -530,10 +530,7 @@ impl PyoIterator {
                 }
             }
         }
-        PyNull::get(py)
-            .into_py_any(py)
-            .map(PyoOk::new)?
-            .into_py_any(py)
+        PyNull::get(py).conv::<PyoOk>().into_py_any(py)
     }
     fn try_fold(
         slf: &Bound<'_, Self>,
@@ -564,10 +561,7 @@ impl PyoIterator {
         let py = slf.py();
         let first = slf.next();
         match first {
-            None => PyNull::get(py)
-                .into_py_any(py)
-                .map(PyoOk::new)?
-                .into_py_any(py),
+            None => PyNull::get(py).conv::<PyoOk>().into_py_any(py),
             Some(first_val) => {
                 let mut accumulator = first_val?.clone().unbind();
 
@@ -585,8 +579,8 @@ impl PyoIterator {
                 }
                 accumulator
                     .pipe(PySome::new)
-                    .into_py_any(py)
-                    .map(PyoOk::new)?
+                    .into_py_any(py)?
+                    .conv::<PyoOk>()
                     .into_py_any(py)
             }
         }

@@ -87,11 +87,7 @@ impl Checkable {
     fn ok_or(slf: &Bound<'_, Self>, err: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         if slf.is_truthy()? {
-            slf.to_owned()
-                .unbind()
-                .into_any()
-                .pipe(PyoOk::new)
-                .into_py_any(py)
+            slf.to_owned().conv::<PyoOk>().into_py_any(py)
         } else {
             err.to_owned().unbind().pipe(PyoErr::new).into_py_any(py)
         }
@@ -105,7 +101,7 @@ impl Checkable {
                 .pipe(PyoErr::new)
                 .into_py_any(py)
         } else {
-            err.to_owned().unbind().pipe(PyoOk::new).into_py_any(py)
+            err.conv::<PyoOk>().into_py_any(py)
         }
     }
     #[pyo3(signature = (func, *args, **kwargs))]
@@ -117,11 +113,7 @@ impl Checkable {
     ) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         if slf.is_truthy()? {
-            slf.to_owned()
-                .unbind()
-                .into_any()
-                .pipe(PyoOk::new)
-                .into_py_any(py)
+            slf.to_owned().conv::<PyoOk>().into_py_any(py)
         } else {
             func.call_concat((slf.as_any(), args), kwargs)?
                 .unbind()
@@ -145,8 +137,7 @@ impl Checkable {
                 .into_py_any(py)
         } else {
             func.call_concat((slf.as_any(), args), kwargs)?
-                .unbind()
-                .pipe(PyoOk::new)
+                .conv::<PyoOk>()
                 .into_py_any(py)
         }
     }

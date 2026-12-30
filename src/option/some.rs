@@ -103,11 +103,11 @@ impl PySome {
     }
 
     fn ok_or(&self, err: &Bound<'_, PyAny>) -> PyoOk {
-        self.value.clone_ref(err.py()).pipe(PyoOk::new)
+        self.value.clone_ref(err.py()).into()
     }
 
     fn ok_or_else(&self, err: &Bound<'_, PyAny>) -> PyoOk {
-        self.value.clone_ref(err.py()).pipe(PyoOk::new)
+        self.value.clone_ref(err.py()).into()
     }
 
     #[pyo3(signature = (default, f, *args, **kwargs))]
@@ -232,8 +232,8 @@ impl PySome {
                 .value
                 .clone_ref(py)
                 .pipe(Self::new)
-                .into_py_any(py)
-                .map(PyoOk::new)?
+                .into_py_any(py)?
+                .conv::<PyoOk>()
                 .into_py_any(py),
             None => inner
                 .cast_exact::<PyoErr>()?

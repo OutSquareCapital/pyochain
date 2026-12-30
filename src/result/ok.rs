@@ -23,7 +23,11 @@ pub struct PyoOk {
     #[pyo3(get)]
     pub value: Py<PyAny>,
 }
-
+impl<T: Into<Py<PyAny>>> From<T> for PyoOk {
+    fn from(value: T) -> Self {
+        Self::new(value.into())
+    }
+}
 #[pymethods]
 impl PyoOk {
     #[new]

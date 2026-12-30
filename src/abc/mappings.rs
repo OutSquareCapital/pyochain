@@ -231,7 +231,7 @@ impl PyoMutableMapping {
             .into_bound_py_any(py)
         } else {
             slf.set_item(key, &value)?;
-            value.unbind().pipe(PyoOk::new).into_bound_py_any(py)
+            value.conv::<PyoOk>().into_bound_py_any(py)
         }
     }
 

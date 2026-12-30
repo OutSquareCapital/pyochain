@@ -10,7 +10,7 @@ use pyo3::{
 };
 use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
-use tap::Pipe;
+use tap::prelude::*;
 #[py_abc(PyoOk, PyoErr)]
 pub(super) trait ResultMethods: Sized {
     fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool>;
@@ -46,7 +46,7 @@ pub fn catch<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let py = exceptions.py();
     match res {
-        Ok(value) => value.unbind().pipe(PyoOk::new).into_bound_py_any(py),
+        Ok(value) => value.conv::<PyoOk>().into_bound_py_any(py),
         Err(err) if err.is_instance(py, exceptions) => err
             .into_value(py)
             .into_any()
