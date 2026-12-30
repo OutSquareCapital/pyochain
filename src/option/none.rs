@@ -120,11 +120,11 @@ impl PyNull {
     }
     #[allow(clippy::unused_self)]
     fn ok_or(&self, err: &Bound<'_, PyAny>) -> PyoErr {
-        err.to_owned().unbind().pipe(PyoErr::new)
+        err.to_owned().into()
     }
     #[allow(clippy::unused_self)]
     fn ok_or_else(&self, err: &Bound<'_, PyAny>) -> PyResult<PyoErr> {
-        err.call0()?.unbind().pipe(PyoErr::new).pipe(Ok)
+        err.call0()?.conv::<PyoErr>().pipe(Ok)
     }
     #[allow(unused_variables, clippy::unused_self)]
     #[pyo3(signature = (default, f, *args, **kwargs))]

@@ -14,6 +14,11 @@ pub struct PySome {
     pub value: Py<PyAny>,
 }
 
+impl<T: Into<Py<PyAny>>> From<T> for PySome {
+    fn from(value: T) -> Self {
+        Self::new(value.into())
+    }
+}
 #[pymethods]
 impl PySome {
     #[classattr]
@@ -235,13 +240,7 @@ impl PySome {
                 .into_py_any(py)?
                 .conv::<PyoOk>()
                 .into_py_any(py),
-            None => inner
-                .cast_exact::<PyoErr>()?
-                .get()
-                .error
-                .clone_ref(py)
-                .pipe(PyoErr::new)
-                .into_py_any(py),
+            None => inner.cast_exact::<PyoErr>()?.clone().into_py_any(py),
         }
     }
     fn eq(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {

@@ -24,7 +24,11 @@ pub struct PyoErr {
     #[pyo3(get)]
     pub error: Py<PyAny>,
 }
-
+impl<T: Into<Py<PyAny>>> From<T> for PyoErr {
+    fn from(value: T) -> Self {
+        Self::new(value.into())
+    }
+}
 #[pymethods]
 impl PyoErr {
     #[new]
@@ -52,7 +56,7 @@ impl PyoErr {
     }
 
     fn err(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        self.error.clone_ref(py).pipe(PySome::new).into_py_any(py)
+        self.error.clone_ref(py).conv::<PySome>().into_py_any(py)
     }
 
     fn unwrap(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
@@ -160,8 +164,7 @@ impl PyoErr {
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<Self> {
         func.call_concat((self.error.bind(func.py()), args), kwargs)?
-            .unbind()
-            .pipe(PyoErr::new)
+            .conv::<PyoErr>()
             .pipe(Ok)
     }
 

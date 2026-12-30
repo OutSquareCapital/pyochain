@@ -47,11 +47,9 @@ pub fn catch<'py>(
     let py = exceptions.py();
     match res {
         Ok(value) => value.conv::<PyoOk>().into_bound_py_any(py),
-        Err(err) if err.is_instance(py, exceptions) => err
-            .into_value(py)
-            .into_any()
-            .pipe(PyoErr::new)
-            .into_bound_py_any(py),
+        Err(err) if err.is_instance(py, exceptions) => {
+            err.into_value(py).conv::<PyoErr>().into_bound_py_any(py)
+        }
         Err(err) => Err(err),
     }
 }

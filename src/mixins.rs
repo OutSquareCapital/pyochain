@@ -63,8 +63,7 @@ impl Checkable {
 
         if slf.is_truthy()? {
             func.call_concat((slf.as_any(), args), kwargs)?
-                .unbind()
-                .pipe(PySome::new)
+                .conv::<PySome>()
                 .into_py_any(py)
         } else {
             PyNull::get(py).into_py_any(py)
@@ -74,11 +73,7 @@ impl Checkable {
     fn then_some(slf: &Bound<'_, Self>) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         if slf.is_truthy()? {
-            slf.to_owned()
-                .unbind()
-                .into_any()
-                .pipe(PySome::new)
-                .into_py_any(py)
+            slf.to_owned().conv::<PySome>().into_py_any(py)
         } else {
             PyNull::get(py).into_py_any(py)
         }
@@ -89,17 +84,13 @@ impl Checkable {
         if slf.is_truthy()? {
             slf.to_owned().conv::<PyoOk>().into_py_any(py)
         } else {
-            err.to_owned().unbind().pipe(PyoErr::new).into_py_any(py)
+            err.conv::<PyoErr>().into_py_any(py)
         }
     }
     fn err_or(slf: &Bound<'_, Self>, err: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         if slf.is_truthy()? {
-            slf.to_owned()
-                .unbind()
-                .into_any()
-                .pipe(PyoErr::new)
-                .into_py_any(py)
+            slf.to_owned().conv::<PyoErr>().into_py_any(py)
         } else {
             err.conv::<PyoOk>().into_py_any(py)
         }
@@ -116,8 +107,7 @@ impl Checkable {
             slf.to_owned().conv::<PyoOk>().into_py_any(py)
         } else {
             func.call_concat((slf.as_any(), args), kwargs)?
-                .unbind()
-                .pipe(PyoErr::new)
+                .conv::<PyoErr>()
                 .into_py_any(py)
         }
     }
@@ -130,11 +120,7 @@ impl Checkable {
     ) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         if slf.is_truthy()? {
-            slf.to_owned()
-                .unbind()
-                .into_any()
-                .pipe(PyoErr::new)
-                .into_py_any(py)
+            slf.to_owned().conv::<PyoErr>().into_py_any(py)
         } else {
             func.call_concat((slf.as_any(), args), kwargs)?
                 .conv::<PyoOk>()

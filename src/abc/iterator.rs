@@ -513,8 +513,7 @@ impl PyoIterator {
                             .is_true()
                     } {
                         return val
-                            .unbind()
-                            .pipe(PySome::new)
+                            .conv::<PySome>()
                             .into_py_any(py)?
                             .conv::<PyoOk>()
                             .into_py_any(py);
@@ -578,7 +577,7 @@ impl PyoIterator {
                     }
                 }
                 accumulator
-                    .pipe(PySome::new)
+                    .conv::<PySome>()
                     .into_py_any(py)?
                     .conv::<PyoOk>()
                     .into_py_any(py)
@@ -602,9 +601,7 @@ impl PyoIterator {
         }
         collected
             .try_into_py::<PyoVec>()?
-            .unbind()
-            .into_any()
-            .pipe(PySome::new)
+            .conv::<PySome>()
             .into_py_any(py)
     }
     #[pyo3(signature = (func, *args, **kwargs))]
@@ -657,7 +654,7 @@ impl PyoIterator {
             })?
             .map_or_else(
                 || PyNull::get_any_ok(py),
-                |x| x.unbind().pipe(PySome::new).into_py_any(py),
+                |x| x.conv::<PySome>().into_py_any(py),
             )
     }
     fn intersperse<'py>(
@@ -925,7 +922,7 @@ impl PyoIterator {
         slf.try_iter_native()?.nth(n).and_then(|x| {
             x.map_or_else(
                 || PyNull::get(py).into_py_any(py),
-                |y| y.unbind().pipe(PySome::new).into_py_any(py),
+                |y| y.conv::<PySome>().into_py_any(py),
             )
         })
     }
@@ -933,7 +930,7 @@ impl PyoIterator {
         let py = slf.py();
         slf.try_iter()?.next().map_or_else(
             || PyNull::get(py).into_bound_py_any(py),
-            |x| x?.unbind().pipe(PySome::new).into_bound_py_any(py),
+            |x| x?.conv::<PySome>().into_bound_py_any(py),
         )
     }
     fn peekable<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Peekable>> {

@@ -99,7 +99,7 @@ impl PyoSequence {
     fn get<'py>(slf: &Bound<'py, Self>, index: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         let py = slf.py();
         match slf.get_item(index) {
-            Ok(ok) => ok.unbind().pipe(PySome::new).into_bound_py_any(py),
+            Ok(ok) => ok.conv::<PySome>().into_bound_py_any(py),
             Err(err) => {
                 if err.matches(py, PyIndexError::type_object(py)).unwrap() {
                     PyNull::get(py).into_bound_py_any(py)

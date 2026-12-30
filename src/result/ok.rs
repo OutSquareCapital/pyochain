@@ -16,7 +16,7 @@ use pyo3::{
 };
 use pyo3_ext::{args::CallConcat, prelude::FromCmp, tuple, types::PyCmpOut};
 use pyochain_macros::try_cast;
-use tap::Pipe;
+use tap::prelude::*;
 #[derive(PyMatchArgs)]
 #[pyclass(module = "pyochain.result", frozen, name = "Ok", generic)]
 pub struct PyoOk {
@@ -51,7 +51,7 @@ impl PyoOk {
     }
 
     fn ok(&self, py: Python<'_>) -> PySome {
-        self.value.clone_ref(py).pipe(PySome::new)
+        self.value.clone_ref(py).into()
     }
     #[allow(clippy::unused_self)]
     fn err(&self, py: Python<'_>) -> Py<PyNull> {
@@ -202,7 +202,7 @@ impl PyoOk {
                 .clone_ref(py)
                 .pipe(Self::new)
                 .into_py_any(py)?
-                .pipe(PySome::new)
+                .conv::<PySome>()
                 .into_py_any(py),
             None => PyNull::get(py).into_py_any(py),
         }
@@ -225,7 +225,7 @@ impl PyoOk {
         ok.call1((&self.value,))?.unbind().pipe(Ok)
     }
     fn swap(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        self.value.clone_ref(py).pipe(PyoErr::new).into_py_any(py)
+        self.value.clone_ref(py).conv::<PyoErr>().into_py_any(py)
     }
 
     #[pyo3(signature = (f, *args, **kwargs))]
