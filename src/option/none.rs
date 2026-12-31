@@ -1,12 +1,20 @@
-use crate::option::core::OptionUnwrapError;
+use crate::abc::PyoIterator;
+use crate::iterators;
+use crate::option::{
+    PySome,
+    core::{OptionMethods, OptionUnwrapError},
+};
 use crate::result::{PyoErr, PyoOk};
-use pyo3::types::PyDict;
+use either::Either;
 use pyo3::{
     IntoPyObjectExt, PyTypeInfo,
     prelude::*,
     sync::PyOnceLock,
+    types::{PyDict, PyNone, PyNotImplemented},
     types::{PyTuple, PyType},
 };
+use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::prelude::*;
 
 /// Singleton for NONE - initialized once per Python interpreter
@@ -23,6 +31,45 @@ impl IsNull<'_> for Bound<'_, PyAny> {
 }
 #[pyclass(module = "pyochain.option", frozen, name = "Null")]
 pub struct PyNull;
+
+impl OptionMethods for PyNull {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        try_cast! {
+            match other {
+                CaseExact::PyNull(_) | CaseExact::PyNone(_) => Ok(Either::Left(true)),
+                CaseExact::PySome(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(other.py()),
+            }
+        }
+    }
+    fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
+        PyNone::get(py).as_any().hash()
+    }
+    #[allow(clippy::unused_self)]
+    fn expect(&self, msg: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+        let msg = format!("{msg} (called `expect` on a `None`)");
+        Err(PyErr::new::<OptionUnwrapError, _>(msg))
+    }
+    fn is_some(&self) -> bool {
+        false
+    }
+
+    fn is_none(&self) -> bool {
+        true
+    }
+    #[allow(clippy::unused_self)]
+    fn unwrap(&self, _: Python<'_>) -> PyResult<Py<PyAny>> {
+        let msg = "called `unwrap` on a `None`";
+        Err(PyErr::new::<OptionUnwrapError, _>(msg))
+    }
+    fn unwrap_or<'py>(&self, default: Bound<'py, PyAny>) -> Bound<'py, PyAny> {
+        default
+    }
+
+    fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>> {
+        iterators::empty(py).map(Bound::into_super)
+    }
+}
 
 impl PyNull {
     #[inline]
@@ -69,18 +116,6 @@ impl PyNull {
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> bool {
         true
-    }
-    #[allow(clippy::unused_self)]
-    fn unwrap(&self) -> PyResult<Py<PyAny>> {
-        Err(PyErr::new::<OptionUnwrapError, _>(
-            "called `unwrap` on a `None`",
-        ))
-    }
-    #[allow(clippy::unused_self)]
-    fn expect(&self, msg: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-        Err(PyErr::new::<OptionUnwrapError, _>(format!(
-            "{msg} (called `expect` on a `None`)"
-        )))
     }
     #[allow(clippy::unused_self)]
     fn unwrap_or_else(&self, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {

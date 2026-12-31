@@ -1,12 +1,19 @@
-use crate::option::none::{IsNull, PyNull};
+use crate::abc::PyoIterator;
+use crate::iterators;
+use crate::option::{
+    core::OptionMethods,
+    none::{IsNull, PyNull},
+};
 use crate::result::{PyoErr, PyoOk};
-use pyo3::types::PyDict;
+use either::Either;
 use pyo3::{
     IntoPyObjectExt, PyTypeInfo,
     prelude::*,
-    types::{PyString, PyTuple, PyType},
+    types::{PyDict, PyNotImplemented},
+    types::{PyTuple, PyType},
 };
-use pyo3_ext::prelude::*;
+use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[pyclass(module = "pyochain.option", frozen, name = "Some", generic)]
 pub struct PySome {
@@ -17,6 +24,53 @@ pub struct PySome {
 impl<T: Into<Py<PyAny>>> From<T> for PySome {
     fn from(value: T) -> Self {
         Self::new(value.into())
+    }
+}
+
+impl OptionMethods for PySome {
+    fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
+        let py = other.py();
+        try_cast! {
+            match other {
+                CaseExact::PySome(some) => self.value.bind(py).eq(&some.get().value).map(Either::Left),
+                CaseExact::PyNull(_) => Ok(Either::Left(false)),
+                _ => PyNotImplemented::from_cmp(py),
+            }
+        }
+    }
+
+    fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
+        tuple!(
+            0_u8.into_pyobject(py)?.into_any(),
+            self.value.clone_ref(py).into_bound(py).into_any(),
+        )?
+        .hash()
+    }
+    fn expect(&self, msg: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+        self.value.clone_ref(msg.py()).pipe(Ok)
+    }
+    fn is_some(&self) -> bool {
+        true
+    }
+
+    fn is_none(&self) -> bool {
+        false
+    }
+
+    fn unwrap(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        self.value.clone_ref(py).pipe(Ok)
+    }
+    fn unwrap_or<'py>(&self, default: Bound<'py, PyAny>) -> Bound<'py, PyAny> {
+        let py = default.py();
+        self.value.clone_ref(py).into_bound(py)
+    }
+
+    fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>> {
+        self.value
+            .clone_ref(py)
+            .into_bound(py)
+            .pipe(iterators::once)
+            .map(Bound::into_super)
     }
 }
 #[pymethods]
@@ -56,13 +110,6 @@ impl PySome {
     ) -> PyResult<bool> {
         func.call_concat((self.value.bind(func.py()), args), kwargs)?
             .is_truthy()
-    }
-
-    fn unwrap(&self, py: Python<'_>) -> Py<PyAny> {
-        self.value.clone_ref(py)
-    }
-    fn expect(&self, msg: &Bound<'_, PyString>) -> Py<PyAny> {
-        self.value.clone_ref(msg.py())
     }
     fn unwrap_or_else(&self, f: &Bound<'_, PyAny>) -> Py<PyAny> {
         self.value.clone_ref(f.py())
