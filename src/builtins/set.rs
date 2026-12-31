@@ -1,4 +1,7 @@
-use crate::{abc, traits::PyWrapper};
+use crate::{
+    abc,
+    traits::{IntoWrapper, PyWrapper},
+};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -29,7 +32,7 @@ enum SetCmp<'a, 'py> {
 }
 #[py_abc(Set, SetMut)]
 trait SetCmpMethods:
-    PyWrapper<Wrapped: BuiltinSet + TryFromPy<PyIterable>> + TryFromPy<Self::Wrapped>
+    PyWrapper<Wrapped: BuiltinSet + TryFromPy<PyIterable>> + From<Py<Self::Wrapped>> + Init
 {
     fn __richcmp__<'py>(&self, right: &Bound<'py, PyAny>, op: CompareOp) -> PyCmpOut<'py, bool> {
         let py = right.py();
@@ -52,7 +55,7 @@ trait SetCmpMethods:
             SetCmp::SetMut(x) => slf.intersection_fast(x.get().as_ref().bind(py)),
             SetCmp::Iterable(x) => slf.intersection(x),
         }
-        .and_then(Bound::try_into_py)
+        .and_then(Bound::into_wrapper)
     }
     fn __or__<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
@@ -64,7 +67,7 @@ trait SetCmpMethods:
             SetCmp::SetMut(x) => slf.union_fast(x.get().as_ref().bind(py)),
             SetCmp::Iterable(x) => slf.union(x),
         }
-        .and_then(Bound::try_into_py)
+        .and_then(Bound::into_wrapper)
     }
     fn __xor__<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
@@ -76,7 +79,7 @@ trait SetCmpMethods:
             SetCmp::SetMut(x) => slf.symmetric_difference_fast(x.get().as_ref().bind(py)),
             SetCmp::Iterable(x) => slf.symmetric_difference(x),
         }
-        .and_then(Bound::try_into_py)
+        .and_then(Bound::into_wrapper)
     }
     fn __sub__<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
@@ -88,7 +91,7 @@ trait SetCmpMethods:
             SetCmp::SetMut(x) => slf.difference_fast(x.get().as_ref().bind(py)),
             SetCmp::Iterable(x) => slf.difference(x),
         }
-        .and_then(Bound::try_into_py)
+        .and_then(Bound::into_wrapper)
     }
     fn __rand__<'py>(&self, other: SetCmp<'_, 'py>) -> PyResult<Bound<'py, Self>> {
         self.__and__(other)
@@ -104,7 +107,7 @@ trait SetCmpMethods:
         other
             .try_into_py::<Self::Wrapped>()?
             .difference_fast(self.as_ref().bind(py))
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
     #[pyo3(signature = (s, /))]
     fn isdisjoint(&self, s: &Bound<'_, PyAny>) -> PyResult<bool> {
@@ -204,7 +207,7 @@ impl SetMut {
         self.as_ref().bind(value.py()).add(value)
     }
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.as_ref().bind(py).copy().and_then(Bound::try_into_py)
+        self.as_ref().bind(py).copy().and_then(Bound::into_wrapper)
     }
     fn discard(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
         self.as_ref().bind(value.py()).discard(value)?;

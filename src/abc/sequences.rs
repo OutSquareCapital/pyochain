@@ -12,8 +12,9 @@ use crate::{
     abc::{PyoCollection, PyoIterable},
     iterators,
     option::{PyNull, PySome},
+    traits::IntoWrapper,
 };
-use pyo3_ext::{prelude::*, pylibs};
+use pyo3_ext::pylibs;
 
 #[pyclass(module = "pyochain.abc",subclass, frozen, generic, extends=PyoIterable)]
 pub struct PyoReversible;
@@ -22,7 +23,7 @@ pub struct PyoReversible;
 impl PyoReversible {
     /// We use unsafe code here because calling `reversed` with `PyOnceLock` pattern is 2x slower than pure python for some reason.
     fn rev<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Iter>> {
-        slf.as_any().pipe(pylibs::builtins::reversed).try_into_py()
+        slf.as_any().pipe(pylibs::builtins::reversed).into_wrapper()
     }
 }
 #[pyclass(module = "pyochain.abc",subclass,  frozen, generic, sequence, extends=PyoCollection)]
@@ -110,7 +111,7 @@ impl PyoSequence {
         }
     }
     fn rev<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Iter>> {
-        slf.as_any().pipe(pylibs::builtins::reversed).try_into_py()
+        slf.as_any().pipe(pylibs::builtins::reversed).into_wrapper()
     }
 }
 
@@ -204,7 +205,7 @@ impl PyoMutableSequence {
             .pipe(|x| iterators::sequences::ExtractIf::new(x, predicate, start, end))?
             .into_bound_py_any(py)?
             .try_iter()?
-            .try_into_py()
+            .into_wrapper()
     }
     #[pyo3(signature = (start=None, end=None))]
     fn drain(
@@ -217,6 +218,6 @@ impl PyoMutableSequence {
             .pipe(|x| iterators::sequences::Drain::new(x, start, end))?
             .into_bound_py_any(py)?
             .try_iter()?
-            .try_into_py()
+            .into_wrapper()
     }
 }

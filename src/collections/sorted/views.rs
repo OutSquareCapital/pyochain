@@ -3,6 +3,7 @@ use std::ops::Deref;
 use crate::{
     abc,
     collections::sorted::{SortedDict, SortedKeyDict, SortedSet, core::ObjOrVec},
+    traits::IntoWrapper,
 };
 use derive_more::{Deref, From};
 
@@ -55,7 +56,7 @@ pub trait PySortedViewMethods:
     PyClass<BaseType = abc::PyoSequence> + Deref<Target: ViewMethods>
 {
     fn __getitem__<'py>(&self, index: types::IntoIndex<'py>) -> ObjOrVec<'py> {
-        self.get_item(index).and_then_left(TryIntoPy::try_into_py)
+        self.get_item(index).and_then_left(Bound::into_wrapper)
     }
     fn __len__(&self, py: Python<'_>) -> usize {
         self.deref().get().__len__(py)

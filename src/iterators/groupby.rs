@@ -2,8 +2,8 @@ use pyo3::{
     prelude::*,
     types::{PyIterator, PyTuple},
 };
-use pyo3_ext::prelude::*;
-use tap::Pipe;
+
+use crate::traits::IntoWrapper;
 
 use super::Iter;
 #[pyclass(module = "pyochain.iterator", frozen)]
@@ -26,10 +26,9 @@ impl GroupBy {
                     .get_item_unchecked(1)
                     .try_iter()
                     .unwrap()
-                    .try_into_py()
-                    .unwrap();
-                (key, group)
+                    .into_wrapper()?;
+                Ok((key, group))
             })
-            .pipe(Ok)
+            .transpose()
     }
 }

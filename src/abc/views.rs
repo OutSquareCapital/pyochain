@@ -3,6 +3,7 @@ use crate::{
     builtins::SetMut,
     iterators,
     mixins::Checkable,
+    traits::IntoWrapper,
 };
 use derive_more::{Deref, From};
 use pyo3::{
@@ -71,7 +72,7 @@ impl PyoKeysView {
         PySet::type_object(cls.py())
             .call1((it,))
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
 
     fn __contains__(&self, key: Bound<'_, PyAny>) -> PyResult<bool> {
@@ -137,7 +138,7 @@ impl PyoItemsView {
         PySet::type_object(cls.py())
             .call1((it,))
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
     /// NOTE: There's a fundamental incoherence between Python `dict_items` and `collections.abc.ItemsView` regarding the `__contains__` method.\
     /// `dict_items` will return `False` if the argument is not a tuple of length 2,\

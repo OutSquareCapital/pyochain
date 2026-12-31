@@ -1,4 +1,4 @@
-use crate::abc;
+use crate::{abc, traits::IntoWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -85,7 +85,7 @@ impl Range {
                 Case::PySlice(slice) => range
                     .get_item(slice)
                     .map(|x| unsafe { x.cast_into_unchecked::<PyRange>() })?
-                    .try_into_py()
+                    .into_wrapper()
                     .map(Either::Left),
                 object => range.get_item(object).map(Either::Right),
             }

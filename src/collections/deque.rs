@@ -1,4 +1,4 @@
-use crate::abc;
+use crate::{abc, traits::IntoWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -52,7 +52,7 @@ impl Deque {
         iterable: Bound<'py, PyAny>,
         max_length: Option<Bound<'py, PyInt>>,
     ) -> PyResult<Bound<'py, Self>> {
-        PyDeque::new(iterable, max_length)?.try_into_py()
+        PyDeque::new(iterable, max_length)?.into_wrapper()
     }
     #[staticmethod]
     #[pyo3(signature = (*elements, max_length=None))]
@@ -60,12 +60,12 @@ impl Deque {
         elements: Bound<'py, PyTuple>,
         max_length: Option<Bound<'py, PyInt>>,
     ) -> PyResult<Bound<'py, Self>> {
-        PyDeque::new(elements.into_any(), max_length)?.try_into_py()
+        PyDeque::new(elements.into_any(), max_length)?.into_wrapper()
     }
     #[pyo3(signature = (data, /))]
     #[staticmethod]
     fn wrap(data: Bound<'_, PyDeque>) -> PyResult<Bound<'_, Self>> {
-        data.try_into_py()
+        data.into_wrapper()
     }
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {

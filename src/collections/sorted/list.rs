@@ -1,7 +1,7 @@
-use crate::{abc, collections::sorted::core::ObjOrVec};
+use crate::{abc, collections::sorted::core::ObjOrVec, traits::IntoWrapper};
 use parking_lot::RwLock;
 use pyo3::{basic::CompareOp, prelude::*};
-use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
 use sorted_rs::{
     ListLocked,
@@ -64,7 +64,7 @@ pub(super) trait SortedListMethods: ListLocked {
         ListLocked::__delitem__(self, index)
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        ListLocked::__getitem__(self, index).and_then_left(Bound::try_into_py)
+        ListLocked::__getitem__(self, index).and_then_left(Bound::into_wrapper)
     }
     fn __radd__<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         ListLocked::__add__(self, other)

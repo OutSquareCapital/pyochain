@@ -1,4 +1,7 @@
-use crate::{abc, traits::PyWrapper};
+use crate::{
+    abc,
+    traits::{IntoWrapper, PyWrapper},
+};
 
 use derive_more::{AsRef, From};
 use either::Either;
@@ -55,7 +58,7 @@ impl PyoVec {
             .as_sequence()
             .pipe(|x| self.as_ref().bind(py).as_sequence().concat(x))
             .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
 
     fn __iadd__(&self, value: &Bound<'_, PyAny>) -> PyResult<()> {
@@ -101,7 +104,7 @@ impl PyoVec {
                 Case::PySlice(slice) => list
                     .get_item(slice)
                     .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })?
-                    .try_into_py()
+                    .into_wrapper()
                     .map(Either::Left),
                 object => list.get_item(object).map(Either::Right),
             }
@@ -155,7 +158,7 @@ impl PyoVec {
             .bind(py)
             .mul(n)
             .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
     fn repeat_mut<'py>(slf: Bound<'py, Self>, n: &Bound<'_, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = n.py();
@@ -181,7 +184,7 @@ impl PyoVec {
     }
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.as_ref().bind(py).copy().and_then(Bound::try_into_py)
+        self.as_ref().bind(py).copy().and_then(Bound::into_wrapper)
     }
     #[pyo3(signature = (value, /))]
     fn count<'py>(&self, value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyInt>> {
@@ -207,7 +210,7 @@ impl PyoVec {
                     .concat(other.as_sequence())
             })
             .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
 
     fn concat_mut<'py>(

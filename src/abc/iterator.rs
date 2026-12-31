@@ -13,6 +13,7 @@ use crate::{
     iterators,
     option::{PyNull, PySome},
     result::{PyoErr, PyoOk},
+    traits::IntoWrapper,
 };
 use pyo3_ext::{
     prelude::*,
@@ -24,7 +25,7 @@ pub struct PyoIterator;
 impl PyoIterator {
     pub fn from_native(obj: NativeIter<Bound<'_, PyIterator>>) -> PyResult<Bound<'_, Self>> {
         obj.into_inner()
-            .try_into_py::<iterators::Iter>()
+            .into_wrapper::<iterators::Iter>()
             .map(Bound::into_super)
     }
     #[inline(always)]
@@ -34,7 +35,7 @@ impl PyoIterator {
     {
         obj.into_bound_py_any(py)?
             .pipe(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-            .try_into_py::<iterators::Iter>()
+            .into_wrapper::<iterators::Iter>()
             .map(Bound::into_super)
     }
 }
@@ -600,7 +601,7 @@ impl PyoIterator {
             }
         }
         collected
-            .try_into_py::<PyoVec>()?
+            .into_wrapper::<PyoVec>()?
             .conv::<PySome>()
             .into_py_any(py)
     }
@@ -955,7 +956,7 @@ impl PyoIterator {
                 false_list.append(item)?;
             }
         }
-        Ok((true_list.try_into_py()?, false_list.try_into_py()?))
+        Ok((true_list.into_wrapper()?, false_list.into_wrapper()?))
     }
     #[pyo3(signature = (*others, repeat=1))]
     fn product<'py>(
@@ -998,7 +999,7 @@ impl PyoIterator {
     }
     #[pyo3(signature = (*, reverse=false))]
     fn sort<'py>(slf: &Bound<'py, Self>, reverse: bool) -> PyResult<Bound<'py, PyoVec>> {
-        slf.try_iter_native()?.sorted(reverse)?.try_into_py()
+        slf.try_iter_native()?.sorted(reverse)?.into_wrapper()
     }
     #[pyo3(signature = (key, *,reverse=false))]
     fn sort_by<'py>(
@@ -1008,7 +1009,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, PyoVec>> {
         slf.try_iter_native()?
             .sorted_by(reverse, key)?
-            .try_into_py()
+            .into_wrapper()
     }
     fn step_by<'py>(
         slf: &Bound<'py, Self>,
@@ -1039,7 +1040,7 @@ impl PyoIterator {
             .into_iter()
             .map(|x| {
                 x.cast_into::<PyIterator>()?
-                    .try_into_py::<iterators::Iter>()?
+                    .into_wrapper::<iterators::Iter>()?
                     .into_bound_py_any(py)
             })
             .try_collect_bound(py)

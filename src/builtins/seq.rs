@@ -1,4 +1,7 @@
-use crate::{abc, traits::PyWrapper};
+use crate::{
+    abc,
+    traits::{IntoWrapper, PyWrapper},
+};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -36,7 +39,7 @@ impl Seq {
                 Case::PySlice(slice) => tuple
                     .get_item(slice)
                     .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })?
-                    .try_into_py()
+                    .into_wrapper()
                     .map(Either::Left),
                 object => tuple.get_item(object).map(Either::Right),
             }
@@ -114,7 +117,7 @@ impl Seq {
             .bind(py)
             .mul(n)
             .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
     fn concat<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         let py = other.py();
@@ -124,6 +127,6 @@ impl Seq {
             .as_sequence()
             .concat(other_seq)
             .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
 }
