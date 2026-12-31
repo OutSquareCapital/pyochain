@@ -7,7 +7,8 @@ use crate::{
     result::{PyoErr, PyoOk, catch},
 };
 use pyo3::{
-    PyTypeInfo,
+    IntoPyObjectExt, PyTypeInfo,
+    exceptions::PyIndexError,
     prelude::*,
     types::{DerefToPyAny, PyDict, PyTuple},
 };
@@ -19,6 +20,30 @@ pub trait ImplPyoReversible {
     fn rev<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, iterators::Iter>>;
     fn __reversed__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, iterators::Iter>> {
         self.rev(py)
+    }
+}
+#[py_abc(abc::PyoSequence, sorted::SortedSet, sorted::SortedKeySet)]
+trait ImplPyoSequence: PyTypeInfo + DerefToPyAny {
+    fn first<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
+        slf.get_item(0)
+    }
+
+    fn last<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
+        slf.get_item(-1)
+    }
+
+    fn get<'py>(slf: &Bound<'py, Self>, index: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+        let py = slf.py();
+        match slf.get_item(index) {
+            Ok(ok) => ok.conv::<PySome>().into_bound_py_any(py),
+            Err(err) => {
+                if err.matches(py, PyIndexError::type_object(py)).unwrap() {
+                    PyNull::get(py).into_bound_py_any(py)
+                } else {
+                    Err(err)
+                }
+            }
+        }
     }
 }
 #[py_abc(

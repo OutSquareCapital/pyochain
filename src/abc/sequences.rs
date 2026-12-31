@@ -1,5 +1,5 @@
 use pyo3::{
-    IntoPyObjectExt, PyTypeInfo,
+    IntoPyObjectExt,
     exceptions::{PyIndexError, PyValueError},
     intern,
     prelude::*,
@@ -11,7 +11,6 @@ use tap::prelude::*;
 use crate::{
     abc::{PyoCollection, PyoIterable},
     iterators,
-    option::{PyNull, PySome},
     traits::IntoWrapper,
 };
 use pyo3_ext::pylibs;
@@ -88,27 +87,6 @@ impl PyoSequence {
                 }
             })
         })
-    }
-    fn first<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
-        slf.get_item(0)
-    }
-
-    fn last<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
-        slf.get_item(-1)
-    }
-
-    fn get<'py>(slf: &Bound<'py, Self>, index: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-        let py = slf.py();
-        match slf.get_item(index) {
-            Ok(ok) => ok.conv::<PySome>().into_bound_py_any(py),
-            Err(err) => {
-                if err.matches(py, PyIndexError::type_object(py)).unwrap() {
-                    PyNull::get(py).into_bound_py_any(py)
-                } else {
-                    Err(err)
-                }
-            }
-        }
     }
     fn rev<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Iter>> {
         slf.as_any().pipe(pylibs::builtins::reversed).into_wrapper()

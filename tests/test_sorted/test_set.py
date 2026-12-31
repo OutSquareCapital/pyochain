@@ -38,6 +38,18 @@ def test_set_bisect(data: BaseSortedSet[int]) -> None:
     assert data.bisect_right(2) == 3
 
 
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    ((DATA_SET, DATA), (DATA_KEY_SET, Range(4, -1, -1))),
+)
+def test_sequence_methods(data: BaseSortedSet[int], expected: Range) -> None:
+    assert data.first() == expected.first()
+    assert data.last() == expected.last()
+    assert data.get(1) == expected.get(1)
+    assert data.get(5) == expected.get(5)
+    assert data.rev().eq(expected.rev())
+
+
 def _param[T](fn: UpdateFn1[T], expected: T) -> ParameterSet:
     return pytest.param(fn, expected, id=fn.__name__)  # ty: ignore[missing-attribute]
 
