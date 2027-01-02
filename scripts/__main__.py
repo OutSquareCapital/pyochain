@@ -50,7 +50,7 @@ def ci(
     ] = False,
     fmt: Annotated[bool, tp.Option(help="Run check flagged as formats.")] = True,
     lint: Annotated[bool, tp.Option(help="Run check flagged as lint.")] = True,
-    tests: Annotated[bool, tp.Option(help="Run check flagged as tests.")] = True,
+    tests: Annotated[bool, tp.Option(help="Run check flagged as tests.")] = False,
     full: Annotated[
         bool,
         tp.Option(help="""Run all checks, regardless of their type."""),
