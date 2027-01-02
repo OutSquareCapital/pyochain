@@ -1,7 +1,7 @@
 use derive_new::new;
 use pyo3::{IntoPyObjectExt, exceptions::PyTypeError, prelude::*, types::PyIterator};
 use pyochain_macros::try_cast;
-use tap::Pipe;
+use tap::prelude::*;
 
 use crate::{
     abc,
@@ -53,7 +53,7 @@ impl Peekable {
 
         self.peeked.as_ref().map(|x| x.clone_ref(py)).map_or_else(
             || PyNull::get(py).into_py_any(py),
-            |x| PySome::new(x).into_py_any(py),
+            |x| x.conv::<PySome>().into_py_any(py),
         )
     }
 
@@ -61,7 +61,7 @@ impl Peekable {
         let py = func.py();
         match self.__next__(py)? {
             Some(matched) if func.call1((&matched,))?.is_truthy()? => {
-                matched.unbind().pipe(PySome::new).into_py_any(py)
+                matched.conv::<PySome>().into_py_any(py)
             }
             other => {
                 self.peeked = other.map(Bound::unbind);
@@ -73,7 +73,7 @@ impl Peekable {
     fn next_if_eq(&mut self, expected: Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let py = expected.py();
         match self.__next__(py)? {
-            Some(nxt) if nxt.eq(expected)? => nxt.unbind().pipe(PySome::new).into_py_any(py),
+            Some(nxt) if nxt.eq(expected)? => nxt.conv::<PySome>().into_py_any(py),
             other => {
                 self.peeked = other.map(Bound::unbind);
                 PyNull::get(py).into_py_any(py)
@@ -93,7 +93,7 @@ impl Peekable {
                             .get()
                             .value
                             .clone_ref(py)
-                            .pipe(PySome::new)
+                            .conv::<PySome>()
                             .into_py_any(py),
                         CaseExact::PyoErr(err) => {
                             self.peeked = err.get().error.clone_ref(py).pipe(Some);

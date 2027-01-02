@@ -1,7 +1,7 @@
 use crate::{
     abc::{self, traits::ImplPyoReversible},
     collections, iterators,
-    traits::PyWrapper,
+    traits::{IntoWrapper, PyWrapper},
 };
 use derive_more::{AsRef, From};
 use either::Either;
@@ -50,7 +50,7 @@ impl Dict {
                 || PyDict::from_keys(keys),
                 |v| PyDict::from_keys_with_default(keys, v),
             )
-            .and_then(Bound::try_into_py)
+            .and_then(Bound::into_wrapper)
     }
 
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
@@ -101,7 +101,7 @@ impl Dict {
         let py = value.py();
         Self::extract_union(value)
             .and_then(|r| r.bitor(self.as_ref().bind(py)))
-            .and_then(|new| unsafe { new.cast_into_unchecked::<PyDict>() }.try_into_py())
+            .and_then(|new| unsafe { new.cast_into_unchecked::<PyDict>() }.into_wrapper())
     }
 
     fn __ior__<'py>(slf: Bound<'py, Self>, value: &Bound<'py, PyAny>) -> PyResult<()> {
@@ -112,11 +112,11 @@ impl Dict {
     #[staticmethod]
     fn from_object<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
         obj.getattr(intern!(obj.py(), "__dict__"))
-            .and_then(|x| unsafe { x.cast_into_unchecked::<PyDict>() }.try_into_py())
+            .and_then(|x| unsafe { x.cast_into_unchecked::<PyDict>() }.into_wrapper())
     }
 
     fn copy<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, Self>> {
-        self.as_ref().bind(py).copy().and_then(Bound::try_into_py)
+        self.as_ref().bind(py).copy().and_then(Bound::into_wrapper)
     }
 
     fn union<'py>(&self, other: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Self>> {
@@ -125,7 +125,7 @@ impl Dict {
         self.as_ref()
             .bind(py)
             .bitor(rhs)
-            .and_then(|new| unsafe { new.cast_into_unchecked::<PyDict>() }.try_into_py())
+            .and_then(|new| unsafe { new.cast_into_unchecked::<PyDict>() }.into_wrapper())
     }
 
     fn union_mut<'py>(
@@ -184,6 +184,6 @@ impl ImplPyoReversible for Dict {
             .bind(py)
             .as_any()
             .pipe(pylibs::builtins::reversed)
-            .try_into_py()
+            .into_wrapper()
     }
 }

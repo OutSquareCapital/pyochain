@@ -10,6 +10,7 @@ use crate::{
     constructors::Args,
     iterators::{NextOk, wrappers::Iter},
     option::PySome,
+    traits::IntoWrapper,
 };
 use pyo3_ext::{prelude::*, pylibs, types::pyitertools};
 #[pyfunction(signature = (*elements))]
@@ -28,15 +29,15 @@ pub fn new(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Iter>> {
 }
 #[pyfunction(signature = (iterable, /))]
 pub fn from_iter<'py>(iterable: &Bound<'py, PyAny>) -> PyResult<Bound<'py, Iter>> {
-    iterable.try_iter().and_then(Bound::try_into_py)
+    iterable.try_iter().and_then(Bound::into_wrapper)
 }
 #[pyfunction(signature = (*elements))]
 pub fn of<'py>(elements: &Bound<'py, PyTuple>) -> PyResult<Bound<'py, Iter>> {
-    elements.iter_py().try_into_py()
+    elements.iter_py().into_wrapper()
 }
 #[pyfunction]
 pub fn once(value: Bound<'_, PyAny>) -> PyResult<Bound<'_, Iter>> {
-    tuple!(value)?.iter_py().try_into_py::<Iter>()
+    tuple!(value)?.iter_py().into_wrapper()
 }
 #[pyfunction(signature = (func, *args, **kwargs))]
 pub fn once_with<'py>(
@@ -63,7 +64,7 @@ pub fn repeat<'py>(
 ) -> PyResult<Bound<'py, PyoIterator>> {
     pyitertools::PyRepeat::new(obj, n)
         .map(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-        .and_then(Bound::try_into_py::<Iter>)
+        .and_then(Bound::into_wrapper::<Iter>)
         .map(Bound::into_super)
 }
 #[pyfunction]
@@ -78,11 +79,11 @@ pub fn successors<'py>(
 pub fn from_count(py: Python<'_>, start: isize, step: isize) -> PyResult<Bound<'_, Iter>> {
     pylibs::iter::count(py, start, step)?
         .into_inner()
-        .try_into_py()
+        .into_wrapper()
 }
 #[pyfunction]
 pub fn empty(py: Python<'_>) -> PyResult<Bound<'_, Iter>> {
-    PyTuple::empty(py).iter_py().try_into_py()
+    PyTuple::empty(py).iter_py().into_wrapper()
 }
 #[derive(Constructor)]
 #[pyclass(module = "pyochain.iterator")]

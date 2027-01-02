@@ -13,6 +13,7 @@ use crate::{
     iterators,
     option::{PyNull, PySome},
     result::{PyoErr, PyoOk},
+    traits::IntoWrapper,
 };
 use pyo3_ext::{
     prelude::*,
@@ -24,7 +25,7 @@ pub struct PyoIterator;
 impl PyoIterator {
     pub fn from_native(obj: NativeIter<Bound<'_, PyIterator>>) -> PyResult<Bound<'_, Self>> {
         obj.into_inner()
-            .try_into_py::<iterators::Iter>()
+            .into_wrapper::<iterators::Iter>()
             .map(Bound::into_super)
     }
     #[inline(always)]
@@ -34,7 +35,7 @@ impl PyoIterator {
     {
         obj.into_bound_py_any(py)?
             .pipe(|x| unsafe { x.cast_into_unchecked::<PyIterator>() })
-            .try_into_py::<iterators::Iter>()
+            .into_wrapper::<iterators::Iter>()
             .map(Bound::into_super)
     }
 }
@@ -494,7 +495,7 @@ impl PyoIterator {
                 Err(_) => return result.cast_exact::<PyoErr>()?.into_py_any(py),
             }
         }
-        PyoOk::new(PyTuple::empty(py).into()).into_py_any(py)
+        PyTuple::empty(py).conv::<PyoOk>().into_py_any(py)
     }
 
     fn try_find(slf: &Bound<'_, Self>, predicate: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
@@ -513,10 +514,9 @@ impl PyoIterator {
                             .is_true()
                     } {
                         return val
-                            .unbind()
-                            .pipe(PySome::new)
+                            .conv::<PySome>()
                             .into_py_any(py)?
-                            .pipe(PyoOk::new)
+                            .conv::<PyoOk>()
                             .into_py_any(py);
                     }
                 }
@@ -530,10 +530,7 @@ impl PyoIterator {
                 }
             }
         }
-        PyNull::get(py)
-            .into_py_any(py)
-            .map(PyoOk::new)?
-            .into_py_any(py)
+        PyNull::get(py).conv::<PyoOk>().into_py_any(py)
     }
     fn try_fold(
         slf: &Bound<'_, Self>,
@@ -564,10 +561,7 @@ impl PyoIterator {
         let py = slf.py();
         let first = slf.next();
         match first {
-            None => PyNull::get(py)
-                .into_py_any(py)
-                .map(PyoOk::new)?
-                .into_py_any(py),
+            None => PyNull::get(py).conv::<PyoOk>().into_py_any(py),
             Some(first_val) => {
                 let mut accumulator = first_val?.clone().unbind();
 
@@ -584,9 +578,9 @@ impl PyoIterator {
                     }
                 }
                 accumulator
-                    .pipe(PySome::new)
-                    .into_py_any(py)
-                    .map(PyoOk::new)?
+                    .conv::<PySome>()
+                    .into_py_any(py)?
+                    .conv::<PyoOk>()
                     .into_py_any(py)
             }
         }
@@ -607,10 +601,8 @@ impl PyoIterator {
             }
         }
         collected
-            .try_into_py::<PyoVec>()?
-            .unbind()
-            .into_any()
-            .pipe(PySome::new)
+            .into_wrapper::<PyoVec>()?
+            .conv::<PySome>()
             .into_py_any(py)
     }
     #[pyo3(signature = (func, *args, **kwargs))]
@@ -663,7 +655,7 @@ impl PyoIterator {
             })?
             .map_or_else(
                 || PyNull::get_any_ok(py),
-                |x| x.unbind().pipe(PySome::new).into_py_any(py),
+                |x| x.conv::<PySome>().into_py_any(py),
             )
     }
     fn intersperse<'py>(
@@ -931,7 +923,7 @@ impl PyoIterator {
         slf.try_iter_native()?.nth(n).and_then(|x| {
             x.map_or_else(
                 || PyNull::get(py).into_py_any(py),
-                |y| y.unbind().pipe(PySome::new).into_py_any(py),
+                |y| y.conv::<PySome>().into_py_any(py),
             )
         })
     }
@@ -939,7 +931,7 @@ impl PyoIterator {
         let py = slf.py();
         slf.try_iter()?.next().map_or_else(
             || PyNull::get(py).into_bound_py_any(py),
-            |x| x?.unbind().pipe(PySome::new).into_bound_py_any(py),
+            |x| x?.conv::<PySome>().into_bound_py_any(py),
         )
     }
     fn peekable<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, iterators::Peekable>> {
@@ -964,7 +956,7 @@ impl PyoIterator {
                 false_list.append(item)?;
             }
         }
-        Ok((true_list.try_into_py()?, false_list.try_into_py()?))
+        Ok((true_list.into_wrapper()?, false_list.into_wrapper()?))
     }
     #[pyo3(signature = (*others, repeat=1))]
     fn product<'py>(
@@ -1007,7 +999,7 @@ impl PyoIterator {
     }
     #[pyo3(signature = (*, reverse=false))]
     fn sort<'py>(slf: &Bound<'py, Self>, reverse: bool) -> PyResult<Bound<'py, PyoVec>> {
-        slf.try_iter_native()?.sorted(reverse)?.try_into_py()
+        slf.try_iter_native()?.sorted(reverse)?.into_wrapper()
     }
     #[pyo3(signature = (key, *,reverse=false))]
     fn sort_by<'py>(
@@ -1017,7 +1009,7 @@ impl PyoIterator {
     ) -> PyResult<Bound<'py, PyoVec>> {
         slf.try_iter_native()?
             .sorted_by(reverse, key)?
-            .try_into_py()
+            .into_wrapper()
     }
     fn step_by<'py>(
         slf: &Bound<'py, Self>,
@@ -1048,7 +1040,7 @@ impl PyoIterator {
             .into_iter()
             .map(|x| {
                 x.cast_into::<PyIterator>()?
-                    .try_into_py::<iterators::Iter>()?
+                    .into_wrapper::<iterators::Iter>()?
                     .into_bound_py_any(py)
             })
             .try_collect_bound(py)

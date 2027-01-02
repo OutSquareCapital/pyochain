@@ -1,9 +1,9 @@
 use pyo3::{basic::CompareOp, prelude::*};
 
 use super::core::ObjOrVec;
-use crate::abc;
+use crate::{abc, traits::IntoWrapper};
 use parking_lot::RwLock;
-use pyo3_ext::{prelude::*, types::PyCmpOut};
+use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
 use sorted_rs::{
     ChunksByKey, ChunksByVal, SetOp, SetPred,
@@ -40,7 +40,7 @@ pub(super) trait SortedSetMethods: SetLocked {
         SetLocked::__contains__(self, value)
     }
     fn __getitem__<'py>(&self, index: IntoIndex<'py>) -> ObjOrVec<'py> {
-        SetLocked::__getitem__(self, index).and_then_left(Bound::try_into_py)
+        SetLocked::__getitem__(self, index).and_then_left(Bound::into_wrapper)
     }
     fn __delitem__(&self, index: IntoIndex<'_>) -> PyResult<()> {
         SetLocked::__delitem__(self, index)

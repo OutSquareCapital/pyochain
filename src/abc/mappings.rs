@@ -82,7 +82,7 @@ impl PyoMapping {
     ) -> PyResult<Bound<'py, PyAny>> {
         let py = slf.py();
         slf.get_item(key)
-            .and_then(|value| PySome::new(value.unbind()).into_bound_py_any(py))
+            .and_then(|value| value.conv::<PySome>().into_bound_py_any(py))
             .or_else(|err| {
                 if err.is_instance_of::<PyKeyError>(py) {
                     PyNull::get(py).into_bound_py_any(py)
@@ -209,7 +209,7 @@ impl PyoMutableMapping {
         slf.set_item(key, value)?;
         previous.map_or_else(
             |_| PyNull::get(py).into_bound_py_any(py),
-            |x| PySome::new(x.unbind()).into_bound_py_any(py),
+            |x| x.conv::<PySome>().into_bound_py_any(py),
         )
     }
 
@@ -220,18 +220,18 @@ impl PyoMutableMapping {
     ) -> PyResult<Bound<'py, PyAny>> {
         let py = slf.py();
         if slf.contains(key)? {
-            PyoErr::new(
-                PyKeyError::new_err(format!(
-                    "Key {} already exists with value {}.",
-                    key,
-                    slf.get_item(key)?
-                ))
-                .into_py_any(py)?,
-            )
-            .into_bound_py_any(py)
+            let msg = format!(
+                "Key {} already exists with value {}.",
+                key,
+                slf.get_item(key)?
+            );
+            PyKeyError::new_err(msg)
+                .into_py_any(py)?
+                .conv::<PyoErr>()
+                .into_bound_py_any(py)
         } else {
             slf.set_item(key, &value)?;
-            value.unbind().pipe(PyoOk::new).into_bound_py_any(py)
+            value.conv::<PyoOk>().into_bound_py_any(py)
         }
     }
 
@@ -240,7 +240,7 @@ impl PyoMutableMapping {
         slf.get_item(key)
             .and_then(|value| {
                 slf.del_item(key)?;
-                value.unbind().pipe(PySome::new).into_bound_py_any(py)
+                value.conv::<PySome>().into_bound_py_any(py)
             })
             .or_else(|err| {
                 if err.is_instance_of::<PyKeyError>(slf.py()) {
@@ -259,11 +259,7 @@ impl PyoMutableMapping {
         match slf.get_item(key) {
             Ok(value) => {
                 slf.del_item(key)?;
-                tuple!(key, &value)?
-                    .into_any()
-                    .unbind()
-                    .pipe(PySome::new)
-                    .into_bound_py_any(py)
+                tuple!(key, &value)?.conv::<PySome>().into_bound_py_any(py)
             }
             Err(err) => {
                 if err.is_instance_of::<PyKeyError>(slf.py()) {

@@ -40,6 +40,18 @@ def test_map_with_kwargs(benchmark: BenchFixture) -> None:
     assert benchmark(fn) is None
 
 
+def test_err_chain(benchmark: BenchFixture) -> None:
+    def double(value: int) -> int:
+        return value * 2
+
+    res: Result[int, int] = Err(10)
+
+    def fn() -> Result[int, int]:
+        return res.map(double).map(double).map(double)
+
+    assert benchmark(fn) == Err(10)
+
+
 def test_map_star(benchmark: BenchFixture) -> None:
     def combine(_a: int, _b: int, _c: int) -> int:
         return 1

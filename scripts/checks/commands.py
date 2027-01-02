@@ -96,6 +96,18 @@ def lints() -> Sequence[Builder]:
     )
 
 
+def tests() -> Sequence[Builder]:
+    """Commands that run tests.
+
+    Returns:
+        Sequence[Builder]: Commands to run.
+    """
+    return (
+        _Tools.TEST.do("--workspace"),
+        _Tools.PYTEST.do(),
+    )
+
+
 def slows() -> Sequence[Builder]:
     """Commands that can take several seconds to run.
 
@@ -106,8 +118,6 @@ def slows() -> Sequence[Builder]:
     return (
         _Tools.SDSORT.do(".", "--stubs").check_args(CHECK),
         _Tools.CLIPPY.do(workspace, "--", "-D", "warnings"),
-        _Tools.TEST.do(workspace),
-        _Tools.PYTEST.do(),
         _Tools.BASEDPYRIGHT.do("."),
     )
 

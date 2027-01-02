@@ -1,4 +1,9 @@
-use crate::{abc, builtins::PyoVec, iterators, traits::PyWrapper};
+use crate::{
+    abc,
+    builtins::PyoVec,
+    iterators,
+    traits::{IntoWrapper, PyWrapper},
+};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -79,15 +84,13 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
         index: Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, PyoVec>, Bound<'py, PyAny>>> {
         let list = self.as_ref().bind(index.py()).as_any();
-        try_cast! {
-            match index {
-                Case::PySlice(slice) => list
-                    .get_item(slice)
-                    .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })?
-                    .try_into_py()
-                    .map(Either::Left),
-                object => list.get_item(object).map(Either::Right),
-            }
+        match index.cast::<PySlice>().ok() {
+            Some(slice) => list
+                .get_item(slice)
+                .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })?
+                .into_wrapper()
+                .map(Either::Left),
+            None => list.get_item(index).map(Either::Right),
         }
     }
 
@@ -142,7 +145,7 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
             .collect::<Vec<_>>()
             .into_iter()
             .collect_pytuple(py)?;
-        pylibs::heapq::merge(args, key, reverse)?.try_into_py()
+        pylibs::heapq::merge(args, key, reverse)?.into_wrapper()
     }
     #[pyo3(signature = (n, key=None))]
     fn n_smallest<'py>(

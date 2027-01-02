@@ -1,4 +1,4 @@
-use crate::abc;
+use crate::{abc, traits::IntoWrapper};
 use derive_more::{AsRef, From};
 use either::Either;
 use pyo3::{
@@ -9,7 +9,6 @@ use pyo3::{
     types::{PyInt, PyIterator, PyRange, PyRangeMethods, PySlice, PyTuple, PyType},
 };
 use pyo3_ext::{prelude::*, pylibs};
-use pyochain_macros::try_cast;
 use tap::prelude::*;
 #[derive(From, AsRef)]
 #[pyclass(module = "pyochain.builtins",frozen, sequence, extends=abc::PyoSequence)]
@@ -80,15 +79,13 @@ impl Range {
     ) -> PyResult<Either<Bound<'py, Self>, Bound<'py, PyAny>>> {
         let py = index.py();
         let range = self.as_ref().bind(py);
-        try_cast! {
-            match index {
-                Case::PySlice(slice) => range
-                    .get_item(slice)
-                    .map(|x| unsafe { x.cast_into_unchecked::<PyRange>() })?
-                    .try_into_py()
-                    .map(Either::Left),
-                object => range.get_item(object).map(Either::Right),
-            }
+        match index.cast::<PySlice>().ok() {
+            Some(slice) => range
+                .get_item(slice)
+                .map(|x| unsafe { x.cast_into_unchecked::<PyRange>() })?
+                .into_wrapper()
+                .map(Either::Left),
+            None => range.get_item(index).map(Either::Right),
         }
     }
 

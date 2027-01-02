@@ -9,7 +9,7 @@ use pyo3_ext::{prelude::*, types::PyIterable};
 use pyochain_macros::{py_abc, try_cast_into};
 use tap::prelude::*;
 
-use crate::{builtins, collections};
+use crate::{builtins, collections, traits::IntoWrapper};
 #[pyclass(frozen, generic)]
 pub struct FromIter;
 #[pyclass(frozen, generic)]
@@ -70,7 +70,7 @@ macro_rules! impl_from_py_iter {
 
                 #[inline(always)]
                 fn from_iter(iterable: Bound<'_, PyAny>) -> PyResult<Bound<'_, $T>> {
-                    iterable.try_into_py::<$wrapped>().and_then(Bound::try_into_py)
+                    iterable.try_into_py::<$wrapped>().and_then(Bound::into_wrapper)
                 }
             }
         )*
@@ -108,7 +108,7 @@ impl FromPyKwargs for builtins::Dict {
 
     fn of(kwargs: Option<Bound<'_, PyDict>>) -> PyResult<Bound<'_, Self>> {
         let py = kwargs.py();
-        kwargs.unwrap_or_else(|| PyDict::new(py)).try_into_py()
+        kwargs.unwrap_or_else(|| PyDict::new(py)).into_wrapper()
     }
 }
 impl FromPyArgs for builtins::Seq {
@@ -123,7 +123,7 @@ impl FromPyArgs for builtins::Seq {
         .map(into_target)
     }
     fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>> {
-        elements.try_into_py()
+        elements.into_wrapper()
     }
 }
 impl FromPyArgs for builtins::PyoVec {
@@ -139,7 +139,7 @@ impl FromPyArgs for builtins::PyoVec {
         .map(into_target)
     }
     fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>> {
-        elements.to_list().try_into_py()
+        elements.to_list().into_wrapper()
     }
 }
 impl FromPyArgs for collections::StableSet {
@@ -184,7 +184,7 @@ impl FromPyArgs for builtins::Set {
         elements
             .into_iter()
             .collect_bound::<PyFrozenSet>(py)?
-            .try_into_py()
+            .into_wrapper()
     }
 }
 impl FromPyArgs for builtins::SetMut {
@@ -204,7 +204,7 @@ impl FromPyArgs for builtins::SetMut {
         elements
             .into_iter()
             .collect_bound::<PySet>(py)?
-            .try_into_py()
+            .into_wrapper()
     }
 }
 #[inline(always)]

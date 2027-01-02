@@ -1,7 +1,7 @@
 use crate::{
     abc::{self},
     builtins::SetMut,
-    traits::{FlexWrapper, PyWrapper},
+    traits::{FlexWrapper, IntoWrapper, PyWrapper},
 };
 use derive_more::{AsRef, From};
 use either::Either;
@@ -74,7 +74,7 @@ impl StableSet {
             .keys_view()
             .bitand(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
-            .try_into_py()
+            .into_wrapper()
     }
 
     #[pyo3(signature = (other, /))]
@@ -85,7 +85,7 @@ impl StableSet {
             .keys_view()
             .bitor(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
-            .try_into_py()
+            .into_wrapper()
     }
 
     #[pyo3(signature = (other, /))]
@@ -96,7 +96,7 @@ impl StableSet {
             .keys_view()
             .sub(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
-            .try_into_py()
+            .into_wrapper()
     }
 
     #[pyo3(signature = (other, /))]
@@ -107,6 +107,6 @@ impl StableSet {
             .keys_view()
             .bitxor(other)
             .map(|x| unsafe { x.cast_into_unchecked::<PySet>() })?
-            .try_into_py()
+            .into_wrapper()
     }
 }

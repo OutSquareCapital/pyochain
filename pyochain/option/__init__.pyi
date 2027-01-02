@@ -139,7 +139,9 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
 
-    def map_star[*U, R](self: Option[tuple[*U]], func: Callable[[*U], R]) -> Option[R]:
+    def map_star[*U, R](
+        self: Option[tuple[*U]], func: Callable[[*U], R], /
+    ) -> Option[R]:
         """Maps an `Option[Iterable]` to `Option[U]` by unpacking the iterable into the function.
 
         Done by applying a function to a contained [`Some`][] value,
@@ -158,7 +160,7 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
     def and_then_star[*U, R](
-        self: Option[tuple[*U]], func: Callable[[*U], Option[R]]
+        self: Option[tuple[*U]], func: Callable[[*U], Option[R]], /
     ) -> Option[R]:
         """Calls a function if the option is [`Some`][], unpacking the iterable into the function.
 
@@ -175,7 +177,7 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
 
-    def ne(self, other: Option[object]) -> bool:
+    def ne(self, other: Option[object], /) -> bool:
         """Checks if two `Option[T]` instances are not equal.
 
         Args:
@@ -193,7 +195,7 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
 
-    def eq(self, other: Option[object]) -> bool:
+    def eq(self, other: Option[object], /) -> bool:
         """Checks if two `Option[T]` instances are equal.
 
         Note:
@@ -235,6 +237,7 @@ class OptionType[T](Pipe, Protocol):
     def is_some_and[**P](
         self,
         predicate: Callable[Concatenate[T, P], bool],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> bool:
@@ -284,7 +287,11 @@ class OptionType[T](Pipe, Protocol):
         """
 
     def is_none_or[**P](
-        self, func: Callable[Concatenate[T, P], bool], *args: P.args, **kwargs: P.kwargs
+        self,
+        func: Callable[Concatenate[T, P], bool],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> bool:
         """Returns true if the option is a None or the value inside of it matches a predicate.
 
@@ -327,7 +334,7 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
 
-    def expect(self, msg: str) -> T:
+    def expect(self, msg: str, /) -> T:
         """Returns the contained [`Some`][] value.
 
         Raises an exception with a provided message if the value is `None`.
@@ -349,10 +356,10 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
     @overload
-    def unwrap_or[S](self: Some[T], default: object) -> T: ...
+    def unwrap_or[S](self: Some[T], default: object, /) -> T: ...
     @overload
-    def unwrap_or[S](self: Null[T], default: S) -> S: ...
-    def unwrap_or[S](self, default: S) -> T | S:
+    def unwrap_or[S](self: Null[T], default: S, /) -> S: ...
+    def unwrap_or[S](self, default: S, /) -> T | S:
         """Returns the contained [`Some`][] value or a provided default.
 
         Args:
@@ -369,10 +376,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def unwrap_or_else[S](self: Some[T], f: Callable[[], object]) -> T: ...
+    def unwrap_or_else[S](self: Some[T], f: Callable[[], object], /) -> T: ...
     @overload
-    def unwrap_or_else[S](self: Null[T], f: Callable[[], S]) -> S: ...
-    def unwrap_or_else[S](self, f: Callable[[], S]) -> T | S:
+    def unwrap_or_else[S](self: Null[T], f: Callable[[], S], /) -> S: ...
+    def unwrap_or_else[S](self, f: Callable[[], S], /) -> T | S:
         """Returns the contained [`Some`][] value or computes it from a function.
 
         Args:
@@ -394,6 +401,7 @@ class OptionType[T](Pipe, Protocol):
     def map[**P, R](
         self: Some[T],
         f: Callable[Concatenate[T, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Some[R]: ...
@@ -401,15 +409,16 @@ class OptionType[T](Pipe, Protocol):
     def map[**P, R](
         self: Null[T],
         f: Callable[Concatenate[T, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Null[R]: ...
     @overload
     def map[**P, R](
-        self, f: Callable[Concatenate[T, P], R], *args: P.args, **kwargs: P.kwargs
+        self, f: Callable[Concatenate[T, P], R], /, *args: P.args, **kwargs: P.kwargs
     ) -> Option[R]: ...
     def map[**P, R](
-        self, f: Callable[Concatenate[T, P], R], *args: P.args, **kwargs: P.kwargs
+        self, f: Callable[Concatenate[T, P], R], /, *args: P.args, **kwargs: P.kwargs
     ) -> Option[R]:
         """Maps an `Option[T]` to `Option[U]`.
 
@@ -432,10 +441,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def and_[U](self: Some[T], optb: Option[U]) -> Option[U]: ...
+    def and_[U](self: Some[T], optb: Option[U], /) -> Option[U]: ...
     @overload
-    def and_[U](self: Null[T], optb: Option[U]) -> Null[U]: ...
-    def and_[U](self, optb: Option[U]) -> Option[U]:
+    def and_[U](self: Null[T], optb: Option[U], /) -> Null[U]: ...
+    def and_[U](self, optb: Option[U], /) -> Option[U]:
         """Returns [`NONE`][] if the option is `NONE`, otherwise returns optb.
 
         This is similar to [`and_then`][], except that the value is passed directly instead of through a closure.
@@ -456,10 +465,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def or_[S](self: Some[T], optb: Option[object]) -> Some[T]: ...
+    def or_[S](self: Some[T], optb: Option[object], /) -> Some[T]: ...
     @overload
-    def or_[S](self: Null[T], optb: Option[S]) -> Option[S]: ...
-    def or_[S](self, optb: Option[S]) -> Option[T | S]:
+    def or_[S](self: Null[T], optb: Option[S], /) -> Option[S]: ...
+    def or_[S](self, optb: Option[S], /) -> Option[T | S]:
         """Returns the option if it contains a value, otherwise returns optb.
 
         Args:
@@ -481,6 +490,7 @@ class OptionType[T](Pipe, Protocol):
     def and_then[**P, R](
         self: Some[T],
         f: Callable[Concatenate[T, P], Option[R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[R]: ...
@@ -488,6 +498,7 @@ class OptionType[T](Pipe, Protocol):
     def and_then[**P, R](
         self: Null[T],
         f: Callable[Concatenate[T, P], Option[R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Null[R]: ...
@@ -495,12 +506,14 @@ class OptionType[T](Pipe, Protocol):
     def and_then[**P, R](
         self,
         f: Callable[Concatenate[T, P], Option[R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[R]: ...
     def and_then[**P, R](
         self,
         f: Callable[Concatenate[T, P], Option[R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[R]:
@@ -530,10 +543,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def or_else[S](self: Some[T], f: Callable[[], Option[object]]) -> Some[T]: ...
+    def or_else[S](self: Some[T], f: Callable[[], Option[object]], /) -> Some[T]: ...
     @overload
-    def or_else[S](self: Null[T], f: Callable[[], Option[S]]) -> Option[S]: ...
-    def or_else[S](self, f: Callable[[], Option[S]]) -> Option[T | S]:
+    def or_else[S](self: Null[T], f: Callable[[], Option[S]], /) -> Option[S]: ...
+    def or_else[S](self, f: Callable[[], Option[S]], /) -> Option[T | S]:
         """Returns the `Option[T]` if it contains a value, otherwise calls a function and returns the result.
 
         Args:
@@ -557,10 +570,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def ok_or[E](self: Some[T], err: E) -> Ok[T, E]: ...
+    def ok_or[E](self: Some[T], err: E, /) -> Ok[T, E]: ...
     @overload
-    def ok_or[E](self: Null[T], err: E) -> Err[T, E]: ...
-    def ok_or[E](self, err: E) -> Result[T, E]:
+    def ok_or[E](self: Null[T], err: E, /) -> Err[T, E]: ...
+    def ok_or[E](self, err: E, /) -> Result[T, E]:
         """Converts the option to a [`Result`][].
 
         Args:
@@ -577,10 +590,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def ok_or_else[E](self: Some[T], err: Callable[[], E]) -> Ok[T, E]: ...
+    def ok_or_else[E](self: Some[T], err: Callable[[], E], /) -> Ok[T, E]: ...
     @overload
-    def ok_or_else[E](self: Null[T], err: Callable[[], E]) -> Err[T, E]: ...
-    def ok_or_else[E](self, err: Callable[[], E]) -> Result[T, E]:
+    def ok_or_else[E](self: Null[T], err: Callable[[], E], /) -> Err[T, E]: ...
+    def ok_or_else[E](self, err: Callable[[], E], /) -> Result[T, E]:
         """Converts the option to a Result.
 
         Args:
@@ -600,6 +613,7 @@ class OptionType[T](Pipe, Protocol):
         self,
         default: R,
         f: Callable[Concatenate[T, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> R:
@@ -621,7 +635,9 @@ class OptionType[T](Pipe, Protocol):
             ```
         """
 
-    def map_or_else[**P, R](self, default: Callable[[], R], f: Callable[[T], R]) -> R:
+    def map_or_else[**P, R](
+        self, default: Callable[[], R], f: Callable[[T], R], /
+    ) -> R:
         """Returns the result of applying a function to the contained value if Some, otherwise computes a default value.
 
         Args:
@@ -641,6 +657,7 @@ class OptionType[T](Pipe, Protocol):
     def filter[**P](
         self,
         predicate: Callable[Concatenate[T, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Option[T]:
@@ -692,6 +709,7 @@ class OptionType[T](Pipe, Protocol):
     def inspect[**P](
         self: Some[T],
         f: Callable[Concatenate[T, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Some[T]: ...
@@ -699,15 +717,24 @@ class OptionType[T](Pipe, Protocol):
     def inspect[**P](
         self: Null[T],
         f: Callable[Concatenate[T, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Null[T]: ...
     @overload
     def inspect[**P](
-        self, f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        f: Callable[Concatenate[T, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Option[T]: ...
     def inspect[**P](
-        self, f: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        f: Callable[Concatenate[T, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Option[T]:
         """Applies a function to the contained [`Some`][] value, returning the original `Option`.
 
@@ -754,10 +781,10 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def zip[U](self: Some[T], other: Some[U]) -> Some[tuple[T, U]]: ...
+    def zip[U](self: Some[T], other: Some[U], /) -> Some[tuple[T, U]]: ...
     @overload
-    def zip[U](self: Option[T], other: Option[U]) -> Option[tuple[T, U]]: ...
-    def zip[U](self, other: Option[U]) -> Option[tuple[T, U]]:
+    def zip[U](self: Option[T], other: Option[U], /) -> Option[tuple[T, U]]: ...
+    def zip[U](self, other: Option[U], /) -> Option[tuple[T, U]]:
         """Returns an `Option[tuple[T, U]]` containing a tuple of the values if both options are [`Some`][], otherwise returns [`NONE`][].
 
         Args:
@@ -776,13 +803,13 @@ class OptionType[T](Pipe, Protocol):
 
     @overload
     def zip_with[U, R](
-        self: Some[T], other: Some[U], f: Callable[[T, U], R]
+        self: Some[T], other: Some[U], f: Callable[[T, U], R], /
     ) -> Some[R]: ...
     @overload
     def zip_with[U, R](
-        self: Option[T], other: Option[U], f: Callable[[T, U], R]
+        self: Option[T], other: Option[U], f: Callable[[T, U], R], /
     ) -> Option[R]: ...
-    def zip_with[U, R](self, other: Option[U], f: Callable[[T, U], R]) -> Option[R]:
+    def zip_with[U, R](self, other: Option[U], f: Callable[[T, U], R], /) -> Option[R]:
         """Zips `self` and another `Option` with function `f`.
 
         If `self` is `Some(s)` and other is `Some(o)`, this method returns `Some(f(s, o))`.
@@ -816,25 +843,25 @@ class OptionType[T](Pipe, Protocol):
 
     @overload
     def reduce[O, R](
-        self: Some[T], other: Some[O], func: Callable[[T, O], R]
+        self: Some[T], other: Some[O], func: Callable[[T, O], R], /
     ) -> Some[R]: ...
     @overload
     def reduce[O, R](
-        self: Some[T], other: Null[O], func: Callable[[T, O], R]
+        self: Some[T], other: Null[O], func: Callable[[T, O], R], /
     ) -> Some[T]: ...
     @overload
     def reduce[O, R](
-        self: Null[T], other: Some[O], func: Callable[[T, O], R]
+        self: Null[T], other: Some[O], func: Callable[[T, O], R], /
     ) -> Some[O]: ...
     @overload
     def reduce[O, R](
-        self: Null[T], other: Null[O], func: Callable[[T, O], R]
+        self: Null[T], other: Null[O], func: Callable[[T, O], R], /
     ) -> Null[R]: ...
     @overload
     def reduce[O, R](
-        self: Option[T], other: Option[O], func: Callable[[T, O], R]
+        self: Option[T], other: Option[O], func: Callable[[T, O], R], /
     ) -> Option[T | O | R]: ...
-    def reduce[O, R](self, other: Option[O], func: Callable[[T, O], R]) -> Option[R]:
+    def reduce[O, R](self, other: Option[O], func: Callable[[T, O], R], /) -> Option[R]:
         """Reduces two options into one, using the provided function if both are Some.
 
         If **self** is `Some(s)` and **other** is `Some(o)`, this method returns `Some(func(s, o))`.
@@ -894,16 +921,16 @@ class OptionType[T](Pipe, Protocol):
         """
 
     @overload
-    def xor(self: Some[T], optb: Null[object]) -> Some[T]: ...
+    def xor(self: Some[T], optb: Null[object], /) -> Some[T]: ...
     @overload
-    def xor(self: Null[T], optb: Some[object]) -> Some[T]: ...
+    def xor(self: Null[T], optb: Some[object], /) -> Some[T]: ...
     @overload
-    def xor(self: Some[T], optb: Some[object]) -> Null[T]: ...
+    def xor(self: Some[T], optb: Some[object], /) -> Null[T]: ...
     @overload
-    def xor(self: Null[T], optb: Null[object]) -> Null[T]: ...
+    def xor(self: Null[T], optb: Null[object], /) -> Null[T]: ...
     @overload
-    def xor[O](self, optb: Option[object]) -> Option[T]: ...
-    def xor[O](self, optb: Option[object]) -> Option[T]:
+    def xor[O](self, optb: Option[object], /) -> Option[T]: ...
+    def xor[O](self, optb: Option[object], /) -> Option[T]:
         """Returns [`Some`][] if exactly one of **self**, optb is `Some`, otherwise returns [`NONE`][].
 
         Args:

@@ -2,7 +2,7 @@ use crate::{
     abc::{self, traits::ImplPyoReversible},
     builtins::{Dict, PyoVec},
     iterators,
-    traits::FlexWrapper,
+    traits::{FlexWrapper, IntoWrapper},
 };
 use derive_more::{AsRef, From};
 use either::Either;
@@ -111,7 +111,7 @@ impl PyoCounter {
             None => items.as_native().sorted_by(true, &getter),
             Some(n) => pylibs::heapq::nlargest(n.extract()?, items.as_any(), Some(getter)),
         }
-        .and_then(Bound::try_into_py)
+        .and_then(Bound::into_wrapper)
     }
 
     fn elements<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, iterators::Iter>> {
@@ -122,7 +122,7 @@ impl PyoCounter {
             .map_star(pyitertools::PyRepeat::type_object(py).as_any())?
             .flatten()?
             .into_inner()
-            .try_into_py()
+            .into_wrapper()
     }
     #[pyo3(signature = (iterable=None, /, **kwargs))]
     fn update(
@@ -433,7 +433,7 @@ impl ImplPyoReversible for PyoCounter {
             .bind(py)
             .as_any()
             .pipe(pylibs::builtins::reversed)
-            .try_into_py()
+            .into_wrapper()
     }
 }
 #[inline(always)]

@@ -71,32 +71,15 @@ impl_py_wrapper! {
     collections::Deque => PyDeque,
     collections::SliceView => types::PySequence,
 }
-macro_rules! impl_try_from_py {
-    ($($py:ty => $pyochain:path),* $(,)?) => {
-        $(
-            impl TryFromPy<$py> for $pyochain {
-                #[inline]
-                fn try_from_py(obj: Bound<'_, $py>) -> PyResult<Bound<'_, Self>> {
-                    Bound::new(obj.py(), obj.unbind().conv::<Self>().init())
-                }
-            }
-        )*
-    };
+pub trait IntoWrapper<'py, T> {
+    fn into_wrapper<U: From<Py<T>> + Init>(self) -> PyResult<Bound<'py, U>>;
 }
-
-impl_try_from_py!(
-    types::PyTuple => builtins::Seq,
-    types::PyList => builtins::PyoVec,
-    types::PyFrozenSet => builtins::Set,
-    types::PySet => builtins::SetMut,
-    types::PyRange => builtins::Range,
-    types::PyDict => builtins::Dict,
-    types::PyIterator => iterators::Iter,
-    PyDeque => collections::Deque,
-    types::PyDict => collections::StableSet,
-    types::PyDict => collections::PyoCounter,
-
-);
+impl<'py, T> IntoWrapper<'py, T> for Bound<'py, T> {
+    #[inline(always)]
+    fn into_wrapper<U: From<Py<T>> + Init>(self) -> PyResult<Bound<'py, U>> {
+        Bound::new(self.py(), self.unbind().conv::<U>().init())
+    }
+}
 #[py_abc(
     abc::PyoIterable,
     abc::PyoSized,
@@ -161,11 +144,11 @@ impl Abc for mixins::Checkable {
     builtins::Dict,
     collections::PyoCounter
 )]
-pub trait FlexWrapper: PyWrapper + TryFromPy<Self::Wrapped> {
+pub trait FlexWrapper: PyWrapper + From<Py<Self::Wrapped>> + Init {
     #[pyo3(signature = (iterable, /))]
     #[staticmethod]
     fn wrap(iterable: Bound<'_, <Self as PyWrapper>::Wrapped>) -> PyResult<Bound<'_, Self>> {
-        iterable.try_into_py()
+        iterable.into_wrapper()
     }
     fn __reduce__<'py>(
         &self,

@@ -4,7 +4,10 @@ use pyo3::{
     types::{PyInt, PyIterator},
 };
 
-use crate::{pylibs::registery, pyobject_native_type_named, types::false_and_write};
+use crate::{
+    ext_methods::enums::BoundedEnum, pylibs::registery, pyobject_native_type_named,
+    types::false_and_write,
+};
 /// Type representing the `collections.deque` class.
 #[repr(transparent)]
 pub struct PyDeque(PyAny);
@@ -25,10 +28,10 @@ unsafe impl PyTypeInfo for PyDeque {
 impl PyDeque {
     #[inline]
     pub fn new<'py>(
-        iterable: Bound<'py, PyAny>,
+        iterable: impl IntoPyObject<'py>,
         maxlen: Option<Bound<'py, PyInt>>,
     ) -> PyResult<Bound<'py, Self>> {
-        Self::type_object(iterable.py())
+        Self::type_object(maxlen.py())
             .call1((iterable, maxlen))
             .map(|x| unsafe { x.cast_into_unchecked::<Self>() })
     }

@@ -83,6 +83,9 @@ pub(super) trait SortedCollectionsMethods: CollectionLocked {
             .init()
             .into_bound(py)
     }
+    fn rev<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, SortedIterRev>> {
+        Self::__reversed__(slf)
+    }
     fn bisect_left(&self, value: &Bound<'_, PyAny>) -> PyResult<usize> {
         CollectionLocked::bisect_left(self, value)
     }
