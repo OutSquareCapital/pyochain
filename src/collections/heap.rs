@@ -84,15 +84,13 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
         index: Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, PyoVec>, Bound<'py, PyAny>>> {
         let list = self.as_ref().bind(index.py()).as_any();
-        try_cast! {
-            match index {
-                Case::PySlice(slice) => list
-                    .get_item(slice)
-                    .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })?
-                    .into_wrapper()
-                    .map(Either::Left),
-                object => list.get_item(object).map(Either::Right),
-            }
+        match index.cast::<PySlice>().ok() {
+            Some(slice) => list
+                .get_item(slice)
+                .map(|x| unsafe { x.cast_into_unchecked::<PyList>() })?
+                .into_wrapper()
+                .map(Either::Left),
+            None => list.get_item(index).map(Either::Right),
         }
     }
 

@@ -34,15 +34,13 @@ impl Seq {
         index: Bound<'py, PyAny>,
     ) -> PyResult<Either<Bound<'py, Self>, Bound<'py, PyAny>>> {
         let tuple = self.as_ref().bind(index.py()).as_any();
-        try_cast! {
-            match index {
-                Case::PySlice(slice) => tuple
-                    .get_item(slice)
-                    .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })?
-                    .into_wrapper()
-                    .map(Either::Left),
-                object => tuple.get_item(object).map(Either::Right),
-            }
+        match index.cast::<PySlice>().ok() {
+            Some(slice) => tuple
+                .get_item(slice)
+                .map(|x| unsafe { x.cast_into_unchecked::<PyTuple>() })?
+                .into_wrapper()
+                .map(Either::Left),
+            None => tuple.get_item(index).map(Either::Right),
         }
     }
 

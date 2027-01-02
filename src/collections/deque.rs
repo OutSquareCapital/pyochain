@@ -14,7 +14,7 @@ use pyo3_ext::{
     pylibs,
     types::{PyCmpOut, PyDeque, PyIterable, PySupportsIndex},
 };
-use pyochain_macros::{try_cast, try_cast_into};
+use pyochain_macros::try_cast;
 use tap::prelude::*;
 type Reduced<'py> = (
     Bound<'py, PyAny>,
@@ -28,17 +28,17 @@ impl Deque {
     #[new]
     #[pyo3(signature = (*elements, max_length=None))]
     fn new(
-        elements: Bound<'_, PyTuple>,
+        elements: &Bound<'_, PyTuple>,
         max_length: Option<Bound<'_, PyInt>>,
     ) -> PyResult<PyClassInitializer<Self>> {
         match elements.len() {
-            1 => try_cast_into! {match unsafe { elements.get_item_unchecked(0) } {
-                Case::PyIterable(iterable) => PyDeque::new(iterable.into_any(), max_length)?,
-                any => tuple!(any)
-                    .map(Bound::into_any)
-                    .and_then(|iterable| PyDeque::new(iterable, max_length))?,
-            }},
-            _ => PyDeque::new(elements.into_any(), max_length)?,
+            1 => unsafe { elements.get_borrowed_item_unchecked(0) }.pipe(|obj| {
+                match obj.cast::<PyIterable>().ok() {
+                    Some(iterable) => PyDeque::new(iterable, max_length),
+                    None => PyDeque::new(tuple!(obj)?, max_length),
+                }
+            })?,
+            _ => PyDeque::new(elements, max_length)?,
         }
         .unbind()
         .conv::<Self>()
@@ -49,7 +49,7 @@ impl Deque {
     #[pyo3(signature = (iterable, /, max_length=None))]
     #[staticmethod]
     fn from_iter<'py>(
-        iterable: Bound<'py, PyAny>,
+        iterable: &Bound<'py, PyAny>,
         max_length: Option<Bound<'py, PyInt>>,
     ) -> PyResult<Bound<'py, Self>> {
         PyDeque::new(iterable, max_length)?.into_wrapper()
@@ -57,10 +57,10 @@ impl Deque {
     #[staticmethod]
     #[pyo3(signature = (*elements, max_length=None))]
     fn of<'py>(
-        elements: Bound<'py, PyTuple>,
+        elements: &Bound<'py, PyTuple>,
         max_length: Option<Bound<'py, PyInt>>,
     ) -> PyResult<Bound<'py, Self>> {
-        PyDeque::new(elements.into_any(), max_length)?.into_wrapper()
+        PyDeque::new(elements, max_length)?.into_wrapper()
     }
     #[pyo3(signature = (data, /))]
     #[staticmethod]
