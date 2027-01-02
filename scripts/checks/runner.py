@@ -56,6 +56,7 @@ class Runner:
     fix: Final[bool]
     full: Final[bool]
     fmt: Final[bool]
+    tests: Final[bool]
     lint: Final[bool]
 
     def _clippy_bug(self) -> None:
@@ -71,13 +72,17 @@ class Runner:
             if self.fix:
                 all_checks.append(commands.clippy_fix())
             all_checks.extend(commands.slows())
+            all_checks.extend(commands.tests())
             all_checks.extend(commands.formats())
             all_checks.extend(commands.lints())
+
         else:
             if self.fmt:
                 all_checks.extend(commands.formats())
             if self.lint:
                 all_checks.extend(commands.lints())
+            if self.tests:
+                all_checks.extend(commands.tests())
         return all_checks
 
     def run(self) -> RunOut:

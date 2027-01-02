@@ -50,11 +50,10 @@ def ci(
     ] = False,
     fmt: Annotated[bool, tp.Option(help="Run check flagged as formats.")] = True,
     lint: Annotated[bool, tp.Option(help="Run check flagged as lint.")] = True,
+    tests: Annotated[bool, tp.Option(help="Run check flagged as tests.")] = True,
     full: Annotated[
         bool,
-        tp.Option(
-            help="""Run all checks. Implicitely sets `fmt` and `lint` to True."""
-        ),
+        tp.Option(help="""Run all checks, regardless of their type."""),
     ] = False,
 ) -> None:
     """Run CI checks in parallel, and report every failure.
@@ -66,7 +65,9 @@ def ci(
     """
     from . import checks
 
-    raise tp.Exit(checks.Runner(fix=fix, fmt=fmt, lint=lint, full=full).run())
+    raise tp.Exit(
+        checks.Runner(fix=fix, fmt=fmt, lint=lint, tests=tests, full=full).run()
+    )
 
 
 if __name__ == "__main__":
