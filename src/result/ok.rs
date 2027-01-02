@@ -49,20 +49,21 @@ impl PyoOk {
         resb.to_owned().unbind()
     }
 
+    #[allow(unused_variables)]
     #[pyo3(signature = (rese, /))]
-    fn or_(&self, rese: &Bound<'_, PyAny>) -> PyResult<Self> {
-        self.value.clone_ref(rese.py()).pipe(Self::new).pipe(Ok)
+    fn or_<'py>(slf: Bound<'py, Self>, rese: &Bound<'py, PyAny>) -> Bound<'py, Self> {
+        slf
     }
 
     #[allow(unused_variables)]
     #[pyo3(signature = (f, /, *args, **kwargs))]
-    fn or_else(
-        &self,
-        f: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self {
-        self.value.clone_ref(f.py()).pipe(Self::new)
+    fn or_else<'py>(
+        slf: Bound<'py, Self>,
+        f: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Bound<'py, Self> {
+        slf
     }
 }
 
@@ -154,36 +155,42 @@ impl ResultMethods for PyoOk {
         self.value.clone_ref(f.py())
     }
 
-    fn map(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self> {
-        func.call_concat((self.value.bind(func.py()), args), kwargs)?
+    fn map<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        let py = func.py();
+        func.call_concat((slf.get().value.bind(py), args), kwargs)?
             .unbind()
             .pipe(Self::new)
-            .pipe(Ok)
+            .pipe(|ok| Bound::new(py, ok))
     }
 
-    fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::OnOk<Self> {
-        self.value
-            .bind(func.py())
+    fn map_star<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        let py = func.py();
+        slf.get()
+            .value
+            .bind(py)
             .cast::<PyTuple>()?
             .pipe(|x| func.call1(x))?
             .unbind()
             .pipe(Self::new)
-            .pipe(Ok)
+            .pipe(|ok| Bound::new(py, ok))
     }
 
     #[allow(unused_variables)]
-    fn map_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self> {
-        Self::new(self.value.clone_ref(func.py()))
+    fn map_err<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>> {
+        slf.to_owned()
     }
 
     fn map_or(
@@ -202,49 +209,49 @@ impl ResultMethods for PyoOk {
         ok.call1((&self.value,))?.unbind().pipe(Ok)
     }
 
-    fn inspect(
-        &self,
-        f: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self> {
-        let py = f.py();
-        f.call_concat((self.value.bind(py), args), kwargs)?;
-        self.value.clone_ref(py).pipe(Self::new).pipe(Ok)
+    fn inspect<'py>(
+        slf: Bound<'py, Self>,
+        f: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        f.call_concat((slf.get().value.bind(f.py()), args), kwargs)?;
+        Ok(slf)
     }
 
     #[allow(unused_variables)]
-    fn inspect_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self> {
-        Self::new(self.value.clone_ref(func.py()))
+    fn inspect_err<'py>(
+        slf: Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>> {
+        slf
     }
 
     fn and_then<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         args: &Bound<'py, PyTuple>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> Self::AndThen<'py> {
-        func.call_concat((self.value.bind(func.py()), args), kwargs)
+        func.call_concat((slf.get().value.bind(func.py()), args), kwargs)
     }
 
-    fn and_then_star<'py>(&self, func: &Bound<'py, PyAny>) -> Self::AndThen<'py> {
-        self.value
+    fn and_then_star<'py>(slf: &Bound<'py, Self>, func: &Bound<'py, PyAny>) -> Self::AndThen<'py> {
+        slf.get()
+            .value
             .bind(func.py())
             .cast::<PyTuple>()?
             .pipe(|x| func.call1(x))
     }
 
     fn and_then_try<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         exceptions: &Bound<'py, PyTuple>,
     ) -> Self::AndThen<'py> {
-        func.call1((&self.value,))
+        func.call1((&slf.get().value,))
             .pipe(|res| catch(res, exceptions))
     }
 
@@ -268,8 +275,9 @@ impl ResultMethods for PyoOk {
         false
     }
 
-    fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        match self.value.bind(py).cast_exact::<PySome>().ok() {
+    fn transpose(slf: &Bound<'_, Self>) -> PyResult<Py<PyAny>> {
+        let py = slf.py();
+        match slf.get().value.bind(py).cast_exact::<PySome>().ok() {
             Some(some_ref) => some_ref
                 .get()
                 .value

@@ -44,21 +44,24 @@ pub(super) trait ResultMethods: Sized {
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self::OnErr<Py<PyAny>>;
     #[pyo3(signature = (func, /, *args, **kwargs))]
-    fn map(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self>;
+    fn map<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>>;
     #[pyo3(signature = (func, /))]
-    fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::OnOk<Self>;
+    fn map_star<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+    ) -> Self::OnOk<Bound<'py, Self>>;
     #[pyo3(signature = (func, /, *args, **kwargs))]
-    fn map_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self>;
+    fn map_err<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>>;
     #[pyo3(signature = (default, func, /, *args, **kwargs))]
     fn map_or(
         &self,
@@ -70,31 +73,31 @@ pub(super) trait ResultMethods: Sized {
     #[pyo3(signature = (ok, err, /))]
     fn map_or_else(&self, ok: &Bound<'_, PyAny>, err: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>;
     #[pyo3(signature = (f, /, *args, **kwargs))]
-    fn inspect(
-        &self,
-        f: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self>;
+    fn inspect<'py>(
+        slf: Bound<'py, Self>,
+        f: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>>;
     #[pyo3(signature = (func, /, *args, **kwargs))]
-    fn inspect_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self>;
+    fn inspect_err<'py>(
+        slf: Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>>;
     #[pyo3(signature = (func, /, *args, **kwargs))]
     fn and_then<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         args: &Bound<'py, PyTuple>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> Self::AndThen<'py>;
     #[pyo3(signature = (func, /))]
-    fn and_then_star<'py>(&self, func: &Bound<'py, PyAny>) -> Self::AndThen<'py>;
+    fn and_then_star<'py>(slf: &Bound<'py, Self>, func: &Bound<'py, PyAny>) -> Self::AndThen<'py>;
     #[pyo3(signature = (func, /, *exceptions))]
     fn and_then_try<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         exceptions: &Bound<'py, PyTuple>,
     ) -> Self::AndThen<'py>;
@@ -112,7 +115,7 @@ pub(super) trait ResultMethods: Sized {
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self::OnErr<bool>;
-    fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>>;
+    fn transpose(slf: &Bound<'_, Self>) -> PyResult<Py<PyAny>>;
     fn swap(&self, py: Python<'_>) -> PyResult<Py<PyAny>>;
 }
 /// Exception raised when unwrapping fails on Result types

@@ -129,7 +129,7 @@ impl OptionMethods for PyNull {
     }
     #[allow(unused_variables)]
     fn filter(
-        &self,
+        slf: &Bound<'_, Self>,
         predicate: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
@@ -141,12 +141,12 @@ impl OptionMethods for PyNull {
     }
     #[allow(unused_variables)]
     fn inspect(
-        &self,
+        slf: Bound<'_, Self>,
         f: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self::Obj {
-        Self::get(f.py()).into_any()
+        slf.into_any().unbind()
     }
     fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::Obj {
         Self::get(func.py()).into_any()
@@ -160,10 +160,14 @@ impl OptionMethods for PyNull {
     fn zip_with(&self, other: &Bound<'_, PyAny>, _f: &Bound<'_, PyAny>) -> Self::Obj {
         Self::get(other.py()).into_any()
     }
-    fn reduce(&self, other: &Bound<'_, PyAny>, _func: &Bound<'_, PyAny>) -> Self::Obj {
+    fn reduce(
+        _slf: &Bound<'_, Self>,
+        other: &Bound<'_, PyAny>,
+        _func: &Bound<'_, PyAny>,
+    ) -> Self::Obj {
         other.to_owned().unbind()
     }
-    fn xor(&self, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+    fn xor(_slf: &Bound<'_, Self>, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         if optb.is_null() {
             let py = optb.py();
             Self::get(py).into_py_any(py)

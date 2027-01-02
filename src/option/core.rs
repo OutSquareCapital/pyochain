@@ -91,7 +91,7 @@ pub(super) trait OptionMethods: Sized {
     fn map_or_else(&self, default: &Bound<'_, PyAny>, f: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>;
     #[pyo3(signature = (predicate, /, *args, **kwargs))]
     fn filter(
-        &self,
+        slf: &Bound<'_, Self>,
         predicate: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
@@ -99,7 +99,7 @@ pub(super) trait OptionMethods: Sized {
     fn flatten(&self, py: Python<'_>) -> Py<PyAny>;
     #[pyo3(signature = (f, /, *args, **kwargs))]
     fn inspect(
-        &self,
+        slf: Bound<'_, Self>,
         f: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
@@ -113,9 +113,13 @@ pub(super) trait OptionMethods: Sized {
     #[pyo3(signature = (other, f, /))]
     fn zip_with(&self, other: &Bound<'_, PyAny>, f: &Bound<'_, PyAny>) -> Self::Obj;
     #[pyo3(signature = (other, func, /))]
-    fn reduce(&self, other: &Bound<'_, PyAny>, func: &Bound<'_, PyAny>) -> Self::Obj;
+    fn reduce(
+        slf: &Bound<'_, Self>,
+        other: &Bound<'_, PyAny>,
+        func: &Bound<'_, PyAny>,
+    ) -> Self::Obj;
     #[pyo3(signature = (optb, /))]
-    fn xor(&self, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>;
+    fn xor(slf: &Bound<'_, Self>, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>;
     fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>>;
     #[pyo3(signature = (other, /))]
     fn eq(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> Self::Pred;

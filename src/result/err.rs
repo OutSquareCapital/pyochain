@@ -44,9 +44,10 @@ impl PyoErr {
         self.error.clone_ref(py).conv::<PySome>().into_py_any(py)
     }
 
+    #[allow(unused_variables)]
     #[pyo3(signature = (resb, /))]
-    fn and_(&self, resb: &Bound<'_, PyAny>) -> Self {
-        self.error.clone_ref(resb.py()).pipe(Self::new)
+    fn and_<'py>(slf: Bound<'py, Self>, resb: &Bound<'py, PyAny>) -> Bound<'py, Self> {
+        slf
     }
     #[allow(clippy::unused_self)]
     #[pyo3(signature = (rese, /))]
@@ -70,7 +71,7 @@ impl PyoErr {
 impl ResultMethods for PyoErr {
     type OnOk<T> = T;
     type OnErr<T> = PyResult<T>;
-    type AndThen<'py> = Self;
+    type AndThen<'py> = Bound<'py, Self>;
     fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,)) {
         (Self::type_object(py), (self.error.clone_ref(py),))
     }
@@ -151,28 +152,33 @@ impl ResultMethods for PyoErr {
     }
 
     #[allow(unused_variables)]
-    fn map(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self> {
-        self.error.clone_ref(func.py()).pipe(Self::new)
+    fn map<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        slf.to_owned()
     }
 
-    fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::OnOk<Self> {
-        self.error.clone_ref(func.py()).pipe(Self::new)
+    #[allow(unused_variables)]
+    fn map_star<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        slf.to_owned()
     }
 
-    fn map_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self> {
-        func.call_concat((self.error.bind(func.py()), args), kwargs)?
+    fn map_err<'py>(
+        slf: &Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>> {
+        let py = func.py();
+        func.call_concat((slf.get().error.bind(py), args), kwargs)?
             .conv::<PyoErr>()
-            .pipe(Ok)
+            .pipe(|err| Bound::new(py, err))
     }
 
     #[allow(unused_variables)]
@@ -191,47 +197,47 @@ impl ResultMethods for PyoErr {
     }
 
     #[allow(unused_variables)]
-    fn inspect(
-        &self,
-        f: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnOk<Self> {
-        self.error.clone_ref(f.py()).pipe(Self::new)
+    fn inspect<'py>(
+        slf: Bound<'py, Self>,
+        f: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnOk<Bound<'py, Self>> {
+        slf
     }
 
-    fn inspect_err(
-        &self,
-        func: &Bound<'_, PyAny>,
-        args: &Bound<'_, PyTuple>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> Self::OnErr<Self> {
-        let py = func.py();
-        func.call_concat((self.error.bind(py), args), kwargs)?;
-        self.error.clone_ref(py).pipe(Self::new).pipe(Ok)
+    fn inspect_err<'py>(
+        slf: Bound<'py, Self>,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::OnErr<Bound<'py, Self>> {
+        func.call_concat((slf.get().error.bind(func.py()), args), kwargs)?;
+        Ok(slf)
     }
 
     #[allow(unused_variables)]
     fn and_then<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         args: &Bound<'py, PyTuple>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> Self::AndThen<'py> {
-        self.error.clone_ref(func.py()).pipe(Self::new)
+        slf.to_owned()
     }
 
-    fn and_then_star<'py>(&self, func: &Bound<'py, PyAny>) -> Self::AndThen<'py> {
-        self.error.clone_ref(func.py()).pipe(Self::new)
+    #[allow(unused_variables)]
+    fn and_then_star<'py>(slf: &Bound<'py, Self>, func: &Bound<'py, PyAny>) -> Self::AndThen<'py> {
+        slf.to_owned()
     }
 
     #[allow(unused_variables)]
     fn and_then_try<'py>(
-        &self,
+        slf: &Bound<'py, Self>,
         func: &Bound<'py, PyAny>,
         exceptions: &Bound<'py, PyTuple>,
     ) -> Self::AndThen<'py> {
-        self.error.clone_ref(func.py()).pipe(Self::new)
+        slf.to_owned()
     }
 
     #[allow(unused_variables)]
@@ -254,13 +260,8 @@ impl ResultMethods for PyoErr {
             .is_truthy()
     }
 
-    fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        self.error
-            .clone_ref(py)
-            .pipe(Self::new)
-            .into_py_any(py)?
-            .pipe(PySome::new)
-            .into_py_any(py)
+    fn transpose(slf: &Bound<'_, Self>) -> PyResult<Py<PyAny>> {
+        slf.to_owned().conv::<PySome>().into_py_any(slf.py())
     }
 
     fn swap(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {

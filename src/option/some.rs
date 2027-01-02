@@ -145,17 +145,17 @@ impl OptionMethods for PySome {
     }
 
     fn filter(
-        &self,
+        slf: &Bound<'_, Self>,
         predicate: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self::Obj {
         let py = predicate.py();
         if predicate
-            .call_concat((self.value.bind(py), args), kwargs)?
+            .call_concat((slf.get().value.bind(py), args), kwargs)?
             .is_truthy()?
         {
-            self.value.clone_ref(py).pipe(Self::new).into_py_any(py)
+            slf.to_owned().into_any().unbind().pipe(Ok)
         } else {
             PyNull::get_any_ok(py)
         }
@@ -166,14 +166,13 @@ impl OptionMethods for PySome {
     }
 
     fn inspect(
-        &self,
+        slf: Bound<'_, Self>,
         f: &Bound<'_, PyAny>,
         args: &Bound<'_, PyTuple>,
         kwargs: Option<&Bound<'_, PyDict>>,
     ) -> Self::Obj {
-        let py = f.py();
-        f.call_concat((self.value.bind(py), args), kwargs)?;
-        self.value.clone_ref(py).pipe(Self::new).into_py_any(py)
+        f.call_concat((slf.get().value.bind(f.py()), args), kwargs)?;
+        slf.into_any().unbind().pipe(Ok)
     }
 
     fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::Obj {
@@ -213,23 +212,27 @@ impl OptionMethods for PySome {
             .into_py_any(py)
     }
 
-    fn reduce(&self, other: &Bound<'_, PyAny>, func: &Bound<'_, PyAny>) -> Self::Obj {
-        let py = other.py();
-        let value = if other.is_null() {
-            self.value.clone_ref(py)
+    fn reduce(
+        slf: &Bound<'_, Self>,
+        other: &Bound<'_, PyAny>,
+        func: &Bound<'_, PyAny>,
+    ) -> Self::Obj {
+        if other.is_null() {
+            slf.to_owned().into_any().unbind().pipe(Ok)
         } else {
             let other_some = other.cast_exact::<Self>()?.get();
-            func.call1((&self.value, &other_some.value))?.unbind()
-        };
-        Self::new(value).into_py_any(py)
+            func.call1((&slf.get().value, &other_some.value))?
+                .unbind()
+                .pipe(Self::new)
+                .into_py_any(other.py())
+        }
     }
 
-    fn xor(&self, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-        let py = optb.py();
+    fn xor(slf: &Bound<'_, Self>, optb: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         if optb.is_null() {
-            self.value.clone_ref(py).pipe(Self::new).into_py_any(py)
+            slf.to_owned().into_any().unbind().pipe(Ok)
         } else {
-            PyNull::get_any_ok(py)
+            PyNull::get_any_ok(optb.py())
         }
     }
 
@@ -277,16 +280,16 @@ impl PySome {
         (Self::type_object(py), (self.value.clone_ref(py),))
     }
 
+    #[allow(unused_variables)]
     #[pyo3(signature = (optb, /))]
-    fn or_(&self, optb: &Bound<'_, PyAny>) -> Self {
-        let py = optb.py();
-        self.value.clone_ref(py).pipe(Self::new)
+    fn or_<'py>(slf: Bound<'py, Self>, optb: &Bound<'py, PyAny>) -> Bound<'py, Self> {
+        slf
     }
 
+    #[allow(unused_variables)]
     #[pyo3(signature = (f, /))]
-    fn or_else(&self, f: &Bound<'_, PyAny>) -> Self {
-        let py = f.py();
-        self.value.clone_ref(py).pipe(Self::new)
+    fn or_else<'py>(slf: Bound<'py, Self>, f: &Bound<'py, PyAny>) -> Bound<'py, Self> {
+        slf
     }
 
     #[pyo3(signature = (err, /))]
