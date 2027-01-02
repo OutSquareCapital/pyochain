@@ -6,13 +6,19 @@ use pyo3::{
     IntoPyObjectExt,
     exceptions::{PyBaseException, PyValueError},
     prelude::*,
-    types::PyTuple,
+    types::{PyDict, PyString, PyTuple, PyType},
 };
 use pyo3_ext::types::PyCmpOut;
 use pyochain_macros::py_abc;
 use tap::prelude::*;
 #[py_abc(PyoOk, PyoErr)]
 pub(super) trait ResultMethods: Sized {
+    type OnOk<T>;
+    type OnErr<T>;
+    type AndThen<'py>;
+    fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (Py<PyAny>,));
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String>;
+    fn __hash__(&self, py: Python<'_>) -> PyResult<isize>;
     fn __eq__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool>;
     fn __ne__<'py>(&self, other: &Bound<'py, PyAny>) -> PyCmpOut<'py, bool> {
         self.__eq__(other)?.map_left(|eq| !eq).pipe(Ok)
@@ -22,6 +28,92 @@ pub(super) trait ResultMethods: Sized {
     fn is_err(&self) -> bool;
     #[pyo3(name = "iter")]
     fn py_iter<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyoIterator>>;
+    fn unwrap(&self, py: Python<'_>) -> Self::OnErr<Py<PyAny>>;
+    #[pyo3(signature = (msg, /))]
+    fn expect(&self, msg: &Bound<'_, PyString>) -> Self::OnErr<Py<PyAny>>;
+    fn unwrap_err(&self, py: Python<'_>) -> Self::OnOk<Py<PyAny>>;
+    #[pyo3(signature = (msg, /))]
+    fn expect_err(&self, msg: &Bound<'_, PyAny>) -> Self::OnOk<Py<PyAny>>;
+    #[pyo3(signature = (default, /))]
+    fn unwrap_or(&self, default: &Bound<'_, PyAny>) -> Py<PyAny>;
+    #[pyo3(signature = (f, /, *args, **kwargs))]
+    fn unwrap_or_else(
+        &self,
+        f: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnErr<Py<PyAny>>;
+    #[pyo3(signature = (func, /, *args, **kwargs))]
+    fn map(
+        &self,
+        func: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnOk<Self>;
+    #[pyo3(signature = (func, /))]
+    fn map_star(&self, func: &Bound<'_, PyAny>) -> Self::OnOk<Self>;
+    #[pyo3(signature = (func, /, *args, **kwargs))]
+    fn map_err(
+        &self,
+        func: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnErr<Self>;
+    #[pyo3(signature = (default, func, /, *args, **kwargs))]
+    fn map_or(
+        &self,
+        default: &Bound<'_, PyAny>,
+        func: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnOk<Py<PyAny>>;
+    #[pyo3(signature = (ok, err, /))]
+    fn map_or_else(&self, ok: &Bound<'_, PyAny>, err: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>;
+    #[pyo3(signature = (f, /, *args, **kwargs))]
+    fn inspect(
+        &self,
+        f: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnOk<Self>;
+    #[pyo3(signature = (func, /, *args, **kwargs))]
+    fn inspect_err(
+        &self,
+        func: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnErr<Self>;
+    #[pyo3(signature = (func, /, *args, **kwargs))]
+    fn and_then<'py>(
+        &self,
+        func: &Bound<'py, PyAny>,
+        args: &Bound<'py, PyTuple>,
+        kwargs: Option<&Bound<'py, PyDict>>,
+    ) -> Self::AndThen<'py>;
+    #[pyo3(signature = (func, /))]
+    fn and_then_star<'py>(&self, func: &Bound<'py, PyAny>) -> Self::AndThen<'py>;
+    #[pyo3(signature = (func, /, *exceptions))]
+    fn and_then_try<'py>(
+        &self,
+        func: &Bound<'py, PyAny>,
+        exceptions: &Bound<'py, PyTuple>,
+    ) -> Self::AndThen<'py>;
+    #[pyo3(signature = (pred, /, *args, **kwargs))]
+    fn is_ok_and(
+        &self,
+        pred: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnOk<bool>;
+    #[pyo3(signature = (pred, /, *args, **kwargs))]
+    fn is_err_and(
+        &self,
+        pred: &Bound<'_, PyAny>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Self::OnErr<bool>;
+    fn transpose(&self, py: Python<'_>) -> PyResult<Py<PyAny>>;
+    fn swap(&self, py: Python<'_>) -> PyResult<Py<PyAny>>;
 }
 /// Exception raised when unwrapping fails on Result types
 #[pyclass(module = "pyochain.result",frozen, extends = PyValueError)]

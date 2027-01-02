@@ -164,7 +164,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def map_star[*U, E1, R](
-        self: Result[tuple[*U], E1], func: Callable[[*U], R]
+        self: Result[tuple[*U], E1], func: Callable[[*U], R], /
     ) -> Result[R, E1]:
         """Maps a `Result[tuple[*U], E1]` to `Result[R, E1]` by unpacking the tuple.
 
@@ -186,7 +186,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def and_then_star[*U, E1, R](
-        self: Result[tuple[*U], E1], func: Callable[[*U], Result[R, E1]]
+        self: Result[tuple[*U], E1], func: Callable[[*U], Result[R, E1]], /
     ) -> Result[R, E1]:
         """Calls a function if the result is [`Ok`][], unpacking the tuple.
 
@@ -279,7 +279,7 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
 
-    def map_or_else[U](self, ok: Callable[[T], U], err: Callable[[E], U]) -> U:
+    def map_or_else[U](self, ok: Callable[[T], U], err: Callable[[E], U], /) -> U:
         """Maps a `Result[T, E]` to `U`.
 
         Done by applying a fallback function to a contained [`Err`][] value,
@@ -300,7 +300,7 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
 
-    def expect(self, msg: str) -> T:
+    def expect(self, msg: str, /) -> T:
         """Returns the contained [`Ok`][] value.
 
         raises `ResultUnwrapError` with a provided message if the value is an [`Err`][].
@@ -321,7 +321,7 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
 
-    def expect_err(self, msg: str) -> E:
+    def expect_err(self, msg: str, /) -> E:
         """Returns the contained [`Err`][] value.
 
         raises `ResultUnwrapError` with a provided message if the value is an [`Ok`][].
@@ -343,7 +343,7 @@ class ResultType[T, E](Pipe, Protocol):
             ```
         """
 
-    def unwrap_or[D](self, default: D) -> T | D:
+    def unwrap_or[D](self, default: D, /) -> T | D:
         """Returns the contained [`Ok`][] value or a provided default.
 
         Args:
@@ -363,6 +363,7 @@ class ResultType[T, E](Pipe, Protocol):
     def unwrap_or_else[**P, O](
         self: Ok[T, E],
         fn: Callable[Concatenate[E, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> T: ...
@@ -370,15 +371,16 @@ class ResultType[T, E](Pipe, Protocol):
     def unwrap_or_else[**P, O](
         self: Err[T, E],
         fn: Callable[Concatenate[E, P], O],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> O: ...
     @overload
     def unwrap_or_else[**P, O](
-        self, fn: Callable[Concatenate[E, P], O], *args: P.args, **kwargs: P.kwargs
+        self, fn: Callable[Concatenate[E, P], O], /, *args: P.args, **kwargs: P.kwargs
     ) -> T | O: ...
     def unwrap_or_else[**P, O](
-        self, fn: Callable[Concatenate[E, P], O], *args: P.args, **kwargs: P.kwargs
+        self, fn: Callable[Concatenate[E, P], O], /, *args: P.args, **kwargs: P.kwargs
     ) -> T | O:
         """Returns the contained [`Ok`][] value or computes it from a function.
 
@@ -398,7 +400,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def map[**P, R](
-        self, fn: Callable[Concatenate[T, P], R], *args: P.args, **kwargs: P.kwargs
+        self, fn: Callable[Concatenate[T, P], R], /, *args: P.args, **kwargs: P.kwargs
     ) -> Result[R, E]:
         """Maps a `Result[T, E]` to `Result[U, E]`.
 
@@ -423,6 +425,7 @@ class ResultType[T, E](Pipe, Protocol):
     def map_err[**P, R](
         self: Ok[T, E],
         fn: Callable[Concatenate[E, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Ok[T, R]: ...
@@ -430,15 +433,16 @@ class ResultType[T, E](Pipe, Protocol):
     def map_err[**P, R](
         self: Err[T, E],
         fn: Callable[Concatenate[E, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Err[T, R]: ...
     @overload
     def map_err[**P, R](
-        self, fn: Callable[Concatenate[E, P], R], *args: P.args, **kwargs: P.kwargs
+        self, fn: Callable[Concatenate[E, P], R], /, *args: P.args, **kwargs: P.kwargs
     ) -> Result[T, R]: ...
     def map_err[**P, R](
-        self, fn: Callable[Concatenate[E, P], R], *args: P.args, **kwargs: P.kwargs
+        self, fn: Callable[Concatenate[E, P], R], /, *args: P.args, **kwargs: P.kwargs
     ) -> Result[T, R]:
         """Maps a `Result[T, E]` to `Result[T, R]`.
 
@@ -463,6 +467,7 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect[**P](
         self: Ok[T, E],
         fn: Callable[Concatenate[T, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Ok[T, E]: ...
@@ -470,15 +475,24 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect[**P](
         self: Err[T, E],
         fn: Callable[Concatenate[T, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Err[T, E]: ...
     @overload
     def inspect[**P](
-        self, fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        fn: Callable[Concatenate[T, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Result[T, E]: ...
     def inspect[**P](
-        self, fn: Callable[Concatenate[T, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        fn: Callable[Concatenate[T, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Result[T, E]:
         """Applies a function to the contained [`Ok`][] value, returning the original `Result`.
 
@@ -504,6 +518,7 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect_err[**P](
         self: Ok[T, E],
         fn: Callable[Concatenate[E, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Ok[T, E]: ...
@@ -511,15 +526,24 @@ class ResultType[T, E](Pipe, Protocol):
     def inspect_err[**P](
         self: Err[T, E],
         fn: Callable[Concatenate[E, P], object],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Err[T, E]: ...
     @overload
     def inspect_err[**P](
-        self, fn: Callable[Concatenate[E, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        fn: Callable[Concatenate[E, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Result[T, E]: ...
     def inspect_err[**P](
-        self, fn: Callable[Concatenate[E, P], object], *args: P.args, **kwargs: P.kwargs
+        self,
+        fn: Callable[Concatenate[E, P], object],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> Result[T, E]:
         """Applies a function to the contained [`Err`][] value, returning the original `Result`.
 
@@ -545,10 +569,10 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     @overload
-    def and_[O, U](self: Ok[T, E], res: Result[U, O]) -> Result[U, O]: ...
+    def and_[O, U](self: Ok[T, E], res: Result[U, O], /) -> Result[U, O]: ...
     @overload
-    def and_[O, U](self: Err[T, E], res: Result[U, O]) -> Err[T, O]: ...
-    def and_[O, U](self, res: Result[U, O]) -> Result[U, E | O]:
+    def and_[O, U](self: Err[T, E], res: Result[U, O], /) -> Err[T, O]: ...
+    def and_[O, U](self, res: Result[U, O], /) -> Result[U, E | O]:
         """Returns `res` if the result is [`Ok`][], otherwise returns the [`Err`][] value.
 
         This is often used for chaining operations that might fail.
@@ -581,18 +605,20 @@ class ResultType[T, E](Pipe, Protocol):
 
     @overload
     def and_then[T1, E1](
-        self: Result[T1, E1], fn: type[ResultType[Any, Any]]
+        self: Result[T1, E1], fn: type[ResultType[Any, Any]], /
     ) -> Result[T1, E1]: ...
     @overload
     def and_then[**P, T1, E1, E2, R](
         self: Result[T1, E1],
         fn: Callable[Concatenate[T1, P], Result[R, E2]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[R, E1 | E2]: ...
     def and_then[**P, T1, E1, E2, R](
         self: Result[T1, E1],
         fn: Callable[Concatenate[T1, P], Result[R, E2]] | type[ResultType[Any, Any]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[R, E1 | E2]:
@@ -664,7 +690,7 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def and_then_try[T1, E1, R, E2: BaseException](
-        self: Result[T1, E1], fn: Callable[[T1], R], *exceptions: type[E2]
+        self: Result[T1, E1], fn: Callable[[T1], R], /, *exceptions: type[E2]
     ) -> Result[R, E1 | E2]:
         """Calls a function that can raise if the result is [`Ok`][], otherwise returns the [`Err`][] value of `self`.
 
@@ -693,6 +719,7 @@ class ResultType[T, E](Pipe, Protocol):
     def or_else[**P, R](
         self: Ok[T, E],
         fn: Callable[Concatenate[E, P], Result[object, R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Ok[T, R]: ...
@@ -700,6 +727,7 @@ class ResultType[T, E](Pipe, Protocol):
     def or_else[**P, R](
         self: Err[T, E],
         fn: Callable[Concatenate[E, P], Result[object, R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[object, R]: ...
@@ -707,12 +735,14 @@ class ResultType[T, E](Pipe, Protocol):
     def or_else[**P, R](
         self,
         fn: Callable[Concatenate[E, P], Result[object, R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[T, R]: ...
     def or_else[**P, R](
         self,
         fn: Callable[Concatenate[E, P], Result[object, R]],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Result[T, R]:
@@ -777,7 +807,11 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def is_ok_and[**P](
-        self, pred: Callable[Concatenate[T, P], bool], *args: P.args, **kwargs: P.kwargs
+        self,
+        pred: Callable[Concatenate[T, P], bool],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> bool:
         """Returns True if the result is [`Ok`][] and the predicate is true for the contained value.
 
@@ -798,7 +832,11 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     def is_err_and[**P](
-        self, pred: Callable[Concatenate[E, P], bool], *args: P.args, **kwargs: P.kwargs
+        self,
+        pred: Callable[Concatenate[E, P], bool],
+        /,
+        *args: P.args,
+        **kwargs: P.kwargs,
     ) -> bool:
         """Returns True if the result is Err and the predicate is true for the error value.
 
@@ -822,6 +860,7 @@ class ResultType[T, E](Pipe, Protocol):
         self,
         default: R,
         f: Callable[Concatenate[T, P], R],
+        /,
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> R:
@@ -866,10 +905,10 @@ class ResultType[T, E](Pipe, Protocol):
         """
 
     @overload
-    def or_[S, F](self: Ok[T, E], res: Result[S, F]) -> Ok[T, F]: ...
+    def or_[S, F](self: Ok[T, E], res: Result[S, F], /) -> Ok[T, F]: ...
     @overload
-    def or_[S, F](self: Err[T, E], res: Result[S, F]) -> Result[S, F]: ...
-    def or_[S, F](self, res: Result[S, F]) -> Result[T | S, F]:
+    def or_[S, F](self: Err[T, E], res: Result[S, F], /) -> Result[S, F]: ...
+    def or_[S, F](self, res: Result[S, F], /) -> Result[T | S, F]:
         """Returns res if the result is [`Err`][], otherwise returns the [`Ok`][] value of **self**.
 
         Args:
