@@ -68,13 +68,9 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()>;
 
     #[pyo3(signature = (index=None))]
-    fn pop<'py>(
-        &self,
-        py: Python<'py>,
-        index: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, PyAny>>;
+    fn pop<'py>(&self, index: Option<Bound<'py, PyAny>>) -> PyResult<Bound<'py, PyAny>>;
     #[staticmethod]
-    fn from_ref<'py>(py: Python<'py>, data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>>;
+    fn from_ref(data: Bound<'_, PyList>) -> PyResult<Bound<'_, Self>>;
     fn __len__(&self, py: Python<'_>) -> usize {
         self.as_ref().bind(py).len()
     }
@@ -150,22 +146,22 @@ trait HeapType: PyWrapper<Wrapped = PyList> {
     #[pyo3(signature = (n, key=None))]
     fn n_smallest<'py>(
         &self,
-        py: Python<'py>,
         n: isize,
         key: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, Self>> {
+        let py = key.py();
         pylibs::heapq::nsmallest(n, self.as_ref().bind(py).as_any(), key)
-            .and_then(|x| Self::from_ref(py, x))
+            .and_then(|x| Self::from_ref(x))
     }
     #[pyo3(signature = (n, key=None))]
     fn n_largest<'py>(
         &self,
-        py: Python<'py>,
         n: isize,
         key: Option<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, Self>> {
+        let py = key.py();
         pylibs::heapq::nlargest(n, self.as_ref().bind(py).as_any(), key)
-            .and_then(|x| Self::from_ref(py, x))
+            .and_then(|x| Self::from_ref(x))
     }
 }
 /// Present for typing purposes only.
@@ -180,17 +176,15 @@ impl HeapType for HeapMin {
             .map(Self)
             .map(Init::init)
     }
-    fn from_ref<'py>(py: Python<'py>, data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>> {
+    fn from_ref(data: Bound<'_, PyList>) -> PyResult<Bound<'_, Self>> {
+        let py = data.py();
         data.unbind().pipe(Self).init().into_bound(py)
     }
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()> {
         pylibs::heapq::heappush(self.as_ref().bind(item.py()), item)
     }
-    fn pop<'py>(
-        &self,
-        py: Python<'py>,
-        _index: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    fn pop<'py>(&self, index: Option<Bound<'py, PyAny>>) -> PyResult<Bound<'py, PyAny>> {
+        let py = index.py();
         pylibs::heapq::heappop(self.as_ref().bind(py))
     }
     fn replace<'py>(&self, item: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
@@ -210,7 +204,8 @@ impl HeapType for HeapMax {
             .map(Self)
             .map(Init::init)
     }
-    fn from_ref<'py>(py: Python<'py>, data: Bound<'_, PyList>) -> PyResult<Bound<'py, Self>> {
+    fn from_ref(data: Bound<'_, PyList>) -> PyResult<Bound<'_, Self>> {
+        let py = data.py();
         data.unbind().pipe(Self).init().into_bound(py)
     }
     fn push(&self, item: Bound<'_, PyAny>) -> PyResult<()> {
@@ -219,11 +214,8 @@ impl HeapType for HeapMax {
         inner.append(item)?;
         self.siftdown(py, 0, inner.len() - 1)
     }
-    fn pop<'py>(
-        &self,
-        py: Python<'py>,
-        _index: Option<Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    fn pop<'py>(&self, index: Option<Bound<'py, PyAny>>) -> PyResult<Bound<'py, PyAny>> {
+        let py = index.py();
         let inner = self.as_ref().bind(py);
         let lastelt = inner.pop(inner.len().saturating_sub(1))?;
         if inner.is_empty() {
