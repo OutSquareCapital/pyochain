@@ -174,17 +174,13 @@ impl FromPyArgs for builtins::Set {
             Args::Empty(_) => PyFrozenSet::empty(py),
             Args::Same(inner) => inner.get().as_ref().clone_ref(py).into_bound(py).pipe(Ok),
             Args::Iterable(iterable) => iterable.try_into_py(),
-            Args::Value(elem) => [elem].into_iter().collect_bound(py),
-            Args::Multiple(tuple) => tuple.into_iter().collect_bound(py),
+            Args::Value(elem) => tuple!(elem)?.try_into_py(),
+            Args::Multiple(tuple) => tuple.try_into_py(),
         }
         .map(into_target)
     }
     fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>> {
-        let py = elements.py();
-        elements
-            .into_iter()
-            .collect_bound::<PyFrozenSet>(py)?
-            .into_wrapper()
+        elements.try_into_py::<PyFrozenSet>()?.into_wrapper()
     }
 }
 impl FromPyArgs for builtins::SetMut {
@@ -195,16 +191,12 @@ impl FromPyArgs for builtins::SetMut {
             Args::Same(inner) => inner.get().as_ref().bind(py).copy(),
             Args::Iterable(it) => it.try_into_py(),
             Args::Value(elem) => PySet::new(py, [elem]),
-            Args::Multiple(tuple) => tuple.into_iter().collect_bound(py),
+            Args::Multiple(tuple) => tuple.try_into_py(),
         }
         .map(into_target)
     }
     fn of(elements: Bound<'_, PyTuple>) -> PyResult<Bound<'_, Self>> {
-        let py = elements.py();
-        elements
-            .into_iter()
-            .collect_bound::<PySet>(py)?
-            .into_wrapper()
+        elements.try_into_py::<PySet>()?.into_wrapper()
     }
 }
 #[inline(always)]
