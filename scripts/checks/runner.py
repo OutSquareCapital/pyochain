@@ -21,20 +21,28 @@ if TYPE_CHECKING:
     from pyochain.abc import PyoSequence
 type RunOut = Literal[0, 1]
 CONSOLE: Final[Console] = Console()
-ENV: Final[dict[str, str]] = os.environ | (
-    iterator
-    .of("PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
-    .map(
-        lambda var: (
-            var,
-            iterator
-            .of(os.environ.get(var), sys.base_prefix, str(Path(sys.base_prefix, "lib")))
-            .filter()
-            .join(os.pathsep),
+ENV: Final[Dict[str, str]] = (
+    Dict(os.environ)
+    .union_mut(
+        iterator.of("PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH").map(
+            lambda var: (
+                var,
+                iterator
+                .of(
+                    os.environ.get(var),
+                    sys.base_prefix,
+                    str(Path(sys.base_prefix, "lib")),
+                )
+                .filter()
+                .join(os.pathsep),
+            )
         )
     )
-    .collect(dict[str, str])
+    .union_mut(
+        {"FORCE_COLOR": "1", "CLICOLOR_FORCE": "1"} if CONSOLE.is_terminal else {}
+    )
 )
+
 """Subprocesses environment.
 
 The directories of the base python are appended to the dynamic libraries search paths of each OS (`PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS), because Rust tests link the python shared library (e.g `python313.dll`, `libpython3.13.so`), which venvs managed by `uv` don't expose.
